@@ -183,7 +183,8 @@
 .nb__namen {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.5rem;
+  /* 16 px tussen de rijen (gelijk aan de ruimte tussen de onderdelen van het formulier), 8 px tussen de kolommen */
+  gap: 1rem 0.5rem;
 }
 
 @container (min-width: 28rem) {
