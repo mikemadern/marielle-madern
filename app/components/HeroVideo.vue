@@ -42,12 +42,16 @@ function wissel() {
   <section class="hero">
     <!-- Het stilstaande beeld is het eerste beeld van de video: wie geen video krijgt (minder beweging,
          dataverbruik beperken, geen JavaScript) ziet dit, en bij een video verspringt er niets. De
-         breedtes horen bij scripts/afbeeldingen.mjs. -->
+         breedtes horen bij scripts/afbeeldingen.mjs.
+         Het kleinste bestand is 768 px breed, niet kleiner: de poster vult in de hero (cover) minstens 533 css-pixels
+         (300 px hoog bij 16:9), dus een bestand van 384 px is voor elk scherm te klein. Op een scherm van 1x koos de
+         browser dat bestand (5 KB) en dan werd de video, na de load-gebeurtenis, het grootste element (LCP 6,0 s in
+         plaats van 1,8 s; seo/homepage-laadtijd.md). `sizes` zegt bewust 384 px tot 430 px breed: zo houden schermen
+         van 1,25x tot 2x het bestand van 768 px en kiezen alleen schermen vanaf 2,5x dat van 1280 px. -->
     <img
       class="hero__poster"
       src="/afbeeldingen/hero/poster-1280.webp"
       srcset="
-        /afbeeldingen/hero/poster-384.webp   384w,
         /afbeeldingen/hero/poster-768.webp   768w,
         /afbeeldingen/hero/poster-1280.webp 1280w
       "
