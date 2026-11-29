@@ -500,6 +500,46 @@ function controleerMeten(fout) {
 
 controleerMeten((t) => fouten.push(t))
 
+// [cookiekaart] De cookiebanner en 'Cookie-instellingen' (CookieKaart.vue) bestaan alleen in de browser: niet in de HTML en hun
+// chunk wordt niet vooraf geladen. De knop 'Cookie-instellingen' staat wel op elke pagina in de voet, verborgen zonder
+// JavaScript. En de privacytekst klopt met de meting (de oude zinnen over 'geen cookies' en 'geen bezoekcijfers' zijn weg).
+function controleerCookiekaart(fout) {
+  const htmlPerBestand = [...paginas(uitvoer), join(uitvoer, '404.html')].map((f) => [
+    relative(uitvoer, f),
+    readFileSync(f, 'utf-8'),
+  ])
+  const kaartChunks = readdirSync(join(uitvoer, '_nuxt'))
+    .filter((f) => f.endsWith('.js'))
+    .filter((f) =>
+      readFileSync(join(uitvoer, '_nuxt', f), 'utf-8').includes(
+        'Mag ik meten hoe de site wordt bekeken',
+      ),
+    )
+  if (kaartChunks.length !== 1)
+    fout(
+      `de tekst van de cookiebanner staat in ${kaartChunks.length} bestanden in _nuxt, verwacht precies 1`,
+    )
+  for (const [naam, html] of htmlPerBestand) {
+    if (/class="cookie[ "]|cookie__kop|Mag ik meten hoe de site wordt bekeken/.test(html))
+      fout(`${naam}: de cookiekaart staat in de HTML (hij hoort alleen in de browser te bestaan)`)
+    if (kaartChunks[0] && html.includes(kaartChunks[0]))
+      fout(`${naam}: de chunk van de cookiekaart wordt vanuit de HTML geladen of vooraf opgehaald`)
+    // (404.html is een leeg schil zonder voet; de foutpagina met de voet komt in de browser)
+    if (naam === '404.html') continue
+    const knop = html.match(/<button[^>]*id="cookie-instellingen-knop"[^>]*>/)?.[0]
+    if (!knop) fout(`${naam}: de knop 'Cookie-instellingen' ontbreekt in de voet`)
+    else if (!/\shidden(=|\s|>)/.test(knop))
+      fout(`${naam}: de knop 'Cookie-instellingen' moet zonder JavaScript verborgen zijn (hidden)`)
+  }
+  const privacy = htmlPerBestand.find(([naam]) => naam === 'privacy/index.html')?.[1] ?? ''
+  for (const oud of ['verzamel ik geen bezoekcijfers', 'plaatst geen cookies voor statistieken'])
+    if (privacy.includes(oud))
+      fout(`privacy/index.html: bevat nog de zin '${oud}', die niet meer klopt`)
+  if (!privacy.includes('Google Analytics'))
+    fout('privacy/index.html: noemt Google Analytics niet (de meting staat aan)')
+}
+controleerCookiekaart((t) => fouten.push(t))
+
 if (fouten.length) {
   console.error(`Uitvoer: ${fouten.length} fout(en)\n` + fouten.map((f) => `  - ${f}`).join('\n'))
   process.exit(1)

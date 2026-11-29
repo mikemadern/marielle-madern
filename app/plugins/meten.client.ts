@@ -1,12 +1,16 @@
 // Meten met Google Analytics 4 (GA4), alleen na toestemming (variant A in analytics-techniek.md).
 //
-// - Zonder keuze of na 'Weigeren' laadt er niets van Google en zet de site geen cookie. In de voorgebouwde HTML staat
-//   niets van Google: het script wordt pas in de browser toegevoegd, na 'Accepteren' (app/meten/ga.ts, een aparte chunk
-//   die dan pas wordt opgehaald). Geen preconnect of preload vooraf.
-// - De schakelaar `runtimeConfig.public.metenAan` staat uit tot de banner, de voetknop en de privacytekst er zijn (één
-//   merge-eenheid). Staat hij uit, dan doet deze plugin niets: geen script, geen opslag lezen, geen cookie lezen of wissen.
-// - GA4 laadt alleen op de hostnamen in `metenHosts` (het echte domein), nooit op previews en workers.dev.
-// - De banner en 'Cookie-instellingen' gebruiken `useNuxtApp().$meten`: `keuze` (ja, nee of niets) en `kies('ja' | 'nee')`.
+// - Zonder keuze of na 'Weigeren' laadt er niets van Google en zet de site geen cookie. In de voorgebouwde HTML staat geen
+//   Google-verzoek en geen Google-host: het script wordt pas in de browser toegevoegd, na 'Accepteren' (app/meten/ga.ts, een
+//   aparte chunk die dan pas wordt opgehaald). Geen preconnect of preload vooraf. (Het meetid is een publiek id en staat wel
+//   in de code.)
+// - De schakelaar `runtimeConfig.public.metenAan` staat aan samen met de banner (CookieKaart), de knop 'Cookie-instellingen' in
+//   de voet en de privacytekst. Staat hij uit, dan doet deze plugin niets: geen script, geen opslag lezen, geen cookie
+//   lezen of wissen.
+// - GA4 laadt alleen op de hostnamen in `metenHosts` (het echte domein), nooit op previews en workers.dev. Op een preview
+//   werkt de banner wel (de keuze wordt bewaard), zodat hij te beoordelen is; er wordt dan niets gemeten.
+// - De banner en 'Cookie-instellingen' gebruiken `useNuxtApp().$meten`: `gelezen` (de opgeslagen keuze is gelezen), `keuze`
+//   (`{ ga, t }` of null) en `kies('ja' | 'nee')`.
 import {
   KEUZE_SLEUTEL,
   domeinKandidaten,
@@ -25,6 +29,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig().public
   const aan = config.metenAan === true
   const keuze = shallowRef<Keuze | null>(null)
+  // Pas na het lezen van de opgeslagen keuze weet de banner of er een keuze is (anders zou hij even flitsen voor wie al koos)
+  const gelezen = ref(false)
   let ga: Ga | null = null
   let gaBelofte: Promise<Ga> | null = null
   // Als local storage niet bruikbaar is (privémodus, geblokkeerd), onthouden we de keuze voor deze sessie in het geheugen
@@ -91,6 +97,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   if (aan) {
     nuxtApp.hook('app:mounted', () => {
       keuze.value = lees()
+      gelezen.value = true
       if (keuze.value?.ga === 'ja') {
         if (mag()) void begin()
       } else {
@@ -105,7 +112,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   return {
     provide: {
-      meten: { aan, keuze: readonly(keuze), kies },
+      meten: { aan, gelezen: readonly(gelezen), keuze: readonly(keuze), kies },
     },
   }
 })

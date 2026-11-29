@@ -31,6 +31,14 @@ const jaar = ref(bouwjaar)
 onMounted(() => {
   jaar.value = new Date().getFullYear()
 })
+
+// De knop 'Cookie-instellingen' (alleen als het meten aan staat): verborgen tot de pagina in de browser is geladen
+const metenAan = useRuntimeConfig().public.metenAan === true
+const klaar = ref(false)
+const { open: openCookies } = useCookieKaart()
+onMounted(() => {
+  klaar.value = true
+})
 </script>
 
 <template>
@@ -92,6 +100,20 @@ onMounted(() => {
       <nav aria-label="Privacy en contact">
         <NuxtLink to="/privacy/">Privacy</NuxtLink>
         <span aria-hidden="true"> • </span>
+        <!-- Cookie-instellingen: een knop (hij opent iets op de pagina). Zonder JavaScript is er geen banner en geen meting, dus
+             dan is er ook geen knop: hij staat verborgen tot de pagina in de browser is geladen. -->
+        <template v-if="metenAan">
+          <button
+            id="cookie-instellingen-knop"
+            type="button"
+            class="voet__cookie"
+            :hidden="!klaar"
+            @click="openCookies"
+          >
+            Cookie-instellingen
+          </button>
+          <span aria-hidden="true" :hidden="!klaar"> • </span>
+        </template>
         <NuxtLink to="/contact/">Contact</NuxtLink>
       </nav>
     </div>
@@ -101,7 +123,9 @@ onMounted(() => {
 <style scoped>
 .voet {
   background: var(--achtergrond-zacht);
-  padding-block: 5rem 3rem;
+  /* Zolang de cookiekaart open is (--cookie-ruimte), krijgt de voet onderaan extra ruimte ter hoogte van de kaart: de onderste
+     regel blijft bereikbaar en er schuift niets op wat je ziet */
+  padding-block: 5rem calc(3rem + var(--cookie-ruimte, 0px));
 }
 
 .voet__nieuwsbrief,
@@ -249,11 +273,26 @@ onMounted(() => {
   margin: 0;
 }
 
-.voet__onder a {
+.voet__onder a,
+.voet__cookie {
   /* Klikvlak minstens 1,5rem hoog (24 px), anders is de link te klein om te raken */
   display: inline-flex;
   align-items: center;
   min-block-size: 1.5rem;
   color: var(--kleur-terracotta-diep);
+}
+
+/* 'Cookie-instellingen' is een knop maar ziet eruit als de links ernaast (Privacy, Contact): terracotta diep, onderstreept */
+.voet__cookie {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.voet__cookie[hidden] {
+  display: none;
 }
 </style>
