@@ -9,7 +9,9 @@ export const METEN_ID = 'G-BGT61CLPN3'
 
 // De keuze van de bezoeker staat in local storage: geen cookie, geen id, geen persoonsgegeven (alleen ja of nee en een datum)
 export const KEUZE_SLEUTEL = 'mm-keuze'
-const KEUZE_VERSIE = 1
+// Versie 2: een keuze uit de voorbereidende versie (v1, toen er nog geen banner was) geldt niet. Niemand heeft 'ja' zonder dat
+// de banner is getoond; wie nog een v1-waarde heeft, krijgt de banner opnieuw.
+const KEUZE_VERSIE = 2
 // Een keuze geldt 12 maanden, daarna vraagt de banner opnieuw
 export const KEUZE_GELDIG_MS = 365 * 24 * 60 * 60 * 1000
 const DAG_MS = 24 * 60 * 60 * 1000

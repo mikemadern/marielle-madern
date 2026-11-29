@@ -18,6 +18,7 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 <template>
   <div class="pagina">
     <a class="sla-over" href="#inhoud">Ga naar de inhoud</a>
+    <CookieBeheer />
     <SiteKop />
     <main id="inhoud" tabindex="-1">
       <PaginaBanner :titel="titel" kleur="sage" />

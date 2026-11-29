@@ -35,9 +35,11 @@ Je geeft toestemming door je aan te melden of het vakje bij de bladmuziek aan te
 
 **Als je het contactformulier gebruikt**, vraag ik je naam, je e-mailadres en je bericht. Bij een boekingsverzoek vraag ik ook de datum en tijd, de plaats, de soort gelegenheid, het verwachte aantal bezoekers, de speeltijden en duur en het budget. Alle velden bij een boeking zijn optioneel. Ik gebruik die gegevens alleen om je vraag of je boekingsverzoek te beantwoorden. Je krijgt een bevestigingsmail naar je e-mailadres. Mariëlle bewaart je bericht in haar postvak tot het is afgehandeld. Daarna wordt het verwijderd.
 
-**Als je de website bezoekt** zien de systemen die de website uitleveren technische gegevens, zoals je IP-adres, het apparaat en de pagina die je opvraagt. Dat is nodig om de site te tonen en veilig te houden. Op dit moment verzamel ik geen bezoekcijfers.
+**Als je de website bezoekt** zien de systemen die de website uitleveren technische gegevens, zoals je IP-adres, het apparaat en de pagina die je opvraagt. Dat is nodig om de site te tonen en veilig te houden. Bezoekcijfers verzamel ik alleen met Google Analytics, en alleen na je toestemming.
 
 Bij het versturen van het formulier gebruikt de site je IP-adres kortstondig voor de beveiliging. Om te voorkomen dat iemand het formulier met veel verzoeken tegelijk overspoelt, telt de site per minuut hoeveel verzoeken er per adres binnenkomen. Die teller staat alleen in het geheugen. Je IP-adres wordt door de site niet bewaard en niet gelogd.
+
+**Google Analytics, alleen na toestemming.** Als je op Accepteren klikt in de cookiebanner, laadt de site Google Analytics. Dan meet ik welke pagina's worden bekeken, en het apparaat en de browser die je gebruikt. Google geeft bij benadering de regio en de herkomst van het bezoek. Ik meet geen naam, e-mailadres of andere gegevens die je zelf invult. Volgens Google wordt het volledige IP-adres niet bewaard. Google plaatst daarvoor cookies: _ga en _ga_ gevolgd door een code van de meting. Zonder toestemming wordt Google Analytics niet geladen en wordt er niets gemeten. Je kunt je keuze altijd wijzigen via Cookie-instellingen onderaan elke pagina. Google bewaart de gegevens van de meting 14 maanden.
 
 ## Wat ik als back-up bewaar
 
@@ -55,7 +57,7 @@ Ik bewaar deze gegevens om je vraag of aanvraag te kunnen beantwoorden of te ver
 
 ## Cookies
 
-Deze website plaatst geen cookies voor statistieken, volgen of advertenties. Ook Turnstile zet standaard geen cookie.
+Google Analytics plaatst cookies voor statistieken alleen na jouw toestemming. Er zijn geen cookies voor volgen of advertenties. Ook Turnstile zet standaard geen cookie. Je keuze voor Google Analytics bewaar ik in je browser (lokale opslag, geen cookie), zodat de vraag niet steeds terugkomt.
 
 ## Diensten van anderen
 
@@ -64,6 +66,7 @@ Deze website plaatst geen cookies voor statistieken, volgen of advertenties. Ook
 - **Brevo**, met hoofdkantoor in Parijs, is verwerker. De hosting is binnen de EU: OVH in Frankrijk en Duitsland, en opslag bij Google Cloud in België. Het verwerkersbeding is onderdeel van de voorwaarden van Brevo. Verwerking buiten de Europese Economische Ruimte kan voorkomen; daarvoor gelden standaardcontractbepalingen, en voor de Verenigde Staten het EU-US Data Privacy Framework. Meer over Brevo lees je in hun [privacyverklaring](https://www.brevo.com/legal/privacypolicy/).
 - **Cloudflare Turnstile** controleert of het formulier door een mens wordt ingevuld en niet door een robot. Turnstile wordt geladen als je het formulier gebruikt. Het verwerkt je IP-adres, signalen van je browser en kenmerken van de verbinding, om bots te herkennen. Cloudflare is daarvoor verwerker.
 - **Adobe Fonts** levert het lettertype. Als je een pagina opent, haalt je browser dat lettertype bij Adobe op. Daarbij ziet Adobe je IP-adres.
+- **Google** (Google Analytics, alleen na je toestemming): Google Ireland Limited is verwerker voor Google Analytics. Dat gebeurt op grond van de verwerkersovereenkomst van Google, die in het GA4-account is geaccepteerd. Gegevens kunnen ook buiten de Europese Economische Ruimte worden verwerkt; daarvoor gelden de waarborgen in die verwerkersovereenkomst.
 - **YouTube** laadt pas als je op een video klikt om hem af te spelen. Dan ziet YouTube (Google) dat je de video bekijkt. Zonder klik wordt er niets van YouTube geladen. Ik gebruik de privacyvriendelijke inbedding van YouTube.
 - **Spotify, YouTube en Apple Music**: links naar deze diensten brengen je naar hun eigen website. Daar gelden hun voorwaarden.
 - **TransIP** verzorgt mijn e-mail. Daarom staat je bericht ook bij hen.
@@ -92,4 +95,4 @@ Ik neem de bescherming van je gegevens serieus en neem passende maatregelen tege
 
 ## Wijzigingen
 
-Deze verklaring is voor het laatst bijgewerkt op 26 november 2026. Als de website verandert, bijvoorbeeld als er een formulier of bezoekcijfers bijkomen, pas ik deze tekst aan.
+Deze verklaring is voor het laatst bijgewerkt op 30 november 2026. Als de website verandert, bijvoorbeeld als er een formulier bijkomt, pas ik deze tekst aan.

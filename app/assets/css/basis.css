@@ -12,6 +12,11 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Zolang de cookiekaart open is, komt een veld met focus of een anker nooit onder de kaart te liggen (WCAG 2.2, 2.4.11) */
+html.cookie-open {
+  scroll-padding-block-end: calc(var(--cookie-ruimte, 0px) + 1.5rem);
+}
+
 body {
   margin: 0;
   background: var(--achtergrond);

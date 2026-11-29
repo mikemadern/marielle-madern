@@ -31,11 +31,16 @@ test('leesKeuze: een geldige keuze wordt gelezen, een ontbrekende of kapotte noo
 })
 
 test('leesKeuze: andere versie, onbekende waarde, verkeerd type', () => {
-  assert.equal(leesKeuze('{"v":2,"ga":"ja","t":' + NU + '}', NU), null)
-  assert.equal(leesKeuze('{"v":1,"ga":"misschien","t":' + NU + '}', NU), null)
-  assert.equal(leesKeuze('{"v":1,"ga":true,"t":' + NU + '}', NU), null)
-  assert.equal(leesKeuze('{"v":1,"ga":"ja","t":"nu"}', NU), null)
-  assert.equal(leesKeuze('{"v":1,"ga":"ja","t":null}', NU), null)
+  assert.equal(leesKeuze('{"v":3,"ga":"ja","t":' + NU + '}', NU), null)
+  assert.equal(
+    leesKeuze('{"v":1,"ga":"ja","t":' + NU + '}', NU),
+    null,
+    'een keuze van vóór de banner (v1) geldt niet',
+  )
+  assert.equal(leesKeuze('{"v":2,"ga":"misschien","t":' + NU + '}', NU), null)
+  assert.equal(leesKeuze('{"v":2,"ga":true,"t":' + NU + '}', NU), null)
+  assert.equal(leesKeuze('{"v":2,"ga":"ja","t":"nu"}', NU), null)
+  assert.equal(leesKeuze('{"v":2,"ga":"ja","t":null}', NU), null)
 })
 
 test('leesKeuze: na 12 maanden verlopen, uit de toekomst ongeldig', () => {
