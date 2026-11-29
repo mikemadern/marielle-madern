@@ -171,11 +171,25 @@
   text-underline-offset: 0.15em;
 }
 
-/* Voornaam en achternaam naast elkaar zolang elk veld minstens 152 px breed is, anders onder elkaar (op 320 px) */
+/* Voornaam en achternaam staan onder elkaar, en pas naast elkaar als het formulier breed genoeg is (28 rem, bij een gewoon
+   tekstformaat 448 px: dan is elk veld minstens 220 px en past 'Achternaam (optioneel)' met ruimte op één regel). Het gaat
+   om de breedte van het formulier zelf (een container-query in rem) en niet om die van het scherm: bij een groter
+   tekstformaat of een breder terugvallettertype komt het omslagpunt vanzelf later. Op een telefoon (tot ongeveer 480 px)
+   staan ze dus altijd onder elkaar; op een tablet en een computer naast elkaar. */
+.nb {
+  container-type: inline-size;
+}
+
 .nb__namen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  grid-template-columns: 1fr;
   gap: 0.5rem;
+}
+
+@container (min-width: 28rem) {
+  .nb__namen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Het verborgen veld tegen spam */
