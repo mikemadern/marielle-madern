@@ -7,7 +7,7 @@
     "afbeeldingen": "node scripts/afbeeldingen.mjs",
     "dev": "pnpm afbeeldingen && pnpm bladmuziek && nuxt dev",
     "build": "pnpm generate",
-    "generate": "pnpm controle && pnpm afbeeldingen && pnpm bladmuziek && pnpm test:worker && pnpm og:check && nuxt generate && pnpm controle:uitvoer",
+    "generate": "pnpm controle && pnpm afbeeldingen && pnpm bladmuziek && pnpm test:worker && pnpm test:app && pnpm og:check && nuxt generate && pnpm controle:uitvoer",
     "preview": "wrangler dev",
     "deploy": "pnpm generate && wrangler deploy",
     "lint": "eslint .",
@@ -20,6 +20,7 @@
     "og:check": "node scripts/og/check.mjs",
     "bladmuziek": "node scripts/bladmuziek-lijst.mjs",
     "test:worker": "node --test worker/*.test.mjs",
+    "test:app": "node --test tests/*.test.mjs",
     "lettertype": "node scripts/lettertype.mjs"
   },
   "dependencies": {

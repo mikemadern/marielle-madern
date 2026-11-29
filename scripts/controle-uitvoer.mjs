@@ -456,6 +456,50 @@ const nietGevonden = readFileSync(join(uitvoer, '404.html'), 'utf-8')
 if (!/<title>[^<]+<\/title>/.test(nietGevonden)) fouten.push('404.html heeft geen <title>')
 if (!/<h1[^>]*>[^<]+<\/h1>/.test(nietGevonden)) fouten.push('404.html heeft geen <h1>')
 
+// [meten] Google Analytics 4 laadt alleen na 'Accepteren' (app/plugins/meten.client.ts, app/meten/ga.ts). Er mag dus niets van
+// Google in de gebouwde HTML staan (geen script, geen preconnect of preload, geen meetid), de naam van de Google-host staat in
+// precies één chunk die niet vooraf wordt geladen, en het hoofdbestand (entry) bevat hem niet.
+function controleerMeten(fout) {
+  const METEN_ID = 'G-BGT61CLPN3'
+  const htmlBestanden = [...paginas(uitvoer), join(uitvoer, '404.html')]
+  const htmlPerBestand = htmlBestanden.map((f) => [relative(uitvoer, f), readFileSync(f, 'utf-8')])
+  for (const [naam, html] of htmlPerBestand) {
+    const gevonden = html.match(
+      /googletagmanager|google-analytics|analytics\.google|gtag\(|G-[A-Z0-9]{10}/,
+    )
+    if (gevonden)
+      fout(
+        `${naam}: de HTML bevat '${gevonden[0]}' (Google Analytics laadt alleen na toestemming, in de browser)`,
+      )
+  }
+  const js = readdirSync(join(uitvoer, '_nuxt'))
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => [f, readFileSync(join(uitvoer, '_nuxt', f), 'utf-8')])
+  const metHost = js.filter(([, tekst]) => tekst.includes('googletagmanager.com')).map(([f]) => f)
+  if (metHost.length !== 1)
+    return fout(
+      `'googletagmanager.com' staat in ${metHost.length} bestanden in _nuxt, verwacht precies 1 (app/meten/ga.ts)`,
+    )
+  const chunk = metHost[0]
+  if (!js.some(([, tekst]) => tekst.includes(METEN_ID)))
+    fout(`het meetid ${METEN_ID} staat niet in de bouw (of is veranderd)`)
+  if (!js.find(([f]) => f === chunk)[1].includes('gtag/js?id='))
+    fout(`${chunk} laadt gtag.js niet meer op de verwachte manier`)
+  for (const [naam, html] of htmlPerBestand) {
+    if (html.includes(chunk))
+      fout(`${naam}: de GA4-chunk ${chunk} wordt vanuit de HTML geladen of voorgeladen`)
+    for (const [, scriptSrc] of html.matchAll(/<script[^>]*\ssrc="\/_nuxt\/([^"]+)"/g)) {
+      const entry = js.find(([f]) => f === scriptSrc)
+      if (entry?.[1].includes('googletagmanager.com'))
+        fout(
+          `${naam}: het hoofdbestand ${scriptSrc} bevat 'googletagmanager.com' (hoort alleen in de chunk van app/meten/ga.ts)`,
+        )
+    }
+  }
+}
+
+controleerMeten((t) => fouten.push(t))
+
 if (fouten.length) {
   console.error(`Uitvoer: ${fouten.length} fout(en)\n` + fouten.map((f) => `  - ${f}`).join('\n'))
   process.exit(1)

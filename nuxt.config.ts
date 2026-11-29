@@ -80,11 +80,13 @@ export default defineNuxtConfig({
     // twee formulieren gebruiken (melding en Turnstile-loader) hoort erbij: het heeft een eigen sleutel in het manifest.
     'build:manifest': (manifest) => {
       // De formulieren en alles wat alleen zij gebruiken (de gedeelde stukjes, zoals de melding en het laden van
-      // Turnstile) krijgen geen prefetch of preload
+      // Turnstile) krijgen geen prefetch of preload. Hetzelfde geldt voor het laden van Google Analytics
+      // (app/meten/ga.ts): dat komt pas na 'Accepteren' en hoort niet vooraf in de HTML van elke pagina.
       const vorm = (k: string) =>
         k.includes('BladmuziekFormulier') ||
         k.includes('ContactFormulier') ||
-        k.includes('NieuwsbriefFormulier')
+        k.includes('NieuwsbriefFormulier') ||
+        k.includes('meten/ga')
       const door: Record<string, Set<string>> = {}
       for (const [k, v] of Object.entries(manifest))
         for (const i of [...(v.imports ?? []), ...(v.dynamicImports ?? [])])
@@ -120,6 +122,12 @@ export default defineNuxtConfig({
       // Sitesleutel van de Turnstile-widget van de eigenaar (publiek, geen geheim; de geheime sleutel staat alleen
       // als secret TURNSTILE_SECRET in Cloudflare). Voor een proefbouw: NUXT_PUBLIC_TURNSTILE_SITEKEY.
       turnstileSitekey: '0x4AAAAAAGJIAhDl4maVZzwv',
+      // Meten met Google Analytics 4, alleen na toestemming (app/plugins/meten.client.ts). De schakelaar staat uit tot de
+      // banner, de knop 'Cookie-instellingen' in de voet en de privacytekst er zijn (één merge-eenheid); dan gaat hij aan.
+      // Voor een proefbouw: NUXT_PUBLIC_METEN_AAN=true en NUXT_PUBLIC_METEN_HOSTS=localhost.
+      metenAan: false,
+      // GA4 laadt alleen op deze hostnamen (exact, komma-gescheiden): het echte domein, nooit een preview of workers.dev
+      metenHosts: 'mariellemadern.nl,www.mariellemadern.nl',
     },
   },
 
