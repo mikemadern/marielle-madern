@@ -13,3 +13,42 @@
 /sitemap_index.xml /sitemap.xml 301
 /page-sitemap.xml /sitemap.xml 301
 /wp-sitemap.xml /sitemap.xml 301
+
+# Livegang van mariellemadern.nl: de oude WordPress-adressen die niet 1 op 1 bestaan (seo/livegang-seo.md, 1.3).
+# Alleen paden, 301, geen hostnaam (www en http lopen via Cloudflare) en geen querystring (dat kan dit bestand niet).
+# De vorige versie van Bestel de EP en de rest van de oude sitemap (15 pagina's) staan 1 op 1 op de nieuwe site.
+/release/ /bestel-de-ep/ 301
+/release /bestel-de-ep/ 301
+/index.php / 301
+# Oude bevestigingspagina's (in WordPress onder de pagina's zelf)
+/bestel-de-ep/je-ep-is-onderweg/ / 301
+/bestel-de-ep/je-ep-is-onderweg / 301
+/contact/bericht-verzonden/ / 301
+/contact/bericht-verzonden / 301
+/bestel-de-ep/bedankt/ / 301
+/bestel-de-ep/bedankt / 301
+# De 14 pagina's zonder slash aan het eind (zonder deze regels geeft Cloudflare een tijdelijke 307)
+/over-mij /over-mij/ 301
+/over-de-muziek /over-de-muziek/ 301
+/bestel-de-ep /bestel-de-ep/ 301
+/contact /contact/ 301
+/privacy /privacy/ 301
+/over-de-muziek/kijk-eens-waar-je-nu-staat /over-de-muziek/kijk-eens-waar-je-nu-staat/ 301
+/over-de-muziek/hart-van-glas /over-de-muziek/hart-van-glas/ 301
+/over-de-muziek/voor-nu-en-voor-altijd /over-de-muziek/voor-nu-en-voor-altijd/ 301
+/over-de-muziek/spiegel /over-de-muziek/spiegel/ 301
+/over-de-muziek/u-ziet-mij /over-de-muziek/u-ziet-mij/ 301
+/over-de-muziek/in-het-licht /over-de-muziek/in-het-licht/ 301
+/over-de-muziek/noem-mijn-naam /over-de-muziek/noem-mijn-naam/ 301
+/over-de-muziek/u-geeft-leven /over-de-muziek/u-geeft-leven/ 301
+/over-de-muziek/wat-een-liefde /over-de-muziek/wat-een-liefde/ 301
+# De oude afbeeldingen uit de afbeeldingensitemap van WordPress naar de nieuwe covers
+/wp-content/uploads/2024/09/Thumbnail-In-het-licht.webp /afbeeldingen/covers/in-het-licht-600.webp 301
+/wp-content/uploads/2024/09/Thumbnail-Noem-mijn-naam.webp /afbeeldingen/covers/noem-mijn-naam-600.webp 301
+/wp-content/uploads/2024/09/Thumbnail-Spiegel.jpg /afbeeldingen/covers/spiegel-600.webp 301
+/wp-content/uploads/2024/09/Thumbnail-U-geeft-leven.webp /afbeeldingen/covers/u-geeft-leven-600.webp 301
+/wp-content/uploads/2024/09/Thumbnail-U-ziet-mij.webp /afbeeldingen/covers/u-ziet-mij-600.webp 301
+/wp-content/uploads/2024/09/Thumbnail-Wat-een-liefde.webp /afbeeldingen/covers/wat-een-liefde-600.webp 301
+/wp-content/uploads/2024/09/Spiegel-300x300.webp /afbeeldingen/covers/spiegel-300.webp 301
+/wp-content/uploads/2024/08/favicon-150x150.webp /favicon.webp 301
+/wp-content/uploads/2024/08/favicon-300x300.webp /favicon.webp 301

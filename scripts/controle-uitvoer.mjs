@@ -69,6 +69,14 @@ const toegestaan = JSON.parse(
 const manifest = JSON.parse(
   readFileSync(join(uitvoer, 'afbeeldingen', 'og', 'manifest.json'), 'utf-8'),
 )
+// Wat Cloudflare in de HTML zou kunnen zetten als zijn instellingen voor het domein aan staan (controleerLivegangPagina)
+const CLOUDFLARE_INGREEP = [
+  'cdn-cgi/l/email-protection',
+  '[email protected]',
+  'email-decode',
+  'beacon.min.js',
+  'cloudflareinsights',
+]
 const paginaHtml = {}
 const lijst = [...paginas(uitvoer)]
 if (lijst.length < 15)
@@ -125,6 +133,78 @@ for (const pad of lijst) {
   controleerLettertype(html, fout)
   controleerJsonLd(route, html, fout)
   controleerNieuwsbriefStrook(html, fout)
+  controleerLivegangPagina(route, html, tags, fout)
+}
+
+// De controles die bij de livegang op het echte domein horen, op elke pagina: Cloudflare mag geen e-mailadres herschrijven
+// of scripts toevoegen (dat kan zijn 'Email Address Obfuscation' of Web Analytics), de pagina is indexeerbaar (geen noindex,
+// dat hoort alleen op workers.dev en previews via _headers), en de homepage draagt de verificatie van Search Console.
+function controleerLivegangPagina(route, html, tags, fout) {
+  for (const merk of CLOUDFLARE_INGREEP)
+    if (html.includes(merk))
+      fout(`de HTML bevat '${merk}' (Cloudflare mag niets herschrijven of toevoegen)`)
+  const robots = meta(tags, 'robots') ?? ''
+  if (/noindex/i.test(robots))
+    fout(`de pagina heeft noindex (robots: ${robots}); dat hoort alleen op workers.dev`)
+  if (route === '/' && !/^[\w-]{30,60}$/.test(meta(tags, 'google-site-verification') ?? ''))
+    fout('de homepage mist de verificatie van Google Search Console (google-site-verification)')
+}
+
+// Het bestand public/_headers: 'noindex' hoort alleen bij de regel voor workers.dev (testadres en previews), nooit bij een
+// regel die ook het echte domein raakt (zoals '/*').
+function controleerHeaders(fout) {
+  const tekst = readFileSync(join(uitvoer, '_headers'), 'utf-8').split('\n')
+  let regel = null
+  for (const l of tekst) {
+    if (!l.trim() || l.trim().startsWith('#')) continue
+    if (!/^\s/.test(l)) regel = l.trim()
+    else if (/x-robots-tag\s*:/i.test(l)) {
+      if (!regel?.match(/^https:\/\/[^/]*workers\.dev\//))
+        fout(`_headers: X-Robots-Tag bij de regel '${regel}': dit hoort alleen bij workers.dev`)
+      else if (!/noindex/i.test(l))
+        fout(`_headers: de regel voor workers.dev moet noindex zijn: '${l.trim()}'`)
+    }
+  }
+  if (!tekst.some((l) => /^https:\/\/:version\.:subdomain\.workers\.dev\/\*$/.test(l.trim())))
+    fout('_headers: de regel met noindex voor workers.dev ontbreekt')
+}
+
+// Het bestand public/_redirects: alleen paden (geen hostnaam, geen querystring), 301 of 308, elk doel bestaat in de bouw,
+// geen dubbele bron en geen doel dat zelf weer een bron is (geen lus).
+function controleerOmleidingen(fout) {
+  const regels = readFileSync(join(uitvoer, '_redirects'), 'utf-8')
+    .split('\n')
+    .map((l, i) => [l.trim(), i + 1])
+    .filter(([l]) => l && !l.startsWith('#'))
+  const bronnen = new Map()
+  if (regels.length > 2000) fout(`_redirects: ${regels.length} regels, het maximum is 2000`)
+  for (const [l, nr] of regels) {
+    const d = l.split(/\s+/)
+    const w = `_redirects regel ${nr} (${l})`
+    if (d.length !== 3) {
+      fout(`${w}: verwacht 'bron doel code'`)
+      continue
+    }
+    const [bron, doel, code] = d
+    if (!['301', '308'].includes(code)) fout(`${w}: de code is ${code}, verwacht 301`)
+    if (!bron.startsWith('/') || /[?:*]/.test(bron) || bron.includes('//'))
+      fout(`${w}: de bron moet een pad zijn (geen hostnaam, querystring of joker)`)
+    if (!doel.startsWith('/') || /[?:*]/.test(doel))
+      fout(`${w}: het doel moet een pad zijn op deze site`)
+    if (bronnen.has(bron)) fout(`${w}: dezelfde bron staat al op regel ${bronnen.get(bron)}`)
+    bronnen.set(bron, nr)
+  }
+  for (const [l, nr] of regels) {
+    const [, doel] = l.split(/\s+/)
+    if (!doel) continue
+    const pad = join(uitvoer, doel)
+    const bestaat = doel.endsWith('/')
+      ? existsSync(join(pad, 'index.html'))
+      : existsSync(pad) && statSync(pad).isFile()
+    if (!bestaat) fout(`_redirects regel ${nr} (${l}): het doel bestaat niet in de bouw`)
+    if (bronnen.has(doel))
+      fout(`_redirects regel ${nr} (${l}): het doel is zelf een bron (een lus)`)
+  }
 }
 
 // De strook 'Nieuwsbrief' bovenin de voet staat op elke pagina: een h2 als naam van het formulier, voornaam en achternaam
@@ -349,6 +429,8 @@ for (const [naam, m] of Object.entries(manifest)) {
     )
 }
 
+controleerHeaders((t) => fouten.push(t))
+controleerOmleidingen((t) => fouten.push(t))
 controleerNummerVolgorde(paginaHtml, (t) => fouten.push(t))
 
 // De afbeeldingen zelf: 1200 x 630, JPEG

@@ -15,6 +15,14 @@ export default defineNuxtConfig({
       // Adobe Fonts-kit (besluit 2026-11-05). Preconnect scheelt tijd bij het laden van het lettertype.
       // Het stylesheet van Adobe zelf staat in app/app.vue: het laadt niet-blokkerend en moet door Nuxt bijgehouden
       // worden (zie daar). Zonder JavaScript laadt het gewoon via <noscript>.
+      // De verificatie van Google Search Console voor mariellemadern.nl: dezelfde tag als op de oude WordPress-site, zodat
+      // de eigenschap na de livegang geverifieerd blijft (geen geheim: de tag staat openbaar in de pagina; seo/livegang-seo.md, 2.4)
+      meta: [
+        {
+          name: 'google-site-verification',
+          content: 'DZYIZ4KS-oyH5WydMV3mYD9e5GJ41W562KUXe2NCWag',
+        },
+      ],
       link: [
         { rel: 'preconnect', href: 'https://use.typekit.net', crossorigin: 'anonymous' },
         { rel: 'preconnect', href: 'https://p.typekit.net', crossorigin: 'anonymous' },
