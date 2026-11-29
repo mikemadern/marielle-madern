@@ -8,6 +8,9 @@ const titel = computed(() =>
   isNietGevonden.value ? 'Pagina niet gevonden' : 'Er is iets misgegaan',
 )
 
+// De foutpagina vervangt app.vue: het lettertype van Adobe moet hier ook worden geladen (anders blijft de terugletter staan)
+useAdobeLettertype()
+
 useHead({ title: () => `${titel.value} - Mariëlle Madern` })
 useSeoMeta({ robots: 'noindex, nofollow' })
 </script>
