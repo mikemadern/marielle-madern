@@ -125,6 +125,7 @@ for (const pad of lijst) {
   controleerLettertype(html, fout)
   controleerJsonLd(route, html, fout)
   controleerNieuwsbriefStrook(html, fout)
+  controleerVoorlading(route, html, fout)
 }
 
 // De strook 'Nieuwsbrief' bovenin de voet staat op elke pagina: een h2 als naam van het formulier, voornaam en achternaam
@@ -270,6 +271,20 @@ function controleerHero(html, fout) {
   const src = poster.match(/\ssrc="([^"]+)"/)?.[1]
   if (!src || !existsSync(join(uitvoer, src)))
     fout(`het poster-bestand bestaat niet in de bouw: ${src}`)
+}
+
+// [lading] Op de homepage hebben alle voorgeladen scripts (modulepreload) fetchpriority="low", zodat de hero-poster (de LCP) de
+// bandbreedte krijgt; op de andere pagina's blijft alles zoals Nuxt het maakt (daar is het niet gemeten).
+function controleerVoorlading(route, html, fout) {
+  const links = html.match(/<link rel="modulepreload"[^>]*>/g) ?? []
+  const laag = links.filter((l) => /fetchpriority="low"/.test(l)).length
+  if (route === '/') {
+    if (links.length === 0) fout('de homepage heeft geen modulepreload-links meer: controleer of dit nog klopt')
+    else if (laag !== links.length)
+      fout(`op de homepage hebben ${links.length - laag} van de ${links.length} voorgeladen scripts geen fetchpriority="low"`)
+  } else if (laag > 0) {
+    fout(`${laag} voorgeladen script(s) hebben fetchpriority="low", dat hoort alleen op de homepage`)
+  }
 }
 
 // Koppen en links: één h1, geen kopniveau overslaan, en de nummerpagina's hebben links in de inhoud

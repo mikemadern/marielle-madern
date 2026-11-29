@@ -135,7 +135,19 @@ export default defineNuxtConfig({
     // versie krijgt wat ruimte (2rem boven, 1,25rem opzij, hoogstens 37,5rem breed) voor wie de scripts niet laadt.
     hooks: {
       'prerender:generate'(route) {
-        if (route.route !== '/404.html' || typeof route.contents !== 'string') return
+        if (typeof route.contents !== 'string') return
+        // Homepage: de voorgeladen scripts (modulepreload, samen ongeveer 111 KB) krijgen fetchpriority="low". Anders delen
+        // ze op een trage verbinding de eerste seconde met de hero-poster, de LCP: de poster doet dan 1,2 s over 17 KB.
+        // Met 'low' komt de poster eerst (LCP 0,24 tot 0,53 s eerder) en de hydratie 0,4 tot 0,5 s later (menu, knoppen:
+        // zie de PR). Alleen de homepage: voor de andere pagina's is dit niet gemeten (seo/homepage-laadtijd.md).
+        if (route.route === '/') {
+          route.contents = route.contents.replace(
+            /<link rel="modulepreload"/g,
+            '<link rel="modulepreload" fetchpriority="low"',
+          )
+          return
+        }
+        if (route.route !== '/404.html') return
         route.contents = route.contents
           .replace('<head>', '<head><title>Pagina niet gevonden - Mariëlle Madern</title>')
           .replace(
