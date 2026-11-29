@@ -350,6 +350,15 @@ function controleerHero(html, fout) {
   const src = poster.match(/\ssrc="([^"]+)"/)?.[1]
   if (!src || !existsSync(join(uitvoer, src)))
     fout(`het poster-bestand bestaat niet in de bouw: ${src}`)
+  // Elk bestand in de srcset bestaat, en het kleinste is minstens 576 px breed. De poster vult in de hero minstens
+  // 533 css-pixels; een kleiner bestand (384 px) liet de browser op een scherm van 1x de video als LCP kiezen (6 s).
+  const kandidaten = [...(poster.match(/\ssrcset="([^"]+)"/)?.[1] ?? '').matchAll(/(\S+)\s+(\d+)w/g)]
+  if (kandidaten.length === 0) fout('de poster heeft geen srcset met breedtes (w)')
+  for (const [, pad] of kandidaten)
+    if (!existsSync(join(uitvoer, pad))) fout(`een poster in de srcset bestaat niet in de bouw: ${pad}`)
+  const kleinste = Math.min(...kandidaten.map((k) => Number(k[2])))
+  if (kleinste < 576)
+    fout(`het kleinste poster-bestand in de srcset is ${kleinste} px breed, het moet minstens 576 px zijn`)
 }
 
 // Koppen en links: één h1, geen kopniveau overslaan, en de nummerpagina's hebben links in de inhoud
