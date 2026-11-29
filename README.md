@@ -212,6 +212,16 @@ DELETE FROM berichten WHERE lower(email) = lower('naam@voorbeeld.nl');
 DELETE FROM berichten WHERE id = '...';
 ```
 
+## Voorbereiding op de livegang van mariellemadern.nl
+
+Dit zijn de wijzigingen in de site zelf; de DNS-stappen staan in `livegang-techniek.md` en het plan in `livegangplan.md` (gedeelde map).
+
+- **Omleidingen van de oude WordPress-adressen** staan in `public/_redirects` (Workers static assets; alleen paden, 301): `/release/` en `/release` naar `/bestel-de-ep/` (dat adres staat in de Google-index), `/index.php` naar `/`, de oude bevestigingspagina's (`/bestel-de-ep/je-ep-is-onderweg/`, `/contact/bericht-verzonden/`, `/bestel-de-ep/bedankt/`) naar `/`, de 14 pagina's **zonder slash** naar de slash-vorm (anders geeft Cloudflare een tijdelijke 307) en de oude afbeeldingen uit `wp-content/uploads` (de 7 uit de afbeeldingensitemap en de twee favicons) naar de nieuwe covers en `/favicon.webp`. De 15 pagina's uit de oude sitemap bestaan 1 op 1 op de nieuwe site en hebben geen omleiding nodig. **Wat hier niet in kan:** een hostnaam en een querystring. `www` naar de kale hostnaam en `http` naar `https` lopen daarom via Cloudflare op zoneniveau (Redirect Rule en 'Always Use HTTPS'), en `?page_id=` en `?p=` zijn niet omgeleid (dat vraagt code in de Worker, `run_worker_first` voor `/` en dus een Worker-aanroep bij elk bezoek aan de homepage; alleen doen als blijkt dat er links met zo'n id zijn).
+- **Search Console:** `nuxt.config.ts` zet dezelfde `google-site-verification`-tag als de oude site in de kop, zodat de eigenschap na de omzetting geverifieerd blijft (geen adreswijziging nodig: zelfde domein). De tag is geen geheim: hij staat openbaar in de pagina.
+- **`noindex` alleen op workers.dev en previews:** de regel in `public/_headers` (`https://:version.:subdomain.workers.dev/*`) raakt alleen hostnamen op `workers.dev` met twee labels ervoor; het echte domein valt er niet onder (bron: Cloudflare, Static assets, Headers). De bouw faalt als er een `X-Robots-Tag` bij een andere regel (zoals `/*`) komt of als een pagina `noindex` in de HTML heeft.
+- **Cloudflare mag de HTML niet aanpassen:** 'Email Address Obfuscation' (standaard aan voor een nieuw domein) herschrijft `hallo@mariellemadern.nl` naar `[email protected]` en voegt een script toe; 'Web Analytics' voegt een script toe. Beide moeten in de zone uit staan (de eigenaar, bij de omzetting). De bouw controleert dat de HTML geen `cdn-cgi/l/email-protection`, `[email protected]`, `email-decode`, `beacon.min.js` of `cloudflareinsights` bevat; **na de omzetting** controleert QA hetzelfde op het echte domein (`curl -s https://mariellemadern.nl/contact/ | grep -c cdn-cgi` moet 0 zijn).
+- **De controle van de bouw** (`scripts/controle-uitvoer.mjs`, draait bij `pnpm generate`) kijkt ook naar `_redirects`: elke regel is `bron doel 301`, alleen paden, elk doel bestaat in de bouw, geen dubbele bron, geen lus.
+
 ## Let op
 
 - `public/afbeeldingen/` wordt gegenereerd uit `app/bronafbeeldingen/`. Pas daar niets handmatig aan.
