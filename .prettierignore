@@ -5,3 +5,5 @@ node_modules
 pnpm-lock.yaml
 public/afbeeldingen
 content
+scripts/rename/plan
+scripts/rename/reference
