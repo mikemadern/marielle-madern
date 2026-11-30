@@ -70,21 +70,19 @@ img {
   font-display: swap;
 }
 
-/* Terugletter voor mae-variable (Adobe Fonts, niet zelf te hosten). Het stylesheet van Adobe laadt niet-blokkerend, dus de
-   pagina staat eerst in een systeemletter en wisselt daarna ('font-display: swap'). Arial (en de letters met dezelfde
-   breedtes: Helvetica, Liberation Sans, Nimbus Sans) krijgt hier per gewicht de maten van mae-variable, zodat de wissel de
-   regelbreedtes en regelhoogtes zo weinig mogelijk verandert. Vet (600 en hoger) gebruikt de vette Arial: de gewone Arial
-   zou daar te dun zijn en een andere breedte hebben.
-   Gemeten in de browser met het geladen mae-variable (het lettertype zelf staat niet in de repo, dat mag niet volgens de
-   Adobe-voorwaarden), over de echte teksten van zeven pagina's, canvas bij 100 px, tegenover Nimbus Sans (Helvetica-maten,
-   gelijk aan Arial):
-     breedte mae-variable / terugletter per gewicht: 200: 92,56 procent (gewone letter), 400: 98,00, 500: 98,71,
-     600: 94,60 (vette letter), 700: 96,02, 900: 104,44. Dat is de `size-adjust`; 300 is er tussenin gezet, 100 en 800 volgen
-     het dichtstbijzijnde gewicht.
-     hoogte: mae-variable heeft 1,055 boven en 0,385 onder de lijn (en geen regelafstand: 'line-height: normal' is 1,44).
-     De overrides zijn die maten gedeeld door de `size-adjust` (de eindwaarde is override maal size-adjust: gemeten).
-   Op apparaten zonder een van deze letters (bijvoorbeeld Android, daar is Roboto de systeemletter) geldt gewoon de systeemletter
-   zonder aanpassing; Roboto is niet gemeten. Arial zelf stond niet op de meetcomputer: de breedtes zijn met Nimbus Sans gemeten. */
+/* Fallback font for mae-variable (Adobe Fonts, which may not be self-hosted). Adobe's stylesheet loads without blocking, so the
+   page first shows a system font and then swaps ('font-display: swap'). Arial (and the fonts with the same widths: Helvetica,
+   Liberation Sans, Nimbus Sans) gets the metrics of mae-variable per weight here, so the swap changes line widths and line
+   heights as little as possible. Bold (600 and up) uses the bold Arial: regular Arial would be too thin there and has a
+   different width.
+   Measured in the browser with the loaded mae-variable (the font file itself is not in the repo: the Adobe terms do not allow
+   it), over the real texts of seven pages, canvas at 100 px, against Nimbus Sans (Helvetica widths, equal to Arial):
+     width of mae-variable / fallback per weight: 200: 92.56 percent (regular), 400: 98.00, 500: 98.71, 600: 94.60 (bold),
+     700: 96.02, 900: 104.44. That is the `size-adjust`; 300 is set between them, 100 and 800 follow the nearest weight.
+     height: mae-variable has 1.055 above and 0.385 below the baseline and no line gap ('line-height: normal' is 1.44).
+     The overrides are those values divided by the `size-adjust` (the final value is override times size-adjust: measured).
+   On devices without one of these fonts (for example Android, where Roboto is the system font) the plain system font applies
+   without adjustment; Roboto was not measured. Arial itself was not on the measuring computer: the widths come from Nimbus Sans. */
 @font-face {
   font-family: 'mae-variable Fallback';
   src:
