@@ -1,0 +1,55 @@
+# Rename tools (Dutch to English)
+
+Tools for the rename of the site, the Worker and the content to English, in small steps with proof per step. They change
+nothing in the site by themselves. They live here until the last step of the rename, then they are removed.
+
+| File                | What it does                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `glossary.json`     | The approved glossary: `words` (Dutch to English), `keep` (words that stay), `overrides` (`layer:name` or `any:name`) |
+| `names.mjs`         | Splits a name into words, translates them, joins them again in the style of the layer (camel, kebab, snake)           |
+| `plan.mjs`          | Reads the repository and writes the plan: every name per layer, its English name, and the problems                    |
+| `plan/`             | The output of `plan.mjs`: `rename-plan.json`, `UNKNOWN.md` (words the glossary lacks), `PROBLEMS.md` (collisions)     |
+| `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                  |
+| `snapshot.mjs`      | Writes a manifest of a build, or checks a build against a manifest                                                    |
+| `compare.mjs`       | Compares two builds file by file; with `--map` the old names are first translated with the plan                       |
+| `shots.mjs`         | Screenshots of every page at 375, 768 and 1280 px, and a pixel comparison of two sets                                 |
+| `worker-golden.mjs` | Records the Worker for 55 requests and a maintenance run, with everything simulated                                   |
+| `reference/`        | The frozen reference of main at `7bd3c3e`: `manifest.json` and `worker-golden.json`                                   |
+
+## Layers
+
+A name is translated per layer, because each layer has its own style and its own risks: `identifier`, `class`, `cssVar`,
+`file`, `dir`, `contentKey`, `contentValue`, `apiPath`, `errorCode`, `envName`, `requestField`, `turnstileAction`,
+`dbTable`, `dbColumn`, `dbIndex`, `storageKey`, `runtimeConfig`. Comments and Dutch text for visitors are not names and are
+handled in their own steps.
+
+## Make the plan
+
+```sh
+node scripts/rename/plan.mjs
+```
+
+Check `plan/UNKNOWN.md` (must say nothing is unknown) and `plan/PROBLEMS.md`. A collision means two Dutch names get the
+same English name; it is only a problem when both are in the same scope, and the step that applies the names decides
+per case.
+
+## Proof per step
+
+1. Build: `pnpm nuxt generate` (the output is in `.output/public`).
+2. Same output as the reference (steps that must not change anything): `node scripts/rename/snapshot.mjs .output/public --check scripts/rename/reference/manifest.json`.
+3. After a rename (names changed, nothing else): `node scripts/rename/compare.mjs <reference output> .output/public --map scripts/rename/plan/rename-plan.json`. Equal means that every difference is explained by the plan.
+4. Pixels: `node scripts/rename/shots.mjs shoot .output/public <dir>` and `node scripts/rename/shots.mjs diff <reference screenshots> <dir>`. This needs `PUPPETEER_CORE` and `CHROME_PATH` in the environment (puppeteer-core and Chrome are not dependencies of the project).
+5. Worker: `node scripts/rename/worker-golden.mjs --out <file>` and compare with `reference/worker-golden.json`, after translating the field names (the NAMES table at the top of `worker-golden.mjs` is the only place that changes in the Worker step).
+6. `pnpm test:app`, `pnpm test:worker`, `pnpm lint`, `pnpm typecheck`, and the size of the chunks in the manifest (`totals`).
+
+## The reference
+
+The reference is a build of main at commit `7bd3c3e`. Two builds of the same sources are identical after normalisation
+(checked by building twice), so any difference against the reference is a real difference. The full reference output and the
+screenshots (about 31 MB) are not in the repository; they are in the shared folder `marielle-madern/rename-reference/main-7bd3c3e/`. The screenshots are pixel
+exact only on the machine that made them (fonts and the renderer differ per machine); on another machine take both sets again, from the reference commit and from the branch.
+
+## Why the plan is made again
+
+The plan is a list at one moment. It is made again at the start of every step, because the site changes between the steps
+(other pull requests are merged), so that the step always works from the current names.
