@@ -352,13 +352,31 @@ function controleerHero(html, fout) {
     fout(`het poster-bestand bestaat niet in de bouw: ${src}`)
   // Elk bestand in de srcset bestaat, en het kleinste is minstens 576 px breed. De poster vult in de hero minstens
   // 533 css-pixels; een kleiner bestand (384 px) liet de browser op een scherm van 1x de video als LCP kiezen (6 s).
-  const kandidaten = [...(poster.match(/\ssrcset="([^"]+)"/)?.[1] ?? '').matchAll(/(\S+)\s+(\d+)w/g)]
+  const kandidaten = [
+    ...(poster.match(/\ssrcset="([^"]+)"/)?.[1] ?? '').matchAll(/(\S+)\s+(\d+)w/g),
+  ]
   if (kandidaten.length === 0) fout('de poster heeft geen srcset met breedtes (w)')
   for (const [, pad] of kandidaten)
-    if (!existsSync(join(uitvoer, pad))) fout(`een poster in de srcset bestaat niet in de bouw: ${pad}`)
+    if (!existsSync(join(uitvoer, pad)))
+      fout(`een poster in de srcset bestaat niet in de bouw: ${pad}`)
   const kleinste = Math.min(...kandidaten.map((k) => Number(k[2])))
   if (kleinste < 576)
-    fout(`het kleinste poster-bestand in de srcset is ${kleinste} px breed, het moet minstens 576 px zijn`)
+    fout(
+      `het kleinste poster-bestand in de srcset is ${kleinste} px breed, het moet minstens 576 px zijn`,
+    )
+  // Tot 767 px breed is er een <source> met hoogstens poster-768 (op elke schermdichtheid), en minstens 576 px
+  const bron = html.match(/<source[^>]*media="\(max-width: 767px\)"[^>]*srcset="([^"]+)"/)?.[1]
+  if (!bron)
+    fout('de poster mist de <source> voor schermen tot 767 px (hoogstens poster-768, ook op 3x)')
+  else {
+    if (!existsSync(join(uitvoer, bron)))
+      fout(`de poster voor schermen tot 767 px bestaat niet in de bouw: ${bron}`)
+    const breedte = Number(bron.match(/-(\d+)\.webp$/)?.[1])
+    if (!(breedte >= 576 && breedte <= 768))
+      fout(
+        `de poster voor schermen tot 767 px is ${breedte} px breed, het moet tussen 576 en 768 px zijn`,
+      )
+  }
 }
 
 // Koppen en links: één h1, geen kopniveau overslaan, en de nummerpagina's hebben links in de inhoud
