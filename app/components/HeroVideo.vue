@@ -40,28 +40,27 @@ function wissel() {
 
 <template>
   <section class="hero">
-    <!-- Het stilstaande beeld is het eerste beeld van de video: wie geen video krijgt (minder beweging,
-         dataverbruik beperken, geen JavaScript) ziet dit, en bij een video verspringt er niets. De
-         breedtes horen bij scripts/afbeeldingen.mjs.
-         Het kleinste bestand is 768 px breed, niet kleiner: de poster vult in de hero (cover) minstens 533 css-pixels
-         (300 px hoog bij 16:9), dus een bestand van 384 px is voor elk scherm te klein. Op een scherm van 1x koos de
-         browser dat bestand (5 KB) en dan werd de video, na de load-gebeurtenis, het grootste element (LCP 6,0 s in
-         plaats van 1,8 s; seo/homepage-laadtijd.md). `sizes` zegt bewust 384 px tot 430 px breed: zo houden schermen
-         van 1,25x tot 2x het bestand van 768 px en kiezen alleen schermen vanaf 2,5x dat van 1280 px. -->
-    <img
-      class="hero__poster"
-      src="/afbeeldingen/hero/poster-1280.webp"
-      srcset="
-        /afbeeldingen/hero/poster-768.webp   768w,
-        /afbeeldingen/hero/poster-1280.webp 1280w
-      "
-      sizes="(max-width: 430px) 384px, (max-width: 767px) 768px, 100vw"
-      alt=""
-      aria-hidden="true"
-      width="1920"
-      height="1080"
-      fetchpriority="high"
-    />
+    <!-- The still image is the first frame of the video: whoever gets no video (reduced motion, data saver, no JavaScript) sees
+         this, and with a video nothing jumps. The widths belong to scripts/afbeeldingen.mjs.
+         Up to 767 px wide the browser always gets poster-768 (16 KB), at any screen density: on a 3x phone the 1280 px file
+         (44 KB) made the poster 1.2 s slower for a barely visible gain (seo/homepage-laadtijd.md, measure 3; the owner approved
+         the before and after images on 2026-11-30). The poster fills at least 533 css pixels of the hero (cover), so no file
+         smaller than 768 px is used: on a 1x screen the 384 px file made the video the LCP (6.0 s instead of 1.8 s). From 768 px
+         wide the img chooses between 768 and 1280 px itself. -->
+    <picture>
+      <source media="(max-width: 767px)" srcset="/afbeeldingen/hero/poster-768.webp" />
+      <img
+        class="hero__poster"
+        src="/afbeeldingen/hero/poster-1280.webp"
+        srcset="/afbeeldingen/hero/poster-768.webp 768w, /afbeeldingen/hero/poster-1280.webp 1280w"
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+        width="1920"
+        height="1080"
+        fetchpriority="high"
+      />
+    </picture>
     <video
       v-if="metVideo"
       ref="video"
@@ -124,6 +123,13 @@ function wissel() {
     /* Onder meer ruimte (4,5 rem), zodat de ronde pauzeknop rechtsonder de tekst niet raakt */
     padding-block: 3rem 4.5rem;
   }
+}
+
+/* The picture around the poster fills the hero like the img did (absolutely positioned, so it is not a grid item and nothing in
+   the hero moves; display: contents did make it a grid item in Chrome and pushed the text down by 6 px) */
+.hero > picture {
+  position: absolute;
+  inset: 0;
 }
 
 .hero__poster,
