@@ -16,3 +16,6 @@ overrides:
   'glob@>=9.0.0 <14.0.2': ^14.0.6
   # GHSA-g3hv-75wg-m249 (gemiddeld), via eslint, @nuxt/content en glob
   'minimatch@>=7.0.0 <11.0.1': ^11.0.9
+  # GHSA-px8p-9vwx-vf98 (gemiddeld), via @shuding/opentype.js (satori, nuxt-og-image), dat fflate ^0.7.3 vraagt. 0.7.5 is
+  # de veilige versie binnen dezelfde reeks (0.8.3 zou buiten wat opentype.js vraagt vallen).
+  'fflate@>=0.7.0 <0.7.5': ^0.7.5
