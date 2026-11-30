@@ -65,20 +65,88 @@ img {
   font-display: swap;
 }
 
-/* Terugletter voor mae-variable (Adobe Fonts, niet zelf te hosten). Het stylesheet van Adobe laadt niet-blokkerend,
-   dus de pagina staat eerst in een systeemletter en wisselt daarna. Arial (en de letters met dezelfde breedtes:
-   Helvetica, Liberation Sans, Nimbus Sans) krijgt hier de maten van mae-variable, zodat de wissel de regelbreedtes
-   en regelhoogtes nauwelijks verandert. Gemeten met een Nederlandse tekst bij 100 px: mae-variable 11670 px
-   breed, Arial 12450 px (dus 93,74 procent); mae-variable heeft 75 boven en 25 onder de lijn (gedeeld door
-   0,9374: 80,0 en 26,7 procent). Op apparaten zonder een van deze letters (bijvoorbeeld Android) geldt gewoon
-   de systeemletter. */
+/* Terugletter voor mae-variable (Adobe Fonts, niet zelf te hosten). Het stylesheet van Adobe laadt niet-blokkerend, dus de
+   pagina staat eerst in een systeemletter en wisselt daarna ('font-display: swap'). Arial (en de letters met dezelfde
+   breedtes: Helvetica, Liberation Sans, Nimbus Sans) krijgt hier per gewicht de maten van mae-variable, zodat de wissel de
+   regelbreedtes en regelhoogtes zo weinig mogelijk verandert. Vet (600 en hoger) gebruikt de vette Arial: de gewone Arial
+   zou daar te dun zijn en een andere breedte hebben.
+   Gemeten in de browser met het geladen mae-variable (het lettertype zelf staat niet in de repo, dat mag niet volgens de
+   Adobe-voorwaarden), over de echte teksten van zeven pagina's, canvas bij 100 px, tegenover Nimbus Sans (Helvetica-maten,
+   gelijk aan Arial):
+     breedte mae-variable / terugletter per gewicht: 200: 92,56 procent (gewone letter), 400: 98,00, 500: 98,71,
+     600: 94,60 (vette letter), 700: 96,02, 900: 104,44. Dat is de `size-adjust`; 300 is er tussenin gezet, 100 en 800 volgen
+     het dichtstbijzijnde gewicht.
+     hoogte: mae-variable heeft 1,055 boven en 0,385 onder de lijn (en geen regelafstand: 'line-height: normal' is 1,44).
+     De overrides zijn die maten gedeeld door de `size-adjust` (de eindwaarde is override maal size-adjust: gemeten).
+   Op apparaten zonder een van deze letters (bijvoorbeeld Android, daar is Roboto de systeemletter) geldt gewoon de systeemletter
+   zonder aanpassing; Roboto is niet gemeten. Arial zelf stond niet op de meetcomputer: de breedtes zijn met Nimbus Sans gemeten. */
 @font-face {
   font-family: 'mae-variable Fallback';
-  src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Nimbus Sans');
-  font-weight: 100 900;
-  size-adjust: 93.74%;
-  ascent-override: 80%;
-  descent-override: 26.7%;
+  src:
+    local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans'),
+    local('LiberationSans'), local('Nimbus Sans'), local('NimbusSans-Regular');
+  font-weight: 100 300;
+  size-adjust: 92.56%;
+  ascent-override: 113.98%;
+  descent-override: 41.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'mae-variable Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans'),
+    local('LiberationSans'), local('Nimbus Sans'), local('NimbusSans-Regular');
+  font-weight: 400;
+  size-adjust: 98%;
+  ascent-override: 107.65%;
+  descent-override: 39.29%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'mae-variable Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans'),
+    local('LiberationSans'), local('Nimbus Sans'), local('NimbusSans-Regular');
+  font-weight: 500;
+  size-adjust: 98.71%;
+  ascent-override: 106.88%;
+  descent-override: 39%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'mae-variable Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Helvetica-Bold'),
+    local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Nimbus Sans Bold'),
+    local('NimbusSans-Bold');
+  font-weight: 600;
+  size-adjust: 94.6%;
+  ascent-override: 111.52%;
+  descent-override: 40.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'mae-variable Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Helvetica-Bold'),
+    local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Nimbus Sans Bold'),
+    local('NimbusSans-Bold');
+  font-weight: 700;
+  size-adjust: 96.02%;
+  ascent-override: 109.87%;
+  descent-override: 40.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'mae-variable Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Helvetica-Bold'),
+    local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Nimbus Sans Bold'),
+    local('NimbusSans-Bold');
+  font-weight: 800 900;
+  size-adjust: 104.44%;
+  ascent-override: 101.01%;
+  descent-override: 36.86%;
   line-gap-override: 0%;
 }
 
