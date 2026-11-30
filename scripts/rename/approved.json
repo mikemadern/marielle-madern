@@ -1,0 +1,489 @@
+{
+  "_comment": "The terms and example names of the owner-approved table (hernoeming-techniek.md, section 1). plan.mjs fails when the glossary does not give exactly these translations.",
+  "terms": [
+    {
+      "nl": "nummer",
+      "en": "track"
+    },
+    {
+      "nl": "bladmuziek",
+      "en": "sheet music"
+    },
+    {
+      "nl": "formulier",
+      "en": "form"
+    },
+    {
+      "nl": "verzending",
+      "en": "submission"
+    },
+    {
+      "nl": "verzenden",
+      "en": "submit"
+    },
+    {
+      "nl": "voet",
+      "en": "footer"
+    },
+    {
+      "nl": "kopbalk",
+      "en": "header"
+    },
+    {
+      "nl": "kopblok",
+      "en": "heading block"
+    },
+    {
+      "nl": "pagina",
+      "en": "page"
+    },
+    {
+      "nl": "kaart",
+      "en": "card"
+    },
+    {
+      "nl": "knop",
+      "en": "button"
+    },
+    {
+      "nl": "melding",
+      "en": "message"
+    },
+    {
+      "nl": "veld",
+      "en": "field"
+    },
+    {
+      "nl": "tekst",
+      "en": "text"
+    },
+    {
+      "nl": "teksten",
+      "en": "texts"
+    },
+    {
+      "nl": "uitleg",
+      "en": "explanation"
+    },
+    {
+      "nl": "bevestiging",
+      "en": "confirmation"
+    },
+    {
+      "nl": "bedankt",
+      "en": "thanks"
+    },
+    {
+      "nl": "meten",
+      "en": "analytics"
+    },
+    {
+      "nl": "keuze",
+      "en": "consent"
+    },
+    {
+      "nl": "beheer",
+      "en": "manager"
+    },
+    {
+      "nl": "uitgelicht",
+      "en": "featured"
+    },
+    {
+      "nl": "uitgave",
+      "en": "release"
+    },
+    {
+      "nl": "volgorde",
+      "en": "order"
+    },
+    {
+      "nl": "duur",
+      "en": "duration"
+    },
+    {
+      "nl": "speler",
+      "en": "player"
+    },
+    {
+      "nl": "luister",
+      "en": "listen"
+    },
+    {
+      "nl": "nieuwsbrief",
+      "en": "newsletter"
+    },
+    {
+      "nl": "bericht",
+      "en": "message"
+    },
+    {
+      "nl": "naam",
+      "en": "name"
+    },
+    {
+      "nl": "onderwerp",
+      "en": "subject"
+    },
+    {
+      "nl": "boeking",
+      "en": "booking"
+    },
+    {
+      "nl": "aanvraag",
+      "en": "request"
+    },
+    {
+      "nl": "limiet",
+      "en": "rate limit"
+    },
+    {
+      "nl": "toegestane hosts",
+      "en": "allowed hosts"
+    },
+    {
+      "nl": "aan",
+      "en": "enabled"
+    },
+    {
+      "nl": "lijst",
+      "en": "list"
+    },
+    {
+      "nl": "onderhoud",
+      "en": "maintenance"
+    },
+    {
+      "nl": "opslag",
+      "en": "storage"
+    },
+    {
+      "nl": "gedeeld",
+      "en": "shared"
+    },
+    {
+      "nl": "kanalen",
+      "en": "channels"
+    },
+    {
+      "nl": "uitvoer",
+      "en": "output"
+    },
+    {
+      "nl": "controle",
+      "en": "check"
+    },
+    {
+      "nl": "afbeeldingen",
+      "en": "images"
+    },
+    {
+      "nl": "lettertype",
+      "en": "font"
+    },
+    {
+      "nl": "deelafbeelding",
+      "en": "share image"
+    },
+    {
+      "nl": "terugletter",
+      "en": "fallback font"
+    },
+    {
+      "nl": "basis",
+      "en": "base"
+    },
+    {
+      "nl": "statisch",
+      "en": "static"
+    },
+    {
+      "nl": "icoon",
+      "en": "icon"
+    },
+    {
+      "nl": "liedtekst",
+      "en": "lyrics"
+    },
+    {
+      "nl": "verhaal",
+      "en": "story"
+    },
+    {
+      "nl": "bijzonder",
+      "en": "special"
+    },
+    {
+      "nl": "kaartregel",
+      "en": "card line"
+    },
+    {
+      "nl": "videobeeld",
+      "en": "video still"
+    },
+    {
+      "nl": "uitgebracht",
+      "en": "released"
+    },
+    {
+      "nl": "origineel",
+      "en": "original"
+    },
+    {
+      "nl": "bijgewerkt",
+      "en": "updated"
+    },
+    {
+      "nl": "kleur",
+      "en": "color"
+    },
+    {
+      "nl": "accentkleur",
+      "en": "accent color"
+    },
+    {
+      "nl": "wacht",
+      "en": "pending"
+    },
+    {
+      "nl": "verzonden",
+      "en": "sent"
+    },
+    {
+      "nl": "mislukt",
+      "en": "failed"
+    },
+    {
+      "nl": "nvt",
+      "en": "not applicable"
+    },
+    {
+      "nl": "soort",
+      "en": "kind"
+    },
+    {
+      "nl": "dag",
+      "en": "day"
+    },
+    {
+      "nl": "aangemaakt",
+      "en": "created at"
+    },
+    {
+      "nl": "pogingen",
+      "en": "attempts"
+    },
+    {
+      "nl": "laatste poging",
+      "en": "last attempt"
+    },
+    {
+      "nl": "geanonimiseerd op",
+      "en": "anonymized on"
+    },
+    {
+      "nl": "status hoofd",
+      "en": "status primary"
+    },
+    {
+      "nl": "status tweede",
+      "en": "status secondary"
+    },
+    {
+      "nl": "fout",
+      "en": "error"
+    }
+  ],
+  "names": [
+    {
+      "layer": "identifier",
+      "name": "SiteKop",
+      "expect": "SiteHeader"
+    },
+    {
+      "layer": "identifier",
+      "name": "KopBlok",
+      "expect": "HeadingBlock"
+    },
+    {
+      "layer": "identifier",
+      "name": "NummerKaarten",
+      "expect": "TrackCards"
+    },
+    {
+      "layer": "identifier",
+      "name": "CookieKaart",
+      "expect": "CookieCard"
+    },
+    {
+      "layer": "identifier",
+      "name": "FormulierMelding",
+      "expect": "FormMessage"
+    },
+    {
+      "layer": "identifier",
+      "name": "UitgelichtNummer",
+      "expect": "FeaturedTrack"
+    },
+    {
+      "layer": "identifier",
+      "name": "CookieBeheer",
+      "expect": "CookieManager"
+    },
+    {
+      "layer": "identifier",
+      "name": "VideoSpeler",
+      "expect": "VideoPlayer"
+    },
+    {
+      "layer": "identifier",
+      "name": "useFormulierVerzending",
+      "expect": "useFormSubmission"
+    },
+    {
+      "layer": "identifier",
+      "name": "bijzonderKop",
+      "expect": "specialTitle"
+    },
+    {
+      "layer": "identifier",
+      "name": "videoBeeld",
+      "expect": "videoStill"
+    },
+    {
+      "layer": "file",
+      "name": "nummer-volgorde",
+      "expect": "track-order"
+    },
+    {
+      "layer": "file",
+      "name": "iso-duur",
+      "expect": "iso-duration"
+    },
+    {
+      "layer": "file",
+      "name": "controle-uitvoer",
+      "expect": "check-output"
+    },
+    {
+      "layer": "file",
+      "name": "afbeeldingen",
+      "expect": "images"
+    },
+    {
+      "layer": "file",
+      "name": "lettertype",
+      "expect": "font"
+    },
+    {
+      "layer": "file",
+      "name": "opslag",
+      "expect": "storage"
+    },
+    {
+      "layer": "file",
+      "name": "gedeeld",
+      "expect": "shared"
+    },
+    {
+      "layer": "file",
+      "name": "onderhoud",
+      "expect": "maintenance"
+    },
+    {
+      "layer": "identifier",
+      "name": "TOEGESTANE_HOSTS",
+      "expect": "ALLOWED_HOSTS"
+    },
+    {
+      "layer": "envName",
+      "name": "LIMIET_IP",
+      "expect": "RATE_LIMIT_IP"
+    },
+    {
+      "layer": "envName",
+      "name": "CONTACT_AAN",
+      "expect": "CONTACT_ENABLED"
+    },
+    {
+      "layer": "envName",
+      "name": "NIEUWSBRIEF_AAN",
+      "expect": "NEWSLETTER_ENABLED"
+    },
+    {
+      "layer": "envName",
+      "name": "BREVO_LIJST_ID",
+      "expect": "BREVO_LIST_ID"
+    },
+    {
+      "layer": "storageKey",
+      "name": "mm-keuze",
+      "expect": "mm-consent"
+    },
+    {
+      "layer": "runtimeConfig",
+      "name": "metenAan",
+      "expect": "analyticsEnabled"
+    },
+    {
+      "layer": "runtimeConfig",
+      "name": "metenHosts",
+      "expect": "analyticsHosts"
+    },
+    {
+      "layer": "contentValue",
+      "name": "lichtgoud",
+      "expect": "light-gold"
+    },
+    {
+      "layer": "contentValue",
+      "name": "goud",
+      "expect": "gold"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "aangemaakt",
+      "expect": "created_at"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "laatste_poging",
+      "expect": "last_attempt_at"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "geanonimiseerd_op",
+      "expect": "anonymized_at"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "status_hoofd",
+      "expect": "status_primary"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "status_tweede",
+      "expect": "status_secondary"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "pogingen",
+      "expect": "attempts"
+    },
+    {
+      "layer": "dbColumn",
+      "name": "soort",
+      "expect": "kind"
+    },
+    {
+      "layer": "dbTable",
+      "name": "berichten",
+      "expect": "messages"
+    },
+    {
+      "layer": "errorCode",
+      "name": "te_vaak",
+      "expect": "too_many_requests"
+    }
+  ]
+}

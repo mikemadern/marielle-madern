@@ -6,10 +6,12 @@
 // Time and UUIDs are fixed, so two runs of the same code give the same record.
 //
 // Usage: node scripts/rename/worker-golden.mjs [--root <repo dir>] [--out golden.json]
+//        node scripts/rename/worker-golden.mjs [--root <repo dir>] --check scripts/rename/reference/worker-golden.json
+// With --check the record is compared with the file and the exit code is 1 when anything differs.
 // The scenario names, field names and environment names below are the ones of the code at PR 0 (Dutch). The rename in
 // the Worker interface (PR 4) changes the NAMES table, nothing else.
 import { DatabaseSync } from 'node:sqlite'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { join, resolve } from 'node:path'
 
@@ -577,6 +579,15 @@ export async function recordGolden(root = process.cwd()) {
   return records
 }
 
+// Titles of the scenarios whose record differs between two recordings (or that exist in one only)
+export function diffGolden(expected, actual) {
+  const byTitle = (list) => new Map(list.map((r) => [r.title, JSON.stringify(r)]))
+  const a = byTitle(expected)
+  const b = byTitle(actual)
+  const titles = [...new Set([...a.keys(), ...b.keys()])]
+  return titles.filter((t) => a.get(t) !== b.get(t))
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2)
   const flag = (name, fallback) => {
@@ -584,6 +595,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     return at === -1 ? fallback : args[at + 1]
   }
   const records = await recordGolden(flag('--root', process.cwd()))
+  const check = flag('--check', null)
+  if (check) {
+    const different = diffGolden(JSON.parse(readFileSync(check, 'utf8')), records)
+    console.log(
+      different.length
+        ? `different: ${different.length} of ${records.length} scenarios`
+        : `equal to ${check} (${records.length} scenarios)`,
+    )
+    for (const t of different) console.log(`  ${t}`)
+    process.exit(different.length ? 1 : 0)
+  }
   const out = flag('--out', null)
   const text = `${JSON.stringify(records, null, 2)}\n`
   if (out) writeFileSync(out, text)

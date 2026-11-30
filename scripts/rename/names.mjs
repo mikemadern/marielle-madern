@@ -153,3 +153,22 @@ export function translateName(name, glossary, layer = 'any') {
   })
   return { name: lead + joinName(out), unknown }
 }
+
+// Checks the glossary against the approved table (approved.json): every approved term must translate to exactly the
+// approved English, and every example name to exactly the approved name. Returns a list of problems (empty when fine).
+export function checkApproved(glossary, approved) {
+  const problems = []
+  for (const { nl, en } of approved.terms) {
+    const got = nl
+      .split(' ')
+      .flatMap((w) => translateWord(w, glossary).words)
+      .join(' ')
+    if (got !== en) problems.push(`term '${nl}': approved '${en}', glossary gives '${got}'`)
+  }
+  for (const { layer, name, expect } of approved.names) {
+    const got = translateName(name, glossary, layer).name
+    if (got !== expect)
+      problems.push(`${layer} '${name}': approved '${expect}', glossary gives '${got}'`)
+  }
+  return problems
+}

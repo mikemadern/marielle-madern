@@ -31,3 +31,6 @@ public/afbeeldingen/*
 worker/bladmuziek.json
 .wrangler
 .dev.vars
+
+# Rename tools: the plan is generated (node scripts/rename/plan.mjs)
+scripts/rename/plan/
