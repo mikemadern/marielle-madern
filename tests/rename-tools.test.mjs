@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import { compareBuilds, makeTranslator } from '../scripts/rename/compare.mjs'
-import { joinName, splitName, translateName } from '../scripts/rename/names.mjs'
+import { checkApproved, joinName, splitName, translateName } from '../scripts/rename/names.mjs'
 import { normalisePath, normaliseText } from '../scripts/rename/normalise.mjs'
 import { diffManifests, makeManifest } from '../scripts/rename/snapshot.mjs'
-import { recordGolden } from '../scripts/rename/worker-golden.mjs'
+import { diffGolden, recordGolden } from '../scripts/rename/worker-golden.mjs'
 
 const glossary = JSON.parse(
   readFileSync(new URL('../scripts/rename/glossary.json', import.meta.url), 'utf8'),
@@ -37,6 +37,26 @@ describe('glossary', () => {
         `${word} has a non-English character in its translation`,
       )
     }
+  })
+})
+
+describe('approved table', () => {
+  const approved = JSON.parse(
+    readFileSync(new URL('../scripts/rename/approved.json', import.meta.url), 'utf8'),
+  )
+
+  test('the glossary gives exactly the approved translations', () => {
+    assert.ok(approved.terms.length >= 60)
+    assert.deepEqual(checkApproved(glossary, approved), [])
+  })
+
+  test('a missing or different term is found', () => {
+    const words = { ...glossary.words }
+    delete words.aanvraag
+    words.verzenden = 'send'
+    const problems = checkApproved({ ...glossary, words }, approved)
+    assert.ok(problems.some((p) => p.includes("term 'aanvraag'")))
+    assert.ok(problems.some((p) => p.includes("term 'verzenden'")))
   })
 })
 
@@ -172,6 +192,10 @@ describe('Worker recorder', () => {
     ]) {
       assert.ok(titles.includes(wanted), wanted)
     }
+    assert.deepEqual(diffGolden(first, second), [])
+    const changed = JSON.parse(JSON.stringify(second))
+    changed[0].response.status = 999
+    assert.deepEqual(diffGolden(first, changed), [first[0].title])
     const booking = first.find((r) => r.title === 'contact: ok booking')
     assert.equal(booking.response.status, 200)
     assert.equal(booking.calls.filter((c) => c.url.includes('resend')).length, 2)

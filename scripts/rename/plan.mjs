@@ -1,5 +1,5 @@
 // Builds the rename plan from the code: every name per layer with its proposed English name (from the approved glossary) and a list
-// of the words the glossary does not know yet. Nothing is changed. Output: scripts/rename/plan/rename-plan.json and UNKNOWN.md.
+// of the words the glossary does not know yet. Nothing is changed. Output (generated, not in git): scripts/rename/plan/rename-plan.json, UNKNOWN.md and PROBLEMS.md.
 // Usage: node scripts/rename/plan.mjs
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -8,10 +8,19 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { parse as parseSfc } from 'vue/compiler-sfc'
 import { parse as parseYaml } from 'yaml'
-import { translateName } from './names.mjs'
+import { checkApproved, translateName } from './names.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const glossary = JSON.parse(readFileSync(join(root, 'scripts', 'rename', 'glossary.json'), 'utf-8'))
+// The glossary must give exactly the translations of the approved table; a missing or different term stops the plan
+const approved = JSON.parse(readFileSync(join(root, 'scripts', 'rename', 'approved.json'), 'utf-8'))
+const notApproved = checkApproved(glossary, approved)
+if (notApproved.length) {
+  console.error(
+    `The glossary differs from the approved table (scripts/rename/approved.json):\n- ${notApproved.join('\n- ')}`,
+  )
+  process.exit(1)
+}
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf-8' })
   .split('\n')
   .filter(Boolean)
