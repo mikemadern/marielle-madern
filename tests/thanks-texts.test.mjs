@@ -80,3 +80,13 @@ describe('the texts and the addresses', () => {
     assert.match(THANKS['sheet-music'].confirmationWithTrack, /\{title\}/)
   })
 })
+
+describe('the neutral text of the newsletter page (direct visit)', () => {
+  test('it points to the start page, where the strip is, and not to a strip on this page; the button goes to the start page', () => {
+    const t = THANKS.newsletter
+    assert.equal(t.directText, 'Je kunt je aanmelden voor de nieuwsbrief via de strook onderaan de startpagina.')
+    assert.ok(!t.directText.includes('onderaan elke pagina'))
+    assert.equal(THANKS_LINKS.newsletter.direct, '/')
+    assert.equal(t.directButton, 'Terug naar de startpagina')
+  })
+})
