@@ -75,7 +75,13 @@ const skip = (f) =>
   f.startsWith('app/bronafbeeldingen') ||
   f.startsWith('scripts/rename/') ||
   f === 'tests/rename-tools.test.mjs'
-const inScope = (f) => (CODE_DIRS.some((d) => f.startsWith(d)) || ROOT_CODE.includes(f)) && !skip(f)
+// --only-names can name the files it works in ({ files: [regular expressions] }): a step that renames the names of one interface
+// leaves the local names of other files to the sweep at the end
+const onlyFiles = onlyNames?.files?.map((r) => new RegExp(r))
+const inScope = (f) =>
+  (CODE_DIRS.some((d) => f.startsWith(d)) || ROOT_CODE.includes(f)) &&
+  !skip(f) &&
+  (!onlyFiles || onlyFiles.some((re) => re.test(f)))
 
 // Names that belong to another layer stay for now: renaming the identifier would break the place where the name is a key of
 // content, a field of the request or answer, a class, a column, or an environment name.
