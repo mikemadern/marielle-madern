@@ -5,12 +5,21 @@
 //   afterwards to pause it. Only these visitors see the button.
 // - With "reduce data usage" there is no video, only the still image.
 // - The video only starts when the page is ready, so that it does not delay the first view.
+// - A browser pauses a muted background video when the page is hidden, frozen or put in the back/forward cache (a phone: another
+//   app or tab, the back button of the browser) and does not start a video that was started with play() again by itself. So the
+//   video is started again when the page is back, unless the visitor paused it with the button (app/utils/hero-video.ts).
+import { shouldResumeHero } from '~/utils/hero-video'
+
 defineProps<{ lines: { text: string; bold: boolean }[] }>()
 
 const video = ref<HTMLVideoElement | null>(null)
+let stopListening: (() => void) | null = null
 const withVideo = ref(false)
 const lessMotion = ref(false)
 const plays = ref(false)
+// The visitor paused the video with the button: then it is not started again when the page is back
+const userPaused = ref(false)
+const started = ref(false)
 
 onMounted(async () => {
   lessMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -22,19 +31,50 @@ onMounted(async () => {
   await nextTick()
 
   const start = () => {
+    started.value = true
     video.value?.play().catch(() => {
       plays.value = false
     })
   }
   if (document.readyState === 'complete') start()
   else window.addEventListener('load', start, { once: true })
+
+  // The page is back: visible again, shown again from the back/forward cache (`pageshow`), or resumed after being frozen (`resume`)
+  const back = () => {
+    const v = video.value
+    if (
+      v &&
+      shouldResumeHero({
+        started: started.value,
+        userPaused: userPaused.value,
+        lessMotion: lessMotion.value,
+        paused: v.paused,
+        hidden: document.visibilityState === 'hidden',
+      })
+    )
+      v.play().catch(() => {})
+  }
+  document.addEventListener('visibilitychange', back)
+  document.addEventListener('resume', back)
+  window.addEventListener('pageshow', back)
+  stopListening = () => {
+    document.removeEventListener('visibilitychange', back)
+    document.removeEventListener('resume', back)
+    window.removeEventListener('pageshow', back)
+  }
 })
+onBeforeUnmount(() => stopListening?.())
 
 function toggle() {
   const v = video.value
   if (!v) return
-  if (v.paused) v.play().catch(() => {})
-  else v.pause()
+  if (v.paused) {
+    userPaused.value = false
+    v.play().catch(() => {})
+  } else {
+    userPaused.value = true
+    v.pause()
+  }
 }
 </script>
 
