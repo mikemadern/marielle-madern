@@ -1,4 +1,4 @@
-// Check of public/_headers: 'X-Robots-Tag: noindex' belongs to exactly two rules, the test address and the previews on workers.dev and
+// Check of public/_headers: 'X-Robots-Tag: noindex, nofollow' belongs to exactly two rules, the test address and the previews on workers.dev and
 // the test address new.mariellemadern.nl, and never to a rule that also matches mariellemadern.nl or www.mariellemadern.nl (like '/*'
 // or a pattern with a wildcard). A module without side effects, so it can be tested (tests/headers-check.test.mjs).
 
@@ -24,9 +24,9 @@ export function headerProblems(text) {
       problems.push(
         `_headers: X-Robots-Tag at the rule '${pattern}': noindex belongs only to ${NOINDEX_PATTERNS.join(' and ')}, never to the real domain`,
       )
-    } else if (!/^\s*x-robots-tag\s*:\s*noindex\s*$/i.test(l)) {
+    } else if (!/^\s*x-robots-tag\s*:\s*noindex\s*,\s*nofollow\s*$/i.test(l)) {
       problems.push(
-        `_headers: the rule '${pattern}' must have exactly 'X-Robots-Tag: noindex': '${l.trim()}'`,
+        `_headers: the rule '${pattern}' must have exactly 'X-Robots-Tag: noindex, nofollow': '${l.trim()}'`,
       )
     } else noindex.add(pattern)
   }
