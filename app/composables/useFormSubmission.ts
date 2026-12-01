@@ -28,7 +28,8 @@ interface Options {
   serverFieldError: (field: string) => boolean | Promise<boolean>
   // After a successful sending: the form goes to its thank-you page (app/utils/thanks-transition.ts) and gives true when it moved. If this gives
   // false (or throws), the inline confirmation of the form is shown as before (the fallback).
-  afterSuccess?: (result: { delayed: boolean }) => Promise<boolean> | boolean
+  // `newsletterSubscribed` is true when the Worker says that the box for the newsletter was ticked and Brevo has accepted it (only the contact form)
+  afterSuccess?: (result: { delayed: boolean; newsletterSubscribed: boolean }) => Promise<boolean> | boolean
 }
 
 export function useFormSubmission(o: Options) {
@@ -36,6 +37,8 @@ export function useFormSubmission(o: Options) {
   const done = ref(false)
   // The Worker accepted the message but the mail comes later (answer 200 with `delayed: true`)
   const delayed = ref(false)
+  // The Worker accepted the sign-up for the newsletter (the answer has `newsletterSubscribed: true`)
+  const newsletterSubscribed = ref(false)
   const melding = ref<Message | null>(null)
 
   async function send() {
@@ -63,14 +66,15 @@ export function useFormSubmission(o: Options) {
       o.turnstile.newToken()
       if (res.ok) {
         o.turnstile.cleanUp()
-        delayed.value = await res
-          .json()
-          .then((b) => b?.delayed === true)
-          .catch(() => false)
+        const answer = await res.json().catch(() => null)
+        delayed.value = answer?.delayed === true
+        newsletterSubscribed.value = answer?.newsletterSubscribed === true
         if (o.afterSuccess) {
-          const moved = await (async () => o.afterSuccess?.({ delayed: delayed.value }))().catch(
-            () => false,
-          )
+          const moved = await (async () =>
+            o.afterSuccess?.({
+              delayed: delayed.value,
+              newsletterSubscribed: newsletterSubscribed.value,
+            }))().catch(() => false)
           if (moved) return
         }
         done.value = true
@@ -105,5 +109,5 @@ export function useFormSubmission(o: Options) {
     }
   }
 
-  return { busy, done, delayed, melding, send }
+  return { busy, done, delayed, newsletterSubscribed, melding, send }
 }

@@ -450,6 +450,18 @@ function checkHeadingsAndLinks(route, html, fout) {
       fout('the line without JavaScript with the e-mail address is missing')
     if (/name="dateTime"/.test(hoofd))
       fout('the booking fields must only be there once Boeking is chosen')
+    // The box for the newsletter: in the prebuilt HTML (so the form does not grow when it wakes up), a real checkbox, not ticked in
+    // advance (no `checked`), switched off until the page has loaded (`disabled`), and after the message field
+    const box = hoofd.match(/<input[^>]*id="contact-newsletter"[^>]*>/)?.[0] ?? ''
+    if (!box) fout('the contact form lacks the box for the newsletter (#contact-newsletter)')
+    else {
+      if (!/type="checkbox"/.test(box) || !/name="newsletter"/.test(box))
+        fout('the box for the newsletter must be a checkbox named newsletter')
+      if (/\schecked[\s>=]/.test(box)) fout('the box for the newsletter must not be ticked in advance')
+      if (!/\sdisabled[\s>=]/.test(box)) fout('the box for the newsletter must be disabled in the prebuilt HTML (like the other fields)')
+      if (hoofd.indexOf('id="contact-newsletter"') < hoofd.indexOf('id="contact-message"'))
+        fout('the box for the newsletter must come after the message field')
+    }
   }
   if (route === '/over-de-muziek/') {
     // Every link to a track has a name: link text, alt text of the image or aria-label
@@ -515,6 +527,9 @@ function checkThanksPages(fout) {
     const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
     for (const title of titles)
       if (main.includes(title)) fout(`${path}: the content contains the track title '${title}' (the page must be neutral)`)
+    // The line about the newsletter only shows for a visitor whose sign-up was accepted, after loading: never in the HTML
+    if (main.includes('aangemeld voor de nieuwsbrief'))
+      fout(`${path}: the HTML claims a sign-up for the newsletter (it only shows after loading, for whoever signed up)`)
     if (sitemap?.includes(`${SITE}${path}`)) fout(`${path}: the thank-you page is in sitemap.xml`)
     for (const [other, otherHtml] of Object.entries(pageHtml))
       if (new RegExp(`<a [^>]*href="${path}"`).test(otherHtml))

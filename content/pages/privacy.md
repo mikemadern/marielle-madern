@@ -31,9 +31,11 @@ De bladmuziek gaat per e-mail. Een bladmuziekaanvraag komt niet in mijn postvak:
 
 In elke nieuwsbrief staat een link om je af te melden. Daarmee zet Brevo je adres op een lijst van afgemelde adressen, zodat je geen nieuwsbrief meer krijgt. Je adres blijft daar als afgemeld staan. Wil je dat je adres helemaal wordt verwijderd, mail dan naar hallo@mariellemadern.nl. Dan verwijder ik het binnen vier weken.
 
-Je geeft toestemming door je aan te melden of het vakje bij de bladmuziek aan te vinken. Die toestemming kun je altijd intrekken door je af te melden, of door te mailen naar hallo@mariellemadern.nl.
+Je geeft toestemming door je aan te melden of het vakje bij de bladmuziek of het contactformulier aan te vinken. Die toestemming kun je altijd intrekken door je af te melden, of door te mailen naar hallo@mariellemadern.nl.
 
-**Als je het contactformulier gebruikt**, vraag ik je naam, je e-mailadres en je bericht. Bij een boekingsverzoek vraag ik ook de datum en tijd, de plaats, de soort gelegenheid, het verwachte aantal bezoekers, de speeltijden en duur en het budget. Alle velden bij een boeking zijn optioneel. Ik gebruik die gegevens alleen om je vraag of je boekingsverzoek te beantwoorden. Je krijgt een bevestigingsmail naar je e-mailadres. Mariëlle bewaart je bericht in haar postvak tot het is afgehandeld. Daarna wordt het verwijderd.
+**Als je het contactformulier gebruikt**, vraag ik je naam, je e-mailadres en je bericht. Bij een boekingsverzoek vraag ik ook de datum en tijd, de plaats, de soort gelegenheid, het verwachte aantal bezoekers, de speeltijden en duur en het budget. Alle velden bij een boeking zijn optioneel. Ik gebruik die gegevens alleen om je vraag of je boekingsverzoek te beantwoorden. Je krijgt een bevestigingsmail naar je e-mailadres. Vink je het vakje voor de nieuwsbrief aan, dan wordt ook de keuze voor de nieuwsbrief 30 dagen bewaard, zoals de rest. Mariëlle bewaart je bericht in haar postvak tot het is afgehandeld. Daarna wordt het verwijderd.
+
+**Als je het vakje voor de nieuwsbrief aanvinkt bij het contactformulier**, meld ik je ook aan voor de nieuwsbrief. Je naam en je e-mailadres gaan direct naar Brevo, de dienst waarmee ik de nieuwsbrief verstuur. Brevo bewaart je naam en je e-mailadres zolang je ingeschreven bent. Bij een storing probeer ik de aanmelding tot 24 uur later opnieuw. Je naam en je adres staan in die tijd in mijn database, zoals bij elke aanvraag. Het vakje staat standaard uit. Je kunt je altijd weer afmelden via de link onderaan elke nieuwsbrief.
 
 **Als je de website bezoekt** zien de systemen die de website uitleveren technische gegevens, zoals je IP-adres, het apparaat en de pagina die je opvraagt. Dat is nodig om de site te tonen en veilig te houden. Bezoekcijfers verzamel ik alleen met Google Analytics, en alleen na je toestemming.
 
@@ -43,7 +45,7 @@ Bij het versturen van het formulier gebruikt de site je IP-adres kortstondig voo
 
 ## Wat ik als back-up bewaar
 
-**Aanvragen van het contactformulier** bewaar ik als back-up: je naam, je e-mailadres en je bericht. Bij een boekingsverzoek ook de datum, de plaats, de soort gelegenheid, het verwachte aantal bezoekers, de speeltijden en duur en het budget (alle velden zijn optioneel). **Aanvragen van bladmuziek** bewaar ik als back-up: je naam, je e-mailadres en het nummer waarvoor je de bladmuziek aanvroeg.
+**Aanvragen van het contactformulier** bewaar ik als back-up: je naam, je e-mailadres en je bericht. Bij een boekingsverzoek ook de datum, de plaats, de soort gelegenheid, het verwachte aantal bezoekers, de speeltijden en duur en het budget (alle velden zijn optioneel). De keuze voor de nieuwsbrief bij het contactformulier wordt ook 30 dagen bewaard. **Aanvragen van bladmuziek** bewaar ik als back-up: je naam, je e-mailadres en het nummer waarvoor je de bladmuziek aanvroeg.
 
 Ik bewaar deze gegevens om je vraag of aanvraag te kunnen beantwoorden of te versturen. Lukt het versturen van de mail niet, dan blijft de aanvraag in de database staan, zodat ik die alsnog kan versturen. Verder gebruik ik de gegevens nergens voor.
 
