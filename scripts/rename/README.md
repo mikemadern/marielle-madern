@@ -3,25 +3,26 @@
 Tools for the rename of the site, the Worker and the content to English, in small steps with proof per step. They change
 nothing in the site by themselves. They live here until the last step of the rename, then they are removed.
 
-| File                | What it does                                                                                                                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `glossary.json`     | The approved glossary: `words` (Dutch to English), `keep` (words that stay), `overrides` (`layer:name` or `any:name`)                                                                                        |
-| `names.mjs`         | Splits a name into words, translates them, joins them again in the style of the layer (camel, kebab, snake)                                                                                                  |
-| `plan.mjs`          | Reads the repository and writes the plan: every name per layer, its English name, and the problems                                                                                                           |
-| `plan/`             | The output of `plan.mjs`, generated and not in git: `rename-plan.json`, `UNKNOWN.md` (words the glossary lacks), `PROBLEMS.md` (collisions)                                                                  |
-| `approved.json`     | The owner-approved table (terms and example names); `plan.mjs` stops when the glossary differs from it                                                                                                       |
-| `apply.mjs`         | Applies a step: moves files and folders (`git mv`), rewrites imports and paths, renames names in `.ts`, `.mjs` and `.vue`; checks per file that every name still points at the same declaration              |
-| `apply-css.mjs`     | Applies the CSS step: names of classes, custom properties (`--x`) and keyframes in selectors, `class` and `:class` in templates, `classList` and `querySelector` in scripts; reports what it could not place |
-| `apply-ids.mjs`     | Applies the id step: the values of `id` and every reference (`for`, `aria-*`, `href="#x"`, `getElementById`, `#x` in CSS, props that carry an id, the fixed ends of ids made with `${}`)                     |
-| `map-ids.mjs`       | Translates the ids in a recording of `interactions.mjs`, so a recording of the old site can be compared with one of the new site                                                                             |
-| `og-manifest.mjs`   | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                                 |
-| `interactions.mjs`  | Drives the forms, the cookie banner, the menu and the player in Chrome and records what a visitor sees and what is sent to the Worker                                                                        |
-| `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                                                                                                         |
-| `snapshot.mjs`      | Writes a manifest of a build, or checks a build against a manifest                                                                                                                                           |
-| `compare.mjs`       | Compares two builds file by file; with `--map` the old names are first translated with the plan                                                                                                              |
-| `shots.mjs`         | Screenshots of every page at 375, 768 and 1280 px, and a pixel comparison of two sets                                                                                                                        |
-| `worker-golden.mjs` | Records the Worker for 54 requests and a maintenance run, with everything simulated                                                                                                                          |
-| `reference/`        | What the next step has to keep: `manifest.json` (the build), `interactions.json` (the behaviour) and `worker-golden.json` (the Worker)                                                                       |
+| File                | What it does                                                                                                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glossary.json`     | The approved glossary: `words` (Dutch to English), `keep` (words that stay), `overrides` (`layer:name` or `any:name`)                                                                                                                 |
+| `names.mjs`         | Splits a name into words, translates them, joins them again in the style of the layer (camel, kebab, snake)                                                                                                                           |
+| `plan.mjs`          | Reads the repository and writes the plan: every name per layer, its English name, and the problems                                                                                                                                    |
+| `plan/`             | The output of `plan.mjs`, generated and not in git: `rename-plan.json`, `UNKNOWN.md` (words the glossary lacks), `PROBLEMS.md` (collisions)                                                                                           |
+| `approved.json`     | The owner-approved table (terms and example names); `plan.mjs` stops when the glossary differs from it                                                                                                                                |
+| `apply.mjs`         | Applies a step: moves files and folders (`git mv`), rewrites imports and paths, renames names in `.ts`, `.mjs` and `.vue`; checks per file that every name still points at the same declaration                                       |
+| `apply-css.mjs`     | Applies the CSS step: names of classes, custom properties (`--x`) and keyframes in selectors, `class` and `:class` in templates, `classList` and `querySelector` in scripts; reports what it could not place                          |
+| `apply-content.mjs` | Applies the content step: the keys of the front matter and of the YAML files, the collections and their folders, the colour values, and everything in the code that reads them (it runs `apply.mjs --only-names` and `apply-css.mjs`) |
+| `apply-ids.mjs`     | Applies the id step: the values of `id` and every reference (`for`, `aria-*`, `href="#x"`, `getElementById`, `#x` in CSS, props that carry an id, the fixed ends of ids made with `${}`)                                              |
+| `map-ids.mjs`       | Translates the ids in a recording of `interactions.mjs`, so a recording of the old site can be compared with one of the new site                                                                                                      |
+| `og-manifest.mjs`   | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                                                          |
+| `interactions.mjs`  | Drives the forms, the cookie banner, the menu and the player in Chrome and records what a visitor sees and what is sent to the Worker                                                                                                 |
+| `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                                                                                                                                  |
+| `snapshot.mjs`      | Writes a manifest of a build, or checks a build against a manifest                                                                                                                                                                    |
+| `compare.mjs`       | Compares two builds file by file; with `--map` the old names are first translated with the plan                                                                                                                                       |
+| `shots.mjs`         | Screenshots of every page at 375, 768 and 1280 px, and a pixel comparison of two sets                                                                                                                                                 |
+| `worker-golden.mjs` | Records the Worker for 54 requests and a maintenance run, with everything simulated                                                                                                                                                   |
+| `reference/`        | What the next step has to keep: `manifest.json` (the build), `interactions.json` (the behaviour) and `worker-golden.json` (the Worker)                                                                                                |
 
 ## Layers
 
@@ -67,6 +68,21 @@ Compare with `compare.mjs ... --css-map scripts/rename/plan/applied-css-map.json
 names: class attributes, selectors, strings with class names) and record the driven states as pictures with
 `interactions.mjs <dir> <file> <picture dir>`; compare two sets of pictures with `shots.mjs diff` (a spell-check underline in a text
 field can flicker: run it again before believing a difference of a few pixels).
+
+## Apply the content step (step 3)
+
+```sh
+node scripts/rename/plan.mjs
+node scripts/rename/apply-content.mjs --report /tmp/content-report.md
+node scripts/rename/og-manifest.mjs     # the keys and the colour value in the manifest of the share images follow
+```
+
+The keys are the names in the schema of `content.config.ts`. Every file of `content/` is rewritten on its keys only (the text
+under the front matter, and a block of text with `|`, are not touched) and the tool checks for every file that the new data is the
+old data with its keys and the colour values translated. Compare with
+`compare.mjs ... --content-map scripts/rename/plan/applied-content-map.json --css-map scripts/rename/plan/applied-css-map.json`: the
+payload of the pages and the SQL of the collections are compared as data (by key and column name, not by position), so
+a change of the order of the keys does not show. The only chunk of JavaScript that is left is the one with the checksums of the dumps.
 
 ## Apply the id step (step 2b)
 

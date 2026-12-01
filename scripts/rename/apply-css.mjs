@@ -25,7 +25,7 @@ const read = (f) => readFileSync(join(root, f), 'utf8')
 const plan = JSON.parse(read('scripts/rename/plan/rename-plan.json'))
 const glossary = JSON.parse(read('scripts/rename/glossary.json'))
 // Classes that are made from a value of the content (`banner--${kleur}`): they change when that value changes (step 3)
-const DEFERRED_CLASSES = new Set(['banner--lichtgoud'])
+const DEFERRED_CLASSES = new Set(args.includes('--no-defer') ? [] : ['banner--lichtgoud'])
 const classMap = new Map(
   plan.class.filter((e) => e.changed && !DEFERRED_CLASSES.has(e.old)).map((e) => [e.old, e.new]),
 )
@@ -386,6 +386,7 @@ const TEXT_REPLACEMENTS = {
 }
 function replaceTexts(text, file) {
   let out = text
+  if (args.includes('--no-texts')) return out
   for (const [from, to] of TEXT_REPLACEMENTS[file] ?? []) {
     if (!out.includes(from)) throw new Error(`${file}: expected text not found: ${from}`)
     out = out.split(from).join(to)
