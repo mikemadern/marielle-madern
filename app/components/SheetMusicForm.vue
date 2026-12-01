@@ -8,7 +8,7 @@
 // in the Worker. The loading of Turnstile (`useTurnstile`) and the sending with the states of the form
 // (`useFormSubmission`) are shared with the other forms of the site.
 import { MAIL, TEXTS } from '~/sheet-music-texts'
-import { THANKS_PATHS } from '~/thanks-texts'
+import { THANKS_PATHS } from '~/thanks-paths'
 
 const props = defineProps<{ track: string; title: string }>()
 
@@ -101,13 +101,8 @@ const { busy, done, melding, send } = useFormSubmission({
   }),
   // After a successful sending the visitor goes to the thank-you page (only the kind of form, the name of the track and whether the mail
   // comes later go along, in history.state: no name, address or message). If that fails, the inline confirmation is the fallback.
-  afterSuccess: async ({ delayed }) => {
-    const failure = await navigateTo({
-      path: THANKS_PATHS['sheet-music'],
-      state: { v: 1, form: 'sheet-music', track: props.track, delayed },
-    })
-    return failure === undefined
-  },
+  afterSuccess: ({ delayed }) =>
+    goToThanksPage(THANKS_PATHS['sheet-music'], { v: 1, form: 'sheet-music', track: props.track, delayed }),
   // The server rejected the name or the address: the error is then shown at that field
   serverFieldError: (field) => {
     if (field === 'name') nameError.value = 'nameEmpty'

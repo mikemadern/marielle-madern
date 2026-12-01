@@ -7,7 +7,7 @@
 // the form is used (focus in the form), with the action `newsletter`. The same building blocks as the other
 // forms: `useTurnstile`, `useFormSubmission`, `FormField` and `FormMessage`.
 import { MAIL, TEXTS } from '~/newsletter-texts'
-import { THANKS_PATHS } from '~/thanks-texts'
+import { THANKS_PATHS } from '~/thanks-paths'
 
 defineProps<{ labelledby?: string }>()
 
@@ -41,7 +41,7 @@ const {
 })
 // The form is being used: fetch the thank-you page already (a few kilobytes), so that the transition after sending is almost direct
 const load = () => {
-  void preloadRouteComponents(THANKS_PATHS['newsletter'])
+  void preloadRouteComponents(THANKS_PATHS.newsletter)
   return loadTurnstile()
 }
 
@@ -85,13 +85,8 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
   }),
   // After a successful sign-up the visitor goes to the thank-you page (only the kind of form and whether the sign-up comes later go
   // along, in history.state: no name or address). If that fails, the inline confirmation is the fallback.
-  afterSuccess: async ({ delayed }) => {
-    const failure = await navigateTo({
-      path: THANKS_PATHS.newsletter,
-      state: { v: 1, form: 'newsletter', delayed },
-    })
-    return failure === undefined
-  },
+  afterSuccess: ({ delayed }) =>
+    goToThanksPage(THANKS_PATHS.newsletter, { v: 1, form: 'newsletter', delayed }),
   // The server rejected the address (for example because of Brevo): the error is then shown at the address. Names are never rejected.
   serverFieldError: (field) => {
     if (field !== 'email') return false
