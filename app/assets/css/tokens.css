@@ -67,7 +67,7 @@
 
   --weight-light: 300; /* hairline-like text, only for large text */
   --weight-text: 400; /* running text, one step thicker than the current site (300) at your request */
-  --weight-banner: 200; /* title in the header bar, the current site uses 100 */
+  --weight-banner: 300; /* title in the header bar, the current site uses 100 */
   --weight-normal: 400;
   --weight-bold: 600;
 
