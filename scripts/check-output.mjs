@@ -202,13 +202,13 @@ function checkNewsletterStrip(html, fout) {
   const voet = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? ''
   if (!/<h2 id="footer-newsletter"[^>]*>Nieuwsbrief<\/h2>/.test(voet))
     return fout('de voet mist de kop Nieuwsbrief')
-  const form = voet.match(/<form[^>]*action="\/api\/nieuwsbrief"[^>]*>[\s\S]*?<\/form>/)?.[0]
+  const form = voet.match(/<form[^>]*action="\/api\/newsletter"[^>]*>[\s\S]*?<\/form>/)?.[0]
   if (!form) return fout('de voet mist het aanmeldformulier voor de nieuwsbrief')
   if (!/aria-labelledby="footer-newsletter"/.test(form))
     fout('het aanmeldformulier heeft de kop niet als naam')
   for (const [naam, auto] of [
-    ['voornaam', 'given-name'],
-    ['achternaam', 'family-name'],
+    ['firstName', 'given-name'],
+    ['lastName', 'family-name'],
     ['email', 'email'],
   ]) {
     const veld = form.match(new RegExp(`<input[^>]*name="${naam}"[^>]*>`))?.[0] ?? ''
@@ -388,16 +388,16 @@ function checkHeadingsAndLinks(route, html, fout) {
     // Het contactformulier: de velden zijn er, het e-mailadres staat zichtbaar als alternatief (in de inleiding en in
     // de regel zonder JavaScript), en de groep met boekingsvelden staat er pas als 'Boeking' is gekozen
     if (!/<form[^>]*action="\/api\/contact"/.test(hoofd)) fout('het contactformulier ontbreekt')
-    for (const naam of ['naam', 'email', 'bericht', 'website'])
+    for (const naam of ['name', 'email', 'message', 'website'])
       if (!new RegExp(`name="${naam}"`).test(hoofd))
         fout(`het contactformulier mist het veld ${naam}`)
-    const vraag = hoofd.match(/<input[^>]*name="onderwerp"[^>]*value="vraag"[^>]*>/)?.[0] ?? ''
+    const vraag = hoofd.match(/<input[^>]*name="subject"[^>]*value="question"[^>]*>/)?.[0] ?? ''
     if (!/\schecked[\s>]/.test(vraag)) fout('"Algemene vraag" moet standaard gekozen zijn')
     if (!hoofd.includes('href="mailto:hallo@mariellemadern.nl"'))
       fout('het e-mailadres staat niet als link op de contactpagina')
     if (!/<noscript[^>]*>[^<]*hallo@mariellemadern\.nl/.test(hoofd))
       fout('de regel zonder JavaScript met het e-mailadres ontbreekt')
-    if (/name="datumtijd"/.test(hoofd))
+    if (/name="dateTime"/.test(hoofd))
       fout('de boekingsvelden horen er pas te staan als Boeking is gekozen')
   }
   if (route === '/over-de-muziek/') {

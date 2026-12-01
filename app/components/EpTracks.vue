@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // "Nummers op de EP" onder de bestelinformatie, zoals op de huidige site: elk nummer in een crème balk.
-const { data: release } = await useAsyncData('uitgave-ep', () =>
+const { data: release } = await useAsyncData('release-ep', () =>
   queryCollection('releases').first(),
 )
-const { data: tracks } = await useAsyncData('ep-nummers', () =>
+const { data: tracks } = await useAsyncData('ep-tracks', () =>
   queryCollection('tracks').select('path', 'title').all(),
 )
 

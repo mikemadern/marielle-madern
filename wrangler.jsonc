@@ -27,14 +27,14 @@
   },
   // De privé-bucket met de bladmuziek (pdf's als bladmuziek/<bestandsnaam van het nummer>.pdf). De Worker leest
   // alleen (get) en schrijft nooit. Een preview-bouw bindt dezelfde bucket (previews erft deze instellingen).
-  "r2_buckets": [{ "binding": "BLADMUZIEK", "bucket_name": "marielle-madern" }],
+  "r2_buckets": [{ "binding": "SHEET_MUSIC", "bucket_name": "marielle-madern" }],
   // De database met de ingevulde formulieren (D1, jurisdictie EU), als back-up voor als Resend even niet bereikbaar is:
   // 30 dagen leesbaar, daarna geanonimiseerd (alleen dag, soort, onderwerp of nummer en status blijven). Zie README.md,
   // "Opslag van berichten (D1)". LET OP: eerst de tabel aanmaken (de CREATE TABLE uit de README, in de D1-console), dan
   // pas deze binding uitrollen: zonder tabel mislukt het opslaan stil en leunt alles weer alleen op de mail.
   "d1_databases": [
     {
-      "binding": "BERICHTEN",
+      "binding": "MESSAGES",
       "database_name": "marielle-madern",
       "database_id": "74756d1e-94a8-4909-9165-14e6190d95d4"
     }
@@ -46,23 +46,23 @@
   // blijven 403. new.mariellemadern.nl is the test address of the new site before the go-live (a Custom Domain on this Worker); remove
   // it when that address is dropped. Dit is een gewone, niet-geheime variabele. De secrets (RESEND_API_KEY, TURNSTILE_SECRET) staan niet in
   // dit bestand maar alleen in het Cloudflare-dashboard. Zie README.md, "Het hoofdadres van de Worker".
-  // CONTACT_AAN: 'aan' zet het contactformulier (POST /api/contact) aan; elke andere waarde, of de regel weghalen, geeft
+  // CONTACT_ENABLED: 'on' zet het contactformulier (POST /api/contact) aan; elke andere waarde, of de regel weghalen, geeft
   // 503 (dan toont het formulier de melding met hallo@mariellemadern.nl). Terugdraaien is dus één regel.
-  // BREVO_LIJST_ID: het nummer van de lijst 'Nieuwsbrief' in Brevo (gewoon een nummer, geen geheim): wie zich aanmeldt
+  // BREVO_LIST_ID: het nummer van de lijst 'Nieuwsbrief' in Brevo (gewoon een nummer, geen geheim): wie zich aanmeldt
   // (nu: het vakje bij de bladmuziek) komt op die lijst. De sleutel BREVO_API_KEY is een secret in het Cloudflare-dashboard.
   // Zonder sleutel of met een ongeldig nummer meldt de Worker niemand aan (de bladmuziek gaat gewoon).
-  // NIEUWSBRIEF_AAN: 'aan' zet het losse aanmeldformulier voor de nieuwsbrief aan (POST /api/nieuwsbrief, het formulier in de voet);
+  // NEWSLETTER_ENABLED: 'on' zet het losse aanmeldformulier voor de nieuwsbrief aan (POST /api/newsletter, het formulier in de voet);
   // elke andere waarde, of de regel weghalen, geeft 503 (het formulier toont dan de melding met hallo@mariellemadern.nl).
   // Hier in het bestand, niet in het dashboard: een uitrol overschrijft variabelen uit het dashboard.
   "vars": {
-    "TOEGESTANE_HOSTS": "mariellemadern.mmadern.workers.dev,new.mariellemadern.nl",
-    "CONTACT_AAN": "aan",
-    "BREVO_LIJST_ID": "4",
-    "NIEUWSBRIEF_AAN": "aan"
+    "ALLOWED_HOSTS": "mariellemadern.mmadern.workers.dev,new.mariellemadern.nl",
+    "CONTACT_ENABLED": "on",
+    "BREVO_LIST_ID": "4",
+    "NEWSLETTER_ENABLED": "on"
   },
   // Elke 5 minuten draait `scheduled` in worker/index.mjs (worker/maintenance.mjs): berichten waarvan een mail niet is
   // gelukt opnieuw versturen (tot 24 uur) en berichten van 30 dagen of ouder anonimiseren. Zonder de database
-  // (binding BERICHTEN) doet het niets. Het gratis plan kent 5 Cron Triggers per account; dit is er één.
+  // (binding MESSAGES) doet het niets. Het gratis plan kent 5 Cron Triggers per account; dit is er één.
   "triggers": { "crons": ["*/5 * * * *"] },
   // Limieten per minuut (de binding kent alleen perioden van 10 of 60 seconden): 3 per IP-adres, 1 per e-mailadres en
   // 10 voor de hele site. De Worker gebruikt als sleutel een HMAC van het IP-adres of e-mailadres; niets wordt bewaard.
@@ -70,26 +70,26 @@
     // Het contactformulier (/api/contact) heeft eigen limieten, los van de bladmuziek: zo blokkeert het ene formulier
     // het andere niet (een bezoeker met beide, of een stroom aanvragen voor de bladmuziek). 3 per IP-adres,
     // 1 per e-mailadres en 5 voor de hele site per minuut; een bericht kost twee mails (het Resend-plafond is
-    // 100 per dag, gedeeld met de bladmuziek). Het eindpunt staat aan zolang CONTACT_AAN op 'aan' staat (zie "vars").
-    // Het losse aanmeldformulier voor de nieuwsbrief (/api/nieuwsbrief) heeft ook eigen limieten: 3 per IP-adres, 1 per
-    // e-mailadres en 10 voor de hele site per minuut. Het eindpunt staat aan zolang NIEUWSBRIEF_AAN op 'aan' staat (zie "vars").
-    { "name": "LIMIET_NIEUWSBRIEF_IP", "namespace_id": "1014", "simple": { "limit": 3, "period": 60 } },
-    { "name": "LIMIET_NIEUWSBRIEF_ADRES", "namespace_id": "1015", "simple": { "limit": 1, "period": 60 } },
-    { "name": "LIMIET_NIEUWSBRIEF_ALGEMEEN", "namespace_id": "1016", "simple": { "limit": 10, "period": 60 } },
-    { "name": "LIMIET_CONTACT_IP", "namespace_id": "1011", "simple": { "limit": 3, "period": 60 } },
+    // 100 per dag, gedeeld met de bladmuziek). Het eindpunt staat aan zolang CONTACT_ENABLED op 'on' staat (zie "vars").
+    // Het losse aanmeldformulier voor de nieuwsbrief (/api/newsletter) heeft ook eigen limieten: 3 per IP-adres, 1 per
+    // e-mailadres en 10 voor de hele site per minuut. Het eindpunt staat aan zolang NEWSLETTER_ENABLED op 'on' staat (zie "vars").
+    { "name": "RATE_LIMIT_NEWSLETTER_IP", "namespace_id": "1014", "simple": { "limit": 3, "period": 60 } },
+    { "name": "RATE_LIMIT_NEWSLETTER_ADDRESS", "namespace_id": "1015", "simple": { "limit": 1, "period": 60 } },
+    { "name": "RATE_LIMIT_NEWSLETTER_GLOBAL", "namespace_id": "1016", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RATE_LIMIT_CONTACT_IP", "namespace_id": "1011", "simple": { "limit": 3, "period": 60 } },
     {
-      "name": "LIMIET_CONTACT_ADRES",
+      "name": "RATE_LIMIT_CONTACT_ADDRESS",
       "namespace_id": "1012",
       "simple": { "limit": 1, "period": 60 }
     },
     {
-      "name": "LIMIET_CONTACT_ALGEMEEN",
+      "name": "RATE_LIMIT_CONTACT_GLOBAL",
       "namespace_id": "1013",
       "simple": { "limit": 5, "period": 60 }
     },
-    { "name": "LIMIET_IP", "namespace_id": "1003", "simple": { "limit": 3, "period": 60 } },
-    { "name": "LIMIET_ADRES", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } },
-    { "name": "LIMIET_ALGEMEEN", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    { "name": "RATE_LIMIT_IP", "namespace_id": "1003", "simple": { "limit": 3, "period": 60 } },
+    { "name": "RATE_LIMIT_ADDRESS", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } },
+    { "name": "RATE_LIMIT_GLOBAL", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
   ],
   // Workers Logs uit: Cloudflare zet observability voor nieuwe Workers standaard aan en bewaart dan gegevens van
   // aanvragen (adres, tijdstip, status, 3 tot 7 dagen). Besluit van de eigenaar, 2026-11-24: niets bewaren. De Worker

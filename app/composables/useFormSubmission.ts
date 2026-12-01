@@ -6,7 +6,7 @@ import type { Ref } from 'vue'
 export type Message = 'teVaak' | 'druk' | 'mis'
 
 interface Options {
-  // Het eindpunt, bijvoorbeeld '/api/bladmuziek'
+  // Het eindpunt, bijvoorbeeld '/api/sheet-music'
   path: string
   turnstile: {
     getToken: () => Promise<string>
@@ -25,14 +25,14 @@ interface Options {
   body: (token: string, val: string) => Record<string, unknown>
   // De server keurde een veld af (400 'ongeldig' met het veld): zet de fout bij dat veld en geef true als het
   // bekend is; false (of een onbekend veld) geeft de algemene melding
-  serverFieldError: (veld: string) => boolean | Promise<boolean>
+  serverFieldError: (field: string) => boolean | Promise<boolean>
 }
 
 export function useFormSubmission(o: Options) {
   const busy = ref(false)
   const done = ref(false)
   // De Worker nam het bericht aan maar de mail komt later (antwoord 200 met `later: true`)
-  const later = ref(false)
+  const delayed = ref(false)
   const melding = ref<Message | null>(null)
 
   async function send() {
@@ -60,9 +60,9 @@ export function useFormSubmission(o: Options) {
       o.turnstile.newToken()
       if (res.ok) {
         o.turnstile.cleanUp()
-        later.value = await res
+        delayed.value = await res
           .json()
-          .then((b) => b?.later === true)
+          .then((b) => b?.delayed === true)
           .catch(() => false)
         done.value = true
         await nextTick()
@@ -70,16 +70,16 @@ export function useFormSubmission(o: Options) {
         ;((b as { $el?: HTMLElement } | null)?.$el ?? (b as HTMLElement | null))?.focus()
         return
       }
-      let fout = ''
-      let veld = ''
+      let error = ''
+      let field = ''
       try {
         const body = await res.json()
-        fout = String(body?.fout ?? '')
-        veld = String(body?.veld ?? '')
+        error = String(body?.error ?? '')
+        field = String(body?.field ?? '')
       } catch {
         // geen JSON: een algemene fout
       }
-      if (res.status === 400 && fout === 'ongeldig' && veld && (await o.serverFieldError(veld))) {
+      if (res.status === 400 && error === 'invalid' && field && (await o.serverFieldError(field))) {
         await o.toFirstError()
       } else if (res.status === 429) {
         melding.value = 'teVaak'
@@ -96,5 +96,5 @@ export function useFormSubmission(o: Options) {
     }
   }
 
-  return { busy, done, later, melding, send }
+  return { busy, done, delayed, melding, send }
 }

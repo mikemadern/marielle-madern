@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { BREVO, brevoEnabled, listId, subscribe } from './brevo.mjs'
 
-const ENV = { BREVO_API_KEY: 'proef-brevo-sleutel', BREVO_LIJST_ID: '4' }
+const ENV = { BREVO_API_KEY: 'proef-brevo-sleutel', BREVO_LIST_ID: '4' }
 const ADDRESS = 'test@example.org'
 const DAY = '2026-11-24'
 
@@ -29,8 +29,8 @@ function makeFetch(results) {
     return new Response(off[1] === undefined ? null : JSON.stringify(off[1]), { status: off[0] })
   }
 }
-const signUp = (results, env = ENV, source = 'formulier') =>
-  subscribe(env, { fetch: makeFetch(results) }, { email: ADDRESS, source, dag: DAY })
+const signUp = (results, env = ENV, source = 'form') =>
+  subscribe(env, { fetch: makeFetch(results) }, { email: ADDRESS, source, day: DAY })
 
 beforeEach(() => {
   calls = []
@@ -41,9 +41,9 @@ beforeEach(() => {
 afterEach(() => Object.assign(console, original))
 
 describe('het lijstnummer en of de nieuwsbrief aan staat', () => {
-  test('BREVO_LIJST_ID: een positief geheel getal, anders null', () => {
-    assert.equal(listId({ BREVO_LIJST_ID: '4' }), 4)
-    assert.equal(listId({ BREVO_LIJST_ID: ' 12 ' }), 12)
+  test('BREVO_LIST_ID: een positief geheel getal, anders null', () => {
+    assert.equal(listId({ BREVO_LIST_ID: '4' }), 4)
+    assert.equal(listId({ BREVO_LIST_ID: ' 12 ' }), 12)
     for (const bad of [
       undefined,
       '',
@@ -57,29 +57,29 @@ describe('het lijstnummer en of de nieuwsbrief aan staat', () => {
       '99999999999',
       null,
     ])
-      assert.equal(listId({ BREVO_LIJST_ID: bad }), null, String(bad))
+      assert.equal(listId({ BREVO_LIST_ID: bad }), null, String(bad))
   })
   test('aan alleen met de sleutel én een geldig lijstnummer', () => {
     assert.equal(brevoEnabled(ENV), true)
-    assert.equal(brevoEnabled({ BREVO_LIJST_ID: '4' }), false)
+    assert.equal(brevoEnabled({ BREVO_LIST_ID: '4' }), false)
     assert.equal(brevoEnabled({ BREVO_API_KEY: 'x' }), false)
-    assert.equal(brevoEnabled({ BREVO_API_KEY: 'x', BREVO_LIJST_ID: 'vier' }), false)
+    assert.equal(brevoEnabled({ BREVO_API_KEY: 'x', BREVO_LIST_ID: 'vier' }), false)
   })
   test('niet geconfigureerd: later, en geen enkele aanroep', async () => {
     for (const env of [
       {},
-      { BREVO_LIJST_ID: '4' },
+      { BREVO_LIST_ID: '4' },
       { BREVO_API_KEY: 'x' },
-      { ...ENV, BREVO_LIJST_ID: 'vier' },
+      { ...ENV, BREVO_LIST_ID: 'vier' },
     ])
-      assert.equal(await signUp([], env), 'later')
+      assert.equal(await signUp([], env), 'delayed')
     assert.equal(calls.length, 0)
   })
 })
 
 describe('een nieuw adres', () => {
   test('één POST met alleen het adres, de lijst en de twee attributen; de sleutel in de kop', async () => {
-    assert.equal(await signUp([[201, { id: 21 }]], ENV, 'bladmuziek:hart-van-glas'), 'ok')
+    assert.equal(await signUp([[201, { id: 21 }]], ENV, 'sheet-music:hart-van-glas'), 'ok')
     assert.equal(calls.length, 1)
     const [a] = calls
     assert.equal(a.url, 'https://api.brevo.com/v3/contacts')
@@ -91,15 +91,15 @@ describe('een nieuw adres', () => {
     assert.deepEqual(a.body, {
       email: ADDRESS,
       listIds: [4],
-      attributes: { BRON: 'bladmuziek:hart-van-glas', AANGEMELD_OP: DAY },
+      attributes: { SOURCE: 'sheet-music:hart-van-glas', SUBSCRIBED_AT: DAY },
     })
   })
-  test('zonder opgegeven dag staat de dag van vandaag (Europe/Amsterdam) in AANGEMELD_OP', async () => {
-    await subscribe(ENV, { fetch: makeFetch([]) }, { email: ADDRESS, source: 'formulier' })
-    assert.match(calls[0].body.attributes.AANGEMELD_OP, /^\d{4}-\d{2}-\d{2}$/)
+  test('zonder opgegeven dag staat de dag van vandaag (Europe/Amsterdam) in SUBSCRIBED_AT', async () => {
+    await subscribe(ENV, { fetch: makeFetch([]) }, { email: ADDRESS, source: 'form' })
+    assert.match(calls[0].body.attributes.SUBSCRIBED_AT, /^\d{4}-\d{2}-\d{2}$/)
   })
   test('een lijstnummer uit de variabele gaat als getal mee', async () => {
-    await signUp([], { ...ENV, BREVO_LIJST_ID: '17' })
+    await signUp([], { ...ENV, BREVO_LIST_ID: '17' })
     assert.deepEqual(calls[0].body.listIds, [17])
   })
 })
@@ -123,7 +123,7 @@ describe('een adres dat al bestaat', () => {
     await subscribe(
       ENV,
       { fetch: makeFetch([[400, { code: 'duplicate_parameter' }], [204]]) },
-      { email: address, source: 'formulier', dag: DAY },
+      { email: address, source: 'form', day: DAY },
     )
     assert.equal(calls[1].url, `https://api.brevo.com/v3/contacts/${encodeURIComponent(address)}`)
     assert.ok(!calls[1].url.slice(BREVO.length + 1).includes('/'))
@@ -142,8 +142,8 @@ describe('een adres dat al bestaat', () => {
     }
   })
   test('de PUT mislukt tijdelijk of voorgoed: later of permanent', async () => {
-    assert.equal(await signUp([[400, { code: 'duplicate_parameter' }], [500]]), 'later')
-    assert.equal(await signUp([[400, { code: 'duplicate_parameter' }], 'netwerk']), 'later')
+    assert.equal(await signUp([[400, { code: 'duplicate_parameter' }], [500]]), 'delayed')
+    assert.equal(await signUp([[400, { code: 'duplicate_parameter' }], 'netwerk']), 'delayed')
     assert.equal(
       await signUp([
         [400, { code: 'duplicate_parameter' }],
@@ -199,7 +199,7 @@ describe('als Brevo niet goed antwoordt', () => {
       [401, { code: 'unauthorized' }],
       [403],
     ])
-      assert.equal(await signUp([off]), 'later', JSON.stringify(off))
+      assert.equal(await signUp([off]), 'delayed', JSON.stringify(off))
   })
   test('een andere 400, 404 of 422: permanent (opnieuw proberen helpt niet)', async () => {
     for (const off of [[400, { code: 'missing_parameter' }], [400], [404], [422]])
@@ -208,7 +208,7 @@ describe('als Brevo niet goed antwoordt', () => {
   test('een antwoord zonder JSON of met onzin: geen uitzondering', async () => {
     const f = async () => new Response('geen json', { status: 400 })
     assert.equal(
-      await subscribe(ENV, { fetch: f }, { email: ADDRESS, source: 'formulier', dag: DAY }),
+      await subscribe(ENV, { fetch: f }, { email: ADDRESS, source: 'form', day: DAY }),
       'permanent',
     )
   })
@@ -218,7 +218,7 @@ describe('als Brevo niet goed antwoordt', () => {
       signal = init.signal
       return new Response('{}', { status: 201 })
     }
-    await subscribe(ENV, { fetch: f }, { email: ADDRESS, source: 'formulier', dag: DAY })
+    await subscribe(ENV, { fetch: f }, { email: ADDRESS, source: 'form', day: DAY })
     assert.ok(signal instanceof AbortSignal)
   })
 })
@@ -228,7 +228,7 @@ describe('privacy', () => {
     for (const off of [[201], [500], 'netwerk', [400, { code: 'duplicate_parameter' }]]) {
       calls = []
       const result = await signUp([off, [204]])
-      assert.ok(['ok', 'later', 'permanent'].includes(result))
+      assert.ok(['ok', 'delayed', 'permanent'].includes(result))
       for (const a of calls) {
         assert.ok(!JSON.stringify(a.body).includes('proef-brevo-sleutel'))
         assert.ok(!a.url.includes('proef-brevo-sleutel'))
@@ -236,10 +236,10 @@ describe('privacy', () => {
     }
     assert.deepEqual(logLines, [])
   })
-  test('alleen e-mail, lijst en de twee attributen: geen naam, geen IP-adres, geen nummer buiten BRON', async () => {
-    await signUp([], ENV, 'bladmuziek:spiegel')
+  test('alleen e-mail, lijst en de twee attributen: geen naam, geen IP-adres, geen nummer buiten SOURCE', async () => {
+    await signUp([], ENV, 'sheet-music:spiegel')
     assert.deepEqual(Object.keys(calls[0].body).sort(), ['attributes', 'email', 'listIds'])
-    assert.deepEqual(Object.keys(calls[0].body.attributes).sort(), ['AANGEMELD_OP', 'BRON'])
+    assert.deepEqual(Object.keys(calls[0].body.attributes).sort(), ['SOURCE', 'SUBSCRIBED_AT'])
   })
 })
 
@@ -248,52 +248,52 @@ describe('voornaam en achternaam (optioneel)', () => {
     subscribe(
       env,
       { fetch: makeFetch(results) },
-      { email: ADDRESS, source: 'formulier', dag: DAY, ...extra },
+      { email: ADDRESS, source: 'form', day: DAY, ...extra },
     )
 
-  test('FIRSTNAME en LASTNAME gaan mee naast BRON en AANGEMELD_OP', async () => {
-    assert.equal(await withNames([], { voornaam: 'Marie-Louise', achternaam: "D'Hondt" }), 'ok')
+  test('FIRSTNAME en LASTNAME gaan mee naast SOURCE en SUBSCRIBED_AT', async () => {
+    assert.equal(await withNames([], { firstName: 'Marie-Louise', lastName: "D'Hondt" }), 'ok')
     assert.deepEqual(calls[0].body.attributes, {
       FIRSTNAME: 'Marie-Louise',
       LASTNAME: "D'Hondt",
-      BRON: 'formulier',
-      AANGEMELD_OP: DAY,
+      SOURCE: 'form',
+      SUBSCRIBED_AT: DAY,
     })
   })
   test('alleen wat door veiligeNaam komt: de rest wordt weggelaten, nooit afgewezen', async () => {
     assert.equal(
-      await withNames([], { voornaam: 'http://kwaad.example', achternaam: 'Jansen' }),
+      await withNames([], { firstName: 'http://kwaad.example', lastName: 'Jansen' }),
       'ok',
     )
     assert.deepEqual(calls[0].body.attributes, {
       LASTNAME: 'Jansen',
-      BRON: 'formulier',
-      AANGEMELD_OP: DAY,
+      SOURCE: 'form',
+      SUBSCRIBED_AT: DAY,
     })
     calls = []
-    assert.equal(await withNames([], { voornaam: 42, achternaam: null }), 'ok')
-    assert.deepEqual(calls[0].body.attributes, { BRON: 'formulier', AANGEMELD_OP: DAY })
+    assert.equal(await withNames([], { firstName: 42, lastName: null }), 'ok')
+    assert.deepEqual(calls[0].body.attributes, { SOURCE: 'form', SUBSCRIBED_AT: DAY })
   })
   test('grenzen: 60 tekens voor een voor- of achternaam, 80 voor een volledige naam in FIRSTNAME (voornaamMax)', async () => {
-    await withNames([], { voornaam: 'a'.repeat(61), achternaam: 'b'.repeat(61) })
-    assert.deepEqual(Object.keys(calls[0].body.attributes).sort(), ['AANGEMELD_OP', 'BRON'])
+    await withNames([], { firstName: 'a'.repeat(61), lastName: 'b'.repeat(61) })
+    assert.deepEqual(Object.keys(calls[0].body.attributes).sort(), ['SOURCE', 'SUBSCRIBED_AT'])
     calls = []
-    await withNames([], { voornaam: 'a'.repeat(80), firstnameMax: 80 })
+    await withNames([], { firstName: 'a'.repeat(80), firstnameMax: 80 })
     assert.equal(calls[0].body.attributes.FIRSTNAME.length, 80)
     calls = []
-    await withNames([], { voornaam: 'a'.repeat(81), firstnameMax: 80 })
+    await withNames([], { firstName: 'a'.repeat(81), firstnameMax: 80 })
     assert.equal(calls[0].body.attributes.FIRSTNAME, undefined)
   })
   test('een volledige naam gaat in FIRSTNAME en LASTNAME blijft leeg (er wordt nooit gesplitst)', async () => {
-    await withNames([], { voornaam: 'Anna van der Berg-Jansen', firstnameMax: 80 })
+    await withNames([], { firstName: 'Anna van der Berg-Jansen', firstnameMax: 80 })
     const a = calls[0].body.attributes
     assert.equal(a.FIRSTNAME, 'Anna van der Berg-Jansen')
     assert.ok(!('LASTNAME' in a))
   })
-  test('een ontbrekend eigen attribuut kost de naam niet: eerst zonder BRON en AANGEMELD_OP, dan zonder attributen', async () => {
+  test('een ontbrekend eigen attribuut kost de naam niet: eerst zonder SOURCE en SUBSCRIBED_AT, dan zonder attributen', async () => {
     const off = await withNames(
       [[400, { code: 'invalid_parameter' }], [400, { code: 'invalid_parameter' }], [201]],
-      { voornaam: 'Anna', achternaam: 'Jansen' },
+      { firstName: 'Anna', lastName: 'Jansen' },
     )
     assert.equal(off, 'ok')
     assert.equal(calls.length, 3)
@@ -301,7 +301,9 @@ describe('voornaam en achternaam (optioneel)', () => {
     assert.equal(calls[2].body.attributes, undefined)
   })
   test('de tweede stap lukt: de namen staan erin, de aanmelding is ok na twee aanroepen', async () => {
-    const off = await withNames([[400, { code: 'invalid_parameter' }], [201]], { voornaam: 'Anna' })
+    const off = await withNames([[400, { code: 'invalid_parameter' }], [201]], {
+      firstName: 'Anna',
+    })
     assert.equal(off, 'ok')
     assert.equal(calls.length, 2)
     assert.deepEqual(calls[1].body.attributes, { FIRSTNAME: 'Anna' })
@@ -313,21 +315,21 @@ describe('voornaam en achternaam (optioneel)', () => {
         [400, { code: 'invalid_parameter' }],
         [400, { code: 'invalid_parameter' }],
       ],
-      { voornaam: 'Anna' },
+      { firstName: 'Anna' },
     )
     assert.equal(off, 'permanent')
     assert.equal(calls.length, 3)
   })
   test('een bestaand adres: de PUT heeft alleen de lijst, ook met namen (de naam van de eerste keer blijft)', async () => {
     await withNames([[400, { code: 'duplicate_parameter' }], [204]], {
-      voornaam: 'Anna',
-      achternaam: 'Jansen',
+      firstName: 'Anna',
+      lastName: 'Jansen',
     })
     assert.deepEqual(calls[1].body, { listIds: [4] })
   })
   test('de namen komen niet in een url, een log of de uitslag', async () => {
-    const off = await withNames([[500]], { voornaam: 'Proefnaam', achternaam: 'Verzonnen' })
-    assert.equal(off, 'later')
+    const off = await withNames([[500]], { firstName: 'Proefnaam', lastName: 'Verzonnen' })
+    assert.equal(off, 'delayed')
     for (const a of calls) assert.ok(!a.url.includes('Proefnaam') && !a.url.includes('Verzonnen'))
     assert.deepEqual(logLines, [])
   })

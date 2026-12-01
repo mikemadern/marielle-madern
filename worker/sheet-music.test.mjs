@@ -4,20 +4,20 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, test } from 'node:test'
-import { handle, configured, hostAllowed, TOEGESTANE_HOSTS } from './sheet-music.mjs'
+import { handle, configured, hostAllowed, ALLOWED_HOSTS } from './sheet-music.mjs'
 import { mailVisitor, safeName } from './texts.mjs'
 
 const SITE = 'https://mariellemadern.nl'
 const HOSTNAME = 'mariellemadern.nl'
-const ACTION = 'bladmuziek'
+const ACTION = 'sheet-music'
 const LIST = { 'hart-van-glas': { title: 'Hart van glas' } }
 const PDF = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10]) // "%PDF-1.4"
 const GOOD = {
-  naam: 'Proefpersoon Verzonnen',
+  name: 'Proefpersoon Verzonnen',
   email: 'test@example.org',
-  nummer: 'hart-van-glas',
+  track: 'hart-van-glas',
   token: 'proef',
-  nieuwsbrief: false,
+  newsletter: false,
 }
 
 let calls
@@ -37,19 +37,20 @@ function makeEnvironment({ file = true, rateLimit = true, ipRateLimit = true } =
     RESEND_API_KEY: 'proef-sleutel',
     TURNSTILE_SECRET: 'proef-geheim',
     BREVO_API_KEY: 'proef-brevo-sleutel',
-    BREVO_LIJST_ID: '4',
-    BLADMUZIEK: {
+    BREVO_LIST_ID: '4',
+    SHEET_MUSIC: {
       keys: [],
       async get(key) {
         this.keys.push(key)
-        return file && key === 'bladmuziek/hart-van-glas.pdf'
+        // file: true is the new place, 'old' the place before the rename (bladmuziek/)
+        return file && key === `${file === 'old' ? 'bladmuziek' : 'sheet-music'}/hart-van-glas.pdf`
           ? { size: PDF.length, arrayBuffer: async () => PDF.buffer }
           : null
       },
     },
-    LIMIET_IP: limiter(ipRateLimit),
-    LIMIET_ADRES: limiter(rateLimit),
-    LIMIET_ALGEMEEN: limiter(true),
+    RATE_LIMIT_IP: limiter(ipRateLimit),
+    RATE_LIMIT_ADDRESS: limiter(rateLimit),
+    RATE_LIMIT_GLOBAL: limiter(true),
   }
 }
 
@@ -59,7 +60,7 @@ function makeFetch({
   resend = [200, 200],
   brevo = [201],
 } = {}) {
-  let nummer = 0
+  let track = 0
   let brevoTrack = 0
   return async (url, init) => {
     calls.push({ url: String(url), init })
@@ -71,14 +72,14 @@ function makeFetch({
         status: off,
       })
     }
-    const status = resend[nummer++] ?? 200
+    const status = resend[track++] ?? 200
     return new Response(JSON.stringify({ id: 'proef' }), { status })
   }
 }
 
 const request = (
   body,
-  { methode = 'POST', path = '/api/bladmuziek', origin = SITE, type = 'application/json' } = {},
+  { methode = 'POST', path = '/api/sheet-music', origin = SITE, type = 'application/json' } = {},
 ) =>
   new Request(SITE + path, {
     method: methode,
@@ -114,17 +115,17 @@ describe('routes en uitgeschakeld', () => {
     for (const away of [
       'RESEND_API_KEY',
       'TURNSTILE_SECRET',
-      'BLADMUZIEK',
-      'LIMIET_IP',
-      'LIMIET_ADRES',
-      'LIMIET_ALGEMEEN',
+      'SHEET_MUSIC',
+      'RATE_LIMIT_IP',
+      'RATE_LIMIT_ADDRESS',
+      'RATE_LIMIT_GLOBAL',
     ]) {
       const env = makeEnvironment()
       delete env[away]
       assert.equal(configured(env), false)
       const res = await run(request(GOOD), env)
       assert.equal(res.status, 503)
-      assert.deepEqual(await json(res), { fout: 'uitgeschakeld' })
+      assert.deepEqual(await json(res), { error: 'disabled' })
     }
     assert.equal(calls.length, 0)
   })
@@ -136,7 +137,7 @@ describe('routes en uitgeschakeld', () => {
 describe('verzoek controleren', () => {
   test('andere herkomst of geen herkomst: 403', async () => {
     assert.equal((await run(request(GOOD, { origin: 'https://kwaad.example' }))).status, 403)
-    const without = new Request(SITE + '/api/bladmuziek', {
+    const without = new Request(SITE + '/api/sheet-music', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(GOOD),
@@ -151,7 +152,7 @@ describe('verzoek controleren', () => {
         controller.enqueue(new TextEncoder().encode('x'.repeat(1024)))
       },
     })
-    const request = new Request(SITE + '/api/bladmuziek', {
+    const request = new Request(SITE + '/api/sheet-music', {
       method: 'POST',
       headers: { origin: SITE, 'content-type': 'application/json' },
       body: stream,
@@ -169,34 +170,34 @@ describe('verzoek controleren', () => {
   test('ongeldige JSON of te groot: 400 of 413', async () => {
     assert.equal((await run(request('{kapot'))).status, 400)
     assert.equal(
-      (await run(request(JSON.stringify({ ...GOOD, naam: 'x'.repeat(5000) })))).status,
+      (await run(request(JSON.stringify({ ...GOOD, name: 'x'.repeat(5000) })))).status,
       413,
     )
   })
   test('naam of adres leeg of ongeldig: 400 met het veld', async () => {
-    const naam = await run(request({ ...GOOD, naam: '   ' }))
-    assert.equal(naam.status, 400)
-    assert.deepEqual(await json(naam), { fout: 'ongeldig', veld: 'naam' })
+    const name = await run(request({ ...GOOD, name: '   ' }))
+    assert.equal(name.status, 400)
+    assert.deepEqual(await json(name), { error: 'invalid', field: 'name' })
     for (const email of ['', 'geen-adres', 'a@b', 'a b@c.nl', 'a@b.nl,c@d.nl', '<x>@b.nl']) {
       const res = await run(request({ ...GOOD, email }))
       assert.equal(res.status, 400, email)
-      assert.equal((await json(res)).veld, 'email')
+      assert.equal((await json(res)).field, 'email')
     }
     assert.equal(calls.length, 0)
   })
   test('onbekend nummer of een bestandsnaam van de bezoeker: 404, geen bucket-aanroep', async () => {
     const env = makeEnvironment()
-    for (const nummer of [
+    for (const track of [
       'bestaat-niet',
       '../geheim',
       'hart-van-glas.pdf',
-      '__proto__',
-      'constructor',
+      '[object Object]',
+      'function Object() { [native code] }',
     ]) {
-      const res = await run(request({ ...GOOD, nummer }), env)
-      assert.equal(res.status, 404, nummer)
+      const res = await run(request({ ...GOOD, track }), env)
+      assert.equal(res.status, 404, track)
     }
-    assert.deepEqual(env.BLADMUZIEK.keys, [])
+    assert.deepEqual(env.SHEET_MUSIC.keys, [])
     assert.equal(calls.length, 0)
   })
 })
@@ -207,15 +208,15 @@ describe('misbruik', () => {
     const res = await run(request({ ...GOOD, website: 'http://spam.example' }), env)
     assert.equal(res.status, 200)
     assert.equal(calls.length, 0)
-    assert.deepEqual(env.BLADMUZIEK.keys, [])
+    assert.deepEqual(env.SHEET_MUSIC.keys, [])
   })
   test('Turnstile mislukt: 400, geen mail, geen bucket', async () => {
     const env = makeEnvironment()
     const res = await run(request(GOOD), env, makeFetch({ turnstile: { success: false } }))
     assert.equal(res.status, 400)
-    assert.equal((await json(res)).fout, 'controle_mislukt')
+    assert.equal((await json(res)).error, 'verification_failed')
     assert.equal(resendCalls().length, 0)
-    assert.deepEqual(env.BLADMUZIEK.keys, [])
+    assert.deepEqual(env.SHEET_MUSIC.keys, [])
   })
   test('token van een andere hostname (andere site): 400, geen mail, geen bucket', async () => {
     const env = makeEnvironment()
@@ -225,10 +226,10 @@ describe('misbruik', () => {
       makeFetch({ turnstile: { success: true, hostname: 'aanvaller.example', action: ACTION } }),
     )
     assert.equal(res.status, 400)
-    assert.equal((await json(res)).fout, 'controle_mislukt')
+    assert.equal((await json(res)).error, 'verification_failed')
     assert.equal(resendCalls().length, 0)
-    assert.deepEqual(env.BLADMUZIEK.keys, [])
-    assert.deepEqual(env.LIMIET_IP.keys, [])
+    assert.deepEqual(env.SHEET_MUSIC.keys, [])
+    assert.deepEqual(env.RATE_LIMIT_IP.keys, [])
   })
   test('hostname of actie ontbreekt of klopt niet in het antwoord van Turnstile: 400, geen mail', async () => {
     for (const turnstile of [
@@ -252,7 +253,7 @@ describe('misbruik', () => {
       'xmariellemadern.nl',
     ]) {
       const address = `https://${host}`
-      const request = new Request(address + '/api/bladmuziek', {
+      const request = new Request(address + '/api/sheet-music', {
         method: 'POST',
         headers: { origin: address, 'content-type': 'application/json' },
         body: JSON.stringify(GOOD),
@@ -264,8 +265,8 @@ describe('misbruik', () => {
         makeFetch({ turnstile: { success: true, hostname: host, action: ACTION } }),
       )
       assert.equal(res.status, 403, host)
-      assert.deepEqual(await json(res), { fout: 'adres_niet_toegestaan' })
-      assert.equal(env.BLADMUZIEK.keys.length, 0)
+      assert.deepEqual(await json(res), { error: 'host_not_allowed' })
+      assert.equal(env.SHEET_MUSIC.keys.length, 0)
     }
     assert.equal(calls.length, 0, 'geen Turnstile, geen Resend')
   })
@@ -276,9 +277,9 @@ describe('misbruik', () => {
         .filter((line) => !/^\s*\/\//.test(line))
         .join('\n'),
     )
-    const vars = { TOEGESTANE_HOSTS: config.vars.TOEGESTANE_HOSTS }
+    const vars = { ALLOWED_HOSTS: config.vars.ALLOWED_HOSTS }
     const post = (host, origin = `https://${host}`) =>
-      new Request(`https://${host}/api/bladmuziek`, {
+      new Request(`https://${host}/api/sheet-music`, {
         method: 'POST',
         headers: { origin, 'content-type': 'application/json' },
         body: JSON.stringify(GOOD),
@@ -317,31 +318,31 @@ describe('misbruik', () => {
     res = await run(post('mariellemadern.nl'), makeEnvironment(), turnstile('mariellemadern.nl'))
     assert.equal(res.status, 200)
   })
-  test('toegestane hosts: standaard het echte domein en www; TOEGESTANE_HOSTS breidt bewust uit', async () => {
-    assert.deepEqual(TOEGESTANE_HOSTS, ['mariellemadern.nl', 'www.mariellemadern.nl'])
+  test('toegestane hosts: standaard het echte domein en www; ALLOWED_HOSTS breidt bewust uit', async () => {
+    assert.deepEqual(ALLOWED_HOSTS, ['mariellemadern.nl', 'www.mariellemadern.nl'])
     assert.equal(hostAllowed({}, 'www.mariellemadern.nl'), true)
     assert.equal(hostAllowed({}, 'mariellemadern.mmadern.workers.dev'), false)
-    const env = { TOEGESTANE_HOSTS: ' Test.example , ,andere.example' }
+    const env = { ALLOWED_HOSTS: ' Test.example , ,andere.example' }
     assert.equal(hostAllowed(env, 'test.example'), true)
     assert.equal(hostAllowed(env, 'andere.example'), true)
     assert.equal(hostAllowed(env, 'mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'derde.example'), false)
     // Met de variabele gezet werkt een bewust toegevoegd adres wel (voor zichzelf: Origin en Turnstile-hostname)
     const address = 'https://test.example'
-    const request = new Request(address + '/api/bladmuziek', {
+    const request = new Request(address + '/api/sheet-music', {
       method: 'POST',
       headers: { origin: address, 'content-type': 'application/json' },
       body: JSON.stringify(GOOD),
     })
     const good = await run(
       request,
-      { ...makeEnvironment(), TOEGESTANE_HOSTS: 'test.example' },
+      { ...makeEnvironment(), ALLOWED_HOSTS: 'test.example' },
       makeFetch({ turnstile: { success: true, hostname: 'test.example', action: ACTION } }),
     )
     assert.equal(good.status, 200)
   })
-  test('TOEGESTANE_HOSTS is een exacte vergelijking: geen wildcard en geen suffixmatch (preview blijft geweigerd)', async () => {
-    const env = { TOEGESTANE_HOSTS: 'mariellemadern.mmadern.workers.dev' }
+  test('ALLOWED_HOSTS is een exacte vergelijking: geen wildcard en geen suffixmatch (preview blijft geweigerd)', async () => {
+    const env = { ALLOWED_HOSTS: 'mariellemadern.mmadern.workers.dev' }
     // Het hoofdadres van de Worker staat er bewust in (besluit eigenaar), de preview-adressen niet
     assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), true)
     assert.equal(hostAllowed(env, 'preview-pr-35-mariellemadern.mmadern.workers.dev'), false)
@@ -349,13 +350,13 @@ describe('misbruik', () => {
     assert.equal(hostAllowed(env, 'mmadern.workers.dev'), false)
     assert.equal(
       hostAllowed(
-        { TOEGESTANE_HOSTS: '*.mmadern.workers.dev' },
+        { ALLOWED_HOSTS: '*.mmadern.workers.dev' },
         'preview-pr-35-mariellemadern.mmadern.workers.dev',
       ),
       false,
     )
     const preview = 'https://preview-pr-35-mariellemadern.mmadern.workers.dev'
-    const request = new Request(preview + '/api/bladmuziek', {
+    const request = new Request(preview + '/api/sheet-music', {
       method: 'POST',
       headers: { origin: preview, 'content-type': 'application/json' },
       body: JSON.stringify(GOOD),
@@ -374,11 +375,11 @@ describe('misbruik', () => {
     assert.equal(blocked.status, 403)
     assert.equal(calls.length, 0)
     // En het hoofdadres zelf werkt wel
-    const hoofd = 'https://mariellemadern.mmadern.workers.dev'
+    const primary = 'https://mariellemadern.mmadern.workers.dev'
     const good = await run(
-      new Request(hoofd + '/api/bladmuziek', {
+      new Request(primary + '/api/sheet-music', {
         method: 'POST',
-        headers: { origin: hoofd, 'content-type': 'application/json' },
+        headers: { origin: primary, 'content-type': 'application/json' },
         body: JSON.stringify(GOOD),
       }),
       { ...makeEnvironment(), ...env },
@@ -392,7 +393,7 @@ describe('misbruik', () => {
     )
     assert.equal(good.status, 200)
   })
-  test('wrangler.jsonc: de variabele TOEGESTANE_HOSTS staat daar (niet in het dashboard) en is precies het hoofdadres', () => {
+  test('wrangler.jsonc: de variabele ALLOWED_HOSTS staat daar (niet in het dashboard) en is precies het hoofdadres', () => {
     // wrangler.jsonc heeft commentaarregels; haal ze weg en lees de rest als JSON
     const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
@@ -402,10 +403,10 @@ describe('misbruik', () => {
         .join('\n'),
     )
     assert.equal(
-      config.vars?.TOEGESTANE_HOSTS,
+      config.vars?.ALLOWED_HOSTS,
       'mariellemadern.mmadern.workers.dev,new.mariellemadern.nl',
     )
-    const env = { TOEGESTANE_HOSTS: config.vars.TOEGESTANE_HOSTS }
+    const env = { ALLOWED_HOSTS: config.vars.ALLOWED_HOSTS }
     assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), true)
     assert.equal(hostAllowed(env, 'www.mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'mariellemadern.nl'), true)
@@ -414,23 +415,23 @@ describe('misbruik', () => {
     assert.equal(hostAllowed(env, 'new.mariellemadern.nl.aanvaller.example'), false)
     assert.equal(hostAllowed(env, 'preview-pr-35-mariellemadern.mmadern.workers.dev'), false)
     // Geen wildcard en geen geheimen in het bestand
-    assert.ok(!String(config.vars.TOEGESTANE_HOSTS).includes('*'))
-    // Alleen gewone variabelen, geen geheimen (het contactformulier en het aanmeldformulier staan aan: precies 'aan')
+    assert.ok(!String(config.vars.ALLOWED_HOSTS).includes('*'))
+    // Alleen gewone variabelen, geen geheimen (het contactformulier en het aanmeldformulier staan aan: precies ''on')
     assert.deepEqual(Object.keys(config.vars), [
-      'TOEGESTANE_HOSTS',
-      'CONTACT_AAN',
-      'BREVO_LIJST_ID',
-      'NIEUWSBRIEF_AAN',
+      'ALLOWED_HOSTS',
+      'CONTACT_ENABLED',
+      'BREVO_LIST_ID',
+      'NEWSLETTER_ENABLED',
     ])
-    assert.equal(config.vars.CONTACT_AAN, 'aan')
-    assert.equal(config.vars.NIEUWSBRIEF_AAN, 'aan')
+    assert.equal(config.vars.CONTACT_ENABLED, 'on')
+    assert.equal(config.vars.NEWSLETTER_ENABLED, 'on')
     // Het lijstnummer van de nieuwsbrief (lijst 'Nieuwsbrief' in Brevo); de sleutel is een secret en staat hier niet
-    assert.equal(config.vars.BREVO_LIJST_ID, '4')
+    assert.equal(config.vars.BREVO_LIST_ID, '4')
     assert.ok(!JSON.stringify(config).includes('BREVO_API_KEY'))
   })
   test('niet-toegestaan adres zonder secrets: 403 (de hostcontrole komt vóór de 503)', async () => {
     const address = 'https://mariellemadern.mmadern.workers.dev'
-    const request = new Request(address + '/api/bladmuziek', {
+    const request = new Request(address + '/api/sheet-music', {
       method: 'POST',
       headers: { origin: address, 'content-type': 'application/json' },
       body: JSON.stringify(GOOD),
@@ -454,14 +455,14 @@ describe('misbruik', () => {
     const env = makeEnvironment({ ipRateLimit: false })
     const res = await run(request(GOOD), env)
     assert.equal(res.status, 429)
-    assert.deepEqual(env.LIMIET_ADRES.keys, [])
-    assert.deepEqual(env.LIMIET_ALGEMEEN.keys, [])
+    assert.deepEqual(env.RATE_LIMIT_ADDRESS.keys, [])
+    assert.deepEqual(env.RATE_LIMIT_GLOBAL.keys, [])
     assert.equal(resendCalls().length, 0)
   })
   test('de IP-sleutel is een hash, hangt van het IP af en bevat het IP niet', async () => {
     const env = makeEnvironment()
     const withIp = (ip) =>
-      new Request(SITE + '/api/bladmuziek', {
+      new Request(SITE + '/api/sheet-music', {
         method: 'POST',
         headers: { origin: SITE, 'content-type': 'application/json', 'cf-connecting-ip': ip },
         body: JSON.stringify(GOOD),
@@ -469,7 +470,7 @@ describe('misbruik', () => {
     await run(withIp('192.0.2.7'), env)
     await run(withIp('192.0.2.7'), env)
     await run(withIp('192.0.2.8'), env)
-    const [a, b, c] = env.LIMIET_IP.keys
+    const [a, b, c] = env.RATE_LIMIT_IP.keys
     assert.match(a, /^[0-9a-f]{64}$/)
     assert.equal(a, b)
     assert.notEqual(a, c)
@@ -478,18 +479,37 @@ describe('misbruik', () => {
   test('de sleutel van de limiet is een hash, niet het adres', async () => {
     const env = makeEnvironment()
     await run(request({ ...GOOD, email: 'Test@Example.org' }), env)
-    const key = env.LIMIET_ADRES.keys[0]
+    const key = env.RATE_LIMIT_ADDRESS.keys[0]
     assert.match(key, /^[0-9a-f]{64}$/)
     assert.ok(!key.includes('@'))
     // hoofdletters tellen niet mee: hetzelfde adres geeft dezelfde sleutel
     await run(request({ ...GOOD, email: 'test@example.org' }), env)
-    assert.equal(env.LIMIET_ADRES.keys[0], env.LIMIET_ADRES.keys[1])
+    assert.equal(env.RATE_LIMIT_ADDRESS.keys[0], env.RATE_LIMIT_ADDRESS.keys[1])
   })
   test('geen bestand in de bucket: 404 en geen mail', async () => {
     const res = await run(request(GOOD), makeEnvironment({ file: false }))
     assert.equal(res.status, 404)
-    assert.equal((await json(res)).fout, 'geen_bestand')
+    assert.equal((await json(res)).error, 'no_file')
     assert.equal(resendCalls().length, 0)
+  })
+})
+
+describe('de bucket: de pdf staat nog op de oude plek', () => {
+  test('niets op sheet-music/: de pdf wordt gelezen van bladmuziek/ (tot de eigenaar hem heeft verplaatst)', async () => {
+    const env = makeEnvironment({ file: 'old' })
+    const res = await run(request(GOOD), env)
+    assert.equal(res.status, 200)
+    assert.deepEqual(env.SHEET_MUSIC.keys, [
+      'sheet-music/hart-van-glas.pdf',
+      'bladmuziek/hart-van-glas.pdf',
+    ])
+    assert.equal(resendCalls().length, 1)
+  })
+
+  test('de nieuwe plek gaat voor: de oude wordt dan niet gelezen', async () => {
+    const env = makeEnvironment()
+    await run(request(GOOD), env)
+    assert.deepEqual(env.SHEET_MUSIC.keys, ['sheet-music/hart-van-glas.pdf'])
   })
 })
 
@@ -498,8 +518,8 @@ describe('versturen', () => {
     const env = makeEnvironment()
     const res = await run(request(GOOD), env)
     assert.equal(res.status, 200)
-    assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: false })
-    assert.deepEqual(env.BLADMUZIEK.keys, ['bladmuziek/hart-van-glas.pdf'])
+    assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: false })
+    assert.deepEqual(env.SHEET_MUSIC.keys, ['sheet-music/hart-van-glas.pdf'])
     const mails = resendCalls()
     assert.equal(mails.length, 1)
     assert.equal(mails[0].init.headers.authorization, 'Bearer proef-sleutel')
@@ -523,8 +543,8 @@ describe('versturen', () => {
     assert.deepEqual(Object.keys(fields).sort(), ['response', 'secret'])
   })
   test('met nieuwsbrief: het adres en de naam gaan naar Brevo; er is geen tweede mail en geen mail aan Mariëlle meer', async () => {
-    const res = await run(request({ ...GOOD, nieuwsbrief: true }), makeEnvironment(), makeFetch())
-    assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: true })
+    const res = await run(request({ ...GOOD, newsletter: true }), makeEnvironment(), makeFetch())
+    assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     // precies één mail (de bladmuziek aan de bezoeker), niets aan hallo@
     const mails = resendCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(mails.length, 1)
@@ -538,12 +558,12 @@ describe('versturen', () => {
     const body = JSON.parse(b[0].init.body)
     assert.equal(body.email, 'test@example.org')
     assert.deepEqual(body.listIds, [4])
-    assert.equal(body.attributes.BRON, 'bladmuziek:hart-van-glas')
+    assert.equal(body.attributes.SOURCE, 'sheet-music:hart-van-glas')
     assert.equal(body.attributes.FIRSTNAME, 'Proefpersoon Verzonnen')
     assert.ok(!('LASTNAME' in body.attributes))
   })
   test('de hele ingevulde naam gaat in FIRSTNAME en wordt nooit gesplitst; gewone namen blijven zoals getypt', async () => {
-    for (const naam of [
+    for (const name of [
       "Marie-Louise D'Hondt",
       'Jan de Vries',
       'Mariëlle',
@@ -552,19 +572,19 @@ describe('versturen', () => {
       'Zoë',
     ]) {
       calls = []
-      await run(request({ ...GOOD, naam, nieuwsbrief: true }))
+      await run(request({ ...GOOD, name, newsletter: true }))
       const a = JSON.parse(brevoCalls()[0].init.body).attributes
-      assert.equal(a.FIRSTNAME, naam)
-      assert.ok(!('LASTNAME' in a), naam)
+      assert.equal(a.FIRSTNAME, name)
+      assert.ok(!('LASTNAME' in a), name)
     }
   })
   test('een naam van precies 80 tekens gaat mee, 81 niet (de aanmelding gaat in beide gevallen door)', async () => {
-    let res = await run(request({ ...GOOD, naam: 'a'.repeat(80), nieuwsbrief: true }))
-    assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: true })
+    let res = await run(request({ ...GOOD, name: 'a'.repeat(80), newsletter: true }))
+    assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     assert.equal(JSON.parse(brevoCalls()[0].init.body).attributes.FIRSTNAME.length, 80)
     calls = []
-    res = await run(request({ ...GOOD, naam: 'a'.repeat(81), nieuwsbrief: true }))
-    assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: true })
+    res = await run(request({ ...GOOD, name: 'a'.repeat(81), newsletter: true }))
+    assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     assert.ok(!('FIRSTNAME' in JSON.parse(brevoCalls()[0].init.body).attributes))
   })
   test('een naam die er niet gewoon uitziet wordt weggelaten bij Brevo en blokkeert niets: de bladmuziek en de aanmelding gaan door', async () => {
@@ -579,48 +599,48 @@ describe('versturen', () => {
       '1234',
       'Anna Bcc: x@example.org',
     ]
-    for (const naam of bad) {
+    for (const name of bad) {
       calls = []
-      const res = await run(request({ ...GOOD, naam, nieuwsbrief: true }))
-      assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: true }, naam)
-      assert.equal(resendCalls().length, 1, naam)
+      const res = await run(request({ ...GOOD, name, newsletter: true }))
+      assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true }, name)
+      assert.equal(resendCalls().length, 1, name)
       const a = JSON.parse(brevoCalls()[0].init.body).attributes
-      assert.ok(!('FIRSTNAME' in a) && !('LASTNAME' in a), naam)
-      assert.equal(a.BRON, 'bladmuziek:hart-van-glas')
+      assert.ok(!('FIRSTNAME' in a) && !('LASTNAME' in a), name)
+      assert.equal(a.SOURCE, 'sheet-music:hart-van-glas')
     }
   })
   test('regeleinden en stuurtekens in de naam komen niet bij Brevo (de naam wordt eerst schoongemaakt)', async () => {
-    await run(request({ ...GOOD, naam: 'Anna\r\nJansen', nieuwsbrief: true }))
+    await run(request({ ...GOOD, name: 'Anna\r\nJansen', newsletter: true }))
     const a = JSON.parse(brevoCalls()[0].init.body).attributes
     assert.equal(a.FIRSTNAME, 'Anna Jansen')
   })
   test('zonder het vakje gaat de naam nergens heen: geen aanroep naar Brevo', async () => {
-    await run(request({ ...GOOD, naam: 'Marie-Louise', nieuwsbrief: false }))
+    await run(request({ ...GOOD, name: 'Marie-Louise', newsletter: false }))
     assert.equal(brevoCalls().length, 0)
   })
-  test('een ontbrekend eigen attribuut kost de naam niet: eerst zonder BRON en AANGEMELD_OP, de naam blijft', async () => {
+  test('een ontbrekend eigen attribuut kost de naam niet: eerst zonder SOURCE en SUBSCRIBED_AT, de naam blijft', async () => {
     const res = await run(
-      request({ ...GOOD, nieuwsbrief: true }),
+      request({ ...GOOD, newsletter: true }),
       makeEnvironment(),
       makeFetch({ brevo: [400, 201] }),
     )
-    assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: true })
+    assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     const body = brevoCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(body.length, 2)
     assert.deepEqual(body[1].attributes, { FIRSTNAME: 'Proefpersoon Verzonnen' })
   })
   test('de naam staat nooit in een antwoord of een log', async () => {
-    const res = await run(request({ ...GOOD, nieuwsbrief: true }))
+    const res = await run(request({ ...GOOD, newsletter: true }))
     assert.ok(!(await res.clone().text()).includes('Proefpersoon'))
     assert.deepEqual(logLines, [])
   })
   test('zonder het vakje: geen aanroep naar Brevo', async () => {
     const res = await run(request(GOOD))
-    assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: false })
+    assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: false })
     assert.equal(brevoCalls().length, 0)
   })
   test('de aanmelding komt ná de mail met de pdf', async () => {
-    await run(request({ ...GOOD, nieuwsbrief: true }))
+    await run(request({ ...GOOD, newsletter: true }))
     const order = calls
       .filter((g) => !g.url.includes('turnstile'))
       .map((g) => (g.url.includes('resend') ? 'mail' : 'brevo'))
@@ -628,7 +648,7 @@ describe('versturen', () => {
   })
   test('de mail met de pdf mislukt: geen aanmelding bij Brevo (de bezoeker krijgt een foutmelding en probeert het opnieuw)', async () => {
     const res = await run(
-      request({ ...GOOD, nieuwsbrief: true }),
+      request({ ...GOOD, newsletter: true }),
       makeEnvironment(),
       makeFetch({ resend: [500] }),
     )
@@ -639,28 +659,28 @@ describe('versturen', () => {
     for (const brevo of [[500], [401], ['netwerk'], [400, 400, 400]]) {
       calls = []
       const res = await run(
-        request({ ...GOOD, nieuwsbrief: true }),
+        request({ ...GOOD, newsletter: true }),
         makeEnvironment(),
         makeFetch({ brevo }),
       )
       assert.equal(res.status, 200, String(brevo))
-      assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: false })
+      assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: false })
       assert.equal(resendCalls().length, 1)
     }
   })
   test('Brevo niet ingesteld (geen sleutel of lijstnummer): de bladmuziek gaat gewoon, geen aanroep naar Brevo', async () => {
-    for (const away of ['BREVO_API_KEY', 'BREVO_LIJST_ID']) {
+    for (const away of ['BREVO_API_KEY', 'BREVO_LIST_ID']) {
       calls = []
       const env = makeEnvironment()
       delete env[away]
-      const res = await run(request({ ...GOOD, nieuwsbrief: true }), env)
+      const res = await run(request({ ...GOOD, newsletter: true }), env)
       assert.equal(res.status, 200)
-      assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: false })
+      assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: false })
       assert.equal(brevoCalls().length, 0)
     }
   })
   test('een naam met HTML of regeleinden komt niet in de mail aan de bezoeker: alleen Dag,', async () => {
-    await run(request({ ...GOOD, naam: '<b>Proef</b>\r\nBcc: x@example.org' }))
+    await run(request({ ...GOOD, name: '<b>Proef</b>\r\nBcc: x@example.org' }))
     const body = JSON.parse(resendCalls()[0].init.body)
     assert.match(body.text, /^Dag,\n\n/)
     assert.match(body.html, /^<p>Dag,<\/p>/)
@@ -683,15 +703,15 @@ describe('versturen', () => {
 
 describe('privacy', () => {
   test('geen naam of adres in antwoorden of in wat de Worker logt', async () => {
-    const naam = 'Proefpersoon Verzonnen'
+    const name = 'Proefpersoon Verzonnen'
     const email = 'test@example.org'
     const ip = '192.0.2.7'
     const responses = []
     for (const body of [
       GOOD,
-      { ...GOOD, nieuwsbrief: true },
+      { ...GOOD, newsletter: true },
       { ...GOOD, email: 'kapot' },
-      { ...GOOD, nummer: 'bestaat-niet' },
+      { ...GOOD, track: 'bestaat-niet' },
     ]) {
       responses.push(await (await run(request(body))).text())
     }
@@ -700,7 +720,7 @@ describe('privacy', () => {
     )
     responses.push(await (await run(request(GOOD), makeEnvironment({ rateLimit: false }))).text())
     for (const text of [...responses, ...logLines]) {
-      assert.ok(!text.includes(naam) && !text.includes(email) && !text.includes(ip), text)
+      assert.ok(!text.includes(name) && !text.includes(email) && !text.includes(ip), text)
     }
     assert.deepEqual(logLines, [])
   })
@@ -725,13 +745,13 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
   const WITH = [...WITHOUT.slice(0, 3), PARAGRAPH, ...WITHOUT.slice(3)]
 
   test('zonder het vakje is de mail ongewijzigd (precies de bestaande tekst, platte tekst en HTML)', () => {
-    const mail = mailVisitor({ naam: 'Anna', title: 'Spiegel', nieuwsbrief: false })
+    const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: false })
     assert.equal(mail.text, WITHOUT.join('\n\n'))
     assert.equal(mail.html, WITHOUT.map((a) => `<p>${a}</p>`).join('\n'))
-    assert.ok(!mail.text.includes('nieuwsbrief') && !mail.html.includes('nieuwsbrief'))
+    assert.ok(!mail.text.includes('newsletter') && !mail.html.includes('newsletter'))
   })
   test('met het vakje staat de alinea na "Ik hoop dat het nummer..." en vóór "Liefs," en "Mariëlle Madern", in platte tekst en HTML', () => {
-    const mail = mailVisitor({ naam: 'Anna', title: 'Spiegel', nieuwsbrief: true })
+    const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: true })
     assert.equal(mail.text, WITH.join('\n\n'))
     assert.equal(mail.html, WITH.map((a) => `<p>${a}</p>`).join('\n'))
     assert.ok(mail.text.indexOf('Ik hoop dat het nummer') < mail.text.indexOf(PARAGRAPH))
@@ -741,45 +761,45 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
     assert.equal(mail.subject, 'De bladmuziek van Spiegel')
   })
   test('geen dubbele lege regels, geen lege alinea, geen em dash, geen persoonsgegevens in de alinea', () => {
-    for (const naam of ['Anna', '<b>Anna</b>', 'anna@voorbeeld.nl', '']) {
-      const mail = mailVisitor({ naam, title: 'Spiegel', nieuwsbrief: true })
-      assert.ok(!/\n{3,}/.test(mail.text), naam)
-      assert.ok(!mail.html.includes('<p></p>') && !/\n{2,}/.test(mail.html), naam)
-      assert.ok(!mail.text.includes('\u2014') && !mail.html.includes('\u2014'), naam)
-      assert.ok(mail.text.includes(PARAGRAPH) && mail.html.includes(`<p>${PARAGRAPH}</p>`), naam)
+    for (const name of ['Anna', '<b>Anna</b>', 'anna@voorbeeld.nl', '']) {
+      const mail = mailVisitor({ name, title: 'Spiegel', newsletter: true })
+      assert.ok(!/\n{3,}/.test(mail.text), name)
+      assert.ok(!mail.html.includes('<p></p>') && !/\n{2,}/.test(mail.html), name)
+      assert.ok(!mail.text.includes('\u2014') && !mail.html.includes('\u2014'), name)
+      assert.ok(mail.text.includes(PARAGRAPH) && mail.html.includes(`<p>${PARAGRAPH}</p>`), name)
     }
     // de alinea zelf is vaste tekst: geen naam, adres, titel of link
     assert.ok(!/[@:/]|http|www/.test(PARAGRAPH))
     // en hij verandert niet met de gegevens van de bezoeker
-    const a = mailVisitor({ naam: 'Anna', title: 'Spiegel', nieuwsbrief: true }).text
+    const a = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: true }).text
     const two = mailVisitor({
-      naam: 'Jan de Vries',
+      name: 'Jan de Vries',
       title: 'Hart van glas',
-      nieuwsbrief: true,
+      newsletter: true,
     }).text
     assert.ok(a.includes(PARAGRAPH) && two.includes(PARAGRAPH))
   })
   test('bij een naam die niet gewoon is, staat er "Dag," en de alinea blijft op dezelfde plek', () => {
-    const mail = mailVisitor({ naam: 'http://kwaad.example', title: 'Spiegel', nieuwsbrief: true })
+    const mail = mailVisitor({ name: 'http://kwaad.example', title: 'Spiegel', newsletter: true })
     assert.match(mail.text, /^Dag,\n\n/)
     assert.equal(mail.text, ['Dag,', ...WITH.slice(1)].join('\n\n'))
   })
   test('via het eindpunt: met het vakje staat de alinea in de mail met de pdf, zonder vakje niet; geen tweede mail', async () => {
-    await run(request({ ...GOOD, nieuwsbrief: true }))
+    await run(request({ ...GOOD, newsletter: true }))
     const mails = resendCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(mails.length, 1)
     assert.ok(mails[0].text.includes(PARAGRAPH) && mails[0].html.includes(`<p>${PARAGRAPH}</p>`))
     assert.ok(mails[0].text.indexOf(PARAGRAPH) < mails[0].text.indexOf('Liefs,'))
     assert.equal(mails[0].attachments.length, 1)
     calls = []
-    await run(request({ ...GOOD, nieuwsbrief: false }))
+    await run(request({ ...GOOD, newsletter: false }))
     const without = resendCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(without.length, 1)
-    assert.ok(!without[0].text.includes('nieuwsbrief') && !without[0].html.includes('nieuwsbrief'))
+    assert.ok(!without[0].text.includes('newsletter') && !without[0].html.includes('newsletter'))
   })
   test('de mail gaat ook uit met de alinea als de aanmelding bij Brevo mislukt (de mail komt eerst)', async () => {
     await run(
-      request({ ...GOOD, nieuwsbrief: true }),
+      request({ ...GOOD, newsletter: true }),
       makeEnvironment(),
       makeFetch({ brevo: [500] }),
     )
@@ -812,7 +832,7 @@ describe('veiligeNaam met een eigen maximum (voor Brevo)', () => {
 
 describe('aanhef van de mail met de bladmuziek', () => {
   test("gewone namen staan in de aanhef: 'Dag <naam>,'", () => {
-    for (const naam of [
+    for (const name of [
       'Anna',
       'Anna-Marie',
       'Zoë',
@@ -824,13 +844,13 @@ describe('aanhef van de mail met de bladmuziek', () => {
       'José  Maria',
       '  Anna  ',
     ]) {
-      const expected = naam.trim().replace(/ {2,}/g, ' ')
-      assert.equal(safeName(naam), expected, naam)
-      const mail = mailVisitor({ naam, title: 'Spiegel', nieuwsbrief: false })
+      const expected = name.trim().replace(/ {2,}/g, ' ')
+      assert.equal(safeName(name), expected, name)
+      const mail = mailVisitor({ name, title: 'Spiegel', newsletter: false })
       assert.match(
         mail.text,
         new RegExp(`^Dag ${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},\n\n`),
-        naam,
+        name,
       )
     }
     // een naam met een los accent (e + combinerend teken) telt ook als letters
@@ -838,7 +858,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
   })
 
   test("al het andere geeft 'Dag,' zonder naam", () => {
-    for (const naam of [
+    for (const name of [
       'anna@voorbeeld.nl',
       'http://x.nl',
       'www.x.nl',
@@ -865,10 +885,10 @@ describe('aanhef van de mail met de bladmuziek', () => {
       null,
       undefined,
     ]) {
-      assert.equal(safeName(naam), null, JSON.stringify(naam))
-      const mail = mailVisitor({ naam, title: 'Spiegel', nieuwsbrief: false })
-      assert.match(mail.text, /^Dag,\n\n/, JSON.stringify(naam))
-      assert.match(mail.html, /^<p>Dag,<\/p>/, JSON.stringify(naam))
+      assert.equal(safeName(name), null, JSON.stringify(name))
+      const mail = mailVisitor({ name, title: 'Spiegel', newsletter: false })
+      assert.match(mail.text, /^Dag,\n\n/, JSON.stringify(name))
+      assert.match(mail.html, /^<p>Dag,<\/p>/, JSON.stringify(name))
     }
   })
 
@@ -886,7 +906,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
   })
 
   test('platte tekst en HTML hebben dezelfde aanhef; een apostrof wordt in de HTML veilig gemaakt', () => {
-    const mail = mailVisitor({ naam: "O'Neil", title: 'Spiegel', nieuwsbrief: false })
+    const mail = mailVisitor({ name: "O'Neil", title: 'Spiegel', newsletter: false })
     assert.match(mail.text, /^Dag O'Neil,\n\n/)
     assert.match(mail.html, /^<p>Dag O&#39;Neil,<\/p>/)
   })

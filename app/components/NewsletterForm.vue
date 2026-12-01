@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Het aanmeldformulier voor de nieuwsbrief in de strook bovenin de voet, op elke pagina (design/nieuwsbrief-aanmelden.md).
-// Het verstuurt naar POST /api/nieuwsbrief (worker/newsletter.mjs): alleen het e-mailadres is verplicht, voornaam en
+// Het verstuurt naar POST /api/newsletter (worker/newsletter.mjs): alleen het e-mailadres is verplicht, voornaam en
 // achternaam zijn optioneel. Er wordt niets in de browser bewaard.
 //
 // De voet laadt dit onderdeel pas als het in beeld komt (`hydrate-on-visible`) en zonder preload; Turnstile laadt pas als
@@ -15,8 +15,8 @@ const F = TEXTS.errors
 
 type FormError = 'emailEmpty' | 'emailInvalid'
 
-const voornaam = ref('')
-const achternaam = ref('')
+const firstName = ref('')
+const lastName = ref('')
 const email = ref('')
 const website = ref('') // verborgen veld tegen spam: een mens vult het niet in
 // Pas na het laden (hydratatie) kan het formulier worden gebruikt; tot dan staan de velden uit.
@@ -29,7 +29,7 @@ const widgetSpot = ref<HTMLElement | null>(null)
 const valField = ref<HTMLInputElement | null>(null)
 
 const { checkOpen, load, getToken, newToken, cleanUp } = useTurnstile({
-  action: 'nieuwsbrief',
+  action: 'newsletter',
   spot: widgetSpot,
 })
 
@@ -56,8 +56,8 @@ async function toFirstError() {
   if (emailError.value) emailField.value?.focus()
 }
 
-const { busy, done, later, melding, send } = useFormSubmission({
-  path: '/api/nieuwsbrief',
+const { busy, done, delayed, melding, send } = useFormSubmission({
+  path: '/api/newsletter',
   turnstile: { getToken, newToken, cleanUp },
   valField,
   website,
@@ -65,15 +65,15 @@ const { busy, done, later, melding, send } = useFormSubmission({
   validate: check,
   toFirstError,
   body: (token, val) => ({
-    voornaam: voornaam.value,
-    achternaam: achternaam.value,
+    firstName: firstName.value,
+    lastName: lastName.value,
     email: email.value,
     token,
     website: val,
   }),
   // De server keurde het adres af (bijvoorbeeld door Brevo): de fout staat dan bij het adres. Namen worden nooit afgekeurd.
-  serverFieldError: (veld) => {
-    if (veld !== 'email') return false
+  serverFieldError: (field) => {
+    if (field !== 'email') return false
     emailError.value = 'emailInvalid'
     return true
   },
@@ -82,10 +82,10 @@ const { busy, done, later, melding, send } = useFormSubmission({
 
 <template>
   <div v-if="done" class="newsletter">
-    <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
+    <FormMessage ref="bevestiging" kind="good" role="status" tabindex="-1">
       <div>
         <p class="message__heading">{{ T.confirmationHeading }}</p>
-        <p>{{ later ? T.confirmationLater : T.bevestiging }}</p>
+        <p>{{ delayed ? T.confirmationLater : T.bevestiging }}</p>
       </div>
     </FormMessage>
   </div>
@@ -94,7 +94,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
     v-else
     class="newsletter"
     method="post"
-    action="/api/nieuwsbrief"
+    action="/api/newsletter"
     novalidate
     :aria-labelledby="labelledby"
     @submit.prevent="send"
@@ -110,15 +110,15 @@ const { busy, done, later, melding, send } = useFormSubmission({
       <FormField
         id="newsletter-first-name"
         error-id="newsletter-first-name-error"
-        :label="T.voornaam"
+        :label="T.firstName"
         :optional="T.optional"
       >
         <input
           id="newsletter-first-name"
-          v-model="voornaam"
+          v-model="firstName"
           class="field__input"
           type="text"
-          name="voornaam"
+          name="firstName"
           autocomplete="given-name"
           enterkeyhint="next"
           maxlength="60"
@@ -128,15 +128,15 @@ const { busy, done, later, melding, send } = useFormSubmission({
       <FormField
         id="newsletter-last-name"
         error-id="newsletter-last-name-error"
-        :label="T.achternaam"
+        :label="T.lastName"
         :optional="T.optional"
       >
         <input
           id="newsletter-last-name"
-          v-model="achternaam"
+          v-model="lastName"
           class="field__input"
           type="text"
-          name="achternaam"
+          name="lastName"
           autocomplete="family-name"
           enterkeyhint="next"
           maxlength="60"
@@ -149,7 +149,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
       id="newsletter-email"
       error-id="newsletter-email-error"
       :label="T.email"
-      :fout="emailError ? F[emailError] : null"
+      :error="emailError ? F[emailError] : null"
     >
       <input
         id="newsletter-email"
@@ -194,7 +194,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
     <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
     <div role="alert" class="holder">
-      <FormMessage v-if="melding" soort="error">
+      <FormMessage v-if="melding" kind="error">
         <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
         <p v-else-if="melding === 'druk'">
           {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a

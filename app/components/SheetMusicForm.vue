@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Het formulier om de bladmuziek van een nummer per e-mail te vragen (design/bladmuziek-formulier.md).
-// Het verstuurt naar POST /api/bladmuziek (worker/sheet-music.mjs). Er wordt niets in de browser bewaard:
+// Het verstuurt naar POST /api/sheet-music (worker/sheet-music.mjs). Er wordt niets in de browser bewaard:
 // naam en adres staan alleen in de velden en in dat ene verzoek.
 //
 // Cloudflare Turnstile laadt pas als het formulier wordt gebruikt (focus in het formulier of een klik op de
@@ -9,16 +9,16 @@
 // (`useFormulierVerzending`) zijn gedeeld met de andere formulieren van de site.
 import { MAIL, TEXTS } from '~/sheet-music-texts'
 
-const props = defineProps<{ nummer: string; title: string }>()
+const props = defineProps<{ track: string; title: string }>()
 
 const T = TEXTS
 const F = TEXTS.errors
 
 type FormError = 'nameEmpty' | 'emailEmpty' | 'emailInvalid'
 
-const naam = ref('')
+const name = ref('')
 const email = ref('')
-const nieuwsbrief = ref(false)
+const newsletter = ref(false)
 const website = ref('') // verborgen veld tegen spam: een mens vult het niet in
 // Pas na het laden van de pagina (hydratatie) kan het formulier worden gebruikt; tot dan staan de velden uit.
 // Zonder JavaScript of voor het laden kan er dus niets worden verstuurd, ook niet als GET met naam en adres in het adres.
@@ -35,7 +35,7 @@ const valField = ref<HTMLInputElement | null>(null)
 const explanationId = 'bladmuziek-uitleg'
 
 const { checkOpen, load, getToken, newToken, cleanUp } = useTurnstile({
-  action: 'bladmuziek',
+  action: 'sheet-music',
   spot: widgetSpot,
 })
 
@@ -50,7 +50,7 @@ onMounted(() => {
 const EMAIL_LINE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Een melding bij een veld verdwijnt zodra het veld klopt (niet bij elke toetsaanslag een nieuwe fout tonen)
-watch(naam, (v) => {
+watch(name, (v) => {
   if (nameError.value && v.trim()) nameError.value = null
 })
 watch(email, (v) => {
@@ -58,7 +58,7 @@ watch(email, (v) => {
 })
 
 function check(): boolean {
-  const n = naam.value.replace(/\s+/g, ' ').trim()
+  const n = name.value.replace(/\s+/g, ' ').trim()
   const e = email.value.trim()
   nameError.value = n ? null : 'nameEmpty'
   emailError.value = !e ? 'emailEmpty' : EMAIL_LINE.test(e) ? null : 'emailInvalid'
@@ -72,7 +72,7 @@ async function toFirstError() {
 }
 
 const { busy, done, melding, send } = useFormSubmission({
-  path: '/api/bladmuziek',
+  path: '/api/sheet-music',
   turnstile: { getToken, newToken, cleanUp },
   valField,
   website,
@@ -80,17 +80,17 @@ const { busy, done, melding, send } = useFormSubmission({
   validate: check,
   toFirstError,
   body: (token, val) => ({
-    naam: naam.value,
+    name: name.value,
     email: email.value,
-    nieuwsbrief: nieuwsbrief.value,
-    nummer: props.nummer,
+    newsletter: newsletter.value,
+    track: props.track,
     token,
     website: val,
   }),
   // De server keurde de naam of het adres af: de fout staat dan bij dat veld
-  serverFieldError: (veld) => {
-    if (veld === 'naam') nameError.value = 'nameEmpty'
-    else if (veld === 'email') emailError.value = 'emailInvalid'
+  serverFieldError: (field) => {
+    if (field === 'name') nameError.value = 'nameEmpty'
+    else if (field === 'email') emailError.value = 'emailInvalid'
     else return false
     return true
   },
@@ -102,7 +102,7 @@ const { busy, done, melding, send } = useFormSubmission({
     <HeadingBlock :heading="T.heading" heading-id="sheet-music-heading" />
 
     <div v-if="done" class="card">
-      <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
+      <FormMessage ref="bevestiging" kind="good" role="status" tabindex="-1">
         <div>
           <p class="message__heading">{{ T.confirmationHeading }}</p>
           <p>{{ T.bevestiging }}</p>
@@ -114,7 +114,7 @@ const { busy, done, melding, send } = useFormSubmission({
       v-else
       class="card"
       method="post"
-      action="/api/bladmuziek"
+      action="/api/sheet-music"
       novalidate
       @submit.prevent="send"
       @focusin="load"
@@ -134,16 +134,16 @@ const { busy, done, melding, send } = useFormSubmission({
       <FormField
         id="sheet-music-name"
         error-id="sheet-music-name-error"
-        :label="T.naam"
-        :fout="nameError ? F[nameError] : null"
+        :label="T.name"
+        :error="nameError ? F[nameError] : null"
       >
         <input
           id="sheet-music-name"
           ref="nameField"
-          v-model="naam"
+          v-model="name"
           class="field__input"
           type="text"
-          name="naam"
+          name="name"
           autocomplete="name"
           enterkeyhint="next"
           maxlength="100"
@@ -158,7 +158,7 @@ const { busy, done, melding, send } = useFormSubmission({
         id="sheet-music-email"
         error-id="sheet-music-email-error"
         :label="T.email"
-        :fout="emailError ? F[emailError] : null"
+        :error="emailError ? F[emailError] : null"
       >
         <input
           id="sheet-music-email"
@@ -203,14 +203,14 @@ const { busy, done, melding, send } = useFormSubmission({
         <label for="sheet-music-newsletter" class="checkbox__row">
           <input
             id="sheet-music-newsletter"
-            v-model="nieuwsbrief"
+            v-model="newsletter"
             class="checkbox__input"
             type="checkbox"
-            name="nieuwsbrief"
+            name="newsletter"
             :disabled="!ready"
             :aria-label="T.newsletterAria"
           />
-          <span>{{ T.nieuwsbrief }}</span>
+          <span>{{ T.newsletter }}</span>
         </label>
         <p class="checkbox__explanation">{{ T.newsletterExplanation }}</p>
       </div>
@@ -219,7 +219,7 @@ const { busy, done, melding, send } = useFormSubmission({
       <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
       <div role="alert" class="holder">
-        <FormMessage v-if="melding" soort="error">
+        <FormMessage v-if="melding" kind="error">
           <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
           <p v-else-if="melding === 'druk'">
             {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a

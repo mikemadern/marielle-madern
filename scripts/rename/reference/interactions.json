@@ -25,10 +25,10 @@
         "method": "POST",
         "path": "/api/contact",
         "body": {
-          "onderwerp": "vraag",
-          "naam": "Proef",
+          "subject": "question",
+          "name": "Proef",
           "email": "a@example.org",
-          "bericht": "Een verzonnen vraag.",
+          "message": "Een verzonnen vraag.",
           "token": "proef-token",
           "website": ""
         }
@@ -44,10 +44,10 @@
         "method": "POST",
         "path": "/api/contact",
         "body": {
-          "onderwerp": "vraag",
-          "naam": "Vaak",
+          "subject": "question",
+          "name": "Vaak",
           "email": "a@example.org",
-          "bericht": "Een verzonnen vraag.",
+          "message": "Een verzonnen vraag.",
           "token": "proef-token",
           "website": ""
         }
@@ -63,10 +63,10 @@
         "method": "POST",
         "path": "/api/contact",
         "body": {
-          "onderwerp": "vraag",
-          "naam": "Druk",
+          "subject": "question",
+          "name": "Druk",
           "email": "a@example.org",
-          "bericht": "Een verzonnen vraag.",
+          "message": "Een verzonnen vraag.",
           "token": "proef-token",
           "website": ""
         }
@@ -82,10 +82,10 @@
         "method": "POST",
         "path": "/api/contact",
         "body": {
-          "onderwerp": "vraag",
-          "naam": "Mis",
+          "subject": "question",
+          "name": "Mis",
           "email": "a@example.org",
-          "bericht": "Een verzonnen vraag.",
+          "message": "Een verzonnen vraag.",
           "token": "proef-token",
           "website": ""
         }
@@ -101,10 +101,10 @@
         "method": "POST",
         "path": "/api/contact",
         "body": {
-          "onderwerp": "vraag",
-          "naam": "Later",
+          "subject": "question",
+          "name": "Later",
           "email": "a@example.org",
-          "bericht": "Een verzonnen vraag.",
+          "message": "Een verzonnen vraag.",
           "token": "proef-token",
           "website": ""
         }
@@ -135,12 +135,12 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/bladmuziek",
+        "path": "/api/sheet-music",
         "body": {
-          "naam": "Proef",
+          "name": "Proef",
           "email": "a@example.org",
-          "nieuwsbrief": false,
-          "nummer": "in-het-licht",
+          "newsletter": false,
+          "track": "in-het-licht",
           "token": "proef-token",
           "website": ""
         }
@@ -154,12 +154,12 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/bladmuziek",
+        "path": "/api/sheet-music",
         "body": {
-          "naam": "Vaak",
+          "name": "Vaak",
           "email": "a@example.org",
-          "nieuwsbrief": false,
-          "nummer": "in-het-licht",
+          "newsletter": false,
+          "track": "in-het-licht",
           "token": "proef-token",
           "website": ""
         }
@@ -173,12 +173,12 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/bladmuziek",
+        "path": "/api/sheet-music",
         "body": {
-          "naam": "Druk",
+          "name": "Druk",
           "email": "a@example.org",
-          "nieuwsbrief": false,
-          "nummer": "in-het-licht",
+          "newsletter": false,
+          "track": "in-het-licht",
           "token": "proef-token",
           "website": ""
         }
@@ -192,12 +192,12 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/bladmuziek",
+        "path": "/api/sheet-music",
         "body": {
-          "naam": "Mis",
+          "name": "Mis",
           "email": "a@example.org",
-          "nieuwsbrief": false,
-          "nummer": "in-het-licht",
+          "newsletter": false,
+          "track": "in-het-licht",
           "token": "proef-token",
           "website": ""
         }
@@ -211,12 +211,12 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/bladmuziek",
+        "path": "/api/sheet-music",
         "body": {
-          "naam": "Later",
+          "name": "Later",
           "email": "a@example.org",
-          "nieuwsbrief": false,
-          "nummer": "in-het-licht",
+          "newsletter": false,
+          "track": "in-het-licht",
           "token": "proef-token",
           "website": ""
         }
@@ -244,10 +244,10 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/nieuwsbrief",
+        "path": "/api/newsletter",
         "body": {
-          "voornaam": "Proef",
-          "achternaam": "",
+          "firstName": "Proef",
+          "lastName": "",
           "email": "a@example.org",
           "token": "proef-token",
           "website": ""
@@ -262,10 +262,10 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/nieuwsbrief",
+        "path": "/api/newsletter",
         "body": {
-          "voornaam": "Vaak",
-          "achternaam": "",
+          "firstName": "Vaak",
+          "lastName": "",
           "email": "a@example.org",
           "token": "proef-token",
           "website": ""
@@ -280,10 +280,10 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/nieuwsbrief",
+        "path": "/api/newsletter",
         "body": {
-          "voornaam": "Druk",
-          "achternaam": "",
+          "firstName": "Druk",
+          "lastName": "",
           "email": "a@example.org",
           "token": "proef-token",
           "website": ""
@@ -298,10 +298,10 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/nieuwsbrief",
+        "path": "/api/newsletter",
         "body": {
-          "voornaam": "Mis",
-          "achternaam": "",
+          "firstName": "Mis",
+          "lastName": "",
           "email": "a@example.org",
           "token": "proef-token",
           "website": ""
@@ -316,10 +316,10 @@
     "sent": [
       {
         "method": "POST",
-        "path": "/api/nieuwsbrief",
+        "path": "/api/newsletter",
         "body": {
-          "voornaam": "Later",
-          "achternaam": "",
+          "firstName": "Later",
+          "lastName": "",
           "email": "a@example.org",
           "token": "proef-token",
           "website": ""
@@ -330,11 +330,11 @@
   },
   "contact: booking": {
     "fields": [
-      "contact-datumtijd",
-      "contact-plaats",
-      "contact-gelegenheid",
-      "contact-aantal",
-      "contact-speeltijden",
+      "contact-dateTime",
+      "contact-place",
+      "contact-occasion",
+      "contact-audience",
+      "contact-playTimes",
       "contact-budget",
       "contact-name",
       "contact-message",
@@ -348,15 +348,15 @@
         "method": "POST",
         "path": "/api/contact",
         "body": {
-          "onderwerp": "boeking",
-          "naam": "Proef",
+          "subject": "booking",
+          "name": "Proef",
           "email": "a@example.org",
-          "bericht": "Een boeking.",
-          "datumtijd": "waarde contact-datumtijd",
-          "plaats": "waarde contact-plaats",
-          "gelegenheid": "waarde contact-gelegenheid",
-          "aantal": "waarde contact-aantal",
-          "speeltijden": "waarde contact-speeltijden",
+          "message": "Een boeking.",
+          "dateTime": "waarde contact-dateTime",
+          "place": "waarde contact-place",
+          "occasion": "waarde contact-occasion",
+          "audience": "waarde contact-audience",
+          "playTimes": "waarde contact-playTimes",
           "budget": "waarde contact-budget",
           "token": "proef-token",
           "website": ""
@@ -404,13 +404,13 @@
   },
   "cookies: Accepteren": {
     "text": "Dank je wel. Google Analytics staat nu aan. Je kunt je keuze altijd wijzigen onderaan de pagina.",
-    "stored": "[[\"mm-keuze\",\"{\\\"v\\\":2,\\\"ga\\\":\\\"ja\\\",\\\"t\\\":T}\"]]",
+    "stored": "[[\"mm-consent\",\"{\\\"v\\\":2,\\\"ga\\\":\\\"ja\\\",\\\"t\\\":T}\"]]",
     "google": false,
     "afterReload": null
   },
   "cookies: Weigeren": {
     "text": "Duidelijk. Er wordt niets gemeten. Je kunt je keuze altijd wijzigen onderaan de pagina.",
-    "stored": "[[\"mm-keuze\",\"{\\\"v\\\":2,\\\"ga\\\":\\\"nee\\\",\\\"t\\\":T}\"]]",
+    "stored": "[[\"mm-consent\",\"{\\\"v\\\":2,\\\"ga\\\":\\\"nee\\\",\\\"t\\\":T}\"]]",
     "google": false,
     "afterReload": null
   },

@@ -2,46 +2,46 @@
 const route = useRoute()
 const slug = String(route.params.slug)
 
-const { data: nummer } = await useAsyncData(`nummer-${slug}`, () =>
+const { data: track } = await useAsyncData(`track-${slug}`, () =>
   queryCollection('tracks').path(`/over-de-muziek/${slug}`).first(),
 )
 
-if (!nummer.value) {
+if (!track.value) {
   throw createError({ statusCode: 404, statusMessage: 'Nummer niet gevonden', fatal: true })
 }
 
 useSeoMeta({
-  title: `${nummer.value.title}: liedtekst - Mariëlle Madern`,
-  description: nummer.value.description,
+  title: `${track.value.title}: liedtekst - Mariëlle Madern`,
+  description: track.value.description,
 })
-useTrackShareImage(slug, nummer.value.title)
+useTrackShareImage(slug, track.value.title)
 
 // Schema.org: het nummer, met de EP als het daarop staat, en het kruimelpad. Alleen gegevens uit de content:
 // geen uitgavedatum en geen origineel nummer, want die zijn nog niet bevestigd.
-const { data: release } = await useAsyncData('uitgave-ep-schema', () =>
+const { data: release } = await useAsyncData('release-ep-schema', () =>
   queryCollection('releases').select('title', 'tracks').first(),
 )
 const site = useSiteConfig().url
 useSchemaOrg([
-  defineMusicRecording(trackSchema(site, nummer.value, release.value)),
+  defineMusicRecording(trackSchema(site, track.value, release.value)),
   defineBreadcrumb({
     itemListElement: [
       { name: 'Home', item: `${site}/` },
       { name: 'Over de muziek', item: `${site}/over-de-muziek/` },
-      { name: nummer.value.title, item: `${site}${nummer.value.path}/` },
+      { name: track.value.title, item: `${site}${track.value.path}/` },
     ],
   }),
 ])
 
 // Alinea's zijn gescheiden door een lege regel. Een alinea die met “ begint is een citaat.
 const paragraphs = (text: string | undefined) => (text ?? '').trim().split(/\n\s*\n/)
-const story = computed(() => paragraphs(nummer.value?.story))
-const special = computed(() => paragraphs(nummer.value?.special))
-const strofen = computed(() => paragraphs(nummer.value?.lyrics))
+const story = computed(() => paragraphs(track.value?.story))
+const special = computed(() => paragraphs(track.value?.special))
+const strofen = computed(() => paragraphs(track.value?.lyrics))
 
 // Vorig en volgend nummer, in dezelfde volgorde als op Over de muziek (zie app/utils/track-order.ts); de EP-volgorde
 // komt uit dezelfde `uitgave` als het schema hierboven
-const { data: allTracks } = await useAsyncData('nummer-volgorde', () =>
+const { data: allTracks } = await useAsyncData('track-order', () =>
   queryCollection('tracks').select('path', 'title', 'release', 'order').all(),
 )
 const order = computed(() => trackOrder(allTracks.value ?? [], release.value?.tracks ?? []))
@@ -51,18 +51,18 @@ const next = computed(() => (spot.value >= 0 ? order.value[spot.value + 1] : und
 
 // Het formulier voor de bladmuziek: alleen bij een nummer met `bladmuziek: true` (en met een Turnstile-sitesleutel)
 const sitekey = useRuntimeConfig().public.turnstileSitekey
-const withSheetMusic = computed(() => Boolean(nummer.value?.sheetMusic && sitekey))
+const withSheetMusic = computed(() => Boolean(track.value?.sheetMusic && sitekey))
 const formulier = ref<{ load: () => void } | null>(null)
 </script>
 
 <template>
-  <article v-if="nummer">
-    <PageBanner :title="nummer.title" color="light-gold" />
+  <article v-if="track">
+    <PageBanner :title="track.title" color="light-gold" />
 
     <div class="section">
       <div class="column">
         <HeadingBlock
-          :accent="`Waar gaat ${nummer.title} over`"
+          :accent="`Waar gaat ${track.title} over`"
           heading="Het verhaal achter het lied"
         />
         <div class="text">
@@ -78,18 +78,18 @@ const formulier = ref<{ load: () => void } | null>(null)
       <div class="column">
         <div class="pill">
           <Icon naam="apple" class="pill__note" />
-          <p class="pill__title">{{ nummer.title }}</p>
+          <p class="pill__title">{{ track.title }}</p>
           <a
             class="pill__link"
-            :href="`https://open.spotify.com/track/${nummer.spotify}`"
-            :aria-label="`Luister op Spotify: ${nummer.title}`"
+            :href="`https://open.spotify.com/track/${track.spotify}`"
+            :aria-label="`Luister op Spotify: ${track.title}`"
           >
             <Icon naam="spotify" />
           </a>
           <a
             class="pill__link"
-            :href="`https://youtu.be/${nummer.youtube}`"
-            :aria-label="`Bekijk op YouTube: ${nummer.title}`"
+            :href="`https://youtu.be/${track.youtube}`"
+            :aria-label="`Bekijk op YouTube: ${track.title}`"
           >
             <Icon naam="youtube" />
           </a>
@@ -104,14 +104,14 @@ const formulier = ref<{ load: () => void } | null>(null)
     <div class="section">
       <div class="column">
         <HeadingBlock
-          :accent="nummer.title"
-          :heading="nummer.specialTitle ?? 'Wat dit nummer zo bijzonder maakt'"
+          :accent="track.title"
+          :heading="track.specialTitle ?? 'Wat dit nummer zo bijzonder maakt'"
         />
         <div class="special">
           <NuxtImg
             class="special__cover"
-            :src="nummer.cover.src"
-            :alt="`Hoes van ${nummer.title}`"
+            :src="track.cover.src"
+            :alt="`Hoes van ${track.title}`"
             width="120"
             height="120"
             densities="x1 x2"
@@ -130,7 +130,7 @@ const formulier = ref<{ load: () => void } | null>(null)
 
     <div :class="['section', !withSheetMusic && 'section--end']">
       <div class="column">
-        <HeadingBlock :accent="nummer.title" heading="Liedtekst" />
+        <HeadingBlock :accent="track.title" heading="Liedtekst" />
         <div class="text">
           <p v-for="(verse, i) in strofen" :key="i" class="verses">{{ verse }}</p>
         </div>
@@ -141,7 +141,7 @@ const formulier = ref<{ load: () => void } | null>(null)
     <!-- Na de liedtekst, boven de voet (design/bladmuziek-formulier.md) -->
     <div v-if="withSheetMusic" class="section section--end">
       <div class="column">
-        <LazySheetMusicForm ref="formulier" :nummer="slug" :title="nummer.title" />
+        <LazySheetMusicForm ref="formulier" :track="slug" :title="track.title" />
         <!-- De nummerlinks blijven als laatste vóór de voet: bij een nummer met formulier staan ze eronder -->
         <TrackNav :previous="previous" :next="next" />
       </div>

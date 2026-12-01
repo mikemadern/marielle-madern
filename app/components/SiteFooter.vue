@@ -7,10 +7,10 @@ import { channels } from '~/data/channels'
 const NEWSLETTER_HEADING = 'Nieuwsbrief'
 const NEWSLETTER_LINE =
   'Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.'
-const { data: home } = await useAsyncData('voet-home', () =>
+const { data: home } = await useAsyncData('footer-home', () =>
   queryCollection('home').select('footerList').first(),
 )
-const { data: tracks } = await useAsyncData('voet-nummers', () =>
+const { data: tracks } = await useAsyncData('footer-tracks', () =>
   queryCollection('tracks').select('path', 'title').all(),
 )
 
