@@ -2,7 +2,8 @@
 // neutral page. Run: pnpm test:app
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { readThanksState, THANKS, THANKS_LINKS, THANKS_PATHS } from '../app/thanks-texts.ts'
+import { readThanksState, THANKS, THANKS_LINKS } from '../app/thanks-texts.ts'
+import { THANKS_PATHS } from '../app/thanks-paths.ts'
 
 describe('readThanksState', () => {
   test('a valid state for the same form is read', () => {

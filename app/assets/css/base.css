@@ -554,3 +554,9 @@ img {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The moment a form page is swapped for its thank-you page (app/utils/thanks-transition.ts): the page is hidden for a few tens of
+   milliseconds, because the browser counts a visible swap as a layout shift when the answer of the server was slow */
+html.is-swapping body {
+  visibility: hidden;
+}

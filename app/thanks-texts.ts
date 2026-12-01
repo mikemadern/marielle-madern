@@ -69,14 +69,6 @@ export const THANKS_LINKS: Record<ThanksForm, { next: string; direct: string }> 
   newsletter: { next: '/over-de-muziek/', direct: '/' },
 }
 
-// The addresses of the pages. They are also in public/_headers, public/_redirects and the checks of the build
-// (scripts/headers-check.mjs); a page is never linked: the visitor only comes there after a successful sending.
-export const THANKS_PATHS: Record<ThanksForm, string> = {
-  'sheet-music': '/bladmuziek-aangevraagd/',
-  contact: '/bericht-verzonden/',
-  newsletter: '/nieuwsbrief-aangemeld/',
-}
-
 // What the form leaves in history.state for the page (never in the address, never stored): the form, the track (the name in its
 // address, for the sheet music) and whether the mail comes later. No name, address or message.
 export interface ThanksState {

@@ -7,7 +7,7 @@
 // (`useTurnstile`, action `contact`), sending with the states (`useFormSubmission`), `FormField`
 // and `FormMessage`.
 import { BOOKING_FIELDS, MAIL, TEXTS } from '~/contact-texts'
-import { THANKS_PATHS } from '~/thanks-texts'
+import { THANKS_PATHS } from '~/thanks-paths'
 
 const T = TEXTS
 const F = TEXTS.errors
@@ -105,13 +105,8 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
   }),
   // After a successful sending the visitor goes to the thank-you page (only the kind of form and whether the mail comes later go
   // along, in history.state: no name, address or message). If that fails, the inline confirmation below is the fallback.
-  afterSuccess: async ({ delayed }) => {
-    const failure = await navigateTo({
-      path: THANKS_PATHS.contact,
-      state: { v: 1, form: 'contact', delayed },
-    })
-    return failure === undefined
-  },
+  afterSuccess: ({ delayed }) =>
+    goToThanksPage(THANKS_PATHS.contact, { v: 1, form: 'contact', delayed }),
   // The server rejected a field: the error is then shown at that field (the booking fields and the subject cannot
   // go wrong because of what the visitor can type: the fields have the same maximums as the Worker)
   serverFieldError: (field) => {
