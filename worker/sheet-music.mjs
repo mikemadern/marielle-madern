@@ -53,11 +53,9 @@ function toBase64(buffer) {
 // itself. Gives { content } (base64) or { error: 'no_file' | 'too_large' }. The repeat (maintenance.mjs) also reads the
 // file again this way: the pdf is never stored in the database.
 export async function readPdf(env, track) {
-  // The files move from bladmuziek/ to sheet-music/ in the bucket: until they are all moved, the old place is tried when the new one
-  // has nothing (remove the second get() then).
-  const file =
-    (await env.SHEET_MUSIC.get(`sheet-music/${track}.pdf`)) ??
-    (await env.SHEET_MUSIC.get(`bladmuziek/${track}.pdf`))
+  // Exactly one place: sheet-music/<track>.pdf (lower case, with a hyphen). A folder with another name is not found: the visitor then
+  // gets the error 'no_file' (404), and the answer names no path and no bucket.
+  const file = await env.SHEET_MUSIC.get(`sheet-music/${track}.pdf`)
   if (!file) return { error: 'no_file' }
   if (file.size > MAX_PDF) return { error: 'too_large' }
   return { content: toBase64(await file.arrayBuffer()) }
