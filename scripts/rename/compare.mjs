@@ -3,12 +3,15 @@
 // --layers-js sets extra layers for .js files, which are translated outside the strings only (the --layers are translated everywhere).
 // --css-map takes plan/applied-css-map.json (apply-css.mjs): the class, custom property and keyframe names of a CSS step, translated only where they are names.
 // --id-map takes plan/applied-id-map.json (apply-ids.mjs): the ids of the id step, translated in the old output only where they are ids.
+// --content-map takes plan/applied-content-map.json (apply-content.mjs): the keys, collections and colour values of the content step, in the payload of the
+// pages, in the SQL of the collections (compared as rows by column name), and in JavaScript (property names, strings of the queries).
 // --loose-js also replaces the one- and two-letter names that a minifier gives, in the code outside the strings.
 // --map also takes plan/applied-map.json (written by apply.mjs: exactly the names that a step renamed); --ignore leaves out files by their path.
 // With --map, the names of the old site are first translated with the plan (the layers that show up in the output:
 // class, cssVar, contentKey, contentValue, apiPath, storageKey, file, requestField, turnstileAction, runtimeConfig),
 // longest name first and only on whole-name boundaries, so a pure rename compares equal and anything else stays visible.
 import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import ts from 'typescript'
 import { readBuild, buildKey, normaliseByType } from './normalise.mjs'
 
@@ -49,10 +52,9 @@ export function makeTranslator(
   const names = [...pairs.keys()].sort((a, b) => b.length - a.length)
   if (!names.length) return (text) => text
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const re = new RegExp(
-    `(?<!${NAME_CHARS})(?:${names.map(escape).join('|')})(?!${NAME_CHARS})`,
-    'g',
-  )
+  // in JavaScript a hyphen is a minus (`t.volgorde-e.volgorde`), not a part of a name
+  const chars = skipStrings ? '[\\w$]' : NAME_CHARS
+  const re = new RegExp(`(?<!${chars})(?:${names.map(escape).join('|')})(?!${chars})`, 'g')
   const replace = (text) => text.replace(re, (m) => pairs.get(m))
   if (!skipStrings) return replace
   const exactPairs = new Map(pairs)
@@ -258,6 +260,190 @@ export function makeCssTranslators(map) {
   return { html, css, js }
 }
 
+// ---- the content step: the payload of the pages, the SQL of the collections, the paths ------------------------------------------
+// Unflattens the payload of Nuxt (the format of devalue: an array of values that point at each other by index) to plain data
+function unflatten(parsed) {
+  const memo = new Map()
+  const hydrate = (i) => {
+    if (i === -1) return undefined
+    if (i === -2) return null
+    if (i === -3) return Number.NaN
+    if (memo.has(i)) return memo.get(i)
+    const v = parsed[i]
+    if (v === null || typeof v !== 'object') return v
+    if (Array.isArray(v)) {
+      if (typeof v[0] === 'string') {
+        if (
+          [
+            'ShallowReactive',
+            'Reactive',
+            'Ref',
+            'ShallowRef',
+            'EmptyRef',
+            'EmptyShallowRef',
+          ].includes(v[0])
+        ) {
+          const r = hydrate(v[1])
+          memo.set(i, r)
+          return r
+        }
+        if (v[0] === 'Date') return { $date: v[1] }
+        return { $tag: v[0], args: v.slice(1).map(hydrate) }
+      }
+      const arr = []
+      memo.set(i, arr)
+      for (const x of v) arr.push(hydrate(x))
+      return arr
+    }
+    const o = {}
+    memo.set(i, o)
+    for (const [k, x] of Object.entries(v)) o[k] = hydrate(x)
+    return o
+  }
+  return hydrate(0)
+}
+
+// Stable text of data: sorted keys, no hashes (they follow the content and the schema), build id and times
+function canonical(value) {
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.map(walk)
+    if (v && typeof v === 'object')
+      return Object.fromEntries(
+        Object.entries(v)
+          .filter(([k]) => !['__hash__', 'prerenderedAt', 'buildId'].includes(k))
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([k, x]) => [k, walk(x)]),
+      )
+    return v
+  }
+  return JSON.stringify(walk(value), null, 1)
+}
+
+const NUXT_DATA = /(<script[^>]*id="__NUXT_DATA__"[^>]*>)([\s\S]*?)(<\/script>)/
+const parseSqlValues = (text) => {
+  const values = []
+  let i = 0
+  while (i < text.length) {
+    while (text[i] === ' ' || text[i] === ',') i++
+    if (text[i] === "'") {
+      let s = ''
+      i++
+      while (i < text.length) {
+        if (text[i] === "'" && text[i + 1] === "'") ((s += "'"), (i += 2))
+        else if (text[i] === "'") break
+        else s += text[i++]
+      }
+      i++
+      values.push(s)
+    } else {
+      let j = i
+      while (j < text.length && text[j] !== ',') j++
+      const raw = text.slice(i, j).trim()
+      values.push(
+        raw === 'null' ? null : raw === 'true' ? true : raw === 'false' ? false : Number(raw),
+      )
+      i = j
+    }
+  }
+  return values
+}
+
+// The old output with the names of the content step: the keys and collections in the payload, the tables and columns in the SQL, the
+// values of the colour keys, and in JavaScript the property names and the strings of the queries
+export function makeContentTranslators(map) {
+  const keys = new Map(map.keys.map((e) => [e.old, e.new]))
+  const collections = new Map(map.collections.map((e) => [e.old, e.new]))
+  const values = new Map(map.values.map((e) => [e.old, e.new]))
+  const valueKeys = new Set(map.valueKeys)
+  const pathOf = (rel) =>
+    rel.replace(
+      /^__nuxt_content\/([^/]+)\//,
+      (m, c) => `__nuxt_content/${collections.get(c) ?? c}/`,
+    )
+  const collectionPrefix = (str) =>
+    str.replace(
+      /^((?:paginas|nummers|uitgaven)\/)+/,
+      (m) =>
+        m
+          .split('/')
+          .filter(Boolean)
+          .map((c) => collections.get(c) ?? c)
+          .join('/') + '/',
+    )
+  const data = (v, key = null) => {
+    if (Array.isArray(v)) return v.map((x) => data(x, key))
+    if (v && typeof v === 'object')
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [keys.get(k) ?? k, data(x, k)]))
+    if (typeof v === 'string') {
+      if (valueKeys.has(key) && values.has(v)) return values.get(v)
+      return collectionPrefix(v)
+    }
+    return v
+  }
+  // the normalisation has turned the times into the bare word TIMESTAMP
+  const unflat = (text) =>
+    unflatten(JSON.parse(text.replace(/(?<![\w"])TIMESTAMP(?![\w"])/g, '"TIMESTAMP"')))
+  const json = (text) => canonical(data(unflat(text)))
+  const html = (text) =>
+    text.replace(NUXT_DATA, (m, a, body, z) => a + canonical(data(unflat(body))) + z)
+  // the SQL: a dump is base64 of gzip of a list of statements; the rows are compared as data, by column name
+  const decode = (text) => JSON.parse(gunzipSync(Buffer.from(text.trim(), 'base64')).toString())
+  const tables = (statements, translate) => {
+    const columns = new Map()
+    const rows = {}
+    for (const st of statements) {
+      const create = st.match(/^CREATE TABLE IF NOT EXISTS (\w+) \((.*)\); -- structure$/s)
+      if (create) {
+        columns.set(
+          create[1],
+          [...create[2].matchAll(/(?:^|, )(?:"([^"]+)"|(id)) /g)].map((m) => m[1] ?? m[2]),
+        )
+        continue
+      }
+      const insert = st.match(/^INSERT INTO (\w+) VALUES \((.*)\);( -- meta)?$/s)
+      if (!insert || insert[3] || insert[1] === '_content_info') continue
+      const cols = columns.get(insert[1])
+      const row = Object.fromEntries(parseSqlValues(insert[2]).map((v, i) => [cols[i], v]))
+      const table = translate
+        ? insert[1].replace(/^_content_(\w+)$/, (m, c) => `_content_${collections.get(c) ?? c}`)
+        : insert[1]
+      ;(rows[table] ??= []).push(translate ? data(row) : row)
+    }
+    return canonical(rows)
+  }
+  const sql = (text) => tables(decode(text), true)
+  const canonSql = (text) => tables(decode(text), false)
+  // JavaScript: the property names of the keys (outside strings) and the strings of the queries and the values
+  const pairs = { identifier: map.keys.map((e) => ({ old: e.old, new: e.new })) }
+  const names = makeTranslator(pairs, ['identifier'], { skipStrings: true })
+  // a string that is exactly a key (in the lists of props that a compiled template makes, or in a query), also in kebab-case
+  // ('accent-kleur' is the attribute of accentKleur); 'bladmuziek' is also a Turnstile action and a path: left alone
+  const AMBIGUOUS = new Set(['bladmuziek'])
+  const exactStrings = new Map([...collections, ...values])
+  for (const [old, to] of keys) {
+    if (AMBIGUOUS.has(old)) continue
+    exactStrings.set(old, to)
+    if (/[A-Z]/.test(old)) exactStrings.set(kebabOf(old), kebabOf(to))
+  }
+  const js = (text) =>
+    mapLiterals(names(text), {
+      literal: (lit) => {
+        const inner = lit.slice(1, -1)
+        return exactStrings.has(inner) ? lit[0] + exactStrings.get(inner) + lit[0] : lit
+      },
+    })
+  return {
+    pathOf,
+    json,
+    html,
+    sql,
+    canonSql,
+    canonJson: (t) => canonical(unflat(t)),
+    canonHtml: (t) => t.replace(NUXT_DATA, (m, a, body, z) => a + canonical(unflat(body)) + z),
+    js,
+  }
+}
+
 // Translates the ids of the id step in the old output: the values of id, for, aria-* and href="#x" in HTML, #x in CSS, and in JavaScript
 // the strings that are exactly an id or '#id' and the fixed ends of ids made with ${...} (`-kop`). Visible texts are not touched.
 // The id 'bladmuziek' (also the name of a Turnstile action, a content flag and a path) is only translated as '#bladmuziek'.
@@ -312,7 +498,16 @@ export function makeIdTranslators(map) {
 export function compareBuilds(
   oldDir,
   newDir,
-  { plan = null, layers, jsLayers, loose = false, ignore = [], cssMap = null, idMap = null } = {},
+  {
+    plan = null,
+    layers,
+    jsLayers,
+    loose = false,
+    ignore = [],
+    cssMap = null,
+    idMap = null,
+    contentMap = null,
+  } = {},
 ) {
   const translate = plan ? makeTranslator(plan, layers) : (t) => t
   const inJs = plan
@@ -322,7 +517,8 @@ export function compareBuilds(
   const finishJs = loose ? looseCode : (t) => t
   const css = cssMap ? makeCssTranslators(cssMap) : null
   const idT = idMap ? makeIdTranslators(idMap) : null
-  const toMap = (dir, tr, trJs) =>
+  const contentT = contentMap ? makeContentTranslators(contentMap) : null
+  const toMap = (dir, tr, trJs, isOld) =>
     new Map(
       readBuild(dir).map((f) => {
         const isJs = f.path.endsWith('.js')
@@ -335,16 +531,29 @@ export function compareBuilds(
               : null
         const pre = (t) =>
           f.text === null || !kind ? t : [css, idT].reduce((x, tr) => (tr ? tr[kind](x) : x), t)
-        const translated =
+        // the content step: the payload, the SQL and the JavaScript of the old side are translated, both sides are made canonical
+        const isPayload = f.path.endsWith('_payload.json')
+        const isSql = f.path.endsWith('sql_dump.txt')
+        let translated =
           f.text === null ? null : isJs ? finishJs(trJs(pre(f.text))) : tr(pre(f.text))
+        if (contentT && translated !== null) {
+          if (isPayload)
+            translated = isOld ? contentT.json(translated) : contentT.canonJson(translated)
+          else if (isSql)
+            translated = isOld ? contentT.sql(translated) : contentT.canonSql(translated)
+          else if (kind === 'html')
+            translated = isOld ? contentT.html(translated) : contentT.canonHtml(translated)
+          else if (isJs && isOld) translated = finishJs(contentT.js(translated))
+        }
+        const path = contentT && isOld ? contentT.pathOf(f.path) : f.path
         // the order of a group of selectors is the minifier's: sorted again after the names changed
         const text = translated === null ? null : normaliseByType(f.path, translated)
-        return [buildKey({ ...f, text: text ?? '', path: f.path }), { ...f, text }]
+        return [buildKey({ ...f, text: text ?? '', path }), { ...f, path, text }]
       }),
     )
   const same = (t) => t
-  const before = toMap(oldDir, translate, translateJs)
-  const after = toMap(newDir, same, same)
+  const before = toMap(oldDir, translate, translateJs, true)
+  const after = toMap(newDir, same, same, false)
   for (const key of [...before.keys(), ...after.keys()]) {
     if (ignore.includes(key.split('#')[0])) {
       before.delete(key)
@@ -415,6 +624,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const ignore = (flag('--ignore') ?? '').split(',').filter(Boolean)
   const cssMapFile = flag('--css-map')
   const idMapFile = flag('--id-map')
+  const contentMapFile = flag('--content-map')
   const [oldDir, newDir] = args
   if (!oldDir || !newDir) {
     console.error(
@@ -430,6 +640,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     ignore,
     cssMap: cssMapFile ? JSON.parse(readFileSync(cssMapFile, 'utf8')) : null,
     idMap: idMapFile ? JSON.parse(readFileSync(idMapFile, 'utf8')) : null,
+    contentMap: contentMapFile ? JSON.parse(readFileSync(contentMapFile, 'utf8')) : null,
   })
   console.log(
     `equal: ${report.equal}, different: ${report.different.length}, only in old: ${report.onlyOld.length}, only in new: ${report.onlyNew.length}`,

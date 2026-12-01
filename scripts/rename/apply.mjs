@@ -33,8 +33,35 @@ const root = flag('--root') ?? process.cwd()
 const useGit = args.includes('--git')
 const dry = args.includes('--dry')
 const reportFile = flag('--report')
+// A step that renames only the names in a file ({ pairs: { old: new }, fileOverrides: { path: { old: new } } }), in code only: no
+// files are moved and no scripts, paths or environment names are rewritten (the content step)
+const onlyNames = flag('--only-names')
+  ? JSON.parse(readFileSync(flag('--only-names'), 'utf8'))
+  : null
+const noFiles = args.includes('--no-files') || onlyNames !== null
 
 const plan = JSON.parse(readFileSync(join(root, 'scripts/rename/plan/rename-plan.json'), 'utf8'))
+// a layer that has no names any more is not in the plan file
+for (const layer of [
+  'identifier',
+  'class',
+  'cssVar',
+  'file',
+  'dir',
+  'contentKey',
+  'contentValue',
+  'apiPath',
+  'errorCode',
+  'envName',
+  'requestField',
+  'turnstileAction',
+  'dbTable',
+  'dbColumn',
+  'dbIndex',
+  'storageKey',
+  'runtimeConfig',
+])
+  plan[layer] ??= []
 
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
   .split('\n')
@@ -92,18 +119,22 @@ const deferredNames = new Set([
 const baseMap = new Map()
 let identMap = baseMap
 const deferred = []
-for (const e of changed('identifier')) {
-  if (deferredNames.has(e.old)) deferred.push(e)
-  else baseMap.set(e.old, e.new)
-}
+if (onlyNames) for (const [old, to] of Object.entries(onlyNames.pairs)) baseMap.set(old, to)
+else
+  for (const e of changed('identifier')) {
+    if (deferredNames.has(e.old)) deferred.push(e)
+    else baseMap.set(e.old, e.new)
+  }
 // Names that are local to one file and would collide with a name already there; they get another English name in that file only
-const FILE_OVERRIDES = {
-  'scripts/afbeeldingen.mjs': { breedte: 'targetWidth', relatief: 'relativePath' },
-  'scripts/og/maak.mjs': { lijnen: 'lineList', boom: 'buildTree' },
-  'worker/brevo.mjs': { nieuw: 'payload' },
-  'worker/brevo.test.mjs': { aanmelden: 'signUp' },
-  'worker/onderhoud.mjs': { uitkomst: 'outcome' },
-}
+const FILE_OVERRIDES = onlyNames
+  ? (onlyNames.fileOverrides ?? {})
+  : {
+      'scripts/afbeeldingen.mjs': { breedte: 'targetWidth', relatief: 'relativePath' },
+      'scripts/og/maak.mjs': { lijnen: 'lineList', boom: 'buildTree' },
+      'worker/brevo.mjs': { nieuw: 'payload' },
+      'worker/brevo.test.mjs': { aanmelden: 'signUp' },
+      'worker/onderhoud.mjs': { uitkomst: 'outcome' },
+    }
 const external = externalNames()
 const own = ownDeclaredNames()
 const leftAlone = []
@@ -216,7 +247,7 @@ function ownDeclaredNames() {
 const fileMap = new Map(plan.file.map((e) => [e.old, e.new]))
 const dirMap = new Map(plan.dir.map((e) => [e.old, e.new]))
 const moves = new Map() // old path -> new path
-for (const f of tracked) {
+for (const f of noFiles ? [] : tracked) {
   if (!inScope(f) || ROOT_CODE.includes(f) || PAGE_DIRS.some((d) => f.startsWith(d))) continue
   const parts = f.split('/')
   const base = parts.pop()
@@ -306,7 +337,10 @@ function scriptEdits(code, file, kind, offset, edits, sheet) {
       seen?.add(n.text)
       // the keys in content.config.ts are the names of collections and of content fields: they change with the content (PR 3)
       const isContentKey =
-        file === 'content.config.ts' && ts.isPropertyAssignment(n.parent) && n.parent.name === n
+        !onlyNames &&
+        file === 'content.config.ts' &&
+        ts.isPropertyAssignment(n.parent) &&
+        n.parent.name === n
       const to = isContentKey ? undefined : identMap.get(n.text)
       if (to) {
         edits.push({ start: offset + n.getStart(sf), end: offset + n.getEnd(), text: to })
@@ -763,15 +797,17 @@ for (const file of tracked) {
     if (edits.length && ['.ts', '.mjs', '.js', '.vue'].includes(ext))
       checkSameMeaning(before, text, file, ext)
   }
-  if (file === 'package.json') text = packageJsonRewrite(text)
-  text = replaceTexts(textRewrite(text, file), file)
+  if (!noFiles) {
+    if (file === 'package.json') text = packageJsonRewrite(text)
+    text = replaceTexts(textRewrite(text, file), file)
+  }
   if (text !== before) results.set(file, text)
 }
 
 // the recorder is in scripts/rename (which the loop above skips): only its table of names follows the rename
 {
   const f = 'scripts/rename/worker-golden.mjs'
-  if (existsSync(join(root, f))) {
+  if (!noFiles && existsSync(join(root, f))) {
     const text = replaceTexts(read(f), f)
     if (text !== read(f)) results.set(f, text)
   }

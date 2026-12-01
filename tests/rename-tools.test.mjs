@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import {
   compareBuilds,
+  makeContentTranslators,
   makeCssTranslators,
   makeIdTranslators,
   makeTranslator,
@@ -568,5 +569,136 @@ describe('apply-ids.mjs on a small repository', () => {
       t.js("a=document.getElementById(`inhoud`),b=`${x}-kop`,c='de inhoud'"),
       "a=document.getElementById(`main-content`),b=`${x}-heading`,c='de inhoud'",
     )
+  })
+})
+
+describe('apply-content.mjs on a small repository', () => {
+  const FILES = {
+    'content.config.ts': [
+      "import { defineCollection, defineContentConfig, z } from '@nuxt/content'",
+      'export default defineContentConfig({',
+      '  collections: {',
+      '    nummers: defineCollection({',
+      "      type: 'page',",
+      "      source: { include: 'nummers/*.md', prefix: '/over-de-muziek' },",
+      '      schema: z.object({',
+      "        kleur: z.enum(['sage', 'lichtgoud']),",
+      '        kaartregel: z.string(),',
+      '        origineel: z.object({ titel: z.string() }).optional(),',
+      '      }),',
+      '    }),',
+      '  },',
+      '})',
+    ].join('\n'),
+    'content/nummers/a.md': [
+      '---',
+      'title: "A"',
+      'kleur: lichtgoud',
+      'kaartregel: "Een regel."',
+      'origineel:',
+      '  titel: "B"',
+      'verhaal: |',
+      '  kaartregel: dit is tekst, geen sleutel',
+      '---',
+      'De tekst onder de kop met kleur: lichtgoud en kaartregel: nog iets.',
+    ].join('\n'),
+    'app/page.vue': [
+      '<script setup lang="ts">',
+      "const { data } = await useAsyncData('x', () => queryCollection('nummers').select('path', 'kaartregel').all())",
+      'const first = data.value?.[0]?.kaartregel',
+      '</script>',
+      '<template><p>{{ first }}</p><PageBanner kleur="lichtgoud" /></template>',
+    ].join('\n'),
+  }
+  const makeRepo = (name) => {
+    const root = join(temp, name)
+    for (const [rel, body] of Object.entries(FILES)) {
+      mkdirSync(join(root, rel, '..'), { recursive: true })
+      writeFileSync(join(root, rel), body)
+    }
+    mkdirSync(join(root, 'scripts/rename/plan'), { recursive: true })
+    writeFileSync(
+      join(root, 'scripts/rename/glossary.json'),
+      readFileSync(new URL('../scripts/rename/glossary.json', import.meta.url)),
+    )
+    writeFileSync(
+      join(root, 'scripts/rename/plan/rename-plan.json'),
+      JSON.stringify({
+        class: [],
+        cssVar: [],
+        contentValue: [{ old: 'lichtgoud', new: 'light-gold', changed: true }],
+      }),
+    )
+    const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'pipe' })
+    git('init', '-q')
+    git('add', '-A')
+    return root
+  }
+
+  test('renames keys, collections, folders and colour values, and leaves the texts alone', () => {
+    const root = makeRepo('content-ok')
+    const out = spawnSync(
+      process.execPath,
+      [new URL('../scripts/rename/apply-content.mjs', import.meta.url).pathname, '--root', root],
+      { encoding: 'utf8' },
+    )
+    assert.equal(out.status, 0, out.stderr + out.stdout)
+    const md = readFileSync(join(root, 'content/tracks/a.md'), 'utf8')
+    assert.match(md, /^color: light-gold$/m)
+    assert.match(md, /^cardLine: "Een regel\."$/m)
+    assert.match(md, /^original:\n {2}title: "B"$/m)
+    assert.match(
+      md,
+      /^ {2}kaartregel: dit is tekst, geen sleutel$/m,
+      'a line inside a block of text is not a key',
+    )
+    assert.match(
+      md,
+      /De tekst onder de kop met kleur: lichtgoud en kaartregel: nog iets\.$/,
+      'the text under the front matter is not touched',
+    )
+    const config = readFileSync(join(root, 'content.config.ts'), 'utf8')
+    assert.match(config, /tracks: defineCollection/)
+    assert.match(config, /include: 'tracks\/\*\.md'/)
+    assert.match(config, /color: z\.enum\(\['sage', 'light-gold'\]\)/)
+    assert.match(config, /original: z\.object\(\{ title: z\.string\(\) \}\)/)
+    const vue = readFileSync(join(root, 'app/page.vue'), 'utf8')
+    assert.match(vue, /queryCollection\('tracks'\)\.select\('path', 'cardLine'\)/)
+    assert.match(vue, /\?\.cardLine/)
+    assert.match(vue, /<PageBanner color="light-gold" \/>/)
+  })
+
+  test('the translators of the comparison read a payload and a SQL row by name, not by position', () => {
+    const map = {
+      keys: [{ old: 'kaartregel', new: 'cardLine' }],
+      collections: [{ old: 'nummers', new: 'tracks' }],
+      values: [{ old: 'lichtgoud', new: 'light-gold' }],
+      valueKeys: ['kleur'],
+    }
+    const t = makeContentTranslators(map)
+    const old = JSON.stringify([
+      { data: 1 },
+      { 'nummer-a': 2 },
+      { id: 3, kaartregel: 4, kleur: 5 },
+      'nummers/nummers/a.md',
+      'Een regel.',
+      'lichtgoud',
+    ])
+    const next = JSON.stringify([
+      { data: 1 },
+      { 'nummer-a': 2 },
+      { cardLine: 4, color: 5, id: 3 },
+      'tracks/tracks/a.md',
+      'Een regel.',
+      'light-gold',
+    ])
+    assert.equal(t.json(old).includes('kaartregel'), false)
+    const data = JSON.parse(t.json(old)).data['nummer-a']
+    assert.equal(data.cardLine, 'Een regel.')
+    assert.equal(data.kleur, 'light-gold', 'the colour value follows')
+    assert.equal(data.id, 'tracks/tracks/a.md', 'the collection in an id follows')
+    // the same data in another order and with other indexes is the same
+    assert.equal(t.json(old), t.canonJson(next.replace('"color"', '"kleur"')))
+    assert.match(t.json(old), /"cardLine": "Een regel\."/)
   })
 })
