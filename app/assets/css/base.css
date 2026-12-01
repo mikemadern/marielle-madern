@@ -211,7 +211,7 @@ img {
 
 @media (max-width: 47.9375rem) {
   .section--panel {
-    padding-block: 4.5rem;
+    padding-block: var(--section-space-mobile);
   }
 
   .section--panel-tight {
@@ -219,10 +219,15 @@ img {
   }
 }
 
-/* On mobile the first text is 150 px under the header bar, as on the current site */
+/* On a phone every part of a page is 72 px from the next one (header bar to first text, between sections, last section to the
+   footer): the same unit as the colored blocks. Only up to 767 px wide; wider screens keep 110 and 100 px. */
 @media (max-width: 47.9375rem) {
   .section {
-    padding-block-start: 9.375rem;
+    padding-block-start: var(--section-space-mobile);
+  }
+
+  .section--end {
+    padding-block-end: var(--section-space-mobile);
   }
 }
 
