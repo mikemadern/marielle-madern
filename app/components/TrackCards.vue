@@ -127,17 +127,20 @@ defineEmits<{ choose: [slug: string] }>()
   border-radius: 50%;
   background: var(--color-terracotta-deep);
   transition:
-    background-color 100ms,
+    background-color var(--duration-hover) var(--ease-hover),
     scale 100ms;
 }
 
-.card__image-button:hover .card__circle {
-  background: var(--color-green);
+@media (hover: hover) {
+  .card__image-button:hover .card__circle {
+    background: var(--color-green);
+  }
 }
 
-/* Pressed: the circle deep green (and without 'reduced motion' 6% smaller), the cover 6% darker */
+/* Pressed: the circle deep green (and without 'reduced motion' 6% smaller), the cover 6% darker, at once (100 ms) */
 .card__image-button:active .card__circle {
   background: var(--color-green-deep);
+  transition-duration: 100ms;
 }
 
 .card__image-button:active .card__image {

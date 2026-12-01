@@ -207,30 +207,37 @@ onMounted(() => {
   min-block-size: var(--target-min);
   color: var(--text);
   font-weight: 400;
-  text-decoration: none;
-  transition: color 100ms;
-}
-
-.footer__list a:hover,
-.footer__mail:hover {
+  /* The line is always there but transparent: under the mouse it fades in, and nothing moves */
   text-decoration: underline;
+  text-decoration-color: transparent;
+  transition:
+    color var(--duration-hover) var(--ease-hover),
+    text-decoration-color var(--duration-hover) var(--ease-hover);
 }
 
-/* Pressed: the links deep terracotta (4.51:1 on cream), the e-mail address green (6.11:1) */
+@media (hover: hover) {
+  .footer__list a:hover,
+  .footer__mail:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* Pressed: the links deep terracotta (4.51:1 on cream), the e-mail address green (6.11:1), at once (100 ms) */
 .footer__list a:active {
   color: var(--color-terracotta-deep);
   text-decoration: underline;
+  transition-duration: 100ms;
 }
 
-/* E-mail address in deep terracotta: the original terracotta reaches 3.48:1 on cream */
+/* E-mail address in deep terracotta: the original terracotta reaches 3.48:1 on cream (its line is always visible) */
 .footer__mail {
   color: var(--color-terracotta-deep);
-  text-decoration: underline;
-  transition: color 100ms;
+  text-decoration-color: currentcolor;
 }
 
 .footer__mail:active {
   color: var(--color-green);
+  transition-duration: 100ms;
 }
 
 .footer__icons {
@@ -246,12 +253,20 @@ onMounted(() => {
   block-size: var(--target-min);
   color: var(--color-terracotta-deep);
   transition:
-    color 100ms,
+    color var(--duration-hover) var(--ease-hover),
     scale 100ms;
+}
+
+/* Under the mouse the icon turns green, like the buttons */
+@media (hover: hover) {
+  .footer__icons a:hover {
+    color: var(--color-green);
+  }
 }
 
 .footer__icons a:active {
   color: var(--color-green);
+  transition-duration: 100ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -61,7 +61,16 @@ p {
 a {
   color: var(--link);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  transition: text-decoration-thickness var(--duration-hover) var(--ease-hover);
+}
+
+/* A link in running text: the line gets thicker (1 to 2 px) under the mouse. Only a mouse: a phone does not keep it after a tap. */
+@media (hover: hover) {
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Focus always visible, 6.63:1 on white */
@@ -420,14 +429,16 @@ img {
   font-weight: 400;
   text-decoration: none;
   transition:
-    background-color 100ms,
-    border-color 100ms,
-    color 100ms,
+    background-color var(--duration-hover) var(--ease-hover),
+    border-color var(--duration-hover) var(--ease-hover),
+    color var(--duration-hover) var(--ease-hover),
     translate 100ms;
 }
 
-.button:hover {
-  background: var(--button-background-hover);
+@media (hover: hover) {
+  .button:hover {
+    background: var(--button-background-hover);
+  }
 }
 
 /* Light button with an icon, for the listen links on a cream background */
@@ -442,24 +453,32 @@ img {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   color: var(--color-terracotta-deep);
+  transition: color var(--duration-hover) var(--ease-hover);
 }
 
-.button--light:hover {
-  border-color: var(--color-green);
-  background: var(--color-green);
-  color: var(--color-white);
+@media (hover: hover) {
+  .button--light:hover {
+    border-color: var(--color-green);
+    background: var(--color-green);
+    color: var(--color-white);
+  }
+
+  .button.button--light:hover .icon {
+    color: var(--color-white);
+  }
 }
 
-.button.button--light:hover .icon {
-  color: var(--color-white);
-}
-
-/* Pressed: deep green (8.26:1 with white); the movement of 1 px only without 'reduced motion' */
+/* Pressed: deep green (8.26:1 with white), at once (100 ms); the movement of 1 px only without 'reduced motion' */
 .button:active,
 .button--light:active {
   border-color: var(--color-green-deep);
   background: var(--color-green-deep);
   color: var(--color-white);
+  transition-duration: 100ms;
+}
+
+.button.button--light:active .icon {
+  transition-duration: 100ms;
 }
 
 .button.button--light:active .icon {
