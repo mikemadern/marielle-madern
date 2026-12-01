@@ -343,7 +343,7 @@ img {
 }
 
 .banner__title b {
-  font-weight: 900;
+  font-weight: var(--weight-bold);
 }
 
 .banner__leaf {
