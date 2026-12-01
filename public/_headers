@@ -37,11 +37,13 @@
 # <versie>-mariellemadern.account.workers.dev). Het eigen domein mariellemadern.nl valt er niet onder.
 # Bron: Cloudflare Workers, static assets, Headers ("Prevent your workers.dev URLs showing in search results").
 https://:version.:subdomain.workers.dev/*
-  X-Robots-Tag: noindex
+  X-Robots-Tag: noindex, nofollow
 
 # The test address of the new site, new.mariellemadern.nl, stays out of search engines too (the pages point to mariellemadern.nl
 # with canonical, but a header is surer). This one host name only: the real domain and www never get noindex; the output check
 # (scripts/headers-check.mjs) fails when noindex is at any other rule. Remove this rule when the test address is dropped. A
-# Disallow in robots.txt would hide the noindex from crawlers and is therefore not used.
+# Disallow in robots.txt would hide the noindex from crawlers and is therefore not used. The value is 'noindex, nofollow' for
+# workers.dev and new. alike (decision of the owner, 2026-12-01). The Cloudflare zone has a Transform Rule with the same value for
+# new.mariellemadern.nl and for the previews on preview.mariellemadern.nl, which this file does not cover.
 https://new.mariellemadern.nl/*
-  X-Robots-Tag: noindex
+  X-Robots-Tag: noindex, nofollow
