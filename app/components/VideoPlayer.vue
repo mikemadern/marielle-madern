@@ -6,7 +6,6 @@ const props = defineProps<{
   id: string
   title: string
   image: string
-  note: string
   start?: number
 }>()
 
@@ -66,7 +65,6 @@ const address = computed(
         </button>
       </template>
     </div>
-    <p class="player__note">{{ note }}</p>
   </div>
 </template>
 
@@ -149,10 +147,5 @@ const address = computed(
     block-size: 3.5rem;
     padding: 0.875rem;
   }
-}
-
-.player__note {
-  margin-block: var(--space-2) 0;
-  font-size: var(--text-small);
 }
 </style>
