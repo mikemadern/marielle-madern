@@ -52,10 +52,13 @@ export const TEXTS = {
   message: 'Bericht',
   // Visible without JavaScript or when the script does not load
   withoutScript: `Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar ${MAIL}.`,
+  // The box for the newsletter (design/teksten-contact-nieuwsbrief.md): not ticked in advance, no error state (optional)
+  newsletter: 'Ik wil ook de nieuwsbrief ontvangen.',
+  newsletterExplanation: 'Je kunt je altijd weer afmelden.',
   button: 'Verstuur mijn bericht',
   buttonBusy: 'Bezig met versturen',
   explanationFor:
-    'Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de ',
+    'Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik voor je vraag of boekingsverzoek. Vink je het vakje voor de nieuwsbrief aan, dan ook voor de nieuwsbrief. Lees hoe ik met je gegevens omga in de ',
   explanationLink: 'privacyverklaring',
   explanationAfter: '.',
   errors: {
@@ -76,4 +79,7 @@ export const TEXTS = {
   // Answer 200 with delayed:true: the message is in, the mail comes later (instead of the normal confirmation)
   confirmationLater:
     'Je bericht is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.',
+  // Under the confirmation when Brevo has accepted the sign-up of the box (the same line as on the thank-you page, THANKS.contact.newsletterLine)
+  confirmationNewsletter:
+    'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.',
 } as const

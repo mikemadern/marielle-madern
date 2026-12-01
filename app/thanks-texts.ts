@@ -13,6 +13,8 @@ export interface ThanksTexts {
   directHeading: string
   directText: string
   directButton: string
+  // A line under the confirmation when the visitor was also signed up for the newsletter (only the contact form)
+  newsletterLine?: string
 }
 
 export type ThanksForm = 'sheet-music' | 'contact' | 'newsletter'
@@ -42,6 +44,8 @@ export const THANKS: Record<ThanksForm, ThanksTexts> = {
       'Je krijgt een bevestiging per e-mail. Ik reageer zo snel ik kan. Kijk ook in je spam of ongewenste mail als je de bevestiging niet ziet.',
     nextStep: 'Terug naar de startpagina',
     delayed: 'Je bericht is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.',
+    newsletterLine:
+      'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.',
     directHeading: 'Nog geen bericht.',
     directText: 'Stuur een bericht via het contactformulier.',
     directButton: 'Terug naar de startpagina',
@@ -70,12 +74,15 @@ export const THANKS_LINKS: Record<ThanksForm, { next: string; direct: string }> 
 }
 
 // What the form leaves in history.state for the page (never in the address, never stored): the form, the track (the name in its
-// address, for the sheet music) and whether the mail comes later. No name, address or message.
+// address, for the sheet music), whether the mail comes later and (contact) whether the sign-up for the newsletter was accepted. No name,
+// address or message.
 export interface ThanksState {
   v: 1
   form: ThanksForm
   track?: string
   delayed?: boolean
+  // Also signed up for the newsletter at the contact form (Brevo has accepted it): only for the contact form, only a real true
+  newsletter?: boolean
 }
 
 // Reads and checks a state: anything that is not exactly this shape is ignored (the page then shows the neutral text)
@@ -85,5 +92,11 @@ export function readThanksState(value: unknown, form: ThanksForm): ThanksState |
   if (s.v !== 1 || s.form !== form) return null
   const track =
     typeof s.track === 'string' && /^[a-z0-9-]{1,80}$/.test(s.track) ? s.track : undefined
-  return { v: 1, form, track, delayed: s.delayed === true }
+  return {
+    v: 1,
+    form,
+    track,
+    delayed: s.delayed === true,
+    ...(form === 'contact' && s.newsletter === true ? { newsletter: true } : {}),
+  }
 }

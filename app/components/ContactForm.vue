@@ -22,6 +22,8 @@ const message = ref('')
 const booking = reactive<Record<string, string>>(
   Object.fromEntries(BOOKING_FIELDS.map((v) => [v.key, ''])),
 )
+// The box for the newsletter: never ticked in advance (also not after an error or when coming back to the page)
+const newsletter = ref(false)
 const website = ref('') // hidden field against spam: a human does not fill it in
 // Only after the page has loaded (hydration) can the form be used; until then the fields are off.
 const ready = ref(false)
@@ -87,7 +89,7 @@ async function toFirstError() {
   else if (messageError.value) messageField.value?.focus()
 }
 
-const { busy, done, delayed, melding, send } = useFormSubmission({
+const { busy, done, delayed, newsletterSubscribed, melding, send } = useFormSubmission({
   path: '/api/contact',
   turnstile: { getToken, newToken, cleanUp },
   valField,
@@ -101,13 +103,20 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     email: email.value,
     message: message.value,
     ...(subject.value === 'booking' ? booking : {}),
+    // Only sent when ticked
+    ...(newsletter.value ? { newsletter: true } : {}),
     token,
     website: val,
   }),
   // After a successful sending the visitor goes to the thank-you page (only the kind of form and whether the mail comes later go
   // along, in history.state: no name, address or message). If that fails, the inline confirmation below is the fallback.
-  afterSuccess: ({ delayed }) =>
-    goToThanksPage(THANKS_PATHS.contact, { v: 1, form: 'contact', delayed }),
+  afterSuccess: ({ delayed, newsletterSubscribed }) =>
+    goToThanksPage(THANKS_PATHS.contact, {
+      v: 1,
+      form: 'contact',
+      delayed,
+      ...(newsletterSubscribed ? { newsletter: true } : {}),
+    }),
   // The server rejected a field: the error is then shown at that field (the booking fields and the subject cannot
   // go wrong because of what the visitor can type: the fields have the same maximums as the Worker)
   serverFieldError: (field) => {
@@ -134,6 +143,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           <p class="message__heading">{{ T.confirmationHeading }}</p>
           <p>{{ T.bevestiging }}</p>
         </div>
+        <p v-if="newsletterSubscribed">{{ T.confirmationNewsletter }}</p>
       </FormMessage>
     </div>
 
@@ -280,6 +290,22 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           :aria-describedby="messageError ? 'contact-message-error' : undefined"
         />
       </FormField>
+
+      <!-- The box for the newsletter: after the message, before the check of Cloudflare and the button (design/contact-nieuwsbrief.md) -->
+      <div class="checkbox">
+        <label for="contact-newsletter" class="checkbox__row">
+          <input
+            id="contact-newsletter"
+            v-model="newsletter"
+            class="checkbox__input"
+            type="checkbox"
+            name="newsletter"
+            :disabled="!ready"
+          />
+          <span>{{ T.newsletter }}</span>
+        </label>
+        <p class="checkbox__explanation">{{ T.newsletterExplanation }}</p>
+      </div>
 
       <!-- Hidden field against spam: not visible, not in the tab order, not read aloud -->
       <div class="honeypot" aria-hidden="true">

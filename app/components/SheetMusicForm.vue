@@ -315,30 +315,6 @@ const { busy, done, melding, send } = useFormSubmission({
   overflow: hidden;
 }
 
-/* The box: the whole row can be tapped (44 px high), the box itself is 24 px */
-.checkbox__row {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  min-block-size: var(--target-min);
-  cursor: pointer;
-}
-
-.checkbox__input {
-  flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  margin: 0;
-  accent-color: var(--color-terracotta-deep);
-}
-
-.checkbox__explanation {
-  margin: 0.25rem 0 0;
-  padding-inline-start: 2.25rem;
-  font-size: var(--text-small);
-  line-height: 1.5;
-}
-
 /* The explanation for a form that does not load: invisible and without space, and visible after 6 seconds (only if the
    page has not loaded by then). Without JavaScript the noscript line is already there; then this line stays away. */
 .without-script {

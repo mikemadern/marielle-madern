@@ -35,9 +35,27 @@ describe('after a successful sending', () => {
     const seen = []
     const form = useFormSubmission(options({ afterSuccess: (r) => (seen.push(r), true) }))
     await form.send()
-    assert.deepEqual(seen, [{ delayed: true }])
+    assert.deepEqual(seen, [{ delayed: true, newsletterSubscribed: false }])
     assert.equal(form.done.value, false)
     assert.equal(form.busy.value, false)
+  })
+
+  test('newsletterSubscribed: only a real true in the answer counts, it goes to afterSuccess and is kept for the inline confirmation', async () => {
+    for (const [body, expected] of [
+      [{ ok: true, newsletterSubscribed: true }, true],
+      [{ ok: true, newsletterSubscribed: false }, false],
+      [{ ok: true }, false],
+      [{ ok: true, newsletterSubscribed: 'true' }, false],
+      [{ ok: true, delayed: true, newsletterSubscribed: true }, true],
+    ]) {
+      globalThis.fetch = answer(200, body)
+      const seen = []
+      const form = useFormSubmission(options({ afterSuccess: (r) => (seen.push(r), false) }))
+      await form.send()
+      assert.equal(seen[0].newsletterSubscribed, expected, JSON.stringify(body))
+      assert.equal(form.newsletterSubscribed.value, expected)
+      assert.equal(form.done.value, true, 'the inline confirmation is shown when the page does not move')
+    }
   })
 
   test('false, an error, or no afterSuccess: the inline confirmation as before', async () => {

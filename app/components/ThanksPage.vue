@@ -90,6 +90,8 @@ const confirmation = computed(() =>
               <p class="thanks__confirmation">{{ confirmation }}</p>
               <p>{{ texts.whatNow }}</p>
             </template>
+            <!-- Only if Brevo has accepted the sign-up of the box at the contact form: never a claim that is not true yet -->
+            <p v-if="state.newsletter && texts.newsletterLine">{{ texts.newsletterLine }}</p>
           </div>
         </div>
         <p class="thanks__next">
