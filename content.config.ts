@@ -1,8 +1,8 @@
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 
-// Zie documenten/inhoud/contentmodel.md. De velden title en description zijn standaard aanwezig in
-// een pagina-collectie. Nuxt Content controleert deze velden zelf niet streng: gebruik daarom
-// `pnpm check`, dat bij elke bouw draait.
+// See documenten/inhoud/contentmodel.md. The fields title and description are present by default in
+// a page collection. Nuxt Content does not check these fields strictly itself: so use
+// `pnpm check`, which runs on every build.
 const image = z.object({
   src: z.string(),
   alt: z.string(),
@@ -12,36 +12,36 @@ const button = z.object({ text: z.string(), link: z.string() })
 
 export default defineContentConfig({
   collections: {
-    // Vaste pagina's: /over-mij/, /over-de-muziek/ (inleiding), /contact/, /bestel-de-ep/, /privacy/
+    // Fixed pages: /over-mij/, /over-de-muziek/ (introduction), /contact/, /bestel-de-ep/, /privacy/
     pages: defineCollection({
       type: 'page',
       source: { include: 'pages/*.md', prefix: '/' },
       schema: z.object({
         seoTitle: z.string().max(60).optional(),
-        // Kleur van de kopbalk bovenaan de pagina
+        // Color of the header bar at the top of the page
         color: z.enum(['sage', 'light-gold', 'blush']),
-        // Titel in de kopbalk als die afwijkt van title. **tekst** wordt vet
+        // Title in the header bar if it differs from title. **text** becomes bold
         bannerTitle: z.string().optional(),
-        // Handschriftregel boven de kop, en de kop zelf
+        // Handwriting line above the heading, and the heading itself
         accent: z.string(),
         heading: z.string().optional(),
         accentColor: z.enum(['gold', 'terracotta']).optional(),
-        // Over de muziek: het EP-deel (kop en nummers komen uit uitgaven/*.yml) en het singles-deel
-        // (de nummers met uitgave: single, op volgorde, de nieuwste eerst)
+        // Over de muziek: the EP part (heading and tracks come from releases/*.yml) and the singles part
+        // (the tracks with release: single, in order, the newest first)
         epAccent: z.string().optional(),
         epLine: z.string().optional(),
         epButton: button.optional(),
         singlesAccent: z.string().optional(),
         singlesHeading: z.string().optional(),
         singlesLine: z.string().optional(),
-        // Tekst midden op de pagina in plaats van links
+        // Text in the middle of the page instead of on the left
         center: z.boolean().optional(),
         button: button.optional(),
         updated: z.date().optional(),
       }),
     }),
 
-    // Eén bestand per nummer: /over-de-muziek/{bestandsnaam}/
+    // One file per track: /over-de-muziek/{file name}/
     tracks: defineCollection({
       type: 'page',
       source: { include: 'tracks/*.md', prefix: '/over-de-muziek' },
@@ -49,17 +49,17 @@ export default defineContentConfig({
         release: z.enum(['ep', 'single']),
         order: z.number().int().positive(),
         duration: z.string().regex(/^\d{1,2}:\d{2}$/, 'Gebruik m:ss, bijvoorbeeld 3:47'),
-        // Eén korte regel voor de kaart op de homepage
+        // One short line for the card on the home page
         cardLine: z.string(),
-        // Staat er `bladmuziek: true`, dan krijgt het nummer een formulier voor bladmuziek per e-mail. Het bestand
-        // staat privé in R2 (bladmuziek/<bestandsnaam van het nummer>.pdf), nooit in deze repo.
+        // If `sheetMusic: true` is set, the track gets a form for sheet music by e-mail. The file
+        // is private in R2 (sheet-music/<file name of the track>.pdf), never in this repo.
         sheetMusic: z.literal(true).optional(),
         released: z.date().optional(),
         cover: image,
         videoStill: z.string(),
         youtube: z.string().regex(/^[\w-]{11}$/, 'Alleen de video-ID van 11 tekens'),
         spotify: z.string().regex(/^[A-Za-z0-9]{22}$/, 'Alleen de track-ID van 22 tekens'),
-        // De volledige Apple Music-link naar dit nummer (https://music.apple.com/...). Leeg: de knop gaat naar de artiestpagina
+        // The full Apple Music link to this track (https://music.apple.com/...). Empty: the button goes to the artist page
         appleMusic: z.string().url().optional(),
         original: z.object({ title: z.string(), artist: z.string() }).optional(),
         story: z.string(),
@@ -69,7 +69,7 @@ export default defineContentConfig({
       }),
     }),
 
-    // De EP, met de volgorde van de nummers en de prijs van de CD
+    // The EP, with the order of the tracks and the price of the CD
     releases: defineCollection({
       type: 'data',
       source: 'releases/*.yml',
@@ -85,7 +85,7 @@ export default defineContentConfig({
       }),
     }),
 
-    // Teksten en volgorde van de homepage
+    // Texts and order of the home page
     home: defineCollection({
       type: 'data',
       source: 'home.yml',
@@ -95,35 +95,35 @@ export default defineContentConfig({
         heroLines: z.array(z.object({ text: z.string(), bold: z.boolean() })),
         kicker: z.string(),
         slogan: z.string(),
-        // De regel op de deelafbeelding van de homepage (scripts/og)
+        // The line on the share image of the home page (scripts/og)
         shareImageLine: z.string(),
         intro: z.array(z.string()),
         introButton: button,
         videoKicker: z.string(),
         videoHeading: z.string(),
         videoList: z.array(z.string()),
-        // Het nummer dat bij het laden in de grote speler staat (bestandsnaam, moet in videolijst staan)
+        // The track that is in the large player on loading (file name, must be in videoList)
         featured: z.string(),
         featuredLine: z.string(),
         playerNote: z.string(),
-        // Knoppen en woorden bij het uitgelichte nummer en de kaarten
+        // Buttons and words at the featured track and the cards
         listenSpotify: z.string(),
         listenAppleMusic: z.string(),
         listenYoutube: z.string(),
         storyButton: z.string(),
         playButton: z.string(),
         durationWord: z.string(),
-        // EP-blok: de prijs staat in uitgaven/*.yml, {prijs} in epPrijs wordt daarmee vervangen
+        // EP block: the price is in releases/*.yml, {prijs} in epPrice is replaced with it
         epAccent: z.string(),
         epLine: z.string(),
         epPrice: z.string(),
         epCoverAlt: z.string(),
         epButton: button,
-        // Contactblok
+        // Contact block
         contactHeading: z.string(),
         contactLine: z.string(),
         contactButton: button,
-        // Volgorde van de nummers in de voet
+        // Order of the tracks in the footer
         footerList: z.array(z.string()),
         musicButton: button,
       }),

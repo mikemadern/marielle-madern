@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Hero met een stille achtergrondvideo, zoals op de huidige site.
-// - Zonder voorkeur voor minder beweging speelt de video vanzelf, zonder knop (keuze van de opdrachtgever).
-// - Met "minder beweging" in de browser start de video niet. Dan staat er een knop om hem te starten, en
-//   daarna om hem te pauzeren. Alleen deze bezoekers zien de knop.
-// - Bij "dataverbruik beperken" is er geen video, alleen het stilstaande beeld.
-// - De video start pas als de pagina klaar is, zodat hij de eerste weergave niet vertraagt.
+// Hero with a silent background video, as on the current site.
+// - Without a preference for reduced motion the video plays by itself, without a button (choice of the client).
+// - With "reduced motion" in the browser the video does not start. Then there is a button to start it, and
+//   afterwards to pause it. Only these visitors see the button.
+// - With "reduce data usage" there is no video, only the still image.
+// - The video only starts when the page is ready, so that it does not delay the first view.
 defineProps<{ lines: { text: string; bold: boolean }[] }>()
 
 const video = ref<HTMLVideoElement | null>(null)
@@ -18,7 +18,7 @@ onMounted(async () => {
     ?.saveData
   withVideo.value = !saver
   if (!withVideo.value || lessMotion.value) return
-  // Wacht tot het video-element in de pagina staat
+  // Wait until the video element is in the page
   await nextTick()
 
   const start = () => {
@@ -84,9 +84,9 @@ function toggle() {
         <br v-if="i < lines.length - 1" />
       </template>
     </p>
-    <!-- Een ronde knop rechtsonder om de achtergrondvideo stil te zetten en weer te laten spelen (WCAG 2.2.2: beweging
-         die langer dan vijf seconden duurt moet te pauzeren zijn). Voor iedereen die de video krijgt; wie 'minder
-         beweging' heeft ingesteld krijgt hem stilstaand en kan hem hier starten. -->
+    <!-- A round button at the bottom right to stop the background video and let it play again (WCAG 2.2.2: movement
+         that lasts longer than five seconds must be pausable). For everyone who gets the video; whoever has set 'reduced
+         motion' gets it as a still image and can start it here. -->
     <button
       v-if="withVideo"
       type="button"
@@ -103,7 +103,7 @@ function toggle() {
 </template>
 
 <style scoped>
-/* 600 px hoog (op mobiel 300 px), met de salie als achtergrond zoals nu */
+/* 600 px high (on mobile 300 px), with the sage as background as now */
 .hero {
   position: relative;
   display: grid;
@@ -120,7 +120,7 @@ function toggle() {
 @media (max-width: 47.9375rem) {
   .hero {
     min-block-size: 18.75rem;
-    /* Onder meer ruimte (4,5 rem), zodat de ronde pauzeknop rechtsonder de tekst niet raakt */
+    /* Extra space among other things (4.5 rem), so that the round pause button at the bottom right does not touch the text */
     padding-block: 3rem 4.5rem;
   }
 }
@@ -146,7 +146,7 @@ function toggle() {
   object-fit: cover;
 }
 
-/* Donkere laag in de tekstkleur, zodat wit op elk beeld goed leesbaar blijft (65 procent) */
+/* Dark layer in the text color, so that white stays readable on every image (65 percent) */
 .hero__layer {
   background: var(--overlay-hero);
 }
@@ -166,8 +166,8 @@ function toggle() {
 }
 
 .hero__pause {
-  /* Rechtsonder in de hero, 44 px rond, in de stijl van de afspeelknop bij het uitgelichte nummer (terracotta diep,
-     witte rand), zoals in het voorstel van de Designer */
+  /* At the bottom right in the hero, 44 px round, in the style of the play button at the featured track (deep terracotta,
+     white border), as in the proposal of the Designer */
   position: absolute;
   inset-block-end: 1rem;
   inset-inline-end: 1rem;
@@ -191,7 +191,7 @@ function toggle() {
   background: var(--color-green);
 }
 
-/* Ingedrukt: groen diep, en zonder 'minder beweging' 6% kleiner */
+/* Pressed: deep green, and without 'reduced motion' 6% smaller */
 .hero__pause:active {
   background: var(--color-green-deep);
 }

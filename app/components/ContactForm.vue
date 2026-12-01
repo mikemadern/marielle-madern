@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Het contactformulier: een algemene vraag of een boeking (design/contactformulier.md). Het verstuurt naar
-// POST /api/contact (worker/contact.mjs). Er wordt niets in de browser bewaard: wat de bezoeker invult staat alleen in
-// de velden en in dat ene verzoek.
+// The contact form: a general question or a booking (design/contactformulier.md). It sends to
+// POST /api/contact (worker/contact.mjs). Nothing is stored in the browser: what the visitor fills in is only in
+// the fields and in that one request.
 //
-// Zelfde bouwstenen als het formulier voor de bladmuziek: Turnstile laadt pas als het formulier wordt gebruikt
-// (`useTurnstile`, actie `contact`), het versturen met de toestanden (`useFormulierVerzending`), `FormulierVeld`
-// en `FormulierMelding`.
+// The same building blocks as the sheet music form: Turnstile only loads when the form is used
+// (`useTurnstile`, action `contact`), sending with the states (`useFormSubmission`), `FormField`
+// and `FormMessage`.
 import { BOOKING_FIELDS, MAIL, TEXTS } from '~/contact-texts'
 
 const T = TEXTS
@@ -17,12 +17,12 @@ const subject = ref<'question' | 'booking'>('question')
 const name = ref('')
 const email = ref('')
 const message = ref('')
-// Wat bij een boeking is ingevuld blijft bewaard als de bezoeker even terugwisselt, maar gaat alleen mee bij 'Boeking'
+// What was filled in for a booking is kept if the visitor switches back for a moment, but is only sent with 'Boeking'
 const booking = reactive<Record<string, string>>(
   Object.fromEntries(BOOKING_FIELDS.map((v) => [v.key, ''])),
 )
-const website = ref('') // verborgen veld tegen spam: een mens vult het niet in
-// Pas na het laden van de pagina (hydratatie) kan het formulier worden gebruikt; tot dan staan de velden uit.
+const website = ref('') // hidden field against spam: a human does not fill it in
+// Only after the page has loaded (hydration) can the form be used; until then the fields are off.
 const ready = ref(false)
 const nameError = ref<FormError | null>(null)
 const emailError = ref<FormError | null>(null)
@@ -48,7 +48,7 @@ onMounted(() => {
 
 const EMAIL_LINE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Een melding bij een veld verdwijnt zodra het veld klopt (niet bij elke toetsaanslag een nieuwe fout tonen)
+// A message at a field disappears as soon as the field is right (do not show a new error on every key press)
 watch(name, (v) => {
   if (nameError.value && v.trim()) nameError.value = null
 })
@@ -91,8 +91,8 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     token,
     website: val,
   }),
-  // De server keurde een veld af: de fout staat dan bij dat veld (de boekingsvelden en het onderwerp kunnen niet
-  // fout gaan door wat de bezoeker kan intikken: de velden hebben dezelfde maxima als de Worker)
+  // The server rejected a field: the error is then shown at that field (the booking fields and the subject cannot
+  // go wrong because of what the visitor can type: the fields have the same maximums as the Worker)
   serverFieldError: (field) => {
     if (field === 'name') nameError.value = 'nameEmpty'
     else if (field === 'email') emailError.value = 'emailInvalid'
@@ -102,7 +102,7 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
   },
 })
 
-// De boekingsvelden in paren (twee kolommen vanaf 768 px)
+// The booking fields in pairs (two columns from 768 px)
 const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2)).filter(
   (p) => p.length,
 )
@@ -129,10 +129,10 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       @submit.prevent="send"
       @focusin="load"
     >
-      <!-- Alleen tekst in noscript (geen elementen): anders klopt de hydratatie niet met wat de browser ziet -->
+      <!-- Only text in noscript (no elements): otherwise hydration does not match what the browser sees -->
       <noscript class="card__line">{{ T.withoutScript }}</noscript>
-      <!-- Laadt het script niet, dan staat er een formulier dat niets doet: na een paar seconden verschijnt dan
-           dezelfde uitleg (alleen CSS, dus geen hydratatieverschil). Is de pagina geladen, dan verdwijnt deze regel. -->
+      <!-- If the script does not load, there is a form that does nothing: after a few seconds the same
+           explanation then appears (CSS only, so no hydration difference). If the page has loaded, this line disappears. -->
       <p v-if="!ready" class="card__line without-script">{{ T.withoutScript }}</p>
 
       <fieldset class="consent">
@@ -264,7 +264,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         />
       </FormField>
 
-      <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
+      <!-- Hidden field against spam: not visible, not in the tab order, not read aloud -->
       <div class="honeypot" aria-hidden="true">
         <label for="contact-website"
           >Website
@@ -281,7 +281,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         </label>
       </div>
 
-      <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
+      <!-- Cloudflare puts the check box here, only when it asks for a check -->
       <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
       <div role="alert" class="holder">
@@ -319,7 +319,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 </template>
 
 <style scoped>
-/* De crème kaart: 600 px breed (de tekstkolom), binnenruimte 40 px, op mobiel 24 / 20 */
+/* The cream card: 600 px wide (the text column), inner space 40 px, on mobile 24 / 20 */
 .card {
   display: flex;
   flex-direction: column;
@@ -350,7 +350,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   text-underline-offset: 0.15em;
 }
 
-/* Het verborgen veld tegen spam */
+/* The hidden field against spam */
 .honeypot {
   position: absolute;
   inset-inline-start: -10000px;
@@ -359,8 +359,8 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   overflow: hidden;
 }
 
-/* De keuze: gewone keuzerondjes in een fieldset. Elke rij is 44 px hoog en aan te tikken, het rondje is 24 px.
-   Op de telefoon onder elkaar, vanaf 768 px naast elkaar. */
+/* The choice: normal radio buttons in a fieldset. Every row is 44 px high and can be tapped, the circle is 24 px.
+   On the phone below each other, from 768 px next to each other. */
 .consent,
 .group__set {
   min-inline-size: 0;
@@ -403,8 +403,8 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   accent-color: var(--color-terracotta-deep);
 }
 
-/* De boekingsvelden: een groep tussen twee dunne lijnen. Er is geen beweging van de hoogte: de groep staat er in één
-   keer. Zonder 'minder beweging' komt hij zacht in beeld (alleen de doorzichtigheid, 150 ms). */
+/* The booking fields: a group between two thin lines. There is no movement of the height: the group appears in one
+   go. Without 'reduced motion' it comes into view softly (only the opacity, 150 ms). */
 .group {
   padding-block: 1rem 1.5rem;
   border-block: 1px solid var(--color-light-gold);
@@ -442,8 +442,8 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   margin-block-start: 1.25rem;
 }
 
-/* Vanaf 768 px twee kolommen (elk 250 px bij een kaart van 600 px); label, hulptekst en veld van een paar staan op
-   één lijn, ook als de hulpteksten verschillend lang zijn (subgrid, in FormulierVeld) */
+/* From 768 px two columns (each 250 px at a card of 600 px); label, help text and field of a pair are on
+   one line, even if the help texts differ in length (subgrid, in FormField) */
 @media (min-width: 48rem) {
   .pair {
     display: grid;
@@ -452,8 +452,8 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   }
 }
 
-/* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
-   pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
+/* The explanation for a form that does not load: invisible and without space, and visible after 6 seconds (only if the
+   page has not loaded by then). Without JavaScript the noscript line is already there; then this line stays away. */
 .without-script {
   margin-block-end: -1.25rem;
   block-size: 0;
@@ -477,17 +477,17 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   }
 }
 
-/* De melding-houder is er altijd (voor schermlezers) maar neemt geen ruimte als hij leeg is */
+/* The message holder is always there (for screen readers) but takes no space when it is empty */
 .holder:not(:has(.message)) {
   margin-block-end: -1.25rem;
 }
 
-/* Alleen ruimte als Cloudflare een controlevak neerzet */
+/* Only space when Cloudflare puts a check box there */
 .widget:not(.widget--open) {
   margin-block-end: -1.25rem;
 }
 
-/* De knop is op mobiel zo breed als de kaart */
+/* On mobile the button is as wide as the card */
 .card__button {
   inline-size: 100%;
   padding-inline: 1rem;
@@ -524,7 +524,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   }
 }
 
-/* Voor wie minder beweging wil: het rondje staat stil, de tekst zegt genoeg */
+/* For those who want less motion: the circle stands still, the text says enough */
 @media (prefers-reduced-motion: reduce) {
   .button__circle {
     animation: none;

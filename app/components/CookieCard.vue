@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// De cookiekaart (ontwerp: design/cookiebanner.md, goedgekeurd door de eigenaar op 2026-11-29): een kleine witte kaart, vast
-// onderaan, over de pagina heen. Drie toestanden:
-// - 'vraag':        de banner bij het eerste bezoek, met Accepteren en Weigeren (even duidelijk, zelfde vorm), zonder kruisje
-// - 'bevestiging':  na een keuze een korte melding met een kruisje (sluit ook met Escape of na ongeveer 8 seconden)
-// - 'instellingen': na een klik op 'Cookie-instellingen' in de voet: één schakelaar 'Google Analytics', geldt meteen
-// De kaart is geen dialoog en blokkeert niets. Google Analytics laadt pas nadat de plugin (meten.client.ts) 'ja' kreeg.
-// Deze chunk wordt alleen opgehaald als de kaart nodig is (CookieBeheer).
+// The cookie card (design: design/cookiebanner.md, approved by the owner on 2026-11-29): a small white card, fixed at the bottom,
+// over the page. Three states:
+// - 'vraag':        the banner at the first visit, with Accepteren and Weigeren (equally clear, same shape), without a cross
+// - 'bevestiging':  after a choice a short message with a cross (also closes with Escape or after about 8 seconds)
+// - 'instellingen': after a click on 'Cookie-instellingen' in the footer: one switch 'Google Analytics', takes effect at once
+// The card is not a dialog and blocks nothing. Google Analytics only loads after the plugin (analytics.client.ts) got 'ja'.
+// This chunk is only fetched when the card is needed (CookieManager).
 import { COOKIE_TEXTS as T } from '~/cookie-texts'
 
 type Mode = 'vraag' | 'bevestiging' | 'instellingen'
@@ -13,7 +13,7 @@ type Mode = 'vraag' | 'bevestiging' | 'instellingen'
 const analytics = useNuxtApp().$analytics!
 const { state, close } = useCookieCard()
 const mode = ref<Mode>(state.value === 'instellingen' ? 'instellingen' : 'vraag')
-// 'geen': de melding na het sluiten van de instellingen zonder dat er een keuze is gemaakt
+// 'geen': the message after closing the settings without a choice having been made
 const confirmed = ref<'ja' | 'nee' | 'geen' | null>(null)
 const statusText = ref<string | null>(null)
 const enabled = computed(() => analytics.keuze.value?.ga === 'ja')
@@ -29,9 +29,9 @@ const kaart = ref<HTMLElement | null>(null)
 const closeButton = ref<HTMLButtonElement | null>(null)
 const id = useId()
 
-// De bevestiging sluit vanzelf na ongeveer 8 seconden, maar niet zolang de muis in de kaart staat of de bezoeker met het
-// toetsenbord in de kaart zit (dan is er geen haast): op het moment van sluiten kijken we daarnaar en wachten we anders
-// nog eens 8 seconden. De focus die de kaart zelf op het kruisje zet na een klik met de muis telt niet mee.
+// The confirmation closes by itself after about 8 seconds, but not while the mouse is in the card or the visitor is in the card
+// with the keyboard (then there is no hurry): at the moment of closing we look at that and otherwise wait
+// another 8 seconds. The focus that the card itself puts on the cross after a mouse click does not count.
 let timer: ReturnType<typeof setTimeout> | undefined
 let keyboard = false
 const armTimer = () => {
@@ -45,7 +45,7 @@ const armTimer = () => {
   }, 8000)
 }
 
-// Een klik met de muis of een tik heeft `detail` 1 of meer; Enter of spatie op een knop geeft 0 (toetsenbord)
+// A click with the mouse or a tap has `detail` 1 or more; Enter or space on a button gives 0 (keyboard)
 function choose(value: 'ja' | 'nee', e: MouseEvent) {
   analytics.choose(value)
   confirmed.value = value
@@ -61,10 +61,10 @@ function toggle() {
   statusText.value = now ? T.nowEnabled : T.nowOff
 }
 
-// Sluiten. Stond de focus in de kaart, dan gaat hij naar de plek waar de bezoeker vandaan kwam: het begin van de inhoud
-// (na een keuze in de banner) of de knop in de voet (na de instellingen). Sluit de kaart vanzelf, dan blijft de focus waar hij is.
-// Sluit de bezoeker de instellingen zonder dat er een keuze is gemaakt, dan komt eerst nog een korte melding dat er dan niets
-// wordt gemeten (de tekst 'Bevestiging na Sluiten'); de focus gaat dan al naar de knop in de voet en de melding wordt voorgelezen.
+// Closing. If the focus was in the card, it goes to the place where the visitor came from: the start of the content
+// (after a choice in the banner) or the button in the footer (after the settings). If the card closes by itself, the focus stays where it is.
+// If the visitor closes the settings without a choice having been made, a short message comes first that nothing
+// is measured then (the text 'Bevestiging na Sluiten'); the focus then already goes to the button in the footer and the message is read aloud.
 function closeCard(focusTerug: boolean) {
   const withFocus = focusTerug || kaart.value?.contains(document.activeElement)
   const was = mode.value
@@ -85,7 +85,7 @@ function closeCard(focusTerug: boolean) {
   })
 }
 
-// Muis of tik: de bezoeker gebruikt het toetsenbord niet (meer)
+// Mouse or tap: the visitor is not using the keyboard (any more)
 function onPointer() {
   keyboard = false
 }
@@ -95,9 +95,9 @@ function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape' && mode.value !== 'vraag') closeCard(true)
 }
 
-// De voet en het scrollen houden rekening met de hoogte van de kaart (zolang hij open is), zodat de onderste regel van de
-// voet en een veld met focus nooit onder de kaart blijven (WCAG 2.2, 2.4.11). Elke toestand is een nieuw element
-// (`:key`), dus bij een wissel wordt opnieuw gemeten en waargenomen.
+// The footer and the scrolling take the height of the card into account (as long as it is open), so that the bottom line of the
+// footer and a field with focus never end up under the card (WCAG 2.2, 2.4.11). Every state is a new element
+// (`:key`), so on a switch it is measured and observed again.
 let observer: ResizeObserver | undefined
 function measureSpace() {
   const el = kaart.value
@@ -115,7 +115,7 @@ function observe() {
 }
 watch(mode, () => void nextTick(observe))
 
-// 'Cookie-instellingen' in de voet tijdens de banner of de bevestiging: de kaart wordt de instellingen
+// 'Cookie-instellingen' in the footer during the banner or the confirmation: the card becomes the settings
 watch(state, (next) => {
   if (next !== 'instellingen' || mode.value === 'instellingen') return
   clearTimeout(timer)
@@ -130,7 +130,7 @@ onMounted(() => {
   observe()
   window.addEventListener('keydown', onKey)
   window.addEventListener('pointerdown', onPointer)
-  // Geopend vanuit de voet: de focus gaat naar de kaart. Bij de banner bij het eerste bezoek verplaatst de focus niet.
+  // Opened from the footer: the focus goes to the card. With the banner at the first visit the focus does not move.
   if (mode.value === 'instellingen') void nextTick(() => kaart.value?.focus())
 })
 
@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
     :aria-label="mode === 'bevestiging' ? T.footerButton : undefined"
     tabindex="-1"
   >
-    <!-- De banner bij het eerste bezoek. Geen kruisje: Weigeren is één klik en een derde knop maakt de keuze minder helder. -->
+    <!-- The banner at the first visit. No cross: Weigeren is one click and a third button makes the choice less clear. -->
     <template v-if="mode === 'vraag'">
       <p :id="`${id}-heading`" class="cookie__heading">{{ T.heading }}</p>
       <p class="cookie__text">
@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
-    <!-- Korte bevestiging na een keuze -->
+    <!-- Short confirmation after a choice -->
     <template v-else-if="mode === 'bevestiging'">
       <svg class="cookie__checkmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="10.8" fill="none" stroke="currentColor" stroke-width="2.4" />
@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
       </button>
     </template>
 
-    <!-- Cookie-instellingen: één schakelaar, een wijziging geldt meteen -->
+    <!-- Cookie-instellingen: one switch, a change takes effect at once -->
     <template v-else>
       <div class="cookie__title-row">
         <p :id="`${id}-heading`" class="cookie__heading">{{ T.settingsTitle }}</p>
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
         </svg>
         <span>{{ statusText ?? (enabled ? T.consentNowEnabled : T.consentNowOff) }}</span>
       </p>
-      <!-- De regel kan het vinkvak in het label niet zien; het is een gewoon vinkvak in een label (zoals bij FormulierVeld) -->
+      <!-- The line cannot see the checkbox in the label; it is a normal checkbox in a label (as with FormField) -->
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
       <label class="cookie__row">
         <span class="cookie__label">{{ T.switchLabel }}</span>
@@ -259,9 +259,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Een kleine witte kaart, vast onderaan, over de pagina heen: er verschuift niets (geen CLS). Op een telefoon de volle breedte
-   met 12 px ruimte, vanaf 768 px linksonder en 416 px breed. Boven de pagina, maar onder de kop: een geopend mobiel menu
-   ligt boven de kaart (de kop heeft z-index 2). */
+/* A small white card, fixed at the bottom, over the page: nothing shifts (no CLS). On a phone the full width
+   with 12 px of space, from 768 px at the bottom left and 416 px wide. Above the page, but under the heading: an open mobile menu
+   lies above the card (the heading has z-index 2). */
 .cookie {
   position: fixed;
   z-index: 1;
@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Er is zelf een focusring (de kaart krijgt focus met een script, geen toetsenbordfocus) */
+/* It has its own focus ring (the card gets focus with a script, not keyboard focus) */
 .cookie:focus {
   outline: none;
 }
@@ -306,7 +306,7 @@ onBeforeUnmount(() => {
   text-underline-offset: 0.15em;
 }
 
-/* Accepteren en Weigeren: precies gelijk (vorm, maat, kleur, gewicht, rand), naast elkaar, even breed */
+/* Accepteren and Weigeren: exactly equal (shape, size, color, weight, border), next to each other, equally wide */
 .cookie__buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -338,8 +338,8 @@ onBeforeUnmount(() => {
   color: var(--color-white);
 }
 
-/* Bevestiging: een lage kaart met vinkje, tekst en kruisje; groene rand met een dikke groene linkerrand, zoals 'gelukt' bij
-   de formulieren */
+/* Confirmation: a low card with a check mark, text and cross; green border with a thick green left border, like 'success' in
+   the forms */
 .cookie--confirmation {
   display: flex;
   gap: 0.75rem;
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
   flex: 1;
 }
 
-/* Het kruisje ligt dicht bij de tekst (de tekst krijgt de ruimte, zodat hij op een telefoon in drie regels past) */
+/* The cross is close to the text (the text gets the space, so that it fits in three lines on a phone) */
 .cookie--confirmation .cookie__close {
   margin-inline-start: -0.5rem;
 }
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
   block-size: 1.125rem;
 }
 
-/* De hele rij (tekst en schakelaar) is aan te klikken, 44 px hoog */
+/* The whole row (text and switch) can be clicked, 44 px high */
 .cookie__row {
   display: flex;
   gap: 1rem;
@@ -441,8 +441,8 @@ onBeforeUnmount(() => {
   font-weight: var(--weight-bold);
 }
 
-/* Schakelaar 52 x 32 px (een gewoon vinkvak met role switch, zodat de hele rij en de spatiebalk vanzelf werken; het `switch`-attribuut geeft Safari 17.4 en hoger de eigen schakelaar-semantiek, in de andere browsers is dit de opgemaakte terugval uit de richtlijn). Uit: wit met grijze rand en bolletje (6,7:1 op wit). Aan: groen vlak, wit bolletje (6,1:1). De stand
-   staat daarnaast altijd ook in tekst. */
+/* Switch 52 x 32 px (a normal checkbox with role switch, so that the whole row and the space bar work by themselves; the `switch` attribute gives Safari 17.4 and higher the native switch semantics, in the other browsers this is the styled fallback from the guideline). Off: white with a grey border and a dot (6.7:1 on white). On: green fill, white dot (6.1:1). The state
+   is always also in text next to it. */
 .cookie__switch {
   position: relative;
   flex: none;

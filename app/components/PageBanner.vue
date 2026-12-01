@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Brede gekleurde kopbalk met de paginatitel en twee bladtekeningen, zoals op de huidige site.
-// **tekst** in de titel wordt vet (op Contact: "Neem **contact** op").
+// Wide colored header bar with the page title and two leaf drawings, as on the current site.
+// **text** in the title becomes bold (on Contact: "Neem **contact** op").
 const props = defineProps<{
   title: string
   color: 'sage' | 'light-gold' | 'blush'

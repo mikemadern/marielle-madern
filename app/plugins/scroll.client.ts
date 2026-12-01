@@ -1,7 +1,7 @@
-// Het scrollen na een navigatie: vloeiend alleen naar een anker op dezelfde pagina, anders direct (zie app/utils/scroll-behavior.ts).
-// De standaard van Nuxt blijft de basis; deze plugin zet alleen `behavior: 'instant'` waar vloeiend scrollen niet hoort.
-// Nuxt zet bij de eerste navigatie zijn eigen `scrollBehavior` in de plaats van de functie die er nu staat: daarom pakt elke
-// aanroep de functie die er dan staat opnieuw in.
+// The scrolling after a navigation: smooth only to an anchor on the same page, otherwise direct (see app/utils/scroll-behavior.ts).
+// The default of Nuxt stays the base; this plugin only sets `behavior: 'instant'` where smooth scrolling does not belong.
+// At the first navigation Nuxt puts its own `scrollBehavior` in place of the function that is there now: that is why every
+// call wraps the function that is there then again.
 import { scrollPosition, type ScrollPosition } from '~/utils/scroll-behavior'
 
 type ScrollBehaviorFn = NonNullable<ReturnType<typeof useRouter>['options']['scrollBehavior']>
@@ -19,7 +19,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     mine.add(wrapped)
     return wrapped
   }
-  // vloeiend scrollen staat pas aan na het laden: de sprong naar een anker bij het openen van een adres is direct (zie base.css)
+  // smooth scrolling is only on after loading: the jump to an anchor when opening an address is direct (see base.css)
   nuxtApp.hook('app:mounted', () => document.documentElement.classList.add('smooth-scroll'))
   if (router.options.scrollBehavior)
     router.options.scrollBehavior = wrap(router.options.scrollBehavior)

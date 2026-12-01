@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Iconen van Font Awesome Free (https://fontawesome.com, licentie: https://fontawesome.com/license/free,
-// iconen CC BY 4.0). Dezelfde iconen als op de huidige site. Ze zijn versiering: de naam van de link
-// of knop staat er altijd bij.
+// Icons from Font Awesome Free (https://fontawesome.com, license: https://fontawesome.com/license/free,
+// icons CC BY 4.0). The same icons as on the current site. They are decoration: the name of the link
+// or button is always there next to it.
 const ICONS = {
   facebook: {
     vb: '0 0 320 512',

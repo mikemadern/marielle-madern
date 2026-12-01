@@ -1,45 +1,45 @@
-// Het versturen van een formulier naar een eindpunt van de Worker, met de toestanden van het formulier: bezig, klaar
-// en een melding bij een fout. Dezelfde stappen voor elk formulier (bladmuziek, contact); wat per formulier
-// verschilt (de velden, de controle, de body en welke serverfout bij welk veld hoort) geeft het formulier mee.
+// Sending a form to an endpoint of the Worker, with the states of the form: busy, done
+// and a message on an error. The same steps for every form (sheet music, contact); what differs per form
+// (the fields, the check, the body and which server error belongs to which field) is passed in by the form.
 import type { Ref } from 'vue'
 
 export type Message = 'teVaak' | 'druk' | 'mis'
 
 interface Options {
-  // Het eindpunt, bijvoorbeeld '/api/sheet-music'
+  // The endpoint, for example '/api/sheet-music'
   path: string
   turnstile: {
     getToken: () => Promise<string>
     newToken: () => void
     cleanUp: () => void
   }
-  // Het verborgen veld tegen spam (de waarde komt van het DOM-veld zelf), en de bevestiging die de focus krijgt
+  // The hidden field against spam (the value comes from the DOM field itself), and the confirmation that gets the focus
   valField: Ref<HTMLInputElement | null>
   website: Ref<string>
   bevestiging: Ref<HTMLElement | { $el?: HTMLElement } | null>
-  // Controleert de velden; geeft false als er een fout is (de fouten staan dan al bij de velden)
+  // Checks the fields; gives false when there is an error (the errors are then already at the fields)
   validate: () => boolean
-  // Zet de focus op het eerste veld met een fout
+  // Puts the focus on the first field with an error
   toFirstError: () => Promise<void>
-  // De inhoud van het verzoek
+  // The content of the request
   body: (token: string, val: string) => Record<string, unknown>
-  // De server keurde een veld af (400 'ongeldig' met het veld): zet de fout bij dat veld en geef true als het
-  // bekend is; false (of een onbekend veld) geeft de algemene melding
+  // The server rejected a field (400 'invalid' with the field): put the error at that field and give true when the
+  // field is known; false (or an unknown field) gives the general message
   serverFieldError: (field: string) => boolean | Promise<boolean>
 }
 
 export function useFormSubmission(o: Options) {
   const busy = ref(false)
   const done = ref(false)
-  // De Worker nam het bericht aan maar de mail komt later (antwoord 200 met `later: true`)
+  // The Worker accepted the message but the mail comes later (answer 200 with `delayed: true`)
   const delayed = ref(false)
   const melding = ref<Message | null>(null)
 
   async function send() {
     if (busy.value) return
     melding.value = null
-    // Verborgen veld tegen spam: de waarde komt van het DOM-veld zelf (ook als Vue een invoer niet zag, bijvoorbeeld
-    // bij een script dat het veld vult). Is het gevuld, dan versturen we niets en tonen we niets.
+    // Hidden field against spam: the value comes from the DOM field itself (also when Vue did not see an input, for example
+    // with a script that fills the field). If it is filled, we send nothing and show nothing.
     const val = o.valField.value?.value ?? o.website.value
     if (val !== '') return
     if (!o.validate()) return o.toFirstError()
@@ -77,7 +77,7 @@ export function useFormSubmission(o: Options) {
         error = String(body?.error ?? '')
         field = String(body?.field ?? '')
       } catch {
-        // geen JSON: een algemene fout
+        // not JSON: a general error
       }
       if (res.status === 400 && error === 'invalid' && field && (await o.serverFieldError(field))) {
         await o.toFirstError()

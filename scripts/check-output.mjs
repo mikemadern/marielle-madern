@@ -1,6 +1,6 @@
-// Controleert de gebouwde HTML in .output/public (draait aan het eind van pnpm generate).
-// Eerst de gegevens in content/ (scripts/check.mjs), nu wat er echt in de pagina's staat.
-// Een fout stopt de bouw, dus ook de bouw van Cloudflare Workers Builds.
+// Checks the built HTML in .output/public (runs at the end of pnpm generate).
+// First the data in content/ (scripts/check.mjs), now what is really in the pages.
+// An error stops the build, so also the build of Cloudflare Workers Builds.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const output = join(root, '.output', 'public')
 const errors = []
 
-// Wat de bouw moet kloppen met: de kanalen, de EP en de volgorde op Over de muziek komen uit de bron
+// What the build must match: the channels, the EP and the order on Over de muziek come from the source
 const countChannels = [
   ...readFileSync(join(root, 'app', 'data', 'channels.ts'), 'utf-8').matchAll(/link:/g),
 ].length
@@ -21,12 +21,12 @@ const kopblok = (path) =>
   parse(readFileSync(join(root, path), 'utf-8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '') ?? {}
 const home = parse(readFileSync(join(root, 'content', 'home.yml'), 'utf-8')) ?? {}
 const ep = parse(readFileSync(join(root, 'content', 'releases', 'u-ziet-mij.yml'), 'utf-8'))
-// Over de muziek toont de nummers van de EP en alle singles
+// Over de muziek shows the tracks of the EP and all singles
 const countSingles = readdirSync(join(root, 'content', 'tracks'))
   .filter((f) => f.endsWith('.md'))
   .filter((f) => kopblok(`content/tracks/${f}`).release === 'single').length
 const expectedCountTracks = ep.tracks.length + countSingles
-// Persoonsgegevens horen niet in de schema.org-gegevens (besluit van de eigenaar, 2026-11-16)
+// Personal data does not belong in the schema.org data (decision of the owner, 2026-11-16)
 const FORBIDDEN = [
   'birthDate',
   'deathDate',
@@ -51,7 +51,7 @@ function* pages(map) {
   }
 }
 
-// Alle <meta>-tags van een pagina als lijst van { property of name, content }
+// All <meta> tags of a page as a list of { property or name, content }
 function metaTags(html) {
   return [...html.matchAll(/<meta\s+([^>]*?)\/?>/g)].map(([, attrs]) => {
     const o = {}
@@ -63,14 +63,14 @@ function metaTags(html) {
 const meta = (tags, key) =>
   tags.find((t) => t.property === key || t.name === key)?.content
 
-// De toegestane lijst en het manifest van de deelafbeeldingen (scripts/og, public/afbeeldingen/og)
+// The allowed list and the manifest of the share images (scripts/og, public/afbeeldingen/og)
 const allowed = JSON.parse(
   readFileSync(join(root, 'scripts', 'share-images-allowed.json'), 'utf-8'),
 )
 const manifest = JSON.parse(
   readFileSync(join(output, 'afbeeldingen', 'og', 'manifest.json'), 'utf-8'),
 )
-// Wat Cloudflare in de HTML zou kunnen zetten als zijn instellingen voor het domein aan staan (controleerLivegangPagina)
+// What Cloudflare could put in the HTML if its settings for the domain are on (checkGoLivePage)
 const CLOUDFLARE_INTERVENTION = [
   'cdn-cgi/l/email-protection',
   '[email protected]',
@@ -89,12 +89,12 @@ for (const path of list) {
   const html = readFileSync(path, 'utf-8')
   const tags = metaTags(html)
 
-  // Canonical: absoluut, op het echte domein, met slash aan het eind
+  // Canonical: absolute, on the real domain, with a slash at the end
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
   if (canonical !== `${SITE}${route}`) fout(`canonical is ${canonical}, verwacht ${SITE}${route}`)
   if (meta(tags, 'og:url') !== `${SITE}${route}`) fout(`og:url is ${meta(tags, 'og:url')}`)
 
-  // Deelafbeelding: JPEG van 1200 x 630 op het echte domein, met alt, en dezelfde voor Twitter
+  // Share image: JPEG of 1200 x 630 on the real domain, with alt, and the same for Twitter
   const ogImage = meta(tags, 'og:image')
   if (!ogImage?.startsWith(`${SITE}/afbeeldingen/og/`) || !ogImage.endsWith('.jpg')) {
     fout(`og:image is ${ogImage}, verwacht ${SITE}/afbeeldingen/og/<naam>.jpg`)
@@ -103,7 +103,7 @@ for (const path of list) {
     if (!existsSync(filePath)) fout(`og:image bestaat niet in de bouw: ${ogImage}`)
     else if (statSync(filePath).size > 150_000) fout(`${ogImage} is groter dan 150 KB`)
   }
-  // De afbeelding staat in het manifest, en de alt bevat de tekst die op de afbeelding staat
+  // The image is in the manifest, and the alt contains the text that is on the image
   const naam = ogImage?.match(/\/afbeeldingen\/og\/([^/]+)\.jpg$/)?.[1]
   if (naam) {
     const line = manifest[naam]
@@ -121,11 +121,11 @@ for (const path of list) {
   if (meta(tags, 'og:locale') !== 'nl_NL')
     fout(`og:locale is ${meta(tags, 'og:locale')}, verwacht nl_NL`)
 
-  // Koppen en links, en de pagina bewaren voor de controle van vorig en volgend nummer
+  // Headings and links, and keep the page for the check of previous and next track
   checkHeadingsAndLinks(route, html, fout)
   pageHtml[route] = html
 
-  // De homepage heeft zijn eigen afbeelding (home.jpg: logo en de regel van de home)
+  // The home page has its own image (home.jpg: logo and the line of the home)
   if (route === '/') {
     if (!ogImage?.endsWith('/afbeeldingen/og/home.jpg'))
       fout(`de deelafbeelding van de homepage moet home.jpg zijn, niet ${ogImage}`)
@@ -137,9 +137,9 @@ for (const path of list) {
   checkGoLivePage(route, html, tags, fout)
 }
 
-// De controles die bij de livegang op het echte domein horen, op elke pagina: Cloudflare mag geen e-mailadres herschrijven
-// of scripts toevoegen (dat kan zijn 'Email Address Obfuscation' of Web Analytics), de pagina is indexeerbaar (geen noindex,
-// dat hoort alleen op workers.dev en previews via _headers), en de homepage draagt de verificatie van Search Console.
+// The checks that belong to the go-live on the real domain, on every page: Cloudflare must not rewrite an e-mail address
+// or add scripts (that can be 'Email Address Obfuscation' or Web Analytics), the page is indexable (no noindex,
+// that only belongs on workers.dev and previews via _headers), and the home page carries the verification of Search Console.
 function checkGoLivePage(route, html, tags, fout) {
   for (const brand of CLOUDFLARE_INTERVENTION)
     if (html.includes(brand))
@@ -157,8 +157,8 @@ function checkHeaders(fout) {
   for (const problem of headerProblems(readFileSync(join(output, '_headers'), 'utf-8'))) fout(problem)
 }
 
-// Het bestand public/_redirects: alleen paden (geen hostnaam, geen querystring), 301 of 308, elk doel bestaat in de bouw,
-// geen dubbele bron en geen doel dat zelf weer een bron is (geen lus).
+// The file public/_redirects: only paths (no host name, no query string), 301 or 308, every target exists in the build,
+// no duplicate source and no target that is itself a source again (no loop).
 function checkRedirects(fout) {
   const lines = readFileSync(join(output, '_redirects'), 'utf-8')
     .split('\n')
@@ -195,9 +195,9 @@ function checkRedirects(fout) {
   }
 }
 
-// De strook 'Nieuwsbrief' bovenin de voet staat op elke pagina: een h2 als naam van het formulier, voornaam en achternaam
-// (beide optioneel, met 'optioneel' in het label) en het e-mailadres (verplicht), de verborgen val, de regel zonder
-// JavaScript met het e-mailadres, en 'optioneel' hoort bij de naam van het veld (geen placeholder).
+// The strip 'Nieuwsbrief' at the top of the footer is on every page: an h2 as the name of the form, first name and last name
+// (both optional, with 'optioneel' in the label) and the e-mail address (required), the hidden trap, the line without
+// JavaScript with the e-mail address, and 'optioneel' belongs to the name of the field (no placeholder).
 function checkNewsletterStrip(html, fout) {
   const voet = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? ''
   if (!/<h2 id="footer-newsletter"[^>]*>Nieuwsbrief<\/h2>/.test(voet))
@@ -295,7 +295,7 @@ function checkJsonLd(route, html, fout) {
   }
   if (route === '/contact/' && !from('ContactPage').length) fout('geen ContactPage')
   if (route === '/over-mij/' && !from('AboutPage').length) fout('geen AboutPage')
-  // [home-json-ld] De homepage toont het uitgelichte nummer en de lijst met nummers; de JSON-LD volgt dat
+  // [home-json-ld] The home page shows the featured track and the list of tracks; the JSON-LD follows that
   if (route === '/') {
     const list = from('ItemList')[0]
     const expected = (home.videoList ?? []).length
@@ -311,9 +311,9 @@ function checkJsonLd(route, html, fout) {
   }
 }
 
-// Snelheid: het stylesheet van Adobe Fonts blokkeert de eerste weergave niet
+// Speed: the stylesheet of Adobe Fonts does not block the first view
 function checkFont(html, fout) {
-  // Eerst de <noscript>-blokken weghalen: daar staat de gewone (blokkerende) link bewust, voor wie geen JavaScript heeft
+  // First remove the <noscript> blocks: the normal (blocking) link is there on purpose, for those without JavaScript
   const withoutNoscript = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')
   const kit = [...withoutNoscript.matchAll(/<link[^>]*bxn6xtn\.css[^>]*>/g)].map((m) => m[0])
   if (!kit.length) return fout('het stylesheet van Adobe Fonts ontbreekt')
@@ -327,7 +327,7 @@ function checkFont(html, fout) {
     fout('de <noscript>-terugval voor het lettertype ontbreekt')
 }
 
-// [hero-poster] De hero heeft een poster die direct in de pagina staat (stilstaand beeld uit de video)
+// [hero-poster] The hero has a poster that is directly in the page (still image from the video)
 function checkHero(html, fout) {
   const poster = html.match(/<img[^>]*hero__poster[^>]*>/)?.[0]
   if (!poster) return fout('de hero heeft geen poster (<img class="hero__poster">)')
@@ -338,8 +338,8 @@ function checkHero(html, fout) {
   const src = poster.match(/\ssrc="([^"]+)"/)?.[1]
   if (!src || !existsSync(join(output, src)))
     fout(`het poster-bestand bestaat niet in de bouw: ${src}`)
-  // Elk bestand in de srcset bestaat, en het kleinste is minstens 576 px breed. De poster vult in de hero minstens
-  // 533 css-pixels; een kleiner bestand (384 px) liet de browser op een scherm van 1x de video als LCP kiezen (6 s).
+  // Every file in the srcset exists, and the smallest is at least 576 px wide. The poster fills at least
+  // 533 css pixels in the hero; a smaller file (384 px) made the browser choose the video as LCP on a 1x screen (6 s).
   const candidates = [
     ...(poster.match(/\ssrcset="([^"]+)"/)?.[1] ?? '').matchAll(/(\S+)\s+(\d+)w/g),
   ]
@@ -352,7 +352,7 @@ function checkHero(html, fout) {
     fout(
       `het kleinste poster-bestand in de srcset is ${smallest} px breed, het moet minstens 576 px zijn`,
     )
-  // Tot 767 px breed is er een <source> met hoogstens poster-768 (op elke schermdichtheid), en minstens 576 px
+  // Up to 767 px wide there is a <source> with at most poster-768 (on every screen density), and at least 576 px
   const source = html.match(/<source[^>]*media="\(max-width: 767px\)"[^>]*srcset="([^"]+)"/)?.[1]
   if (!source)
     fout('de poster mist de <source> voor schermen tot 767 px (hoogstens poster-768, ook op 3x)')
@@ -367,7 +367,7 @@ function checkHero(html, fout) {
   }
 }
 
-// Koppen en links: één h1, geen kopniveau overslaan, en de nummerpagina's hebben links in de inhoud
+// Headings and links: one h1, no skipped heading level, and the track pages have links in the content
 function checkHeadingsAndLinks(route, html, fout) {
   const hoofd = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
   const headings = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]))
@@ -385,8 +385,8 @@ function checkHeadingsAndLinks(route, html, fout) {
       fout('geen link naar een vorig of volgend nummer in de inhoud')
   }
   if (route === '/contact/') {
-    // Het contactformulier: de velden zijn er, het e-mailadres staat zichtbaar als alternatief (in de inleiding en in
-    // de regel zonder JavaScript), en de groep met boekingsvelden staat er pas als 'Boeking' is gekozen
+    // The contact form: the fields are there, the e-mail address is visible as an alternative (in the introduction and in
+    // the line without JavaScript), and the group with booking fields is only there when 'Boeking' is chosen
     if (!/<form[^>]*action="\/api\/contact"/.test(hoofd)) fout('het contactformulier ontbreekt')
     for (const naam of ['name', 'email', 'message', 'website'])
       if (!new RegExp(`name="${naam}"`).test(hoofd))
@@ -401,7 +401,7 @@ function checkHeadingsAndLinks(route, html, fout) {
       fout('de boekingsvelden horen er pas te staan als Boeking is gekozen')
   }
   if (route === '/over-de-muziek/') {
-    // Elke link naar een nummer heeft een naam: linktekst, alt-tekst van de afbeelding of aria-label
+    // Every link to a track has a name: link text, alt text of the image or aria-label
     for (const [, tag, inside] of hoofd.matchAll(
       /<a ([^>]*href="\/over-de-muziek\/[^"/]+\/"[^>]*)>([\s\S]*?)<\/a>/g,
     )) {
@@ -414,7 +414,7 @@ function checkHeadingsAndLinks(route, html, fout) {
   }
 }
 
-// De vorige- en volgende-links op elke nummerpagina volgen de volgorde van de covers op Over de muziek
+// The previous and next links on every track page follow the order of the covers on Over de muziek
 function checkTrackOrder(pagina, fout) {
   const overview = pagina['/over-de-muziek/']?.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
   const order = [...overview.matchAll(/<a [^>]*href="(\/over-de-muziek\/[^"/]+\/)"/g)].map(
@@ -435,7 +435,7 @@ function checkTrackOrder(pagina, fout) {
   })
 }
 
-// Privacy: een hoes mag alleen als deelafbeelding als het nummer op de toegestane lijst staat
+// Privacy: a cover may only be a share image if the track is on the allowed list
 for (const [naam, m] of Object.entries(manifest)) {
   const isAllowed = naam === 'bestel-de-ep' ? allowed.ep === true : allowed.tracks.includes(naam)
   if (m.cover && !isAllowed)
@@ -448,7 +448,7 @@ checkHeaders((t) => errors.push(t))
 checkRedirects((t) => errors.push(t))
 checkTrackOrder(pageHtml, (t) => errors.push(t))
 
-// De afbeeldingen zelf: 1200 x 630, JPEG
+// The images themselves: 1200 x 630, JPEG
 for (const f of readdirSync(join(output, 'afbeeldingen', 'og')).filter((f) =>
   f.endsWith('.jpg'),
 )) {
@@ -457,14 +457,14 @@ for (const f of readdirSync(join(output, 'afbeeldingen', 'og')).filter((f) =>
     errors.push(`afbeeldingen/og/${f} is ${m.width}x${m.height} ${m.format}`)
 }
 
-// 404.html (de pagina die Cloudflare toont bij een onbekend adres): een titel en een kop in de HTML zelf
+// 404.html (the page that Cloudflare shows for an unknown address): a title and a heading in the HTML itself
 const notFound = readFileSync(join(output, '404.html'), 'utf-8')
 if (!/<title>[^<]+<\/title>/.test(notFound)) errors.push('404.html heeft geen <title>')
 if (!/<h1[^>]*>[^<]+<\/h1>/.test(notFound)) errors.push('404.html heeft geen <h1>')
 
-// [meten] Google Analytics 4 laadt alleen na 'Accepteren' (app/plugins/analytics.client.ts, app/analytics/ga.ts). Er mag dus niets van
-// Google in de gebouwde HTML staan (geen script, geen preconnect of preload, geen meetid), de naam van de Google-host staat in
-// precies één chunk die niet vooraf wordt geladen, en het hoofdbestand (entry) bevat hem niet.
+// [meten] Google Analytics 4 only loads after 'Accepteren' (app/plugins/analytics.client.ts, app/analytics/ga.ts). So nothing of
+// Google may be in the built HTML (no script, no preconnect or preload, no measurement id), the name of the Google host is in
+// exactly one chunk that is not loaded beforehand, and the main file (entry) does not contain it.
 function checkAnalytics(fout) {
   const ANALYTICS_ID = 'G-BGT61CLPN3'
   const htmlFiles = [...pages(output), join(output, '404.html')]
@@ -516,9 +516,9 @@ function checkAnalytics(fout) {
 
 checkAnalytics((t) => errors.push(t))
 
-// [cookiekaart] De cookiebanner en 'Cookie-instellingen' (CookieKaart.vue) bestaan alleen in de browser: niet in de HTML en hun
-// chunk wordt niet vooraf geladen. De knop 'Cookie-instellingen' staat wel op elke pagina in de voet, verborgen zonder
-// JavaScript. En de privacytekst klopt met de meting (de oude zinnen over 'geen cookies' en 'geen bezoekcijfers' zijn weg).
+// [cookiekaart] The cookie banner and 'Cookie-instellingen' (CookieCard.vue) only exist in the browser: not in the HTML and their
+// chunk is not loaded beforehand. The button 'Cookie-instellingen' is on every page in the footer, hidden without
+// JavaScript. And the privacy text matches the measuring (the old sentences about 'no cookies' and 'no visitor numbers' are gone).
 function checkCookieCard(fout) {
   const htmlPerFile = [...pages(output), join(output, '404.html')].map((f) => [
     relative(output, f),
@@ -540,7 +540,7 @@ function checkCookieCard(fout) {
       fout(`${naam}: de cookiekaart staat in de HTML (hij hoort alleen in de browser te bestaan)`)
     if (cardChunks[0] && html.includes(cardChunks[0]))
       fout(`${naam}: de chunk van de cookiekaart wordt vanuit de HTML geladen of vooraf opgehaald`)
-    // (404.html is een leeg schil zonder voet; de foutpagina met de voet komt in de browser)
+    // (404.html is an empty shell without a footer; the error page with the footer comes in the browser)
     if (naam === '404.html') continue
     const button = html.match(/<button[^>]*id="cookie-settings-button"[^>]*>/)?.[0]
     if (!button) fout(`${naam}: de knop 'Cookie-instellingen' ontbreekt in de voet`)

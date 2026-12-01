@@ -1,14 +1,14 @@
 <script setup lang="ts">
-// Beslist wanneer de cookiekaart verschijnt (alleen in de browser) en haalt de kaart zelf (een aparte, lazy chunk) pas op
-// als hij nodig is: wie al een keuze heeft, downloadt niets extra tot hij 'Cookie-instellingen' opent.
-// Staat in app.vue en in error.vue, direct na de link 'Ga naar de inhoud'.
+// Decides when the cookie card appears (only in the browser) and fetches the card itself (a separate, lazy chunk) only
+// when it is needed: whoever already has a choice downloads nothing extra until they open 'Cookie-instellingen'.
+// Is in app.vue and in error.vue, right after the link 'Ga naar de inhoud'.
 const { state } = useCookieCard()
 
-// Wacht tot het lettertype van Adobe (mae-variable) is geladen, hoogstens 3 seconden. Komt het lettertype nadat de kaart staat,
-// dan breken de regels van de kaart anders af en springt de kaart een of twee regels omhoog: een layoutverschuiving (CLS) die bij
-// een kaart van ruim 400 px breed een groot deel van de score is. Het lettertype komt in twee stappen (het stylesheet van de
-// kit haalt zelf nog een stylesheet met de @font-face op), dus kijken we naar het lettertype zelf, niet naar het stylesheet.
-// 'mae-variable Fallback' (een lokaal lettertype met dezelfde maten) is meteen geladen en telt dus niet mee.
+// Waits until the Adobe font (mae-variable) has loaded, at most 3 seconds. If the font comes after the card is shown,
+// the lines of the card break differently and the card jumps up one or two lines: a layout shift (CLS) that is
+// a large part of the score for a card of well over 400 px wide. The font comes in two steps (the stylesheet of the
+// kit itself fetches another stylesheet with the @font-face), so we look at the font itself, not at the stylesheet.
+// 'mae-variable Fallback' (a local font with the same metrics) is loaded at once and so does not count.
 async function waitingForFont() {
   const end = Date.now() + 3000
   const loaded = () =>
@@ -16,14 +16,14 @@ async function waitingForFont() {
       (f) => /^["']?mae-variable["']?$/.test(f.family) && f.status === 'loaded',
     )
   while (Date.now() < end && !loaded()) await new Promise((r) => setTimeout(r, 50))
-  // Eén beeldvenster erbij: de pagina heeft het lettertype dan ook toegepast
+  // One more frame: the page has then applied the font as well
   await new Promise((r) => requestAnimationFrame(() => r(null)))
 }
 
 onMounted(() => {
   const analytics = useNuxtApp().$analytics
   if (!analytics?.enabled) return
-  // Pas na de hydratie en een rustig moment: de banner mag de eerste weergave en de LCP niet vertragen
+  // Only after hydration and a quiet moment: the banner must not delay the first view and the LCP
   onNuxtReady(() => {
     const show = async () => {
       await waitingForFont()

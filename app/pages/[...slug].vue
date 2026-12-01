@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Vaste pagina's uit content/paginas: over-mij, contact (met het contactformulier), bestel-de-ep, privacy
+// Fixed pages from content/pages: over-mij, contact (with the contact form), bestel-de-ep, privacy
 const route = useRoute()
 const path = route.path.replace(/\/$/, '') || '/'
 
@@ -15,8 +15,8 @@ useSeoMeta({
   title: pagina.value.seoTitle ?? pagina.value.title,
   description: pagina.value.description,
 })
-// Elke pagina heeft zijn eigen deelafbeelding (scripts/og), met de titel van de pagina
-// Schema.org: Over mij is een AboutPage over Mariëlle, Contact een ContactPage
+// Every page has its own share image (scripts/og), with the title of the page
+// Schema.org: Over mij is an AboutPage about Mariëlle, Contact a ContactPage
 if (path === '/over-mij')
   useSchemaOrg([
     defineWebPage({ '@type': 'AboutPage', about: { '@id': `${useSiteConfig().url}/#identity` } }),
@@ -42,7 +42,7 @@ usePageShareImage(path, pagina.value.title)
         <p v-if="pagina.button">
           <a class="button" :href="pagina.button.link">{{ pagina.button.text }}</a>
         </p>
-        <!-- Het contactformulier staat onder de inleiding (design/contactformulier.md) -->
+        <!-- The contact form is under the introduction (design/contactformulier.md) -->
         <LazyContactForm v-if="path === '/contact'" class="form" />
       </div>
       <EpTracks v-if="pagina.path === '/bestel-de-ep'" />
@@ -51,7 +51,7 @@ usePageShareImage(path, pagina.value.title)
 </template>
 
 <style scoped>
-/* 32 px onder de inleiding */
+/* 32 px under the introduction */
 .form {
   display: block;
   margin-block-start: 2rem;

@@ -1,6 +1,6 @@
-// Tests van de aanmelding voor de nieuwsbrief bij Brevo (worker/brevo.mjs). Brevo is nagebootst: er gaat geen echte
-// aanroep weg en er is geen echte sleutel. Alle adressen en sleutels zijn verzonnen.
-// Draaien: pnpm test:worker
+// Tests of the newsletter sign-up at Brevo (worker/brevo.mjs). Brevo is simulated: no real
+// call goes out and there is no real key. All addresses and keys are made up.
+// Run: pnpm test:worker
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { BREVO, brevoEnabled, listId, subscribe } from './brevo.mjs'
@@ -13,7 +13,7 @@ let calls
 let logLines
 let original
 
-// Nagebootste Brevo: een uitkomst per aanroep, [status, body] of 'netwerk' (gooit) of 'timeout'
+// Simulated Brevo: one outcome per call, [status, body] or 'netwerk' (throws) or 'timeout'
 function makeFetch(results) {
   let n = 0
   return async (url, init) => {
@@ -87,7 +87,7 @@ describe('een nieuw adres', () => {
     assert.equal(a.methode, 'POST')
     assert.equal(a.headers['api-key'], 'proef-brevo-sleutel')
     assert.equal(a.headers['content-type'], 'application/json')
-    // precies deze velden: geen naam, geen IP-adres, geen blokkade of update-vlag
+    // exactly these fields: no name, no IP address, no block or update flag
     assert.deepEqual(a.body, {
       email: ADDRESS,
       listIds: [4],

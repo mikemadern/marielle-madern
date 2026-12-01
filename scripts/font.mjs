@@ -1,5 +1,5 @@
-// Maakt de WOFF2-subset van het handschriftlettertype Atlantis (licentie: webgebruik en omzetten zijn toegestaan).
-// Het bron-TTF staat niet in deze repository. Gebruik: node scripts/font.mjs pad/naar/atlantis-Regular.ttf
+// Makes the WOFF2 subset of the handwriting font Atlantis (license: web use and conversion are allowed).
+// The source TTF is not in this repository. Usage: node scripts/font.mjs path/to/atlantis-Regular.ttf
 import { readFile, writeFile } from 'node:fs/promises'
 import subsetFont from 'subset-font'
 
@@ -9,7 +9,7 @@ if (!source) {
   process.exit(1)
 }
 
-// Alleen de tekens die we in Nederlandse tekst nodig hebben, met accenten en leestekens
+// Only the characters that we need in Dutch text, with accents and punctuation
 const characters =
   ' abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?-–—’‘“”\'"()éëïöüáàäâêèîôûçÉËÏÖÜ'
 

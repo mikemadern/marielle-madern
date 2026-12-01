@@ -1,14 +1,14 @@
 <script setup lang="ts">
-// Handschriftregel met de kop eronder. Het handschrift valt deels over de kop, zoals op de huidige site.
-// Het handschrift is een gewone regel, de kop is de echte kop (zo klopt de koppenstructuur).
+// A line of handwriting with the heading below it. The handwriting partly falls over the heading, as on the current site.
+// The handwriting is a normal line, the heading is the real heading (so the heading structure is right).
 defineProps<{
-  // Zonder accent staat er alleen een kop
+  // Without an accent there is only a heading
   accent?: string
   heading?: string
   level?: 1 | 2
   accentColor?: 'gold' | 'terracotta' | 'gold-text' | 'deep'
   normal?: boolean
-  // Het id van de kop, voor aria-labelledby van de sectie eromheen
+  // The id of the heading, for aria-labelledby of the section around it
   headingId?: string
 }>()
 </script>

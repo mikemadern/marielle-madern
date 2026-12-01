@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { TrackItem } from '~/components/TrackCards.vue'
 
-// Het nummer in de grote speler, met de korte regel, de knop naar het verhaal en de luisterlinks.
-// YouTube laadt pas na een klik (zie VideoSpeler).
+// The track in the large player, with the short line, the button to the story and the listen links.
+// YouTube only loads after a click (see VideoPlayer).
 const props = defineProps<{
   nummer: TrackItem
   line: string
@@ -14,7 +14,7 @@ const props = defineProps<{
   listenYoutube: string
 }>()
 
-// Is er (nog) geen Apple Music-link naar het nummer zelf, dan gaat de knop naar de artiestpagina
+// If there is (not yet) an Apple Music link to the track itself, the button goes to the artist page
 const APPLE_MUSIC_ARTIST = 'https://music.apple.com/nl/artist/mari%C3%ABlle-madern/1692097525'
 
 const listenLinks = computed(() => {
@@ -30,7 +30,7 @@ const listenLinks = computed(() => {
       icoon: 'apple',
       text: props.listenAppleMusic,
       href: appleMusic ?? APPLE_MUSIC_ARTIST,
-      // De link naar de artiestpagina gaat niet naar dit nummer: dan geen titel in de naam
+      // The link to the artist page does not go to this track: then no title in the name
       naam: appleMusic ? `${props.listenAppleMusic}: ${title}` : props.listenAppleMusic,
     },
     {
@@ -109,10 +109,10 @@ const listenLinks = computed(() => {
   list-style: none;
 }
 
-/* Telefoon en tablet (tot 850 px): de knop naar het verhaal en de drie luisterlinks staan in één rij die mag
-   afbreken. De drie links zijn ronde icoonknoppen van 44 px; de tekst blijft in de code (visueel verborgen),
-   dus de toegankelijke naam (aria-label) blijft de volle tekst. Passen ze niet naast de knop (onder ongeveer
-   380 px), dan staan ze eronder, links uitgelijnd. */
+/* Phone and tablet (up to 850 px): the button to the story and the three listen links are in one row that may
+   wrap. The three links are round icon buttons of 44 px; the text stays in the code (visually hidden),
+   so the accessible name (aria-label) stays the full text. If they do not fit next to the button (under about
+   380 px), they are below it, aligned left. */
 @media (max-width: 53.125rem) {
   .featured {
     display: flex;
@@ -125,7 +125,7 @@ const listenLinks = computed(() => {
     flex: 0 0 100%;
   }
 
-  /* De rij zelf valt weg: de tekst, de knop en de links worden de onderdelen van .uitgelicht */
+  /* The row itself falls away: the text, the button and the links become the parts of .featured */
   .featured__row {
     display: contents;
   }

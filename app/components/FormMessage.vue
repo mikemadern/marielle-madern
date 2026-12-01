@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Een melding in een formulier: `fout` (rode rand, uitroepteken) of `goed` (groene rand, vinkje), met de tekst in de
-// slot. Voor het plaatsen van `role`, `tabindex` en `ref` is het formulier zelf verantwoordelijk (ze vallen door naar
-// de buitenste `div`).
+// A message in a form: `error` (red border, exclamation mark) or `good` (green border, check mark), with the text in the
+// slot. The form itself is responsible for placing `role`, `tabindex` and `ref` (they fall through to
+// the outer `div`).
 defineProps<{ kind: 'error' | 'good' }>()
 </script>
 

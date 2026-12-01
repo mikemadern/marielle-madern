@@ -1,14 +1,14 @@
 /*
  * Design tokens Mariëlle Madern
- * Status: goedgekeurd op 2026-11-05 (fase 2), afgeleid van de huidige website. Atlantis: licentie aanwezig, webgebruik en omzetten zijn toegestaan.
- * Bron: Elementor-instellingen van de huidige site (kleuren, lettertypen, knoppen).
- * Toegankelijke varianten zijn nieuw en berekend voor WCAG 2.2 AA, zie huisstijl.md.
+ * Status: approved on 2026-11-05 (phase 2), derived from the current website. Atlantis: license present, web use and conversion are allowed.
+ * Source: Elementor settings of the current site (colors, fonts, buttons).
+ * Accessible variants are new and calculated for WCAG 2.2 AA, see huisstijl.md.
  */
 
 :root {
-  /* Merkkleuren, ongewijzigd uit de huidige site */
+  /* Brand colors, unchanged from the current site */
   --color-green: #52623b;
-  --color-green-deep: #465332; /* ingedrukt (:active), 8,26:1 met wit */
+  --color-green-deep: #465332; /* pressed (:active), 8.26:1 with white */
   --color-terracotta: #b5744e;
   --color-gold: #ce9f5b;
   --color-light-gold: #e3d49b;
@@ -18,14 +18,14 @@
   --color-text: #41423c;
   --color-white: #ffffff;
 
-  /* Toegankelijke varianten (nieuw), alleen deze gebruiken voor tekst en knoppen */
-  --color-terracotta-deep: #9d6342; /* 4,89:1 op wit, 4,51:1 op crème */
-  --color-gold-text: #93692c; /* 4,89:1 op wit, 4,51:1 op crème */
-  --color-gold-large: #ba8437; /* 3,26:1 op wit. Alleen tekst vanaf 24px, niet op crème */
+  /* Accessible variants (new), use only these for text and buttons */
+  --color-terracotta-deep: #9d6342; /* 4.89:1 on white, 4.51:1 on cream */
+  --color-gold-text: #93692c; /* 4.89:1 on white, 4.51:1 on cream */
+  --color-gold-large: #ba8437; /* 3.26:1 on white. Only text from 24px, not on cream */
 
-  /* Foutmeldingen (voorstel Designer, akkoord eigenaar nodig): 6,9:1 op wit, 6,4:1 op crème */
+  /* Error messages (proposal of the Designer, approval of the owner needed): 6.9:1 on white, 6.4:1 on cream */
   --color-error: #a3312b;
-  --text-soft: #5c5d55; /* alleen voor aanvullingen zoals '(optioneel)' in een label: 6,2:1 op crème, 6,7:1 op wit */
+  --text-soft: #5c5d55; /* only for additions such as '(optioneel)' in a label: 6.2:1 on cream, 6.7:1 on white */
 
   /* Rollen */
   --background: var(--color-white);
@@ -34,51 +34,51 @@
   --text: var(--color-text);
   --heading: var(--color-text);
   --heading-accent: var(--color-green);
-  --link: var(--color-green); /* goedgekeurd voorstel, de huidige linkkleur is niet vastgesteld */
+  --link: var(--color-green); /* approved proposal, the current link color has not been fixed */
   --button-background: var(--color-terracotta-deep);
   --button-background-hover: var(--color-green);
   --button-text: var(--color-white);
   --overlay-hero: rgb(
     65 66 60 / 0.65
-  ); /* tekstkleur, voor wit op foto of video. Ook op een wit beeld haalt wit hier 3,9:1 */
+  ); /* text color, for white on a photo or video. Even on a white image white reaches 3.9:1 here */
 
-  /* Focus: groen heeft 6,63:1 op wit en 6,11:1 op crème */
+  /* Focus: green has 6.63:1 on white and 6.11:1 on cream */
   --focus-color: var(--color-green);
   --focus-width: 3px;
   --focus-distance: 3px;
 
-  /* Lettertypen. mae-variable komt uit de Adobe Fonts-kit bxn6xtn. Atlantis: licentie aanwezig, omzetten naar WOFF2 toegestaan */
+  /* Fonts. mae-variable comes from the Adobe Fonts kit bxn6xtn. Atlantis: license present, conversion to WOFF2 allowed */
   --font-text:
     'mae-variable', 'mae-variable Fallback', system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
   --font-accent: 'Atlantis', 'Segoe Script', 'Brush Script MT', cursive;
 
-  /* Lettergroottes in rem, zodat bezoekers hun eigen tekstgrootte behouden. Basis is 19px (1,1875rem) zoals nu */
+  /* Font sizes in rem, so that visitors keep their own text size. The base is 19px (1.1875rem) as now */
   --text-base: 1.1875rem;
   --text-small: 1rem;
   --text-heading: 2.375rem; /* 38px */
-  --text-hero: clamp(2.25rem, 1.2rem + 4vw, 3.75rem); /* nu 60px */
+  --text-hero: clamp(2.25rem, 1.2rem + 4vw, 3.75rem); /* now 60px */
   --text-banner: clamp(
     2.375rem,
     0.95rem + 6.1vw,
     4.75rem
-  ); /* titel in de kopbalk: 76px, op mobiel 38px */
-  --text-accent: 4.375rem; /* 70px, Atlantis, ook op mobiel */
+  ); /* title in the header bar: 76px, on mobile 38px */
+  --text-accent: 4.375rem; /* 70px, Atlantis, also on mobile */
 
-  --weight-light: 300; /* hairline-achtige tekst, alleen voor grote tekst */
-  --weight-text: 400; /* lopende tekst, een stap dikker dan de huidige site (300) op jouw verzoek */
-  --weight-banner: 200; /* titel in de kopbalk, de huidige site gebruikt 100 */
+  --weight-light: 300; /* hairline-like text, only for large text */
+  --weight-text: 400; /* running text, one step thicker than the current site (300) at your request */
+  --weight-banner: 200; /* title in the header bar, the current site uses 100 */
   --weight-normal: 400;
   --weight-bold: 600;
 
-  --line-height-text: 1.5; /* zoals de huidige site (28,5 px bij 19 px) */
+  --line-height-text: 1.5; /* as the current site (28.5 px at 19 px) */
   --line-height-heading: 1.2;
   --line-height-accent: 1.1;
-  --letter-spacing-hero: -0.033em; /* nu -2px bij 60px */
-  --line-width-max: 70ch; /* liedteksten en lopende tekst */
+  --letter-spacing-hero: -0.033em; /* now -2px at 60px */
+  --line-width-max: 70ch; /* lyrics and running text */
 
-  /* Indeling van de huidige site */
-  --column: 37.5rem; /* 600px, de smalle tekstkolom */
+  /* Layout of the current site */
+  --column: 37.5rem; /* 600px, the narrow text column */
   --heading-height: 6.375rem; /* 102px, op mobiel 83px */
   --banner-height: 13.75rem; /* 220px, op mobiel 120px */
 
@@ -92,16 +92,16 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --space-9: 6rem;
-  --space-element: 1.25rem; /* 20px, zoals de afstand tussen elementen nu */
+  --space-element: 1.25rem; /* 20px, as the distance between elements now */
 
   /* Vorm */
-  --radius-button: 25px; /* de huidige knoppen en velden zijn afgerond met 25px */
+  --radius-button: 25px; /* the current buttons and fields are rounded with 25px */
   --radius-card: 25px;
 
-  /* Indeling. Breekpunten kunnen niet als variabele in een media query: 1024px en 767px */
+  /* Layout. Breakpoints cannot be a variable in a media query: 1024px and 767px */
   --container-width: 71.25rem; /* 1140px */
   --container-marge: clamp(1rem, 4vw, 2rem);
 
-  /* Aanraakdoelen, WCAG 2.5.8 vraagt minimaal 24px, wij mikken hoger */
+  /* Touch targets, WCAG 2.5.8 asks for at least 24px, we aim higher */
   --target-min: 2.75rem; /* 44px */
 }

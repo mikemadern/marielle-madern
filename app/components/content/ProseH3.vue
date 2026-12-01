@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Kop uit Markdown zonder ankerlink in de kop. Nuxt Content maakt die standaard van elke kop een link,
-// wat voor schermlezers en toetsenbordgebruikers een extra, onnodige stop is.
+// A heading from Markdown without an anchor link in the heading. Nuxt Content makes every heading a link by default,
+// which is an extra, unnecessary stop for screen readers and keyboard users.
 defineProps<{ id?: string }>()
 </script>
 

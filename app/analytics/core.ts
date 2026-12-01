@@ -1,18 +1,18 @@
-// Kern van het meten met Google Analytics 4 (GA4): alleen pure functies, zonder Nuxt, Vue of browser, zodat ze met
-// `node --test` te testen zijn (tests/analytics-core.test.mjs). De plugin die dit gebruikt staat in app/plugins/analytics.client.ts,
-// het laden van GA4 zelf in app/analytics/ga.ts (een aparte chunk die alleen na 'Accepteren' wordt opgehaald).
-// Bewust niet in app/utils: dat is voor functies die Nuxt overal automatisch beschikbaar maakt.
-// Ontwerp en bronnen: analytics-techniek.md in de gedeelde map. Kort: GA4 laadt alleen na 'Accepteren' (variant A).
+// The core of measuring with Google Analytics 4 (GA4): pure functions only, without Nuxt, Vue or a browser, so that they can be
+// tested with `node --test` (tests/analytics-core.test.mjs). The plugin that uses this is app/plugins/analytics.client.ts,
+// the loading of GA4 itself is in app/analytics/ga.ts (a separate chunk that is only fetched after 'Accepteren').
+// Deliberately not in app/utils: that is for functions that Nuxt makes available everywhere automatically.
+// Design and sources: analytics-techniek.md in the shared folder. In short: GA4 only loads after 'Accepteren' (variant A).
 
-// Het meetid van de property (publiek, geen geheim; dezelfde property als de oude site)
+// The measurement id of the property (public, not a secret; the same property as the old site)
 export const ANALYTICS_ID = 'G-BGT61CLPN3'
 
-// De keuze van de bezoeker staat in local storage: geen cookie, geen id, geen persoonsgegeven (alleen ja of nee en een datum)
+// The choice of the visitor is in local storage: no cookie, no id, no personal data (only yes or no and a date)
 export const CONSENT_KEY = 'mm-consent'
-// Versie 2: een keuze uit de voorbereidende versie (v1, toen er nog geen banner was) geldt niet. Niemand heeft 'ja' zonder dat
-// de banner is getoond; wie nog een v1-waarde heeft, krijgt de banner opnieuw.
+// Version 2: a choice from the preparatory version (v1, when there was no banner yet) does not count. Nobody has 'ja' without
+// the banner having been shown; whoever still has a v1 value gets the banner again.
 const CONSENT_VERSION = 2
-// Een keuze geldt 12 maanden, daarna vraagt de banner opnieuw
+// A choice is valid for 12 months, after that the banner asks again
 export const CONSENT_VALID_MS = 365 * 24 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -22,8 +22,8 @@ export interface Consent {
   t: number
 }
 
-// Leest de opgeslagen tekst. Alles wat niet klopt (geen JSON, andere versie, onbekende waarde, verlopen, uit de
-// toekomst) geeft null: dan is er geen keuze en vraagt de banner opnieuw. Er wordt nooit 'ja' aangenomen.
+// Reads the stored text. Anything that is wrong (not JSON, another version, unknown value, expired, from the
+// future) gives null: then there is no choice and the banner asks again. 'ja' is never assumed.
 export function readConsent(text: string | null | undefined, now: number): Consent | null {
   if (!text) return null
   let o: unknown
@@ -46,7 +46,7 @@ export function consentText(ga: GaConsent, now: number): string {
   return JSON.stringify({ v: CONSENT_VERSION, ga, t: now })
 }
 
-// De hostnamen waarop GA4 mag laden: exact, kleine letters, komma-gescheiden (voor het testadres en previews dus nooit)
+// The host names where GA4 may load: exact, lower case, comma-separated (so never for the test address and previews)
 export function hostAllowed(host: string, list: string): boolean {
   const h = host.trim().toLowerCase()
   if (!h) return false
@@ -57,11 +57,11 @@ export function hostAllowed(host: string, list: string): boolean {
     .includes(h)
 }
 
-// Alleen deze parameters van de querystring gaan mee (voor campagnes, bijvoorbeeld links in de nieuwsbrief); de rest nooit
+// Only these parameters of the query string go along (for campaigns, for example links in the newsletter); never the rest
 const ALLOWED_PARAMETERS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
 
-// De locatie die we naar GA4 sturen: oorsprong en pad, zonder hash, en van de querystring alleen de utm-parameters.
-// Zo komt er nooit een persoonsgegeven of een los id uit een URL mee, ook niet als dat ooit verandert.
+// The location that we send to GA4: origin and path, without hash, and of the query string only the utm parameters.
+// That way no personal data or loose id from a URL ever goes along, even if that changes someday.
 export function pageLocation(href: string): string {
   const u = new URL(href)
   const off = new URL(u.origin + u.pathname)
@@ -72,7 +72,7 @@ export function pageLocation(href: string): string {
   return off.toString()
 }
 
-// De verwijzer: alleen oorsprong en pad (geen querystring of hash van een andere site). Leeg of ongeldig geeft ''.
+// The referrer: only origin and path (no query string or hash of another site). Empty or invalid gives ''.
 export function cleanReferrer(referrer: string): string {
   try {
     const u = new URL(referrer)
@@ -82,13 +82,13 @@ export function cleanReferrer(referrer: string): string {
   }
 }
 
-// De pagina waar een paginaweergave bij hoort: het pad. Alleen een ander pad is een nieuwe paginaweergave
-// (een hash zoals #bladmuziek of een andere utm is dat niet).
+// The page that a page view belongs to: the path. Only another path is a new page view
+// (a hash such as #sheet-music or another utm is not).
 export function pathOf(pageUrl: string): string {
   return new URL(pageUrl).pathname
 }
 
-// Cookies van GA4: `_ga` en `_ga_<id>`. De exacte naam van het tweede cookie is niet bevestigd, dus op voorvoegsel.
+// GA4 cookies: `_ga` and `_ga_<id>`. The exact name of the second cookie is not confirmed, so it is matched by prefix.
 export function gaCookieNames(cookies: string): string[] {
   return cookies
     .split(';')
@@ -96,8 +96,8 @@ export function gaCookieNames(cookies: string): string[] {
     .filter((naam) => naam === '_ga' || naam.startsWith('_ga_'))
 }
 
-// De domeinen waarop een cookie gezet kan zijn: de hostnaam zelf en elk bovenliggend domein met minstens twee delen
-// (GA4 zet het cookie standaard op het domein plus een subdomein hoger, 'auto'). Een IP-adres of 'localhost': alleen de host.
+// The domains where a cookie can be set: the host name itself and every parent domain with at least two parts
+// (GA4 sets the cookie on the domain plus one subdomain up by default, 'auto'). An IP address or 'localhost': only the host.
 export function domainCandidates(hostname: string): string[] {
   const h = hostname.toLowerCase()
   if (!h.includes('.') || /^[\d.]+$/.test(h) || h.includes(':')) return []
@@ -107,7 +107,7 @@ export function domainCandidates(hostname: string): string[] {
   return list
 }
 
-// De tekst om één cookie te wissen (geldt voor `document.cookie = ...`); zonder domein voor het cookie op de host zelf
+// The text to delete one cookie (for `document.cookie = ...`); without a domain for the cookie on the host itself
 export function deleteText(naam: string, domain?: string): string {
   return `${naam}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/${domain ? `; domain=${domain}` : ''}`
 }

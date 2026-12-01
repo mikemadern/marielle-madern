@@ -1,6 +1,6 @@
-// Deelafbeelding van een pagina (og:image en twitter:image). De afbeeldingen staan in public/afbeeldingen/og en
-// worden gemaakt door pnpm og (scripts/og): 'home', de naam van een pagina in content/paginas (over-mij, contact, bestel-de-ep)
-// of de naam van een nummer. Het adres wordt vanzelf absoluut (https://mariellemadern.nl/...) door site.url.
+// Share image of a page (og:image and twitter:image). The images are in public/afbeeldingen/og and
+// are made by pnpm og (scripts/og): 'home', the name of a page in content/pages (over-mij, contact, bestel-de-ep)
+// or the name of a track. The address becomes absolute by itself (https://mariellemadern.nl/...) through site.url.
 import allowed from '../../scripts/share-images-allowed.json'
 
 export function useShareImage(naam: string, alt: string) {
@@ -17,8 +17,8 @@ export function useShareImage(naam: string, alt: string) {
   })
 }
 
-// Een nummer: titel en hoes als het nummer op de toegestane lijst staat (scripts/share-images-allowed.json),
-// anders titel en logo. De bestandsnaam is de naam van het nummer. De alt bevat de tekst op de afbeelding.
+// A track: title and cover if the track is on the allowed list (scripts/share-images-allowed.json),
+// otherwise title and logo. The file name is the name of the track. The alt contains the text on the image.
 export function useTrackShareImage(slug: string, title: string) {
   const withCover = allowed.tracks.includes(slug)
   useShareImage(
@@ -29,8 +29,8 @@ export function useTrackShareImage(slug: string, title: string) {
   )
 }
 
-// Een pagina uit content/paginas: de bestandsnaam is de naam van de pagina (over-mij, contact, bestel-de-ep).
-// Bestel de EP toont de hoes van de EP, als de eigenaar dat heeft toegestaan.
+// A page from content/pages: the file name is the name of the page (over-mij, contact, bestel-de-ep).
+// Bestel de EP shows the cover of the EP, if the owner has allowed that.
 export function usePageShareImage(path: string, title: string) {
   const naam = path.replace(/^\/|\/$/g, '')
   const withEpCover = naam === 'bestel-de-ep' && allowed.ep

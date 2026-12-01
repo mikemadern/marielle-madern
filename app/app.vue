@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Elke pagina levert de volledige titel, zoals in documenten/inhoud/seo.md. Geen sjabloon.
+// Every page supplies the full title, as in documenten/inhoud/seo.md. No template.
 useHead({ titleTemplate: '%s' })
 
-// Het niet-blokkerende stylesheet van Adobe Fonts (zie app/composables/useAdobeFont.ts); error.vue gebruikt dezelfde functie
+// The non-blocking stylesheet of Adobe Fonts (see app/composables/useAdobeFont.ts); error.vue uses the same function
 useAdobeFont()
 </script>
 

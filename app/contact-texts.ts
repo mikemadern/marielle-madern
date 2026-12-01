@@ -1,11 +1,11 @@
-// De teksten van het contactformulier (design/teksten-contactformulier.md, Tekstschrijver). Alle vaste tekst staat
-// hier, zodat een wijziging op één plek kan. De inleiding boven het formulier staat in content/paginas/contact.md.
+// The texts of the contact form (design/teksten-contactformulier.md, Tekstschrijver). All fixed text is
+// here, so that a change can be made in one place. The introduction above the form is in content/pages/contact.md.
 import { MAIL } from '~/sheet-music-texts'
 
 export { MAIL }
 
-// De zes optionele velden bij een boeking. `sleutel` is de naam in het verzoek aan /api/contact (worker/texts.mjs,
-// BOEKINGSVELDEN); `max` is het maximum van de Worker (worker/contact.mjs: 200 voor speeltijden, anders 100).
+// The six optional fields of a booking. `key` is the name in the request to /api/contact (worker/texts.mjs,
+// BOOKING_FIELDS); `max` is the maximum of the Worker (worker/contact.mjs: 200 for playTimes, otherwise 100).
 export const BOOKING_FIELDS = [
   {
     key: 'dateTime',
@@ -44,13 +44,13 @@ export const TEXTS = {
   subject: 'Waar gaat het over?',
   question: 'Algemene vraag',
   booking: 'Boeking',
-  // PLAATSVERVANGERS van de Designer (design/contactformulier.md), nog door de Tekstschrijver te bevestigen
+  // PLACEHOLDERS of the Designer (design/contactformulier.md), still to be confirmed by the Tekstschrijver
   bookingHeading: 'Over de boeking',
   bookingLine: 'Vul in wat je al weet. Alles is optioneel.',
   name: 'Naam',
   email: 'E-mailadres',
   message: 'Bericht',
-  // Zichtbaar zonder JavaScript of als het script niet laadt
+  // Visible without JavaScript or when the script does not load
   withoutScript: `Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar ${MAIL}.`,
   button: 'Verstuur mijn bericht',
   buttonBusy: 'Bezig met versturen',
@@ -73,7 +73,7 @@ export const TEXTS = {
   confirmationHeading: 'Dank je wel.',
   bevestiging:
     'Je bericht is aangekomen. Ik reageer zo snel ik kan. Kijk ook in je spam of ongewenste mail als je de bevestiging niet ziet.',
-  // Antwoord 200 met later:true: het bericht is binnen, de mail komt later (in plaats van de gewone bevestiging)
+  // Answer 200 with delayed:true: the message is in, the mail comes later (instead of the normal confirmation)
   confirmationLater:
     'Je bericht is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.',
 } as const

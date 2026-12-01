@@ -1,16 +1,16 @@
-// POST /api/sheet-music: stuurt de bladmuziek van een nummer per e-mail (Resend) naar de bezoeker.
-// Geen logging van naam of e-mailadres. Als er een database is (opslag.mjs) staat het bericht daar 30 dagen, daarna
-// is het anoniem; zonder database bestaan ze alleen in dit verzoek en in de mails.
-// Alles wat van buiten komt (fetch, de lijst met nummers) wordt meegegeven, zodat de tests het kunnen nabootsen.
+// POST /api/sheet-music: sends the sheet music of a track by e-mail (Resend) to the visitor.
+// No logging of name or e-mail address. If there is a database (storage.mjs) the message is there for 30 days, after that
+// it is anonymous; without a database they only exist in this request and in the mails.
+// Everything that comes from outside (fetch, the list of tracks) is passed in, so that the tests can simulate it.
 //
-// Benodigd (Cloudflare, door de eigenaar ingesteld): secrets RESEND_API_KEY en TURNSTILE_SECRET, de R2-bucket
-// met binding SHEET_MUSIC (bestanden bladmuziek/<nummer>.pdf) en de drie limiet-bindingen uit wrangler.jsonc.
-// Ontbreekt er één, dan geeft de Worker 503 en doet de feature niets. Een andere hostname dan de toegestane
-// (zie ALLOWED_HOSTS): 403.
+// Needed (Cloudflare, set by the owner): secrets RESEND_API_KEY and TURNSTILE_SECRET, the R2 bucket
+// with binding SHEET_MUSIC (files sheet-music/<track>.pdf) and the three limit bindings from wrangler.jsonc.
+// If one is missing, the Worker gives 503 and the feature does nothing. A host name other than the allowed ones
+// (see ALLOWED_HOSTS): 403.
 //
-// Wat echt beschermt: Turnstile, met controle van de hostname en de actie in het antwoord, en de limieten.
-// De Origin-controle is alleen een eenvoudig filter tegen verkeerd gebruik door een browser: elk script kan
-// die kop zelf zetten, het is geen verificatie.
+// What really protects: Turnstile, with a check of the host name and the action in the answer, and the limits.
+// The Origin check is only a simple filter against wrong use by a browser: any script can
+// set that header itself, it is not verification.
 import {
   response,
   checkTurnstile,
@@ -27,7 +27,7 @@ import { subscribeAndMark, FULL_NAME_MAX } from './brevo.mjs'
 
 export const PATH = '/api/sheet-music'
 const MAX_REQUEST = 4096
-// De actie die het Turnstile-widget in het formulier moet meegeven (data-action); Turnstile geeft hem terug
+// The action that the Turnstile widget in the form must pass (data-action); Turnstile gives it back
 const TURNSTILE_ACTION = 'sheet-music'
 const MAX_PDF = 15 * 1024 * 1024
 
@@ -49,9 +49,9 @@ function toBase64(buffer) {
   return btoa(text)
 }
 
-// Leest de pdf van een nummer uit de privé-bucket; de sleutel volgt uit de naam van het nummer, nooit uit de invoer
-// zelf. Geeft { inhoud } (base64) of { fout: 'geen_bestand' | 'te_groot' }. Ook de herhaling (onderhoud.mjs) leest het
-// bestand zo opnieuw: de pdf wordt nooit in de database bewaard.
+// Reads the pdf of a track from the private bucket; the key follows from the name of the track, never from the input
+// itself. Gives { content } (base64) or { error: 'no_file' | 'too_large' }. The repeat (maintenance.mjs) also reads the
+// file again this way: the pdf is never stored in the database.
 export async function readPdf(env, track) {
   // The files move from bladmuziek/ to sheet-music/ in the bucket: until they are all moved, the old place is tried when the new one
   // has nothing (remove the second get() then).
@@ -63,14 +63,14 @@ export async function readPdf(env, track) {
   return { content: toBase64(await file.arrayBuffer()) }
 }
 
-// De mail met de pdf aan de bezoeker
+// The mail with the pdf to the visitor
 export const sheetMusicMail = ({ name, email, track, title, newsletter, content }) => ({
   to: [email],
   ...mailVisitor({ name, title, newsletter }),
   attachments: [{ filename: `bladmuziek-${track}.pdf`, content: content }],
 })
 
-// Controleert de velden. Geeft { fout, veld } bij een fout, anders de schone waarden.
+// Checks the fields. Gives { error, field } on an error, otherwise the clean values.
 function check(input, list) {
   const name =
     typeof input.name === 'string'
@@ -88,7 +88,7 @@ function check(input, list) {
   return { name, email, track, token, newsletter: input.newsletter === true }
 }
 
-// Geeft een Response voor elk verzoek aan /api/..., en null voor al het andere.
+// Gives a Response for every request to /api/..., and null for everything else.
 export async function handle(request, env, deps) {
   const url = new URL(request.url)
   if (!url.pathname.startsWith('/api/')) return null
@@ -101,7 +101,7 @@ export async function handle(request, env, deps) {
   if (choiceRead.response) return choiceRead.response
   const input = choiceRead.input
 
-  // Honeypot: een veld dat een mens niet ziet. Is het gevuld, dan doen we alsof het gelukt is en sturen niets.
+  // Honeypot: a field that a human does not see. If it is filled, we act as if it succeeded and send nothing.
   if (typeof input.website === 'string' && input.website !== '') return response(200, { ok: true })
 
   const v = check(input, deps.list)
@@ -111,13 +111,13 @@ export async function handle(request, env, deps) {
       ...(v.field ? { field: v.field } : {}),
     })
 
-  // Turnstile: het token moet voor onze hostname en voor de actie van dit formulier zijn uitgegeven
+  // Turnstile: the token must have been issued for our host name and for the action of this form
   const refused = await checkTurnstile(env, deps, v.token, url, TURNSTILE_ACTION)
   if (refused) return refused
 
-  // Limieten per minuut, in deze volgorde en met een vroege stop (een geblokkeerd verzoek telt niet mee voor de
-  // volgende limiet): per IP-adres van de bezoeker (alleen voor de beveiliging, als HMAC-sleutel, nooit
-  // bewaard of gelogd), per e-mailadres, en voor de hele site.
+  // Limits per minute, in this order and with an early stop (a blocked request does not count for the
+  // next limit): per IP address of the visitor (only for the security, as an HMAC key, never
+  // stored or logged), per e-mail address, and for the whole site.
   const ip = request.headers.get('cf-connecting-ip') ?? 'geen-ip'
   if (
     await tooOften(env, [
@@ -128,14 +128,14 @@ export async function handle(request, env, deps) {
   )
     return response(429, { error: 'too_many_requests' }, { 'retry-after': '60' })
 
-  // Het bestand komt uit de privé-bucket
+  // The file comes from the private bucket
   const pdf = await readPdf(env, v.track)
   if (pdf.error === 'no_file') return response(404, { error: 'no_file' })
   if (pdf.error) return response(500, { error: 'send_failed' })
 
   const title = deps.list[v.track].title
   const now = deps.now?.() ?? new Date()
-  // Eerst opslaan (als er een database is): staat het bericht daar, dan gaat er niets verloren als de mail niet lukt
+  // Store first (if there is a database): if the message is there, nothing is lost if the mail fails
   const id = await save(
     env,
     {
@@ -160,17 +160,17 @@ export async function handle(request, env, deps) {
     now,
   )
   if (result !== 'ok') {
-    // Een tijdelijke fout met het bericht veilig opgeslagen: de bezoeker hoort dat het is aangekomen, de mail volgt
+    // A temporary error with the message stored safely: the visitor hears that it arrived, the mail follows
     if (id && (result === 'limit' || result === 'delayed'))
       return response(200, { ok: true, delayed: true, newsletterSubscribed: false })
     if (result === 'limit') return response(503, { error: 'unavailable' })
     return response(502, { error: 'send_failed' })
   }
 
-  // Nieuwsbrief: het adres en de ingevulde naam gaan naar Brevo (de hele naam in FIRSTNAME, LASTNAME blijft leeg; een naam
-  // die er niet gewoon uitziet wordt weggelaten en blokkeert de aanmelding nooit), nadat de mail met de pdf is gelukt. Mislukt
-  // dat tijdelijk, dan blijft het op `wacht` staan en probeert de Cron het opnieuw (tot 24 uur); de bezoeker heeft de
-  // bladmuziek en merkt niets. Er gaat geen mail meer naar Mariëlle: Brevo is de enige plek.
+  // Newsletter: the address and the filled-in name go to Brevo (the whole name in FIRSTNAME, LASTNAME stays empty; a name
+  // that does not look normal is left out and never blocks the sign-up), after the mail with the pdf has succeeded. If that
+  // fails temporarily, it stays on `pending` and the Cron tries again (up to 24 hours); the visitor has the
+  // sheet music and notices nothing. No mail goes to Mariëlle any more: Brevo is the only place.
   let newsletterSubscribed = false
   if (v.newsletter) {
     newsletterSubscribed =
@@ -191,5 +191,5 @@ export async function handle(request, env, deps) {
   return response(200, { ok: true, newsletterSubscribed })
 }
 
-// De hostcontrole is gedeeld met het contactformulier (gedeeld.mjs); de tests van de bladmuziek importeren haar hier
+// The host check is shared with the contact form (shared.mjs); the sheet music tests import it from here
 export { hostAllowed, ALLOWED_HOSTS }

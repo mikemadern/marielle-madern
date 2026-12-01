@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// De links naar het vorige en volgende nummer en naar alle nummers, onder de liedtekst (en onder het formulier voor
-// bladmuziek, als dat er is): altijd het laatste onderdeel van de pagina vóór de voet.
+// The links to the previous and next track and to all tracks, under the lyrics (and under the form for
+// sheet music, if there is one): always the last part of the page before the footer.
 defineProps<{
   previous?: { path: string; title: string }
   next?: { path: string; title: string }
@@ -8,9 +8,9 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Onder de liedtekst, als laatste van de pagina: wie het lied gelezen heeft, wil daar verder. Alleen de titel
-       en 'Alle nummers' zijn onderstreept; het label erboven hoort bij dezelfde link (één aanraakvlak). Bij het
-       eerste of laatste nummer blijft de plek van de ontbrekende link leeg. -->
+  <!-- Under the lyrics, as the last of the page: whoever has read the song wants to continue there. Only the title
+       and 'Alle nummers' are underlined; the label above it belongs to the same link (one touch area). At the
+       first or last track the place of the missing link stays empty. -->
   <nav class="track-nav" aria-label="Meer nummers">
     <NuxtLink v-if="previous" :to="`${previous.path}/`" rel="prev" class="track-nav__link">
       <span class="track-nav__label">Vorig nummer</span>
@@ -30,9 +30,9 @@ defineProps<{
 </template>
 
 <style scoped>
-/* Links onder de liedtekst (advies van de Designer, PR #62): een lijn van 1 px lichtgoud met 56 px ruimte erboven,
-   24 px tussen de lijn en de links, 24 px tussen de kolommen en 8 px tussen de rijen. Vorig nummer links, Volgend
-   nummer rechts, 'Alle nummers' gecentreerd eronder; op de telefoon (tot 767 px) alles onder elkaar. */
+/* Links under the lyrics (advice of the Designer, PR #62): a line of 1 px light gold with 56 px of space above it,
+   24 px between the line and the links, 24 px between the columns and 8 px between the rows. Previous track on the left, Next
+   track on the right, 'Alle nummers' centered below it; on the phone (up to 767 px) everything below each other. */
 .track-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -42,7 +42,7 @@ defineProps<{
   border-block-start: 1px solid var(--color-light-gold);
 }
 
-/* Elke link is minstens 44 px hoog: het label en de titel samen vormen het aanraakvlak */
+/* Every link is at least 44 px high: the label and the title together form the touch area */
 .track-nav__link {
   grid-column: 1;
   justify-self: start;

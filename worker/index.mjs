@@ -1,6 +1,6 @@
-// Kleine Worker naast de statische site (wrangler.jsonc: assets.run_worker_first alleen voor /api/*).
-// Alles wat geen /api/-verzoek is, gaat rechtstreeks naar de statische bestanden en komt hier niet langs.
-// worker/sheet-music.json (de nummers met bladmuziek) maakt scripts/sheet-music-list.mjs bij elke bouw.
+// A small Worker next to the static site (wrangler.jsonc: assets.run_worker_first only for /api/*).
+// Everything that is not an /api/ request goes straight to the static files and does not come past here.
+// worker/sheet-music.json (the tracks with sheet music) is made by scripts/sheet-music-list.mjs on every build.
 import list from './sheet-music.json'
 import { handle } from './api.mjs'
 import { maintenance } from './maintenance.mjs'
@@ -10,8 +10,8 @@ export default {
     const result = await handle(request, env, { list, fetch: (...args) => fetch(...args) })
     return result ?? env.ASSETS.fetch(request)
   },
-  // De Cron Trigger (wrangler.jsonc, elke 5 minuten): berichten opnieuw versturen en oude berichten anonimiseren.
-  // Zonder binding MESSAGES doet dit niets. Het antwoord van een cron wordt nergens getoond.
+  // The Cron Trigger (wrangler.jsonc, every 5 minutes): send messages again and anonymize old messages.
+  // Without the binding MESSAGES this does nothing. The answer of a cron is shown nowhere.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(maintenance(env, { list, fetch: (...args) => fetch(...args) }))
   },

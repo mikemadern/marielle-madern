@@ -1,15 +1,15 @@
-// Het onderhoud van de opgeslagen berichten (Cron Trigger, elke 5 minuten): berichten waarvan een mail of een aanmelding
-// niet is gelukt opnieuw proberen, en berichten van 30 dagen of ouder anonimiseren. Eén taak met vier stappen; elke stap en elke rij
-// heeft zijn eigen try/catch, zodat een fout in één bericht de rest niet tegenhoudt. Niets wordt gelogd en er komen
-// geen gegevens in een foutmelding: een fout laat de rij gewoon op `wacht` staan voor de volgende keer.
-// Zonder binding MESSAGES doet dit niets.
+// The maintenance of the stored messages (Cron Trigger, every 5 minutes): trying again messages of which a mail or a sign-up
+// did not succeed, and anonymizing messages of 30 days or older. One job with four steps; every step and every row
+// has its own try/catch, so that an error in one message does not stop the rest. Nothing is logged and no
+// data goes into an error message: an error simply leaves the row on `pending` for the next time.
+// Without the binding MESSAGES this does nothing.
 import { sheetMusicMail, readPdf } from './sheet-music.mjs'
 import { subscribeAndMark, FULL_NAME_MAX } from './brevo.mjs'
 import { dayAmsterdam, sendAndMark, erase } from './storage.mjs'
 import { ADDRESS_MARIELLE, SENDER, mailContactConfirmation, mailContactMarielle } from './texts.mjs'
 
-// Hoe lang een mail opnieuw wordt geprobeerd (ook de bewaartijd van de Idempotency-Key bij Resend), en hoe lang een
-// bericht leesbaar blijft
+// How long a mail is tried again (also the retention time of the Idempotency-Key at Resend), and how long a
+// message stays readable
 export const REPEAT_HOURS = 24
 export const SAVE_DAYS = 30
 const PER_RUN = 20
@@ -18,7 +18,7 @@ const DAY = 24 * HOUR
 
 const count = (result) => result?.meta?.changes ?? 0
 
-// Stap 1: wat na 24 uur nog op `wacht` staat wordt `mislukt`
+// Step 1: what is still on `pending` after 24 hours becomes `failed`
 async function lateExpired(env, now) {
   const limit = new Date(now.getTime() - REPEAT_HOURS * HOUR).toISOString()
   const result = await env.MESSAGES.prepare(
@@ -33,18 +33,18 @@ async function lateExpired(env, now) {
 }
 
 async function markFailed(env, id, columns) {
-  // kolommen komt uit onze eigen code, nooit van een bezoeker
+  // columns comes from our own code, never from a visitor
   const set = columns
     .map((k) => `${k} = CASE WHEN ${k} = 'pending' THEN 'failed' ELSE ${k} END`)
     .join(', ')
   await env.MESSAGES.prepare(`UPDATE messages SET ${set} WHERE id = ?1`).bind(id).run()
 }
 
-// Eén bericht opnieuw proberen: eerst de hoofdmail (als die nog op `wacht` staat), dan de tweede mail
+// Trying one message again: first the primary mail (if that is still on `pending`), then the secondary mail
 async function repeatRow(env, deps, r, now) {
   const extra = r.extra ? JSON.parse(r.extra) : {}
-  // Een aanmelding voor de nieuwsbrief via het losse formulier: alleen de aanmelding bij Brevo, met de voornaam (naam) en de
-  // achternaam (extra). Is die klaar (gelukt of afgekeurd), dan gaan het adres en de namen meteen uit de rij.
+  // A sign-up for the newsletter via the separate form: only the sign-up at Brevo, with the first name (name) and the
+  // last name (extra). Once that is done (succeeded or rejected), the address and the names go from the row at once.
   if (r.kind === 'newsletter') {
     if (!r.email) return markFailed(env, r.id, ['status_primary'])
     const result = await subscribeAndMark(
@@ -80,7 +80,7 @@ async function repeatRow(env, deps, r, now) {
         }),
       }
     } else {
-      // De pdf wordt opnieuw uit de bucket gelezen; is hij weg (of het nummer niet meer in de lijst), dan lukt het nooit meer
+      // The pdf is read from the bucket again; if it is gone (or the track is no longer in the list), it never succeeds again
       const pdf = title ? await readPdf(env, r.subject) : { error: 'no_file' }
       if (pdf.error) return markFailed(env, r.id, ['status_primary', 'status_secondary'])
       mail = sheetMusicMail({
@@ -98,13 +98,13 @@ async function repeatRow(env, deps, r, now) {
       { id: r.id, which: 'primary', sender: SENDER, mail },
       now,
     )
-    // Mislukt de hoofdmail voorgoed, dan heeft de tweede mail geen zin meer
+    // If the primary mail fails for good, the secondary mail no longer makes sense
     if (result === 'permanent') return markFailed(env, r.id, ['status_secondary'])
     if (result !== 'ok') return
   }
   if (r.status_secondary === 'pending') {
-    // Bij een contactbericht is de tweede stap de bevestiging aan de bezoeker; bij de bladmuziek de aanmelding voor de
-    // nieuwsbrief bij Brevo (alleen het adres; de bron en de dag zijn die van de eerste aanvraag)
+    // With a contact message the second step is the confirmation to the visitor; with the sheet music the sign-up for the
+    // newsletter at Brevo (only the address; the source and the day are those of the first request)
     if (r.kind === 'contact') {
       await sendAndMark(
         env,
@@ -135,7 +135,7 @@ async function repeatRow(env, deps, r, now) {
   }
 }
 
-// Stap 2: opnieuw proberen, hooguit PER_RUN berichten per keer, de oudste eerst
+// Step 2: try again, at most PER_RUN messages at a time, the oldest first
 async function repeat(env, deps, now) {
   const limit = new Date(now.getTime() - REPEAT_HOURS * HOUR).toISOString()
   const { results } = await env.MESSAGES.prepare(
@@ -152,14 +152,14 @@ async function repeat(env, deps, now) {
       await repeatRow(env, deps, r, now)
       done++
     } catch {
-      // een fout bij dit bericht: het blijft op `wacht` staan voor de volgende keer
+      // an error with this message: it stays on `pending` for the next time
     }
   }
   return done
 }
 
-// Stap 3: de aanmeldingen voor de nieuwsbrief via het losse formulier die klaar zijn (gelukt, afgekeurd of na 24 uur
-// verlopen) hebben geen adres of naam meer nodig: die gaan meteen weg (vangnet voor het wissen bij het aanmelden zelf).
+// Step 3: the sign-ups for the newsletter via the separate form that are done (succeeded, rejected or expired after 24 hours)
+// no longer need an address or name: those go away at once (a safety net for the erasing at the sign-up itself).
 async function deleteHandled(env) {
   const result = await env.MESSAGES.prepare(
     `UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL
@@ -171,8 +171,8 @@ async function deleteHandled(env) {
   return count(result)
 }
 
-// Stap 4: berichten van 30 dagen of ouder anonimiseren, als geen mail meer op `wacht` staat. Naam, e-mailadres,
-// bericht en extra gegevens verdwijnen; dag, soort, onderwerp (of nummer) en de statussen blijven (de statistieken).
+// Step 4: anonymize messages of 30 days or older, if no mail is on `pending` any more. Name, e-mail address,
+// message and extra data disappear; day, kind, subject (or track) and the statuses stay (the statistics).
 async function anonymize(env, now) {
   const limit = dayAmsterdam(new Date(now.getTime() - SAVE_DAYS * DAY))
   const result = await env.MESSAGES.prepare(
@@ -185,7 +185,7 @@ async function anonymize(env, now) {
   return count(result)
 }
 
-// Het hele onderhoud. Geeft alleen aantallen terug (nooit gegevens).
+// The whole maintenance. Gives only counts back (never data).
 export async function maintenance(env, deps, now = new Date()) {
   const outcome = { expired: 0, repeated: 0, deleted: 0, anonymized: 0 }
   if (!env.MESSAGES) return outcome
@@ -198,7 +198,7 @@ export async function maintenance(env, deps, now = new Date()) {
     try {
       outcome[name] = await step()
     } catch {
-      // een fout in één stap houdt de andere niet tegen
+      // an error in one step does not stop the others
     }
   }
   return outcome

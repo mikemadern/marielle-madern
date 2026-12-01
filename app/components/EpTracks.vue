@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// "Nummers op de EP" onder de bestelinformatie, zoals op de huidige site: elk nummer in een crème balk.
+// "Nummers op de EP" under the order information, as on the current site: every track in a cream bar.
 const { data: release } = await useAsyncData('release-ep', () =>
   queryCollection('releases').first(),
 )
@@ -14,7 +14,7 @@ const listedTracks = computed(() =>
   }),
 )
 
-// Schema.org: de EP met de nummers die op deze pagina staan. Geen Product of Offer: het is geen webshop.
+// Schema.org: the EP with the tracks that are on this page. No Product or Offer: it is not a web shop.
 const site = useSiteConfig().url
 if (release.value) {
   useSchemaOrg([
@@ -78,7 +78,7 @@ if (release.value) {
   background: var(--color-cream);
 }
 
-/* De noot is versiering. Goud mag hier, want het is geen tekst. */
+/* The note is decoration. Gold is allowed here, because it is not text. */
 .ep__note {
   flex: none;
   inline-size: 1.5rem;
@@ -95,7 +95,7 @@ if (release.value) {
 }
 
 a.ep__title {
-  /* De link is 44 px hoog om aan te raken (de rij eromheen is hoger, dus de indeling blijft gelijk) */
+  /* The link is 44 px high to touch (the row around it is higher, so the layout stays the same) */
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target-min);
@@ -105,7 +105,7 @@ a.ep__title:hover {
   text-decoration: underline;
 }
 
-/* Ingedrukt: terracotta diep (4,89:1 op wit) en onderstreept */
+/* Pressed: deep terracotta (4.89:1 on white) and underlined */
 a.ep__title:active {
   color: var(--color-terracotta-deep);
   text-decoration: underline;

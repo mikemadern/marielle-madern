@@ -1,37 +1,37 @@
-// Cloudflare Workers: de site is statisch; alleen /api/* gaat langs een kleine Worker (worker/index.mjs,
-// bladmuziek per e-mail). Al het andere gaat rechtstreeks naar de bestanden. Die Worker doet niets (503) zolang
-// de eigenaar de secrets en de R2-bucket niet heeft ingesteld, zie README.md, "Bladmuziek per e-mail".
-// Handmatig uitrollen: pnpm run deploy (bouwt eerst met nuxt generate).
-// Let op: `pnpm deploy` zonder `run` is een ander, ingebouwd pnpm-commando.
-// Via GitHub (Workers Builds, zodra gekoppeld): een samenvoeging in main rolt uit,
-// een branch of PR krijgt een eigen preview-adres.
+// Cloudflare Workers: the site is static; only /api/* goes past a small Worker (worker/index.mjs,
+// sheet music by e-mail). Everything else goes straight to the files. That Worker does nothing (503) as long as
+// the owner has not set the secrets and the R2 bucket, see README.md, "Bladmuziek per e-mail".
+// Deploy by hand: pnpm run deploy (builds first with nuxt generate).
+// Note: `pnpm deploy` without `run` is another, built-in pnpm command.
+// Via GitHub (Workers Builds, once connected): a merge into main rolls out,
+// a branch or PR gets its own preview address.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mariellemadern",
   "main": "worker/index.mjs",
   "compatibility_date": "2025-07-15",
-  // Preview-adres per versie. Blijft aan, ook als het workers.dev-adres na de livegang uitgaat.
+  // Preview address per version. Stays on, also if the workers.dev address goes off after the go-live.
   "preview_urls": true,
-  // Verplicht voor `wrangler preview`, dat Workers Builds voor branches en PR's draait.
-  // Leeg: een preview gebruikt dezelfde instellingen als hierboven en `assets` hieronder.
+  // Required for `wrangler preview`, which Workers Builds runs for branches and PRs.
+  // Empty: a preview uses the same settings as above and `assets` below.
   "previews": {},
   "assets": {
     "directory": ".output/public",
-    // De Worker krijgt alleen /api/*; voor al het andere blijft de Worker buiten beeld (en gratis)
+    // The Worker only gets /api/*; for everything else the Worker stays out of the picture (and free)
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"],
-    // Onbekende URL's krijgen 404.html met status 404
+    // Unknown URLs get 404.html with status 404
     "not_found_handling": "404-page",
-    // /over-mij wordt doorgestuurd naar /over-mij/ (de slash blijft de canonieke vorm)
+    // /over-mij is redirected to /over-mij/ (the slash stays the canonical form)
     "html_handling": "auto-trailing-slash"
   },
-  // De privé-bucket met de bladmuziek (pdf's als bladmuziek/<bestandsnaam van het nummer>.pdf). De Worker leest
-  // alleen (get) en schrijft nooit. Een preview-bouw bindt dezelfde bucket (previews erft deze instellingen).
+  // The private bucket with the sheet music (pdfs as sheet-music/<file name of the track>.pdf). The Worker only
+  // reads (get) and never writes. A preview build binds the same bucket (previews inherits these settings).
   "r2_buckets": [{ "binding": "SHEET_MUSIC", "bucket_name": "marielle-madern" }],
-  // De database met de ingevulde formulieren (D1, jurisdictie EU), als back-up voor als Resend even niet bereikbaar is:
-  // 30 dagen leesbaar, daarna geanonimiseerd (alleen dag, soort, onderwerp of nummer en status blijven). Zie README.md,
-  // "Opslag van berichten (D1)". LET OP: eerst de tabel aanmaken (de CREATE TABLE uit de README, in de D1-console), dan
-  // pas deze binding uitrollen: zonder tabel mislukt het opslaan stil en leunt alles weer alleen op de mail.
+  // The database with the filled-in forms (D1, EU jurisdiction), as a backup for when Resend is briefly not reachable:
+  // readable for 30 days, after that anonymized (only day, kind, subject or track and status stay). See README.md,
+  // "Opslag van berichten (D1)". NOTE: create the table first (the CREATE TABLE from the README, in the D1 console), then
+  // roll out this binding: without the table the storing fails silently and everything relies on the mail alone again.
   "d1_databases": [
     {
       "binding": "MESSAGES",
@@ -39,40 +39,40 @@
       "database_id": "74756d1e-94a8-4909-9165-14e6190d95d4"
     }
   ],
-  // Hostnamen waarop de Worker formulieren mag verwerken, naast mariellemadern.nl en www.mariellemadern.nl (die staan als
-  // code-constante in worker/sheet-music.mjs). Besluit van de eigenaar, 2026-11-19: het formulier moet ook werken op het
-  // hoofdadres https://mariellemadern.mmadern.workers.dev. Eén exacte hostnaam: geen wildcard en geen achtervoegsel, dus
-  // de preview-adressen (die een andere hostnaam hebben, bijvoorbeeld preview-pr-35-mariellemadern.mmadern.workers.dev)
-  // blijven 403. new.mariellemadern.nl is the test address of the new site before the go-live (a Custom Domain on this Worker); remove
-  // it when that address is dropped. Dit is een gewone, niet-geheime variabele. De secrets (RESEND_API_KEY, TURNSTILE_SECRET) staan niet in
-  // dit bestand maar alleen in het Cloudflare-dashboard. Zie README.md, "Het hoofdadres van de Worker".
-  // CONTACT_ENABLED: 'on' zet het contactformulier (POST /api/contact) aan; elke andere waarde, of de regel weghalen, geeft
-  // 503 (dan toont het formulier de melding met hallo@mariellemadern.nl). Terugdraaien is dus één regel.
-  // BREVO_LIST_ID: het nummer van de lijst 'Nieuwsbrief' in Brevo (gewoon een nummer, geen geheim): wie zich aanmeldt
-  // (nu: het vakje bij de bladmuziek) komt op die lijst. De sleutel BREVO_API_KEY is een secret in het Cloudflare-dashboard.
-  // Zonder sleutel of met een ongeldig nummer meldt de Worker niemand aan (de bladmuziek gaat gewoon).
-  // NEWSLETTER_ENABLED: 'on' zet het losse aanmeldformulier voor de nieuwsbrief aan (POST /api/newsletter, het formulier in de voet);
-  // elke andere waarde, of de regel weghalen, geeft 503 (het formulier toont dan de melding met hallo@mariellemadern.nl).
-  // Hier in het bestand, niet in het dashboard: een uitrol overschrijft variabelen uit het dashboard.
+  // Host names where the Worker may process forms, next to mariellemadern.nl and www.mariellemadern.nl (those are in the
+  // code constant ALLOWED_HOSTS in worker/shared.mjs). Decision of the owner, 2026-11-19: the form must also work on the
+  // main address https://mariellemadern.mmadern.workers.dev. One exact host name: no wildcard and no suffix, so
+  // the preview addresses (which have another host name, for example preview-pr-35-mariellemadern.mmadern.workers.dev)
+  // stay 403. new.mariellemadern.nl is the test address of the new site before the go-live (a Custom Domain on this Worker); remove
+  // it when that address is dropped. This is a plain, non-secret variable. The secrets (RESEND_API_KEY, TURNSTILE_SECRET) are not in
+  // this file but only in the Cloudflare dashboard. See README.md, "Het hoofdadres van de Worker".
+  // CONTACT_ENABLED: 'on' turns the contact form (POST /api/contact) on; any other value, or removing the line, gives
+  // 503 (then the form shows the message with hallo@mariellemadern.nl). Turning it back is therefore one line.
+  // BREVO_LIST_ID: the number of the list 'Nieuwsbrief' in Brevo (just a number, not a secret): whoever signs up
+  // (now: the box at the sheet music) ends up on that list. The key BREVO_API_KEY is a secret in the Cloudflare dashboard.
+  // Without a key or with an invalid number the Worker signs nobody up (the sheet music is sent anyway).
+  // NEWSLETTER_ENABLED: 'on' turns the separate sign-up form for the newsletter on (POST /api/newsletter, the form in the footer);
+  // any other value, or removing the line, gives 503 (the form then shows the message with hallo@mariellemadern.nl).
+  // Here in the file, not in the dashboard: a deploy overwrites variables from the dashboard.
   "vars": {
     "ALLOWED_HOSTS": "mariellemadern.mmadern.workers.dev,new.mariellemadern.nl",
     "CONTACT_ENABLED": "on",
     "BREVO_LIST_ID": "4",
     "NEWSLETTER_ENABLED": "on"
   },
-  // Elke 5 minuten draait `scheduled` in worker/index.mjs (worker/maintenance.mjs): berichten waarvan een mail niet is
-  // gelukt opnieuw versturen (tot 24 uur) en berichten van 30 dagen of ouder anonimiseren. Zonder de database
-  // (binding MESSAGES) doet het niets. Het gratis plan kent 5 Cron Triggers per account; dit is er één.
+  // Every 5 minutes `scheduled` runs in worker/index.mjs (worker/maintenance.mjs): sending again messages of which a mail did not
+  // succeed (up to 24 hours) and anonymizing messages of 30 days or older. Without the database
+  // (binding MESSAGES) it does nothing. The free plan has 5 Cron Triggers per account; this is one of them.
   "triggers": { "crons": ["*/5 * * * *"] },
-  // Limieten per minuut (de binding kent alleen perioden van 10 of 60 seconden): 3 per IP-adres, 1 per e-mailadres en
-  // 10 voor de hele site. De Worker gebruikt als sleutel een HMAC van het IP-adres of e-mailadres; niets wordt bewaard.
+  // Limits per minute (the binding only knows periods of 10 or 60 seconds): 3 per IP address, 1 per e-mail address and
+  // 10 for the whole site. The Worker uses an HMAC of the IP address or e-mail address as key; nothing is stored.
   "ratelimits": [
-    // Het contactformulier (/api/contact) heeft eigen limieten, los van de bladmuziek: zo blokkeert het ene formulier
-    // het andere niet (een bezoeker met beide, of een stroom aanvragen voor de bladmuziek). 3 per IP-adres,
-    // 1 per e-mailadres en 5 voor de hele site per minuut; een bericht kost twee mails (het Resend-plafond is
-    // 100 per dag, gedeeld met de bladmuziek). Het eindpunt staat aan zolang CONTACT_ENABLED op 'on' staat (zie "vars").
-    // Het losse aanmeldformulier voor de nieuwsbrief (/api/newsletter) heeft ook eigen limieten: 3 per IP-adres, 1 per
-    // e-mailadres en 10 voor de hele site per minuut. Het eindpunt staat aan zolang NEWSLETTER_ENABLED op 'on' staat (zie "vars").
+    // The contact form (/api/contact) has its own limits, separate from the sheet music: this way one form does not block
+    // the other (a visitor with both, or a stream of requests for the sheet music). 3 per IP address,
+    // 1 per e-mail address and 5 for the whole site per minute; a message costs two mails (the Resend ceiling is
+    // 100 per day, shared with the sheet music). The endpoint is on as long as CONTACT_ENABLED is 'on' (see "vars").
+    // The separate sign-up form for the newsletter (/api/newsletter) also has its own limits: 3 per IP address, 1 per
+    // e-mail address and 10 for the whole site per minute. The endpoint is on as long as NEWSLETTER_ENABLED is 'on' (see "vars").
     { "name": "RATE_LIMIT_NEWSLETTER_IP", "namespace_id": "1014", "simple": { "limit": 3, "period": 60 } },
     { "name": "RATE_LIMIT_NEWSLETTER_ADDRESS", "namespace_id": "1015", "simple": { "limit": 1, "period": 60 } },
     { "name": "RATE_LIMIT_NEWSLETTER_GLOBAL", "namespace_id": "1016", "simple": { "limit": 10, "period": 60 } },
@@ -91,10 +91,10 @@
     { "name": "RATE_LIMIT_ADDRESS", "namespace_id": "1001", "simple": { "limit": 1, "period": 60 } },
     { "name": "RATE_LIMIT_GLOBAL", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
   ],
-  // Workers Logs uit: Cloudflare zet observability voor nieuwe Workers standaard aan en bewaart dan gegevens van
-  // aanvragen (adres, tijdstip, status, 3 tot 7 dagen). Besluit van de eigenaar, 2026-11-24: niets bewaren. De Worker
-  // schrijft zelf niets naar de console (geen console-aanroepen) en bewaart en logt geen naam of adres van bezoekers;
-  // secrets staan niet in dit bestand. De sleutels staan er alle drie, zodat ook een standaardwaarde niets aanzet.
+  // Workers Logs off: Cloudflare turns observability on by default for new Workers and then stores data of
+  // requests (address, time, status, 3 to 7 days). Decision of the owner, 2026-11-24: store nothing. The Worker
+  // itself writes nothing to the console (no console calls) and stores and logs no name or address of visitors;
+  // secrets are not in this file. All three keys are there, so that even a default value turns nothing on.
   "observability": {
     "enabled": false,
     "logs": { "enabled": false, "invocation_logs": false, "persist": false },

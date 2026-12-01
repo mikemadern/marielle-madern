@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Het formulier om de bladmuziek van een nummer per e-mail te vragen (design/bladmuziek-formulier.md).
-// Het verstuurt naar POST /api/sheet-music (worker/sheet-music.mjs). Er wordt niets in de browser bewaard:
-// naam en adres staan alleen in de velden en in dat ene verzoek.
+// The form to request the sheet music of a track by e-mail (design/bladmuziek-formulier.md).
+// It sends to POST /api/sheet-music (worker/sheet-music.mjs). Nothing is stored in the browser:
+// name and address are only in the fields and in that one request.
 //
-// Cloudflare Turnstile laadt pas als het formulier wordt gebruikt (focus in het formulier of een klik op de
-// koppeling erheen), zoals de YouTube-speler pas na een klik laadt. De actie `bladmuziek` hoort bij de controle
-// in de Worker. Het laden van Turnstile (`useTurnstile`) en het versturen met de toestanden van het formulier
-// (`useFormulierVerzending`) zijn gedeeld met de andere formulieren van de site.
+// Cloudflare Turnstile only loads when the form is used (focus in the form or a click on the
+// link to it), just as the YouTube player only loads after a click. The action `sheet-music` belongs to the check
+// in the Worker. The loading of Turnstile (`useTurnstile`) and the sending with the states of the form
+// (`useFormSubmission`) are shared with the other forms of the site.
 import { MAIL, TEXTS } from '~/sheet-music-texts'
 
 const props = defineProps<{ track: string; title: string }>()
@@ -19,9 +19,9 @@ type FormError = 'nameEmpty' | 'emailEmpty' | 'emailInvalid'
 const name = ref('')
 const email = ref('')
 const newsletter = ref(false)
-const website = ref('') // verborgen veld tegen spam: een mens vult het niet in
-// Pas na het laden van de pagina (hydratatie) kan het formulier worden gebruikt; tot dan staan de velden uit.
-// Zonder JavaScript of voor het laden kan er dus niets worden verstuurd, ook niet als GET met naam en adres in het adres.
+const website = ref('') // hidden field against spam: a human does not fill it in
+// Only after the page has loaded (hydration) can the form be used; until then the fields are off.
+// So without JavaScript or before loading nothing can be sent, not even as a GET with name and address in the address.
 const ready = ref(false)
 const nameError = ref<FormError | null>(null)
 const emailError = ref<FormError | null>(null)
@@ -39,7 +39,7 @@ const { checkOpen, load, getToken, newToken, cleanUp } = useTurnstile({
   spot: widgetSpot,
 })
 
-// De koppeling bij de luisterbalk roept dit aan: laden, zodat het widget klaar is als het formulier in beeld is
+// The link at the listen bar calls this: load, so that the widget is ready when the form is in view
 defineExpose({ load })
 
 onMounted(() => {
@@ -49,7 +49,7 @@ onMounted(() => {
 
 const EMAIL_LINE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Een melding bij een veld verdwijnt zodra het veld klopt (niet bij elke toetsaanslag een nieuwe fout tonen)
+// A message at a field disappears as soon as the field is right (do not show a new error on every key press)
 watch(name, (v) => {
   if (nameError.value && v.trim()) nameError.value = null
 })
@@ -87,7 +87,7 @@ const { busy, done, melding, send } = useFormSubmission({
     token,
     website: val,
   }),
-  // De server keurde de naam of het adres af: de fout staat dan bij dat veld
+  // The server rejected the name or the address: the error is then shown at that field
   serverFieldError: (field) => {
     if (field === 'name') nameError.value = 'nameEmpty'
     else if (field === 'email') emailError.value = 'emailInvalid'
@@ -120,13 +120,13 @@ const { busy, done, melding, send } = useFormSubmission({
       @focusin="load"
     >
       <p class="card__line">{{ T.line }}</p>
-      <!-- Alleen tekst in noscript (geen elementen): anders klopt de hydratatie niet met wat de browser ziet -->
+      <!-- Only text in noscript (no elements): otherwise hydration does not match what the browser sees -->
       <noscript class="card__line"
         >{{ T.withoutScript }}{{ MAIL }}{{ T.withoutScriptAfter }}</noscript
       >
-      <!-- Laadt het script niet (storing, geblokkeerd bestand), dan staat er een formulier dat niets doet: na een
-           paar seconden verschijnt dan dezelfde uitleg (alleen CSS, zonder script, dus geen hydratatieverschil).
-           Is de pagina geladen, dan verdwijnt deze regel. -->
+      <!-- If the script does not load (outage, blocked file), there is a form that does nothing: after a
+           few seconds the same explanation appears (CSS only, without script, so no hydration difference).
+           If the page has loaded, this line disappears. -->
       <p v-if="!ready" class="card__line without-script">
         {{ T.withoutScript }}{{ MAIL }}{{ T.withoutScriptAfter }}
       </p>
@@ -182,7 +182,7 @@ const { busy, done, melding, send } = useFormSubmission({
         />
       </FormField>
 
-      <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
+      <!-- Hidden field against spam: not visible, not in the tab order, not read aloud -->
       <div class="honeypot" aria-hidden="true">
         <label for="sheet-music-website"
           >Website
@@ -215,7 +215,7 @@ const { busy, done, melding, send } = useFormSubmission({
         <p class="checkbox__explanation">{{ T.newsletterExplanation }}</p>
       </div>
 
-      <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
+      <!-- Cloudflare puts the check box here, only when it asks for a check -->
       <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
       <div role="alert" class="holder">
@@ -258,7 +258,7 @@ const { busy, done, melding, send } = useFormSubmission({
   scroll-margin-block-start: 2rem;
 }
 
-/* De crème kaart: 600 px breed (de tekstkolom), binnenruimte 40 px, op mobiel 24 / 20 */
+/* The cream card: 600 px wide (the text column), inner space 40 px, on mobile 24 / 20 */
 .card {
   display: flex;
   flex-direction: column;
@@ -289,7 +289,7 @@ const { busy, done, melding, send } = useFormSubmission({
   text-underline-offset: 0.15em;
 }
 
-/* Het verborgen veld tegen spam */
+/* The hidden field against spam */
 .honeypot {
   position: absolute;
   inset-inline-start: -10000px;
@@ -298,7 +298,7 @@ const { busy, done, melding, send } = useFormSubmission({
   overflow: hidden;
 }
 
-/* Het vakje: de hele rij is aan te tikken (44 px hoog), het vakje zelf is 24 px */
+/* The box: the whole row can be tapped (44 px high), the box itself is 24 px */
 .checkbox__row {
   display: flex;
   gap: 0.75rem;
@@ -322,8 +322,8 @@ const { busy, done, melding, send } = useFormSubmission({
   line-height: 1.5;
 }
 
-/* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
-   pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
+/* The explanation for a form that does not load: invisible and without space, and visible after 6 seconds (only if the
+   page has not loaded by then). Without JavaScript the noscript line is already there; then this line stays away. */
 .without-script {
   margin-block-end: -1.25rem;
   block-size: 0;
@@ -347,18 +347,18 @@ const { busy, done, melding, send } = useFormSubmission({
   }
 }
 
-/* De melding-houder is er altijd (voor schermlezers) maar neemt geen ruimte als hij leeg is */
+/* The message holder is always there (for screen readers) but takes no space when it is empty */
 .holder:not(:has(.message)) {
   margin-block-end: -1.25rem;
 }
 
-/* Alleen ruimte als Cloudflare een controlevak neerzet: zonder controlevak neemt het geen plaats in
-   (de 20 px tussen de onderdelen valt dan weg) */
+/* Only space when Cloudflare puts a check box there: without a check box it takes no place
+   (the 20 px between the parts then falls away) */
 .widget:not(.widget--open) {
   margin-block-end: -1.25rem;
 }
 
-/* De knop is op mobiel zo breed als de kaart */
+/* On mobile the button is as wide as the card */
 .card__button {
   inline-size: 100%;
   padding-inline: 1rem;
@@ -395,7 +395,7 @@ const { busy, done, melding, send } = useFormSubmission({
   }
 }
 
-/* Voor wie minder beweging wil: het rondje staat stil, de tekst zegt genoeg */
+/* For those who want less motion: the circle stands still, the text says enough */
 @media (prefers-reduced-motion: reduce) {
   .button__circle {
     animation: none;

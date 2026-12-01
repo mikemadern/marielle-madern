@@ -4,13 +4,13 @@ import vueA11y from 'eslint-plugin-vuejs-accessibility'
 import prettier from 'eslint-config-prettier'
 
 export default withNuxt(
-  // Toegankelijkheidsregels voor Vue-templates (WCAG), als eerste vangnet bij het schrijven.
-  // Echte toetsing met axe in de browser volgt in fase 5 en 7.
+  // Accessibility rules for Vue templates (WCAG), as a first safety net while writing.
+  // Real testing with axe in the browser follows in phase 5 and 7.
   ...vueA11y.configs['flat/recommended'],
   prettier,
   {
     rules: {
-      // Onze componentnamen zijn Nederlands en bestaan soms uit één woord, zoals SiteKop
+      // Some of our component names consist of one word, such as Icon
       'vue/multi-word-component-names': 'off',
     },
   },

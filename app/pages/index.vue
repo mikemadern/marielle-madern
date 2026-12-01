@@ -22,7 +22,7 @@ if (!home.value) {
   throw createError({ statusCode: 500, statusMessage: 'Homepage-inhoud ontbreekt', fatal: true })
 }
 
-// Volgorde van de kaarten staat in content/home.yml
+// The order of the cards is in content/home.yml
 const items = computed<TrackItem[]>(() => {
   const list = tracks.value ?? []
   return (home.value?.videoList ?? []).flatMap((slug) => {
@@ -45,7 +45,7 @@ const items = computed<TrackItem[]>(() => {
   })
 })
 
-// Het EP-blok: titel, cover en prijs komen uit de gegevens van de EP (content/uitgaven)
+// The EP block: title, cover and price come from the data of the EP (content/releases)
 const { data: release } = await useAsyncData('home-release', () =>
   queryCollection('releases').first(),
 )
@@ -55,15 +55,15 @@ const epPrice = computed(() => {
   return home.value.epPrice.replace('{prijs}', `€ ${amount}`)
 })
 
-// Het nummer in de grote speler: bij het laden het uitgelichte nummer, daarna wat de bezoeker kiest
+// The track in the large player: the featured track on loading, afterwards what the visitor chooses
 const chosen = ref(home.value.featured)
 const current = computed(() => items.value.find((n) => n.slug === chosen.value) ?? items.value[0])
-// Bij het uitgelichte nummer staat zijn eigen regel, bij een ander nummer de regel van zijn kaart
+// The featured track has its own line, another track has the line of its card
 const line = computed(() =>
   chosen.value === home.value?.featured ? home.value.featuredLine : current.value?.line,
 )
 
-// Elke klik op een kaart verhoogt de teller: de speler begint dan meteen met dat nummer
+// Every click on a card raises the counter: the player then starts with that track at once
 const start = ref(0)
 const playerBlock = useTemplateRef<{ $el: HTMLElement }>('playerBlock')
 
@@ -81,10 +81,10 @@ async function choose(slug: string) {
 useHead({ title: home.value.seoTitle })
 useSeoMeta({ description: home.value.description })
 
-// De deelafbeelding van de homepage: het logo en de regel uit content/home.yml (scripts/og)
+// The share image of the home page: the logo and the line from content/home.yml (scripts/og)
 useShareImage('home', `Mariëlle Madern: ${home.value.shareImageLine}`)
 
-// Schema.org: het uitgelichte nummer en de lijst met de negen nummers, zoals ze op de pagina staan
+// Schema.org: the featured track and the list with the nine tracks, as they are on the page
 const site = useSiteConfig().url
 const featuredSlug = home.value.featured
 const featuredTrack = (tracks.value ?? []).find((n) => n.path.endsWith(`/${featuredSlug}`))

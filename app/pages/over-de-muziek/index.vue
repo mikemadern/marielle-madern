@@ -5,7 +5,7 @@ const { data: pagina } = await useAsyncData('page-over-de-muziek', () =>
 const { data: tracks } = await useAsyncData('tracks-overview', () =>
   queryCollection('tracks').select('path', 'title', 'cover', 'release', 'order').all(),
 )
-// De EP: titel en de zes nummers in de volgorde van de cd staan in content/uitgaven
+// The EP: title and the six tracks in the order of the CD are in content/releases
 const { data: release } = await useAsyncData('release-overview', () =>
   queryCollection('releases').first(),
 )
@@ -14,7 +14,7 @@ if (!pagina.value) {
   throw createError({ statusCode: 404, statusMessage: 'Pagina niet gevonden', fatal: true })
 }
 
-// De covers van de EP, in de volgorde van de cd
+// The covers of the EP, in the order of the CD
 const epTracks = computed(() =>
   (release.value?.tracks ?? []).flatMap((slug) => {
     const n = (tracks.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
@@ -22,7 +22,7 @@ const epTracks = computed(() =>
   }),
 )
 
-// De singles: alle nummers met uitgave: single, de nieuwste (hoogste volgorde) eerst
+// The singles: all tracks with release: single, the newest (highest order) first
 const singles = computed(() =>
   (tracks.value ?? []).filter((n) => n.release === 'single').sort((a, b) => b.order - a.order),
 )
@@ -33,8 +33,8 @@ useSeoMeta({
 })
 useShareImage('over-de-muziek', 'Over de muziek van Mariëlle Madern')
 
-// Schema.org: de pagina is een overzicht en de lijst met nummers staat erin, in dezelfde volgorde als de covers
-// (eerst de EP in de volgorde van de cd, daarna de singles, de nieuwste eerst)
+// Schema.org: the page is an overview and the list of tracks is in it, in the same order as the covers
+// (first the EP in the order of the CD, then the singles, the newest first)
 const site = useSiteConfig().url
 useSchemaOrg([
   defineWebPage({
