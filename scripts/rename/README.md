@@ -18,6 +18,7 @@ nothing in the site by themselves. They live here until the last step of the ren
 | `worker-names.mjs`          | The names of step 4, written out (an interface name is a decision, not a translation); read by `apply-worker.mjs`, `map-worker.mjs` and `compare.mjs --worker-map`                                                                                                                                                                                                                                                |
 | `map-worker.mjs`            | Translates a record of the old Worker (`worker-golden.mjs --vocabulary old`) or of the forms (`interactions.mjs --vocabulary old`) into the new names, and compares it with a record of the new site (`--against`); the mails are compared byte for byte                                                                                                                                                          |
 | `worker-recorder-names.mjs` | The table of names of the Worker recorder, before (`OLD_NAMES`) and after (`NEW_NAMES`) step 4                                                                                                                                                                                                                                                                                                                    |
+| `comments.mjs`              | The comment step: lists the comments of the code (`list`, `--dutch`), replaces comments with a translation (`apply`; nothing else changes), lists what still looks Dutch (`remaining`), and proves that the code without comments is equal to a base (`check`)                                                                                                                                                    |
 | `map-ids.mjs`               | Translates the ids in a recording of `interactions.mjs`, so a recording of the old site can be compared with one of the new site                                                                                                                                                                                                                                                                                  |
 | `class-names.mjs`           | Guard: compares the class names that two builds use, from the files as they are (nothing translated), and fails on any difference that is not an allowed rename; run it after every step                                                                                                                                                                                                                          |
 | `og-manifest.mjs`           | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                                                                                                                                                                                                                                      |
@@ -123,6 +124,20 @@ for the sweep at the end. Proof: record the old Worker on the commit before the 
 one on the branch (`--out new.json`), then `node scripts/rename/map-worker.mjs old.json --against new.json`. Do the same with `interactions.mjs --vocabulary old|new`
 and `map-worker.mjs --interactions`. The builds are compared with `compare.mjs <old output> <new output> --worker-map` (the names of the
 controls, the values and the paths in the HTML, the keys of the payload as data, and the chunks of JavaScript that differ only in pairs of names of the table).
+
+## Apply the comment step (step 5)
+
+```sh
+node scripts/rename/comments.mjs list --dutch --text /tmp/dutch.txt      # the Dutch comments, per file, with their index
+# write the translations in the same format (a '## file' line, then '[index] <the whole comment with its marks>')
+node scripts/rename/comments.mjs apply /tmp/translations.txt
+node scripts/rename/comments.mjs check --base <commit before the step>   # the code without comments is equal
+node scripts/rename/comments.mjs remaining                               # what still looks Dutch
+```
+
+`apply` refuses a file when the code without comments changes (tokens of scripts, text without comments of styles, templates and YAML).
+The proof of the step: that check, the same built output as the commit before the step (`compare.mjs`: only `_headers`, which is copied with its
+comments, may differ), the same class names, the same Worker record (`worker-golden.mjs --check`) and `pnpm generate`.
 
 ## Proof per step
 

@@ -15,6 +15,15 @@ import {
   makeTranslator,
   makeWorkerTranslators,
 } from '../scripts/rename/compare.mjs'
+import {
+  applyTo,
+  commentsOf,
+  fromText,
+  looksDutch,
+  sameCode,
+  strip,
+  toText,
+} from '../scripts/rename/comments.mjs'
 import { mapInteractions, mapScenario } from '../scripts/rename/map-worker.mjs'
 import {
   checkApproved,
@@ -872,5 +881,61 @@ describe('step 4: the names of the Worker', () => {
       t.canonJson(JSON.stringify([{ 'track-x': 2, 'home-tracks': 1 }, 'a', 'b'])),
     )
     assert.ok(payload({}))
+  })
+})
+
+describe('comments.mjs (step 5)', () => {
+  test('finds the comments of every kind and not the marks inside strings, templates or regular expressions', () => {
+    const code =
+      "const a = 'x // no' // one\nconst b = `${1} /* no */` /* two */\nconst c = /\\/\\/ x/ // three\n"
+    assert.deepEqual(
+      commentsOf('a.ts', code).map((c) => c.text),
+      [' one', ' two ', ' three'],
+    )
+    assert.deepEqual(
+      commentsOf('a.css', 'a{} /* x */').map((c) => c.kind),
+      ['block'],
+    )
+    assert.deepEqual(
+      commentsOf('a.yml', 'a: 1 # x\nb: "# no"\n# y').map((c) => c.text),
+      [' x', ' y'],
+    )
+    const vue =
+      '<script setup lang="ts">\n// s\n</script>\n<template><!-- t --><p/></template>\n<style>\n/* c */\n</style>\n'
+    assert.deepEqual(
+      commentsOf('a.vue', vue)
+        .map((c) => c.kind)
+        .sort(),
+      ['block', 'html', 'line'],
+    )
+  })
+
+  test('apply replaces whole comments, and refuses a change in the code', () => {
+    const code = 'const a = 1 // Een regel\n/* Een\n   blok */\nconst b = 2\n'
+    const { out, count } = applyTo('a.mjs', code, { 0: '// One line', 1: '/* A\n   block */' })
+    assert.equal(count, 2)
+    assert.equal(out, 'const a = 1 // One line\n/* A\n   block */\nconst b = 2\n')
+    assert.ok(sameCode('a.mjs', code, out))
+    assert.ok(!sameCode('a.mjs', code, out.replace('const b = 2', 'const b = 3')))
+    assert.throws(() => applyTo('a.mjs', code, { 0: 'One line' }), /must start with/)
+    assert.equal(strip('a.mjs', code), 'const a = 1\nconst b = 2\n')
+  })
+
+  test('the text format round trips, and Dutch is told from English', () => {
+    const entries = [
+      [
+        'a.mjs',
+        [
+          [0, '// one'],
+          [3, '/* two\n   lines */'],
+        ],
+      ],
+    ]
+    assert.deepEqual(fromText(toText(entries)), {
+      'a.mjs': { 0: '// one', 3: '/* two\n   lines */' },
+    })
+    assert.ok(looksDutch(' Een regel met de tekst van het formulier'))
+    assert.ok(!looksDutch(' A line with the text of the form'))
+    assert.ok(looksDutch(' De kop'))
   })
 })
