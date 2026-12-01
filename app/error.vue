@@ -15,10 +15,10 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 
 <template>
   <div class="page">
-    <a class="skip-link" href="#inhoud">Ga naar de inhoud</a>
+    <a class="skip-link" href="#main-content">Ga naar de inhoud</a>
     <CookieManager />
     <SiteHeader />
-    <main id="inhoud" tabindex="-1">
+    <main id="main-content" tabindex="-1">
       <PageBanner :titel="titel" kleur="sage" />
       <section class="section section--end">
         <div class="column">

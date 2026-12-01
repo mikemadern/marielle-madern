@@ -161,7 +161,7 @@ export default defineNuxtConfig({
           .replace('<head>', '<head><title>Pagina niet gevonden - Mariëlle Madern</title>')
           .replace(
             '<div id="__nuxt"></div>',
-            '<div id="__nuxt"><main id="inhoud" style="max-inline-size:37.5rem;margin-inline:auto;padding:2rem 1.25rem 0"><h1>Pagina niet gevonden</h1><p>Deze pagina bestaat niet (meer). Misschien is het adres veranderd of is er een typfout gemaakt.</p><p><a href="/">Naar de homepage</a></p></main></div>',
+            '<div id="__nuxt"><main id="main-content" style="max-inline-size:37.5rem;margin-inline:auto;padding:2rem 1.25rem 0"><h1>Pagina niet gevonden</h1><p>Deze pagina bestaat niet (meer). Misschien is het adres veranderd of is er een typfout gemaakt.</p><p><a href="/">Naar de homepage</a></p></main></div>',
           )
       },
     },

@@ -6,8 +6,8 @@
       "gzip": 2658
     },
     "404.html": {
-      "bytes": 8539,
-      "sha256": "a22df9beba838affb157a6f6e650028d5d38d703b5ae95f2e14cec9d6e1ed595",
+      "bytes": 8545,
+      "sha256": "a21d9ac2afafd5efde3a380ace94270368b19863049939f2bad482c8641e3ae2",
       "gzip": 2811
     },
     "__nuxt_content/home/sql_dump.txt": {
@@ -27,8 +27,8 @@
       "sha256": "fcf2e4a0c48fca83157b328a796eb5250d0d3e12f1c0bf841039ccbdff0e8b16"
     },
     "_headers": {
-      "bytes": 1960,
-      "sha256": "96438393f2f41c46a9f291fb6dd83859fb8a1b12e295a6e1ef33d79a670e7965"
+      "bytes": 2486,
+      "sha256": "a76a8481288a50101e4de502bc5283eb8efd53383e092505e013028476c915ed"
     },
     "_nuxt/atlantis.x-WYIxnj.woff2": {
       "bytes": 75664,
@@ -529,18 +529,18 @@
       "sha256": "b7f78e63959da02abf9ad5ee10d755fb4ca1aca69d3eb324615c5b97ace85a6c"
     },
     "bestel-de-ep/index.html": {
-      "bytes": 35566,
-      "sha256": "720d3f6d85afa1ba8405d6fac8f8e0f07c8e75c9a7e60ffaac2c805a00a5650b",
-      "gzip": 8524
+      "bytes": 35598,
+      "sha256": "f6777f51273dabf5d2a8803a554d8683b2674282591a3b7b2ea1b456a9ca7f21",
+      "gzip": 8530
     },
     "contact/_payload.json": {
       "bytes": 2322,
       "sha256": "a10d905bcb4378b813ce6a20c61c0decc1202f90a44d9f4a7d18519d172383d3"
     },
     "contact/index.html": {
-      "bytes": 31906,
-      "sha256": "0e2d26795ba74240526b6782b65dc6ede558823d718e6ced09e12ea97b475324",
-      "gzip": 8539
+      "bytes": 31939,
+      "sha256": "e673bd1d30dde45958be73dfa2eb91084b34723a53ada359a7e69f3ee8612c1f",
+      "gzip": 8559
     },
     "favicon.ico": {
       "bytes": 4286,
@@ -555,9 +555,9 @@
       "sha256": "62ce8dfb0a331e6924389ba1c5c49d328dae43abf9b7f9f954d0c8226694c9d3"
     },
     "index.html": {
-      "bytes": 52330,
-      "sha256": "bdd65d61116abb2711cc2baa9a307c1e6f9760e60cdefb1ec7aa3ae12b7c20fe",
-      "gzip": 10942
+      "bytes": 52384,
+      "sha256": "617cdde09795bf9a12e23a7cc4c184395791c0bc8d418a92fef651732bb943cf",
+      "gzip": 10948
     },
     "logo/mariellemadern-logo-donker.svg": {
       "bytes": 47729,
@@ -576,104 +576,104 @@
       "sha256": "716d55f705214d449749bc33bb943e3bf69b29c453954ea38651e546cb8130b3"
     },
     "over-de-muziek/hart-van-glas/index.html": {
-      "bytes": 34522,
-      "sha256": "dc1f68c23ea75f0ce9038dc9dfadc5f1b89b1717859da6e15d2ba61c2ec339be",
-      "gzip": 9118
+      "bytes": 34554,
+      "sha256": "c6e22143740198d571e750d46795aadd7a3abb0f4eb4e5265ece83070a7d69e9",
+      "gzip": 9126
     },
     "over-de-muziek/in-het-licht/_payload.json": {
       "bytes": 5234,
       "sha256": "fc0c255aab6e4eb97c84cf0a92d4c5992082a2597aa649e401424b53b0e7c701"
     },
     "over-de-muziek/in-het-licht/index.html": {
-      "bytes": 40996,
-      "sha256": "6fc71a1b3e9aced629685ff6089cf331e71ac79eb832212d3071ab7acef52511",
-      "gzip": 10313
+      "bytes": 41050,
+      "sha256": "93ecc057b7a428bc738a3db12ce8b2c492baf69b526e5b9ec5fc295a1a7408f8",
+      "gzip": 10331
     },
     "over-de-muziek/index.html": {
-      "bytes": 31006,
-      "sha256": "81b9f92f794b0a0971bd5a2ffa1995d4d5afcf4ca25dd428a1714590cc0d8775",
-      "gzip": 8011
+      "bytes": 31054,
+      "sha256": "76fe2cefe0c2c1a4038ff88ca9ec1536ee3b8a7bb15277f27f00bc8904e85c34",
+      "gzip": 8018
     },
     "over-de-muziek/kijk-eens-waar-je-nu-staat/_payload.json": {
       "bytes": 4809,
       "sha256": "cdf747b2ca96c0471a6e876bda6b6b13a30430425396369bb1ac32298445230d"
     },
     "over-de-muziek/kijk-eens-waar-je-nu-staat/index.html": {
-      "bytes": 41061,
-      "sha256": "b26de4627c1b5627b62d332b52be6a718ee858c0fdd1bdb4111bcac6a2963362",
-      "gzip": 10136
+      "bytes": 41115,
+      "sha256": "fea74bc5c14b1f2956a4090300ba4506189522f1f1354dab1006e89b1dfe8536",
+      "gzip": 10153
     },
     "over-de-muziek/noem-mijn-naam/_payload.json": {
       "bytes": 4857,
       "sha256": "311272118490e6ab6fcdaca9e72360789c656d25e313b7f9773ef2c52e04abce"
     },
     "over-de-muziek/noem-mijn-naam/index.html": {
-      "bytes": 40937,
-      "sha256": "45e7d7a63ef3f64e761ff9eb021952ec095d5aeccc15cff7e52ce914ed4134b2",
-      "gzip": 10111
+      "bytes": 40991,
+      "sha256": "417fbb99405fc71d8aca62475a82b093b160f5c416c8dd1d2f32342a6816b7c4",
+      "gzip": 10127
     },
     "over-de-muziek/spiegel/_payload.json": {
       "bytes": 5072,
       "sha256": "4c4625e7eb3ad3d242b6a2fd5f8e7260249e1fa0ceb2ccdd8bc47d6d0fad47c1"
     },
     "over-de-muziek/spiegel/index.html": {
-      "bytes": 42318,
-      "sha256": "d5a1a32335cca1e209b986c901b5ffed6564a2085a0cb706210b3515b90153cd",
-      "gzip": 10260
+      "bytes": 42372,
+      "sha256": "892bd671f4d9520c08dc335dd3fd668ac837dd1b9a8d2c41158941f74a9c5b6d",
+      "gzip": 10280
     },
     "over-de-muziek/u-geeft-leven/_payload.json": {
       "bytes": 4457,
       "sha256": "877d59440d6d230d19c1fe5505575a2358f55c734dd411b642e5a7dc2fc7a47b"
     },
     "over-de-muziek/u-geeft-leven/index.html": {
-      "bytes": 40388,
-      "sha256": "ddbd4ecf3f5c6385dcbc7b33401294a1e2ecf3301ceb69ec3f8848cc9e562bcb",
-      "gzip": 10107
+      "bytes": 40442,
+      "sha256": "1fa208ade520ec651409a25287f5dc9a8bad6b05c95f2cf2af311da3be5d15eb",
+      "gzip": 10124
     },
     "over-de-muziek/u-ziet-mij/_payload.json": {
       "bytes": 4951,
       "sha256": "7d4eeeb09d614f3d1589951eb28b8ac92c7b9409d7c95357bf5efbcfa71c0380"
     },
     "over-de-muziek/u-ziet-mij/index.html": {
-      "bytes": 40665,
-      "sha256": "bb82c1a903c6d19c6e4aef4ff06113d1335f409c4b4b314eef59b375c30095bc",
-      "gzip": 10302
+      "bytes": 40719,
+      "sha256": "de1e82dbb55fea3c06f4f05153a55368992d825635b6be1d77820c4ce435ed1d",
+      "gzip": 10318
     },
     "over-de-muziek/voor-nu-en-voor-altijd/_payload.json": {
       "bytes": 5168,
       "sha256": "65418b5e73a534a3d6eb829def816b618ac62c038413736783f0ec1b9a3abee8"
     },
     "over-de-muziek/voor-nu-en-voor-altijd/index.html": {
-      "bytes": 40998,
-      "sha256": "4f309b7fdf2e94f3b1955e32aa3d671e2292f89ddad9228dd1a90446f923152b",
-      "gzip": 10108
+      "bytes": 41052,
+      "sha256": "eed77932b87d1b8c19fd047af4263011dda2098d6c8f9d0b5f3ae579f72c2569",
+      "gzip": 10126
     },
     "over-de-muziek/wat-een-liefde/_payload.json": {
       "bytes": 4485,
       "sha256": "a545fd63635f900268de87ae7f8aba1d8e4128703f2c8cd04bdaa00014e4ed0e"
     },
     "over-de-muziek/wat-een-liefde/index.html": {
-      "bytes": 40428,
-      "sha256": "56796639b6d570f2f382339fffb5723d6f8edf0e80b930d557da0d36d5d7f8ab",
-      "gzip": 10057
+      "bytes": 40482,
+      "sha256": "b923dfde6b1f2d0d22e7547bb8da679444cfa1b642d00efc38299dd05b43948e",
+      "gzip": 10075
     },
     "over-mij/_payload.json": {
       "bytes": 3919,
       "sha256": "2e0491e0935325082e0f271343433d5af61e741f65ae841ae1007fd91e179601"
     },
     "over-mij/index.html": {
-      "bytes": 27150,
-      "sha256": "39ee4bf753fe15111861be6a2819c8dabb8effb4c637d8451557d5be35a7370a",
-      "gzip": 8247
+      "bytes": 27182,
+      "sha256": "2b250a5385d7e6baba2ae39450ccf8abb34107e6c9ad920b25a79568c84255b4",
+      "gzip": 8256
     },
     "privacy/_payload.json": {
       "bytes": 16064,
       "sha256": "14f65f548c4e07c66653bd8565ea9697281d7a292439dfd916eedcc246461992"
     },
     "privacy/index.html": {
-      "bytes": 39896,
-      "sha256": "0fdf26487b22ca8d9a46b61c8b23cab813dd3d1a7f40b124473241d7c714d776",
-      "gzip": 11750
+      "bytes": 39928,
+      "sha256": "9ac5b14a3e1e890c5068218a95a4179c3a43035a2a21f400a67cdcccfa8a81db",
+      "gzip": 11758
     },
     "robots.txt": {
       "bytes": 122,
@@ -689,6 +689,12 @@
     }
   },
   "chunks": [
+    {
+      "path": "_nuxt/HASH.js",
+      "bytes": 2894,
+      "sha256": "07607c94832b9a9f88c5f0aab127164028de15a2948bc3d841231df3a086925d",
+      "gzip": 1213
+    },
     {
       "path": "_nuxt/HASH.css",
       "bytes": 19212,
@@ -715,6 +721,18 @@
     },
     {
       "path": "_nuxt/HASH.js",
+      "bytes": 5254,
+      "sha256": "1ec7fcfa6b1c567c137e28cb405de5b4522b1aac85873aa94aebbc171f5db622",
+      "gzip": 2184
+    },
+    {
+      "path": "_nuxt/HASH.js",
+      "bytes": 5619,
+      "sha256": "28892a72dd8bae20bb132483701ba7523d0bbe89ce83ede90350a3823e73c45e",
+      "gzip": 2290
+    },
+    {
+      "path": "_nuxt/HASH.js",
       "bytes": 492,
       "sha256": "2c3fa0bd0a389a16c03fe80c18e01f01587b48e1715a974c88c799be3928e4e7",
       "gzip": 331
@@ -736,6 +754,12 @@
       "bytes": 210,
       "sha256": "3ed87eb89d6d0e27d87fe3a877818cc8eb35e06b77a97395ffe09d8050e0f8e8",
       "gzip": 180
+    },
+    {
+      "path": "_nuxt/HASH.js",
+      "bytes": 10839,
+      "sha256": "3f58514f993003291ca06d771dbc86966da554a033b0b537e58d5686072f5e23",
+      "gzip": 4099
     },
     {
       "path": "_nuxt/HASH.js",
@@ -769,12 +793,6 @@
     },
     {
       "path": "_nuxt/HASH.js",
-      "bytes": 5593,
-      "sha256": "610b24606532939a620cbca4a157dd902c7f50e261a3ee1db9b70a1b1fe7e773",
-      "gzip": 2286
-    },
-    {
-      "path": "_nuxt/HASH.js",
       "bytes": 498,
       "sha256": "620771617b43eb20450fc7e4a46b540bc3ae08be1e51c3341b38bf3e9f514acb",
       "gzip": 335
@@ -799,12 +817,6 @@
     },
     {
       "path": "_nuxt/HASH.js",
-      "bytes": 254062,
-      "sha256": "6d1c17373a2145f3a0bdb1f625cb3e4967a030c537a68c1ebc8e08581db36663",
-      "gzip": 92522
-    },
-    {
-      "path": "_nuxt/HASH.js",
       "bytes": 1393,
       "sha256": "6d605bb693857392ae39adeab22ec4568fd5e6265277810c5a9394fa358a611d",
       "gzip": 759
@@ -816,16 +828,22 @@
       "gzip": 362
     },
     {
+      "path": "_nuxt/HASH.js",
+      "bytes": 5940,
+      "sha256": "7ae10755a88eb953d37906fb7802704e0a8cb9fb45dbd8c6d5dc6f5534c3a678",
+      "gzip": 2438
+    },
+    {
+      "path": "_nuxt/HASH.js",
+      "bytes": 254103,
+      "sha256": "86b3b4734260076bc27d403b9f4a8a1f956dc61b0870032d892ec46d9dc6735b",
+      "gzip": 92531
+    },
+    {
       "path": "_nuxt/HASH.css",
       "bytes": 30,
       "sha256": "882bfc3ad2a7ee67b72f0426d45d7a06fc0d9c786959943c9e9c060b1bdcb292",
       "gzip": 50
-    },
-    {
-      "path": "_nuxt/HASH.js",
-      "bytes": 6053,
-      "sha256": "88664977a412ac5b5de3b3a9a387cac9adeb0fb16124cb1a0d740a17acb66412",
-      "gzip": 2606
     },
     {
       "path": "_nuxt/HASH.js",
@@ -841,9 +859,9 @@
     },
     {
       "path": "_nuxt/HASH.js",
-      "bytes": 5933,
-      "sha256": "973ae2301e9b394ede37da26aa409f5e8ac2bfcce6d3e6a7bb74089f1c410b8e",
-      "gzip": 2434
+      "bytes": 6368,
+      "sha256": "977463a1fee07dec1d575c3a52e5a7f141ad120c83488d4d9fa6860fa1c663dd",
+      "gzip": 2382
     },
     {
       "path": "_nuxt/HASH.js",
@@ -871,9 +889,9 @@
     },
     {
       "path": "_nuxt/HASH.js",
-      "bytes": 2878,
-      "sha256": "a4694bf0880971a5efd89a60a3da979ef15ed04d9fb62681e757d0d0bb35a66b",
-      "gzip": 1212
+      "bytes": 6053,
+      "sha256": "a6f2bb536bcb0bdbace51467984f70f983e83764663e9cc099608cccda17d0e2",
+      "gzip": 2603
     },
     {
       "path": "_nuxt/HASH.js",
@@ -895,18 +913,6 @@
     },
     {
       "path": "_nuxt/HASH.js",
-      "bytes": 10817,
-      "sha256": "b69a3c25b3d32af74c3a684f9b4b147c7bc9105b36aad7257a219dfe18b2037f",
-      "gzip": 4097
-    },
-    {
-      "path": "_nuxt/HASH.js",
-      "bytes": 9320,
-      "sha256": "b79eec8069728d80af1d87faf6af1d5188b19bbaab044f82ecc09f70def14eb6",
-      "gzip": 3528
-    },
-    {
-      "path": "_nuxt/HASH.js",
       "bytes": 204,
       "sha256": "c1f0fe5965fd1a8acc8facdb1253b7c5432430fcb2debf79de7132909fecf9a1",
       "gzip": 177
@@ -916,12 +922,6 @@
       "bytes": 202,
       "sha256": "c4f73b5f16aae23b004ce241ce00e837c421a2dace0023b028a52e881a2ce1fd",
       "gzip": 175
-    },
-    {
-      "path": "_nuxt/HASH.js",
-      "bytes": 5253,
-      "sha256": "c53960e97c085e47bdd1ae7a7d746a5c9596a800a98e4db760195c693e4b12c0",
-      "gzip": 2180
     },
     {
       "path": "_nuxt/HASH.js",
@@ -946,6 +946,12 @@
       "bytes": 204,
       "sha256": "df3880053a73b36b8a2cf61abffd3dd31a90f5cad59ee0a2b08c409b90144a41",
       "gzip": 178
+    },
+    {
+      "path": "_nuxt/HASH.js",
+      "bytes": 9323,
+      "sha256": "e159792199e4cc83ebaf0b37bfaa213f7aa291d66bc90ca986d1d3d005a707cd",
+      "gzip": 3531
     },
     {
       "path": "_nuxt/HASH.css",
@@ -976,18 +982,12 @@
       "bytes": 326,
       "sha256": "f14d31296cdd1e895826a555ed88aa5829c5325b6d142c78294bfe51328312c9",
       "gzip": 234
-    },
-    {
-      "path": "_nuxt/HASH.js",
-      "bytes": 6352,
-      "sha256": "f1fde3f083d028edb5314a951acfa7dcc4835690179f434e3b4c3038a8293485",
-      "gzip": 2381
     }
   ],
   "totals": {
     "files": 167,
     "chunks": 49,
-    "chunkBytes": 611316,
-    "chunkGzip": 210060
+    "chunkBytes": 611448,
+    "chunkGzip": 210085
   }
 }

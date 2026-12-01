@@ -44,7 +44,7 @@ defineExpose({ load })
 
 onMounted(() => {
   ready.value = true
-  if (location.hash === '#bladmuziek') void load()
+  if (location.hash === '#sheet-music') void load()
 })
 
 const EMAIL_LINE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -98,8 +98,8 @@ const { busy, done, melding, send } = useFormSubmission({
 </script>
 
 <template>
-  <section id="bladmuziek" class="sheet-music" aria-labelledby="bladmuziek-kop">
-    <HeadingBlock :kop="T.kop" heading-id="bladmuziek-kop" />
+  <section id="sheet-music" class="sheet-music" aria-labelledby="sheet-music-heading">
+    <HeadingBlock :kop="T.kop" heading-id="sheet-music-heading" />
 
     <div v-if="done" class="card">
       <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
@@ -132,13 +132,13 @@ const { busy, done, melding, send } = useFormSubmission({
       </p>
 
       <FormField
-        id="bladmuziek-naam"
-        error-id="bladmuziek-naam-fout"
+        id="sheet-music-name"
+        error-id="sheet-music-name-error"
         :label="T.naam"
         :fout="nameError ? F[nameError] : null"
       >
         <input
-          id="bladmuziek-naam"
+          id="sheet-music-name"
           ref="nameField"
           v-model="naam"
           class="field__input"
@@ -150,18 +150,18 @@ const { busy, done, melding, send } = useFormSubmission({
           required
           :disabled="!ready"
           :aria-invalid="nameError ? 'true' : 'false'"
-          :aria-describedby="nameError ? 'bladmuziek-naam-fout' : undefined"
+          :aria-describedby="nameError ? 'sheet-music-name-error' : undefined"
         />
       </FormField>
 
       <FormField
-        id="bladmuziek-email"
-        error-id="bladmuziek-email-fout"
+        id="sheet-music-email"
+        error-id="sheet-music-email-error"
         :label="T.email"
         :fout="emailError ? F[emailError] : null"
       >
         <input
-          id="bladmuziek-email"
+          id="sheet-music-email"
           ref="emailField"
           v-model="email"
           class="field__input"
@@ -176,16 +176,18 @@ const { busy, done, melding, send } = useFormSubmission({
           required
           :disabled="!ready"
           :aria-invalid="emailError ? 'true' : 'false'"
-          :aria-describedby="emailError ? `bladmuziek-email-fout ${explanationId}` : explanationId"
+          :aria-describedby="
+            emailError ? `sheet-music-email-error ${explanationId}` : explanationId
+          "
         />
       </FormField>
 
       <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
       <div class="honeypot" aria-hidden="true">
-        <label for="bladmuziek-website"
+        <label for="sheet-music-website"
           >Website
           <input
-            id="bladmuziek-website"
+            id="sheet-music-website"
             ref="valField"
             v-model="website"
             type="text"
@@ -198,9 +200,9 @@ const { busy, done, melding, send } = useFormSubmission({
       </div>
 
       <div class="checkbox">
-        <label for="bladmuziek-nieuwsbrief" class="checkbox__row">
+        <label for="sheet-music-newsletter" class="checkbox__row">
           <input
-            id="bladmuziek-nieuwsbrief"
+            id="sheet-music-newsletter"
             v-model="nieuwsbrief"
             class="checkbox__input"
             type="checkbox"

@@ -22,7 +22,7 @@ defineProps<{
     <template v-if="help">
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
       <label :for="id" class="field__label field__label--help">{{ label }}</label>
-      <p :id="`${id}-hulp`" class="field__help">{{ help }}</p>
+      <p :id="`${id}-help`" class="field__help">{{ help }}</p>
       <slot />
     </template>
     <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->

@@ -200,11 +200,11 @@ function checkRedirects(fout) {
 // JavaScript met het e-mailadres, en 'optioneel' hoort bij de naam van het veld (geen placeholder).
 function checkNewsletterStrip(html, fout) {
   const voet = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? ''
-  if (!/<h2 id="voet-nieuwsbrief"[^>]*>Nieuwsbrief<\/h2>/.test(voet))
+  if (!/<h2 id="footer-newsletter"[^>]*>Nieuwsbrief<\/h2>/.test(voet))
     return fout('de voet mist de kop Nieuwsbrief')
   const form = voet.match(/<form[^>]*action="\/api\/nieuwsbrief"[^>]*>[\s\S]*?<\/form>/)?.[0]
   if (!form) return fout('de voet mist het aanmeldformulier voor de nieuwsbrief')
-  if (!/aria-labelledby="voet-nieuwsbrief"/.test(form))
+  if (!/aria-labelledby="footer-newsletter"/.test(form))
     fout('het aanmeldformulier heeft de kop niet als naam')
   for (const [naam, auto] of [
     ['voornaam', 'given-name'],
@@ -542,7 +542,7 @@ function checkCookieCard(fout) {
       fout(`${naam}: de chunk van de cookiekaart wordt vanuit de HTML geladen of vooraf opgehaald`)
     // (404.html is een leeg schil zonder voet; de foutpagina met de voet komt in de browser)
     if (naam === '404.html') continue
-    const knop = html.match(/<button[^>]*id="cookie-instellingen-knop"[^>]*>/)?.[0]
+    const knop = html.match(/<button[^>]*id="cookie-settings-button"[^>]*>/)?.[0]
     if (!knop) fout(`${naam}: de knop 'Cookie-instellingen' ontbreekt in de voet`)
     else if (!/\shidden(=|\s|>)/.test(knop))
       fout(`${naam}: de knop 'Cookie-instellingen' moet zonder JavaScript verborgen zijn (hidden)`)

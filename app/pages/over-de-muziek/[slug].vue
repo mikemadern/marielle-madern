@@ -94,7 +94,7 @@ const formulier = ref<{ load: () => void } | null>(null)
             <Icon naam="youtube" />
           </a>
         </div>
-        <a v-if="withSheetMusic" class="sheet-link" href="#bladmuziek" @click="formulier?.load()">
+        <a v-if="withSheetMusic" class="sheet-link" href="#sheet-music" @click="formulier?.load()">
           <span class="sheet-link__text">Bladmuziek van dit nummer</span
           ><span class="sheet-link__arrow" aria-hidden="true">↓</span>
         </a>

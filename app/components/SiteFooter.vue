@@ -45,21 +45,21 @@ onMounted(() => {
   <footer class="footer">
     <!-- De strook 'Nieuwsbrief' bovenin de voet, op elke pagina (design/nieuwsbrief-aanmelden.md). Het formulier ontwaakt pas
          als de strook in beeld komt (hydrate-on-visible) en wordt niet vooraf geladen. -->
-    <section class="footer__newsletter" aria-labelledby="voet-nieuwsbrief">
+    <section class="footer__newsletter" aria-labelledby="footer-newsletter">
       <div class="footer__newsletter-text">
-        <h2 id="voet-nieuwsbrief" class="footer__heading">{{ NEWSLETTER_HEADING }}</h2>
+        <h2 id="footer-newsletter" class="footer__heading">{{ NEWSLETTER_HEADING }}</h2>
         <p>{{ NEWSLETTER_LINE }}</p>
       </div>
       <LazyNewsletterForm
         hydrate-on-visible
         class="footer__newsletter-form"
-        labelledby="voet-nieuwsbrief"
+        labelledby="footer-newsletter"
       />
     </section>
 
     <div class="footer__inside">
-      <nav aria-labelledby="voet-snel">
-        <h2 id="voet-snel" class="footer__heading">Snel naar</h2>
+      <nav aria-labelledby="footer-quick">
+        <h2 id="footer-quick" class="footer__heading">Snel naar</h2>
         <ul class="footer__list">
           <li><NuxtLink to="/over-mij/">Over mij</NuxtLink></li>
           <li><NuxtLink to="/over-de-muziek/">Over de muziek</NuxtLink></li>
@@ -67,8 +67,8 @@ onMounted(() => {
         </ul>
       </nav>
 
-      <nav aria-labelledby="voet-muziek">
-        <h2 id="voet-muziek" class="footer__heading">De muziek die ik maak</h2>
+      <nav aria-labelledby="footer-music">
+        <h2 id="footer-music" class="footer__heading">De muziek die ik maak</h2>
         <ul class="footer__list">
           <li v-for="nummer in list" :key="nummer.path">
             <NuxtLink :to="`${nummer.path}/`">{{ nummer.title }}</NuxtLink>
@@ -83,8 +83,8 @@ onMounted(() => {
         </p>
       </div>
 
-      <nav aria-labelledby="voet-volg">
-        <h2 id="voet-volg" class="footer__heading">Volg mij</h2>
+      <nav aria-labelledby="footer-follow">
+        <h2 id="footer-follow" class="footer__heading">Volg mij</h2>
         <ul class="footer__icons">
           <li v-for="channel in channels" :key="channel.naam">
             <a :href="channel.link" :aria-label="channel.naam">
@@ -104,7 +104,7 @@ onMounted(() => {
              dan is er ook geen knop: hij staat verborgen tot de pagina in de browser is geladen. -->
         <template v-if="analyticsEnabled">
           <button
-            id="cookie-instellingen-knop"
+            id="cookie-settings-button"
             type="button"
             class="footer__cookie"
             :hidden="!done"
