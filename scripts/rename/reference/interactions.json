@@ -1,0 +1,406 @@
+{
+  "contact: empty": {
+    "text": "Waar gaat het over? Algemene vraag Boeking Naam Vul je naam in. E-mailadres Vul je e-mailadres in. Bericht Vul je bericht in. Website Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [
+      "contact-naam",
+      "contact-email",
+      "contact-bericht"
+    ],
+    "focus": "contact-naam"
+  },
+  "contact: wrong email": {
+    "text": "Waar gaat het over? Algemene vraag Boeking Naam E-mailadres Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens. Bericht Website Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [
+      "contact-email"
+    ],
+    "sent": [],
+    "disabled": false
+  },
+  "contact: ok": {
+    "text": null,
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/contact",
+        "body": {
+          "onderwerp": "vraag",
+          "naam": "Proef",
+          "email": "a@example.org",
+          "bericht": "Een verzonnen vraag.",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": null
+  },
+  "contact: too often": {
+    "text": "Waar gaat het over? Algemene vraag Boeking Naam E-mailadres Bericht Website Even geduld: probeer het over een minuutje nog eens. Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/contact",
+        "body": {
+          "onderwerp": "vraag",
+          "naam": "Vaak",
+          "email": "a@example.org",
+          "bericht": "Een verzonnen vraag.",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "contact: busy": {
+    "text": "Waar gaat het over? Algemene vraag Boeking Naam E-mailadres Bericht Website Het versturen lukt nu even niet. Probeer het later nog eens, of mail me op hallo@mariellemadern.nl. Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/contact",
+        "body": {
+          "onderwerp": "vraag",
+          "naam": "Druk",
+          "email": "a@example.org",
+          "bericht": "Een verzonnen vraag.",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "contact: failed": {
+    "text": "Waar gaat het over? Algemene vraag Boeking Naam E-mailadres Bericht Website Er ging iets mis bij het versturen. Probeer het nog eens, of mail hallo@mariellemadern.nl. Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/contact",
+        "body": {
+          "onderwerp": "vraag",
+          "naam": "Mis",
+          "email": "a@example.org",
+          "bericht": "Een verzonnen vraag.",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "contact: later": {
+    "text": null,
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/contact",
+        "body": {
+          "onderwerp": "vraag",
+          "naam": "Later",
+          "email": "a@example.org",
+          "bericht": "Een verzonnen vraag.",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": null
+  },
+  "sheet-music: empty": {
+    "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam Vul je naam in. E-mailadres Vul je e-mailadres in. Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [
+      "bladmuziek-naam",
+      "bladmuziek-email"
+    ],
+    "focus": "bladmuziek-naam"
+  },
+  "sheet-music: wrong email": {
+    "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam E-mailadres Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens. Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [
+      "bladmuziek-email"
+    ],
+    "sent": [],
+    "disabled": false
+  },
+  "sheet-music: ok": {
+    "text": "bladmuziek van dit nummer Dank je wel. De bladmuziek is naar je e-mailadres verstuurd. Kijk ook in je spam of ongewenste mail als hij niet in je postvak staat.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/bladmuziek",
+        "body": {
+          "naam": "Proef",
+          "email": "a@example.org",
+          "nieuwsbrief": false,
+          "nummer": "in-het-licht",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": null
+  },
+  "sheet-music: too often": {
+    "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam E-mailadres Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Even geduld: probeer het over een minuutje nog eens. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/bladmuziek",
+        "body": {
+          "naam": "Vaak",
+          "email": "a@example.org",
+          "nieuwsbrief": false,
+          "nummer": "in-het-licht",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "sheet-music: busy": {
+    "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam E-mailadres Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Het versturen lukt nu even niet. Probeer het later nog eens, of mail me op hallo@mariellemadern.nl. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/bladmuziek",
+        "body": {
+          "naam": "Druk",
+          "email": "a@example.org",
+          "nieuwsbrief": false,
+          "nummer": "in-het-licht",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "sheet-music: failed": {
+    "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam E-mailadres Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Er ging iets mis bij het versturen. Probeer het nog eens, of mail hallo@mariellemadern.nl en vermeld het nummer waar je de bladmuziek voor wilt. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/bladmuziek",
+        "body": {
+          "naam": "Mis",
+          "email": "a@example.org",
+          "nieuwsbrief": false,
+          "nummer": "in-het-licht",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "sheet-music: later": {
+    "text": "bladmuziek van dit nummer Dank je wel. De bladmuziek is naar je e-mailadres verstuurd. Kijk ook in je spam of ongewenste mail als hij niet in je postvak staat.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/bladmuziek",
+        "body": {
+          "naam": "Later",
+          "email": "a@example.org",
+          "nieuwsbrief": false,
+          "nummer": "in-het-licht",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": null
+  },
+  "newsletter: empty": {
+    "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Website Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "focus": ""
+  },
+  "newsletter: wrong email": {
+    "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens. Website Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [
+      "nieuwsbrief-email"
+    ],
+    "sent": [],
+    "disabled": false
+  },
+  "newsletter: ok": {
+    "text": null,
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/nieuwsbrief",
+        "body": {
+          "voornaam": "Proef",
+          "achternaam": "",
+          "email": "a@example.org",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": null
+  },
+  "newsletter: too often": {
+    "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Website Even geduld: probeer het over een minuutje nog eens. Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/nieuwsbrief",
+        "body": {
+          "voornaam": "Vaak",
+          "achternaam": "",
+          "email": "a@example.org",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "newsletter: busy": {
+    "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Website Het aanmelden lukt nu even niet. Probeer het later nog eens, of mail me op hallo@mariellemadern.nl. Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/nieuwsbrief",
+        "body": {
+          "voornaam": "Druk",
+          "achternaam": "",
+          "email": "a@example.org",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "newsletter: failed": {
+    "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Website Er ging iets mis bij het aanmelden. Probeer het nog eens, of mail hallo@mariellemadern.nl. Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/nieuwsbrief",
+        "body": {
+          "voornaam": "Mis",
+          "achternaam": "",
+          "email": "a@example.org",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": false
+  },
+  "newsletter: later": {
+    "text": null,
+    "invalid": [],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/nieuwsbrief",
+        "body": {
+          "voornaam": "Later",
+          "achternaam": "",
+          "email": "a@example.org",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "disabled": null
+  },
+  "contact: booking": {
+    "fields": [
+      "contact-datumtijd",
+      "contact-plaats",
+      "contact-gelegenheid",
+      "contact-aantal",
+      "contact-speeltijden",
+      "contact-budget",
+      "contact-naam",
+      "contact-bericht",
+      "contact-website",
+      "nieuwsbrief-voornaam",
+      "nieuwsbrief-achternaam",
+      "nieuwsbrief-website"
+    ],
+    "sent": [
+      {
+        "method": "POST",
+        "path": "/api/contact",
+        "body": {
+          "onderwerp": "boeking",
+          "naam": "Proef",
+          "email": "a@example.org",
+          "bericht": "Een boeking.",
+          "datumtijd": "waarde contact-datumtijd",
+          "plaats": "waarde contact-plaats",
+          "gelegenheid": "waarde contact-gelegenheid",
+          "aantal": "waarde contact-aantal",
+          "speeltijden": "waarde contact-speeltijden",
+          "budget": "waarde contact-budget",
+          "token": "proef-token",
+          "website": ""
+        }
+      }
+    ],
+    "text": null
+  },
+  "cookies: first visit": {
+    "text": "Mag ik meten hoe de site wordt bekeken? Met Google Analytics zie ik welke pagina's worden bekeken. Zeg je nee, dan wordt er niets gemeten. Lees hoe ik met je gegevens omga in de privacyverklaring. Accepteren Weigeren",
+    "buttons": [
+      "Accepteren",
+      "Weigeren"
+    ],
+    "stored": "[]"
+  },
+  "cookies: Accepteren": {
+    "text": "Dank je wel. Google Analytics staat nu aan. Je kunt je keuze altijd wijzigen onderaan de pagina.",
+    "stored": "[[\"mm-keuze\",\"{\\\"v\\\":2,\\\"ga\\\":\\\"ja\\\",\\\"t\\\":T}\"]]",
+    "google": false,
+    "afterReload": null
+  },
+  "cookies: Weigeren": {
+    "text": "Duidelijk. Er wordt niets gemeten. Je kunt je keuze altijd wijzigen onderaan de pagina.",
+    "stored": "[[\"mm-keuze\",\"{\\\"v\\\":2,\\\"ga\\\":\\\"nee\\\",\\\"t\\\":T}\"]]",
+    "google": false,
+    "afterReload": null
+  },
+  "cookies: settings": {
+    "text": "Cookie-instellingen Je keuze nu: Google Analytics uit. Google Analytics Google Analytics meet met cookies welke pagina's worden bekeken. Dat gebeurt alleen als je het aanzet.",
+    "afterToggle": "Cookie-instellingen Google Analytics staat nu aan. Google Analytics Google Analytics meet met cookies welke pagina's worden bekeken. Dat gebeurt alleen als je het aanzet.",
+    "checked": true
+  },
+  "player: buttons": [
+    "Speel af: Kijk eens waar je nu staat",
+    "Speel af: Hart van glas",
+    "Speel af: Voor nu en voor altijd",
+    "Speel af: U ziet mij",
+    "Speel af: Spiegel",
+    "Speel af: In het licht",
+    "Speel af: Noem mijn naam",
+    "Speel af: U geeft leven",
+    "Speel af: Wat een liefde"
+  ],
+  "menu: open and close": {
+    "before": "false",
+    "open": "true",
+    "afterEscape": "false"
+  }
+}

@@ -18,7 +18,7 @@ nothing in the site by themselves. They live here until the last step of the ren
 | `compare.mjs`       | Compares two builds file by file; with `--map` the old names are first translated with the plan                                                                                                 |
 | `shots.mjs`         | Screenshots of every page at 375, 768 and 1280 px, and a pixel comparison of two sets                                                                                                           |
 | `worker-golden.mjs` | Records the Worker for 54 requests and a maintenance run, with everything simulated                                                                                                             |
-| `reference/`        | The frozen reference of main at `7bd3c3e`: `manifest.json` and `worker-golden.json`                                                                                                             |
+| `reference/`        | What the next step has to keep: `manifest.json` (the build), `interactions.json` (the behaviour) and `worker-golden.json` (the Worker)                                                          |
 
 ## Layers
 
@@ -62,9 +62,9 @@ request or the answer, a class, a column, an environment name) are not renamed i
 
 ## The reference
 
-The reference is a build of main at commit `7bd3c3e`. Two builds of the same sources are identical after normalisation
+The first reference was a build of main at `7bd3c3e`, the second one at `c79a1fe` (after #131 and #133 were merged); the files in `reference/` are the state after the last step that was merged (now: step 1). Two builds of the same sources are identical after normalisation
 (checked by building twice), so any difference against the reference is a real difference. The full reference output and the
-screenshots (about 31 MB) are not in the repository; they are in the shared folder `marielle-madern/rename-reference/main-7bd3c3e/`. The screenshots are pixel
+screenshots (about 31 MB) are not in the repository; they are in the shared folder `marielle-madern/rename-reference/main-<commit>/`. The screenshots are pixel
 exact only on the machine that made them (fonts and the renderer differ per machine); on another machine take both sets again, from the reference commit and from the branch.
 
 ## Why the plan is made again

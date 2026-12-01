@@ -11,73 +11,73 @@ import {
   OUT_DIR,
   ROOT,
   WIDTH,
-  hashVan,
-  jpegGrootte,
-  laadItems,
-  leesManifest,
+  hashOf,
+  jpegSize,
+  loadItems,
+  readManifest,
   sha256,
 } from './data.mjs'
 
-const items = laadItems()
-const manifest = leesManifest()
-const toegestaan = JSON.parse(
-  readFileSync(join(ROOT, 'scripts', 'deelafbeeldingen-toegestaan.json'), 'utf-8'),
+const items = loadItems()
+const manifest = readManifest()
+const allowed = JSON.parse(
+  readFileSync(join(ROOT, 'scripts', 'share-images-allowed.json'), 'utf-8'),
 )
-const fouten = []
+const errors = []
 
 for (const item of items) {
   const naam = `${item.key}.jpg`
-  const bestand = join(OUT_DIR, naam)
-  const regel = manifest[item.key]
-  if (!existsSync(bestand)) {
-    fouten.push(`${naam} ontbreekt`)
+  const file = join(OUT_DIR, naam)
+  const line = manifest[item.key]
+  if (!existsSync(file)) {
+    errors.push(`${naam} ontbreekt`)
     continue
   }
-  const buffer = readFileSync(bestand)
-  if (!regel) fouten.push(`${naam} staat niet in manifest.json`)
-  else if (regel.hash !== hashVan(item))
-    fouten.push(
+  const buffer = readFileSync(file)
+  if (!line) errors.push(`${naam} staat niet in manifest.json`)
+  else if (line.hash !== hashOf(item))
+    errors.push(
       `${naam} past niet meer bij de gegevens (titel, kleur, hoes, logo, blaadje, takken, lettertype of sjabloon is gewijzigd)`,
     )
-  else if (regel.bestand !== sha256(buffer))
-    fouten.push(`${naam} is gewijzigd na het maken (niet door pnpm og)`)
-  const grootte = jpegGrootte(buffer)
-  if (!grootte || grootte.width !== WIDTH || grootte.height !== HEIGHT)
-    fouten.push(
-      `${naam} is ${grootte ? `${grootte.width} x ${grootte.height}` : 'geen geldige jpg'}, moet ${WIDTH} x ${HEIGHT} zijn`,
+  else if (line.file !== sha256(buffer))
+    errors.push(`${naam} is gewijzigd na het maken (niet door pnpm og)`)
+  const size = jpegSize(buffer)
+  if (!size || size.width !== WIDTH || size.height !== HEIGHT)
+    errors.push(
+      `${naam} is ${size ? `${size.width} x ${size.height}` : 'geen geldige jpg'}, moet ${WIDTH} x ${HEIGHT} zijn`,
     )
   if (buffer.length > MAX_BYTES)
-    fouten.push(
+    errors.push(
       `${naam} is ${Math.round(buffer.length / 1000)} KB, groter dan ${MAX_BYTES / 1000} KB`,
     )
 
   // Privacy: een hoes mag alleen als het nummer op de toegestane lijst staat (en bij Bestel de EP als de EP-hoes is toegestaan)
-  const mag =
-    item.key === 'bestel-de-ep' ? toegestaan.ep === true : toegestaan.nummers.includes(item.key)
-  if (regel?.hoes && !mag)
-    fouten.push(
-      `${naam} gebruikt een hoes die niet op de toegestane lijst staat (scripts/deelafbeeldingen-toegestaan.json)`,
+  const isAllowed =
+    item.key === 'bestel-de-ep' ? allowed.ep === true : allowed.nummers.includes(item.key)
+  if (line?.cover && !isAllowed)
+    errors.push(
+      `${naam} gebruikt een hoes die niet op de toegestane lijst staat (scripts/share-images-allowed.json)`,
     )
-  if (regel && regel.regels > 2)
-    fouten.push(`${naam}: de titel staat op ${regel.regels} regels, hoogstens 2`)
+  if (line && line.lines > 2)
+    errors.push(`${naam}: de titel staat op ${line.lines} regels, hoogstens 2`)
   // De titel staat in het midden van het paneel en binnen de kolom (en dus binnen de vierkante uitsnede, x 344 tot 856)
-  if (regel && !(regel.titelBreedte <= 512))
-    fouten.push(`${naam}: de titel is ${regel.titelBreedte} px breed, hoogstens 512`)
-  if (regel && !(regel.titelAfwijking <= 2))
-    fouten.push(`${naam}: de titel staat ${regel.titelAfwijking} px naast het midden, hoogstens 2`)
+  if (line && !(line.titleWidth <= 512))
+    errors.push(`${naam}: de titel is ${line.titleWidth} px breed, hoogstens 512`)
+  if (line && !(line.titleDeviation <= 2))
+    errors.push(`${naam}: de titel staat ${line.titleDeviation} px naast het midden, hoogstens 2`)
 }
 
-const namen = new Set(items.map((item) => item.key))
+const names = new Set(items.map((item) => item.key))
 for (const f of readdirSync(OUT_DIR))
-  if (f.endsWith('.jpg') && !namen.has(f.slice(0, -4)))
-    fouten.push(`${f} hoort bij geen pagina of nummer meer`)
+  if (f.endsWith('.jpg') && !names.has(f.slice(0, -4)))
+    errors.push(`${f} hoort bij geen pagina of nummer meer`)
 for (const key of Object.keys(manifest))
-  if (!namen.has(key))
-    fouten.push(`manifest.json noemt ${key}, maar dat is geen pagina of nummer meer`)
+  if (!names.has(key))
+    errors.push(`manifest.json noemt ${key}, maar dat is geen pagina of nummer meer`)
 
-if (fouten.length) {
+if (errors.length) {
   console.error('Deelafbeeldingen kloppen niet meer met de gegevens:')
-  for (const fout of fouten) console.error(`  - ${fout}`)
+  for (const fout of errors) console.error(`  - ${fout}`)
   console.error(
     'Maak ze opnieuw met: pnpm og   (uitleg: README.md, "Deelafbeeldingen"), en commit public/afbeeldingen/og/.',
   )

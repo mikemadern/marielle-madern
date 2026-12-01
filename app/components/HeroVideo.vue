@@ -5,32 +5,32 @@
 //   daarna om hem te pauzeren. Alleen deze bezoekers zien de knop.
 // - Bij "dataverbruik beperken" is er geen video, alleen het stilstaande beeld.
 // - De video start pas als de pagina klaar is, zodat hij de eerste weergave niet vertraagt.
-defineProps<{ regels: { tekst: string; vet: boolean }[] }>()
+defineProps<{ lines: { tekst: string; vet: boolean }[] }>()
 
 const video = ref<HTMLVideoElement | null>(null)
-const metVideo = ref(false)
-const minderBeweging = ref(false)
-const speelt = ref(false)
+const withVideo = ref(false)
+const lessMotion = ref(false)
+const plays = ref(false)
 
 onMounted(async () => {
-  minderBeweging.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const zuinig = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  lessMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
     ?.saveData
-  metVideo.value = !zuinig
-  if (!metVideo.value || minderBeweging.value) return
+  withVideo.value = !saver
+  if (!withVideo.value || lessMotion.value) return
   // Wacht tot het video-element in de pagina staat
   await nextTick()
 
   const start = () => {
     video.value?.play().catch(() => {
-      speelt.value = false
+      plays.value = false
     })
   }
   if (document.readyState === 'complete') start()
   else window.addEventListener('load', start, { once: true })
 })
 
-function wissel() {
+function toggle() {
   const v = video.value
   if (!v) return
   if (v.paused) v.play().catch(() => {})
@@ -41,7 +41,7 @@ function wissel() {
 <template>
   <section class="hero">
     <!-- The still image is the first frame of the video: whoever gets no video (reduced motion, data saver, no JavaScript) sees
-         this, and with a video nothing jumps. The widths belong to scripts/afbeeldingen.mjs.
+         this, and with a video nothing jumps. The widths belong to scripts/images.mjs.
          Up to 767 px wide the browser always gets poster-768 (16 KB), at any screen density: on a 3x phone the 1280 px file
          (44 KB) made the poster 1.2 s slower for a barely visible gain (seo/homepage-laadtijd.md, measure 3; the owner approved
          the before and after images on 2026-11-30). The poster fills at least 533 css pixels of the hero (cover), so no file
@@ -62,7 +62,7 @@ function wissel() {
       />
     </picture>
     <video
-      v-if="metVideo"
+      v-if="withVideo"
       ref="video"
       class="hero__video"
       muted
@@ -71,31 +71,31 @@ function wissel() {
       preload="none"
       aria-hidden="true"
       tabindex="-1"
-      @play="speelt = true"
-      @pause="speelt = false"
+      @play="plays = true"
+      @pause="plays = false"
     >
       <source src="/video/hero.mp4" type="video/mp4" />
     </video>
     <div class="hero__laag" />
     <p class="hero__citaat">
-      <template v-for="(regel, i) in regels" :key="i">
-        <strong v-if="regel.vet">{{ regel.tekst }}</strong>
-        <template v-else>{{ regel.tekst }}</template>
-        <br v-if="i < regels.length - 1" />
+      <template v-for="(line, i) in lines" :key="i">
+        <strong v-if="line.vet">{{ line.tekst }}</strong>
+        <template v-else>{{ line.tekst }}</template>
+        <br v-if="i < lines.length - 1" />
       </template>
     </p>
     <!-- Een ronde knop rechtsonder om de achtergrondvideo stil te zetten en weer te laten spelen (WCAG 2.2.2: beweging
          die langer dan vijf seconden duurt moet te pauzeren zijn). Voor iedereen die de video krijgt; wie 'minder
          beweging' heeft ingesteld krijgt hem stilstaand en kan hem hier starten. -->
     <button
-      v-if="metVideo"
+      v-if="withVideo"
       type="button"
       class="hero__pauze"
-      :aria-label="speelt ? 'Pauzeer achtergrondvideo' : 'Speel achtergrondvideo af'"
-      @click="wissel"
+      :aria-label="plays ? 'Pauzeer achtergrondvideo' : 'Speel achtergrondvideo af'"
+      @click="toggle"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="hero__pauze-icoon">
-        <path v-if="speelt" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+        <path v-if="plays" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
         <path v-else d="M8 5v14l11-7z" fill="currentColor" />
       </svg>
     </button>

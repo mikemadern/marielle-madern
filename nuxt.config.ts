@@ -1,4 +1,4 @@
-import { kanalen } from './app/data/kanalen'
+import { channels } from './app/data/channels'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -7,7 +7,7 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/content', '@nuxtjs/seo', '@nuxt/image', '@nuxt/eslint'],
 
-  css: ['~/assets/css/tokens.css', '~/assets/css/basis.css', '~/assets/css/formulier.css'],
+  css: ['~/assets/css/tokens.css', '~/assets/css/base.css', '~/assets/css/form.css'],
 
   app: {
     head: {
@@ -52,7 +52,7 @@ export default defineNuxtConfig({
     identity: {
       type: 'Person',
       name: 'Mariëlle Madern',
-      sameAs: kanalen.map((k) => k.link),
+      sameAs: channels.map((k) => k.link),
     },
   },
 
@@ -66,10 +66,10 @@ export default defineNuxtConfig({
   ogImage: { enabled: false },
 
   image: {
-    // Eigen provider: verwijst naar vooraf gemaakte bestanden (scripts/afbeeldingen.mjs).
-    provider: 'statisch',
+    // Eigen provider: verwijst naar vooraf gemaakte bestanden (scripts/images.mjs).
+    provider: 'static',
     providers: {
-      statisch: { provider: '~/providers/statisch' },
+      static: { provider: '~/providers/static' },
     },
   },
 
@@ -81,37 +81,39 @@ export default defineNuxtConfig({
     'build:manifest': (manifest) => {
       // De formulieren en alles wat alleen zij gebruiken (de gedeelde stukjes, zoals de melding en het laden van
       // Turnstile) krijgen geen prefetch of preload. Hetzelfde geldt voor het laden van Google Analytics
-      // (app/meten/ga.ts): dat komt pas na 'Accepteren' en hoort niet vooraf in de HTML van elke pagina. Idem de cookiekaart zelf
+      // (app/analytics/ga.ts): dat komt pas na 'Accepteren' en hoort niet vooraf in de HTML van elke pagina. Idem de cookiekaart zelf
       // (CookieKaart.vue): CookieBeheer haalt hem alleen op als hij nodig is (geen keuze, of 'Cookie-instellingen' geopend).
-      const vorm = (k: string) =>
-        k.includes('BladmuziekFormulier') ||
-        k.includes('ContactFormulier') ||
-        k.includes('NieuwsbriefFormulier') ||
-        k.includes('meten/ga') ||
-        k.includes('CookieKaart')
-      const door: Record<string, Set<string>> = {}
+      const form = (k: string) =>
+        k.includes('SheetMusicForm') ||
+        k.includes('ContactForm') ||
+        k.includes('NewsletterForm') ||
+        k.includes('analytics/ga') ||
+        k.includes('CookieCard')
+      const importedBy: Record<string, Set<string>> = {}
       for (const [k, v] of Object.entries(manifest))
         for (const i of [...(v.imports ?? []), ...(v.dynamicImports ?? [])])
-          (door[i] ??= new Set()).add(k)
-      const alleen = new Set(Object.keys(manifest).filter(vorm))
-      let nieuw = true
-      while (nieuw) {
-        nieuw = false
+          (importedBy[i] ??= new Set()).add(k)
+      const allAnd = new Set(Object.keys(manifest).filter(form))
+      let next = true
+      while (next) {
+        next = false
         for (const k of Object.keys(manifest)) {
-          if (alleen.has(k) || !door[k]) continue
-          if ([...door[k]].every((d) => alleen.has(d))) {
-            alleen.add(k)
-            nieuw = true
+          if (allAnd.has(k) || !importedBy[k]) continue
+          if ([...importedBy[k]].every((d) => allAnd.has(d))) {
+            allAnd.add(k)
+            next = true
           }
         }
       }
       // Hun opmaak (css) idem, tenzij een ander stukje diezelfde css ook gebruikt. Het manifest heeft elk css-bestand
       // onder twee sleutels: de naam zelf en dezelfde naam met een liggend streepje ervoor.
-      const elders = new Set(
-        Object.entries(manifest).flatMap(([k, v]) => (alleen.has(k) ? [] : (v.css ?? []))),
+      const elsewhere = new Set(
+        Object.entries(manifest).flatMap(([k, v]) => (allAnd.has(k) ? [] : (v.css ?? []))),
       )
-      const stijl = [...alleen].flatMap((k) => manifest[k]!.css ?? []).filter((c) => !elders.has(c))
-      for (const k of [...alleen, ...stijl, ...stijl.map((c) => `_${c}`)]) {
+      const style = [...allAnd]
+        .flatMap((k) => manifest[k]!.css ?? [])
+        .filter((c) => !elsewhere.has(c))
+      for (const k of [...allAnd, ...style, ...style.map((c) => `_${c}`)]) {
         if (!manifest[k]) continue
         manifest[k].prefetch = false
         manifest[k].preload = false
@@ -124,13 +126,13 @@ export default defineNuxtConfig({
       // Sitesleutel van de Turnstile-widget van de eigenaar (publiek, geen geheim; de geheime sleutel staat alleen
       // als secret TURNSTILE_SECRET in Cloudflare). Voor een proefbouw: NUXT_PUBLIC_TURNSTILE_SITEKEY.
       turnstileSitekey: '0x4AAAAAAGJIAhDl4maVZzwv',
-      // Meten met Google Analytics 4, alleen na toestemming (app/plugins/meten.client.ts). De schakelaar staat aan samen met de
+      // Meten met Google Analytics 4, alleen na toestemming (app/plugins/analytics.client.ts). De schakelaar staat aan samen met de
       // banner (CookieKaart), de knop 'Cookie-instellingen' in de voet en de privacytekst (één merge-eenheid). Uit: de plugin
       // doet niets en de knop in de voet is er niet.
-      // Voor een proefbouw: NUXT_PUBLIC_METEN_AAN=true en NUXT_PUBLIC_METEN_HOSTS=localhost.
-      metenAan: true,
+      // Voor een proefbouw: NUXT_PUBLIC_ANALYTICS_ENABLED=true en NUXT_PUBLIC_ANALYTICS_HOSTS=localhost.
+      analyticsEnabled: true,
       // GA4 laadt alleen op deze hostnamen (exact, komma-gescheiden): het echte domein, nooit een preview of workers.dev
-      metenHosts: 'mariellemadern.nl,www.mariellemadern.nl',
+      analyticsHosts: 'mariellemadern.nl,www.mariellemadern.nl',
     },
   },
 

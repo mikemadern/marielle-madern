@@ -1,0 +1,5 @@
+// "4:21" wordt "PT4M21S", de vorm die schema.org voor een duur vraagt.
+export function isoDuration(duur: string): string {
+  const [minutes, seconds] = duur.split(':').map(Number)
+  return `PT${minutes}M${seconds}S`
+}
