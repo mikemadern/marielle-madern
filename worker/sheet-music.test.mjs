@@ -495,8 +495,8 @@ describe('misbruik', () => {
   })
 })
 
-describe('de bucket: precies sheet-music/<nummer>.pdf', () => {
-  test('de sleutel is exact sheet-music/<nummer>.pdf, voor elk van de acht nummers, en alleen die sleutel wordt gelezen', async () => {
+describe('the bucket: exactly sheet-music/<track>.pdf', () => {
+  test('the key is exactly sheet-music/<track>.pdf for each of the eight tracks, and only that key is read', async () => {
     const slugs = [
       'in-het-licht',
       'kijk-eens-waar-je-nu-staat',
@@ -515,7 +515,7 @@ describe('de bucket: precies sheet-music/<nummer>.pdf', () => {
     }
   })
 
-  test('een pdf op een andere plek (bladmuziek/, een map met een spatie, hoofdletters) wordt niet gevonden: 404, geen mail, en het antwoord noemt geen pad', async () => {
+  test('a pdf in another place (bladmuziek/, a folder with a space, capitals) is not found: 404, no mail, and the answer names no path', async () => {
     for (const folder of ['bladmuziek', 'sheet music', 'Sheet-Music', 'sheet_music']) {
       const env = makeEnvironment({ file: folder })
       const res = await run(request(GOOD), env)
@@ -526,7 +526,7 @@ describe('de bucket: precies sheet-music/<nummer>.pdf', () => {
     }
   })
 
-  test('op de goede plek: 200 en één mail met de pdf', async () => {
+  test('in the right place: 200 and one mail with the pdf', async () => {
     const env = makeEnvironment()
     const res = await run(request(GOOD), env)
     assert.equal(res.status, 200)
