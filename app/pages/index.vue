@@ -146,7 +146,6 @@ useSchemaOrg([
               :nummer="current"
               :line="line ?? ''"
               :start="start"
-              :player-note="home.playerNote"
               :story-button="home.storyButton"
               :listen-spotify="home.listenSpotify"
               :listen-apple-music="home.listenAppleMusic"

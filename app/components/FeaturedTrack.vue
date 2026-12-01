@@ -7,7 +7,6 @@ const props = defineProps<{
   nummer: TrackItem
   line: string
   start: number
-  playerNote: string
   storyButton: string
   listenSpotify: string
   listenAppleMusic: string
@@ -50,7 +49,6 @@ const listenLinks = computed(() => {
       class="featured__player"
       :title="nummer.title"
       :image="nummer.image"
-      :note="playerNote"
       :start="start"
     />
     <div class="featured__row">

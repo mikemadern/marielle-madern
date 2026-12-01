@@ -146,7 +146,6 @@ else if (!(home.videoList ?? []).includes(home.featured))
   fout(homePath, `featured: nummer ${home.featured} staat niet in de videolijst`)
 for (const veld of [
   'featuredLine',
-  'playerNote',
   'listenSpotify',
   'listenAppleMusic',
   'listenYoutube',
