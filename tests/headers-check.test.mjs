@@ -1,5 +1,5 @@
 // Tests of the check of public/_headers (scripts/headers-check.mjs): noindex only at the test address new.mariellemadern.nl and at
-// workers.dev, never at the real domain. Run: pnpm test:app
+// the thank-you pages, never at the real domain. Run: pnpm test:app
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -7,9 +7,6 @@ import { headerProblems, NOINDEX_PAGES, NOINDEX_PATTERNS } from '../scripts/head
 
 const GOOD = `/*
   X-Content-Type-Options: nosniff
-
-https://:version.:subdomain.workers.dev/*
-  X-Robots-Tag: noindex, nofollow
 
 https://new.mariellemadern.nl/*
   X-Robots-Tag: noindex, nofollow
@@ -27,17 +24,15 @@ test('the real file public/_headers passes', () => {
   assert.deepEqual(headerProblems(text), [])
 })
 
-test('noindex at workers.dev and at new.mariellemadern.nl is right', () => {
+test('noindex at new.mariellemadern.nl is right', () => {
   assert.deepEqual(headerProblems(GOOD), [])
-  assert.deepEqual(NOINDEX_PATTERNS, [
-    'https://:version.:subdomain.workers.dev/*',
-    'https://new.mariellemadern.nl/*',
-  ])
+  assert.deepEqual(NOINDEX_PATTERNS, ['https://new.mariellemadern.nl/*'])
 })
 
-test('noindex at /*, the real domain, www or a wildcard of the domain fails', () => {
+test('noindex at /*, the real domain, www, a wildcard of the domain or workers.dev fails', () => {
   for (const pattern of [
     '/*',
+    'https://:version.:subdomain.workers.dev/*',
     'https://mariellemadern.nl/*',
     'https://www.mariellemadern.nl/*',
     'https://:sub.mariellemadern.nl/*',
@@ -57,8 +52,8 @@ test('a missing rule or another value fails', () => {
   )
   assert.match(headerProblems(withoutNew)[0], /new\.mariellemadern\.nl.*is missing/)
   const other = GOOD.replace(
-    'https://:version.:subdomain.workers.dev/*\n  X-Robots-Tag: noindex, nofollow',
-    'https://:version.:subdomain.workers.dev/*\n  X-Robots-Tag: none',
+    'https://new.mariellemadern.nl/*\n  X-Robots-Tag: noindex, nofollow',
+    'https://new.mariellemadern.nl/*\n  X-Robots-Tag: none',
   )
   assert.match(headerProblems(other)[0], /must have exactly/)
   // The agreed value is 'noindex, nofollow': only 'noindex' is not enough
@@ -70,7 +65,7 @@ test('a missing rule or another value fails', () => {
     headerProblems(alleenNoindex)[0],
     /must have exactly 'X-Robots-Tag: noindex, nofollow'/,
   )
-  assert.equal(headerProblems('/*\n  X-Content-Type-Options: nosniff\n').length, 5)
+  assert.equal(headerProblems('/*\n  X-Content-Type-Options: nosniff\n').length, 4)
 })
 
 test('the thank-you pages have noindex in their own rule, and no other page does', () => {

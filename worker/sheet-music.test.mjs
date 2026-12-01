@@ -394,7 +394,7 @@ describe('misbruik', () => {
     )
     assert.equal(good.status, 200)
   })
-  test('wrangler.jsonc: de variabele ALLOWED_HOSTS staat daar (niet in het dashboard) en is precies het hoofdadres', () => {
+  test('wrangler.jsonc: de variabele ALLOWED_HOSTS staat daar (niet in het dashboard) en is precies het testadres; geen adres op workers.dev', () => {
     // wrangler.jsonc has comment lines; remove them and read the rest as JSON
     const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
@@ -403,12 +403,12 @@ describe('misbruik', () => {
         .filter((line) => !/^\s*\/\//.test(line))
         .join('\n'),
     )
-    assert.equal(
-      config.vars?.ALLOWED_HOSTS,
-      'mariellemadern.mmadern.workers.dev,new.mariellemadern.nl',
-    )
+    assert.equal(config.vars?.ALLOWED_HOSTS, 'new.mariellemadern.nl')
+    // No address on workers.dev: neither the Worker itself nor the previews on workers.dev (decision of the owner, 2026-12-01)
+    assert.equal(config.workers_dev, false)
+    assert.equal(config.preview_urls, false)
     const env = { ALLOWED_HOSTS: config.vars.ALLOWED_HOSTS }
-    assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), true)
+    assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), false)
     assert.equal(hostAllowed(env, 'www.mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'new.mariellemadern.nl'), true)

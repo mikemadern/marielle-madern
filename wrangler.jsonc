@@ -10,8 +10,13 @@
   "name": "mariellemadern",
   "main": "worker/index.mjs",
   "compatibility_date": "2025-07-15",
-  // Preview address per version. Stays on, also if the workers.dev address goes off after the go-live.
-  "preview_urls": true,
+  // No addresses on workers.dev (decision of the owner, 2026-12-01): the site only runs on addresses on mariellemadern.nl, the
+  // test address new.mariellemadern.nl (a Custom Domain on this Worker) and the previews on <branch>.preview.mariellemadern.nl
+  // (the Custom Domain preview.mariellemadern.nl, only for previews). Those Custom Domains are set up in Cloudflare (dashboard
+  // or API), not in this file. `workers_dev` is the address of the Worker itself and `preview_urls` the preview addresses on
+  // workers.dev: two separate settings, both off. A preview needs at least one host, and that is the Custom Domain.
+  "workers_dev": false,
+  "preview_urls": false,
   // Required for `wrangler preview`, which Workers Builds runs for branches and PRs.
   // Empty: a preview uses the same settings as above and `assets` below.
   "previews": {},
@@ -40,12 +45,11 @@
     }
   ],
   // Host names where the Worker may process forms, next to mariellemadern.nl and www.mariellemadern.nl (those are in the
-  // code constant ALLOWED_HOSTS in worker/shared.mjs). Decision of the owner, 2026-11-19: the form must also work on the
-  // main address https://mariellemadern.mmadern.workers.dev. One exact host name: no wildcard and no suffix, so
-  // the preview addresses (which have another host name, for example preview-pr-35-mariellemadern.mmadern.workers.dev)
-  // stay 403. new.mariellemadern.nl is the test address of the new site before the go-live (a Custom Domain on this Worker); remove
-  // it when that address is dropped. This is a plain, non-secret variable. The secrets (RESEND_API_KEY, TURNSTILE_SECRET) are not in
-  // this file but only in the Cloudflare dashboard. See README.md, "Het hoofdadres van de Worker".
+  // code constant ALLOWED_HOSTS in worker/shared.mjs). new.mariellemadern.nl is the test address of the new site before the
+  // go-live (a Custom Domain on this Worker); remove it when that address is dropped. Exact host names: no wildcard and no
+  // suffix, so the preview addresses (<branch>.preview.mariellemadern.nl) stay 403. This is a plain, non-secret variable. The
+  // secrets (RESEND_API_KEY, TURNSTILE_SECRET) are not in this file but only in the Cloudflare dashboard. See README.md,
+  // "No address on workers.dev".
   // CONTACT_ENABLED: 'on' turns the contact form (POST /api/contact) on; any other value, or removing the line, gives
   // 503 (then the form shows the message with hallo@mariellemadern.nl). Turning it back is therefore one line.
   // BREVO_LIST_ID: the number of the list 'Nieuwsbrief' in Brevo (just a number, not a secret): whoever signs up
@@ -55,7 +59,7 @@
   // any other value, or removing the line, gives 503 (the form then shows the message with hallo@mariellemadern.nl).
   // Here in the file, not in the dashboard: a deploy overwrites variables from the dashboard.
   "vars": {
-    "ALLOWED_HOSTS": "mariellemadern.mmadern.workers.dev,new.mariellemadern.nl",
+    "ALLOWED_HOSTS": "new.mariellemadern.nl",
     "CONTACT_ENABLED": "on",
     "BREVO_LIST_ID": "4",
     "NEWSLETTER_ENABLED": "on"

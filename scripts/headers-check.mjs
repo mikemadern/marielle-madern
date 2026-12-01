@@ -1,12 +1,9 @@
-// Check of public/_headers: 'X-Robots-Tag: noindex, nofollow' belongs to exactly these rules: the previews on workers.dev, the test address
+// Check of public/_headers: 'X-Robots-Tag: noindex, nofollow' belongs to exactly these rules: the test address
 // new.mariellemadern.nl and the three thank-you pages (NOINDEX_PAGES), and never to another rule that also matches mariellemadern.nl or
 // www.mariellemadern.nl (like '/*' or a pattern with a wildcard). A module without side effects, so it can be tested (tests/headers-check.test.mjs).
 
 // The rules (the patterns) that get noindex, written as they are in _headers
-export const NOINDEX_PATTERNS = [
-  'https://:version.:subdomain.workers.dev/*',
-  'https://new.mariellemadern.nl/*',
-]
+export const NOINDEX_PATTERNS = ['https://new.mariellemadern.nl/*']
 
 // The pages that are noindex on purpose, on every host name: the thank-you pages after a form (app/components/ThanksPage.vue). Each one
 // must have its own rule with noindex in _headers and the meta tag robots noindex in the page, and is not in the sitemap and not
