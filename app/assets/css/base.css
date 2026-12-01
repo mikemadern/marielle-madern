@@ -85,6 +85,33 @@ img {
   font-display: swap;
 }
 
+/* Fallback font for Atlantis. The handwriting lines have a fixed line height of 50 px, but their number of lines depends on the
+   width of the text: while Atlantis loads (`font-display: swap`) the system script font is much wider than Atlantis, so a line
+   that is one line with Atlantis was two or three lines in the fallback, and everything below it moved up when Atlantis arrived
+   (a layout shift of 50 px or more on every phone page). Arial (and the fonts with the same widths: Helvetica, Liberation Sans,
+   Nimbus Sans) and Roboto (the system font of Android) get the size of Atlantis here, so that the lines break in the same
+   places as with Atlantis, and the ascent and descent of Atlantis, so that the text stands on the same baseline.
+   Measured in the browser over the 28 handwriting lines of the site (canvas at 100 px): Atlantis is 43.3 percent of the width of
+   Nimbus Sans (Arial widths), per line between 39.8 and 48.8 percent. A single `size-adjust` cannot make every line equal, so the
+   value is the one for which the number of lines was equal most often over the 16 pages at 320, 360, 375, 390, 412, 430, 600 and
+   767 px (44.6 percent: 5 of 304 cases differ, with Roboto 6; without it almost all of them). When the handwriting lines of
+   the site change, measure again (the number of lines per page and width, with and without the fallback). Atlantis has 90 above and 30 below the baseline per 100 px of
+   font size, the overrides are those values divided by the `size-adjust`. Arial itself was not on the measuring computer: the
+   widths come from Nimbus Sans (equal to Arial); Roboto was measured as a web font with the same file. On devices without one of
+   these fonts the next font of the list applies, as before. */
+@font-face {
+  font-family: 'Atlantis Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans'),
+    local('LiberationSans'), local('Nimbus Sans'), local('NimbusSans-Regular'), local('Roboto'),
+    local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 44.6%;
+  ascent-override: 201.79%;
+  descent-override: 67.26%;
+  line-gap-override: 0%;
+}
+
 /* Fallback font for mae-variable (Adobe Fonts, which may not be self-hosted). Adobe's stylesheet loads without blocking, so the
    page first shows a system font and then swaps ('font-display: swap'). Arial (and the fonts with the same widths: Helvetica,
    Liberation Sans, Nimbus Sans) gets the metrics of mae-variable per weight here, so the swap changes line widths and line
