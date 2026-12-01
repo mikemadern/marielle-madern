@@ -90,7 +90,7 @@ const CLOUDFLARE_INTERVENTION = [
 const pageHtml = {}
 const list = [...pages(output)]
 if (list.length < 15)
-  errors.push(`Er zijn maar ${list.length} pagina's gebouwd, verwacht minstens 15`)
+  errors.push(`Only ${list.length} pages were built, expected at least 15`)
 
 for (const path of list) {
   const route = '/' + relative(output, path).replace(/index\.html$/, '')
@@ -100,35 +100,35 @@ for (const path of list) {
 
   // Canonical: absolute, on the real domain, with a slash at the end
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
-  if (canonical !== `${SITE}${route}`) fout(`canonical is ${canonical}, verwacht ${SITE}${route}`)
+  if (canonical !== `${SITE}${route}`) fout(`canonical is ${canonical}, expected ${SITE}${route}`)
   if (meta(tags, 'og:url') !== `${SITE}${route}`) fout(`og:url is ${meta(tags, 'og:url')}`)
 
   // Share image: JPEG of 1200 x 630 on the real domain, with alt, and the same for Twitter
   const ogImage = meta(tags, 'og:image')
   if (!ogImage?.startsWith(`${SITE}/afbeeldingen/og/`) || !ogImage.endsWith('.jpg')) {
-    fout(`og:image is ${ogImage}, verwacht ${SITE}/afbeeldingen/og/<naam>.jpg`)
+    fout(`og:image is ${ogImage}, expected ${SITE}/afbeeldingen/og/<name>.jpg`)
   } else {
     const filePath = join(output, ogImage.slice(SITE.length))
-    if (!existsSync(filePath)) fout(`og:image bestaat niet in de bouw: ${ogImage}`)
+    if (!existsSync(filePath)) fout(`og:image does not exist in the build: ${ogImage}`)
     else if (statSync(filePath).size > 150_000) fout(`${ogImage} is groter dan 150 KB`)
   }
   // The image is in the manifest, and the alt contains the text that is on the image
   const naam = ogImage?.match(/\/afbeeldingen\/og\/([^/]+)\.jpg$/)?.[1]
   if (naam) {
     const line = manifest[naam]
-    if (!line) fout(`${naam}.jpg staat niet in het manifest (pnpm og)`)
+    if (!line) fout(`${naam}.jpg is not in the manifest (pnpm og)`)
     else if (!meta(tags, 'og:image:alt')?.toLowerCase().includes(line.title.toLowerCase()))
-      fout(`og:image:alt bevat de tekst op de afbeelding niet: "${line.title}"`)
+      fout(`og:image:alt does not contain the text on the image: "${line.title}"`)
   }
-  if (meta(tags, 'twitter:image') !== ogImage) fout('twitter:image is niet gelijk aan og:image')
-  if (!meta(tags, 'og:image:alt')?.trim()) fout('og:image:alt ontbreekt')
-  if (!meta(tags, 'twitter:image:alt')?.trim()) fout('twitter:image:alt ontbreekt')
+  if (meta(tags, 'twitter:image') !== ogImage) fout('twitter:image is not equal to og:image')
+  if (!meta(tags, 'og:image:alt')?.trim()) fout('og:image:alt is missing')
+  if (!meta(tags, 'twitter:image:alt')?.trim()) fout('twitter:image:alt is missing')
   if (meta(tags, 'og:image:width') !== '1200' || meta(tags, 'og:image:height') !== '630')
-    fout('og:image:width/height moeten 1200 en 630 zijn')
+    fout('og:image:width/height must be 1200 and 630')
   if (meta(tags, 'twitter:card') !== 'summary_large_image')
-    fout(`twitter:card is ${meta(tags, 'twitter:card')}, verwacht summary_large_image`)
+    fout(`twitter:card is ${meta(tags, 'twitter:card')}, expected summary_large_image`)
   if (meta(tags, 'og:locale') !== 'nl_NL')
-    fout(`og:locale is ${meta(tags, 'og:locale')}, verwacht nl_NL`)
+    fout(`og:locale is ${meta(tags, 'og:locale')}, expected nl_NL`)
 
   // Headings and links, and keep the page for the check of previous and next track
   checkHeadingsAndLinks(route, html, fout)
@@ -137,7 +137,7 @@ for (const path of list) {
   // The home page has its own image (home.jpg: logo and the line of the home)
   if (route === '/') {
     if (!ogImage?.endsWith('/afbeeldingen/og/home.jpg'))
-      fout(`de deelafbeelding van de homepage moet home.jpg zijn, niet ${ogImage}`)
+      fout(`the share image of the home page must be home.jpg, not ${ogImage}`)
     checkHero(html, fout)
   }
   checkFont(html, fout)
@@ -155,7 +155,7 @@ for (const path of list) {
 function checkGoLivePage(route, html, tags, fout) {
   for (const brand of CLOUDFLARE_INTERVENTION)
     if (html.includes(brand))
-      fout(`de HTML bevat '${brand}' (Cloudflare mag niets herschrijven of toevoegen)`)
+      fout(`the HTML contains '${brand}' (Cloudflare must not rewrite or add anything)`)
   const robots = meta(tags, 'robots') ?? ''
   // The thank-you pages after a form are noindex on purpose (NOINDEX_PAGES): there the meta tag is required. Every other page with noindex stays an error.
   if (NOINDEX_PAGES.includes(route)) {
@@ -163,7 +163,7 @@ function checkGoLivePage(route, html, tags, fout) {
   } else if (/noindex/i.test(robots))
     fout(`de pagina heeft noindex (robots: ${robots}); dat hoort alleen op het testadres en de bedankpagina's`)
   if (route === '/' && !/^[\w-]{30,60}$/.test(meta(tags, 'google-site-verification') ?? ''))
-    fout('de homepage mist de verificatie van Google Search Console (google-site-verification)')
+    fout('the home page lacks the Google Search Console verification (google-site-verification)')
 }
 
 // The file public/_headers: 'noindex' belongs only to the rule for new.mariellemadern.nl (test address of the new site) and to the
@@ -180,21 +180,21 @@ function checkRedirects(fout) {
     .map((l, i) => [l.trim(), i + 1])
     .filter(([l]) => l && !l.startsWith('#'))
   const sources = new Map()
-  if (lines.length > 2000) fout(`_redirects: ${lines.length} regels, het maximum is 2000`)
+  if (lines.length > 2000) fout(`_redirects: ${lines.length} lines, the maximum is 2000`)
   for (const [l, nr] of lines) {
     const d = l.split(/\s+/)
     const w = `_redirects regel ${nr} (${l})`
     if (d.length !== 3) {
-      fout(`${w}: verwacht 'bron doel code'`)
+      fout(`${w}: expected 'source target code'`)
       continue
     }
     const [source, target, code] = d
-    if (!['301', '308'].includes(code)) fout(`${w}: de code is ${code}, verwacht 301`)
+    if (!['301', '308'].includes(code)) fout(`${w}: the code is ${code}, expected 301`)
     if (!source.startsWith('/') || /[?:*]/.test(source) || source.includes('//'))
-      fout(`${w}: de bron moet een pad zijn (geen hostnaam, querystring of joker)`)
+      fout(`${w}: the source must be a path (no host name, query string or wildcard)`)
     if (!target.startsWith('/') || /[?:*]/.test(target))
-      fout(`${w}: het doel moet een pad zijn op deze site`)
-    if (sources.has(source)) fout(`${w}: dezelfde bron staat al op regel ${sources.get(source)}`)
+      fout(`${w}: the target must be a path on this site`)
+    if (sources.has(source)) fout(`${w}: the same source is already on line ${sources.get(source)}`)
     sources.set(source, nr)
     // A source must not be a page in the build: Cloudflare runs _redirects before the static file, so that page would be unreachable
     const asFile = join(output, source)
@@ -210,9 +210,9 @@ function checkRedirects(fout) {
     const exists = target.endsWith('/')
       ? existsSync(join(path, 'index.html'))
       : existsSync(path) && statSync(path).isFile()
-    if (!exists) fout(`_redirects regel ${nr} (${l}): het doel bestaat niet in de bouw`)
+    if (!exists) fout(`_redirects line ${nr} (${l}): the target does not exist in the build`)
     if (sources.has(target))
-      fout(`_redirects regel ${nr} (${l}): het doel is zelf een bron (een lus)`)
+      fout(`_redirects line ${nr} (${l}): the target is itself a source (a loop)`)
   }
 }
 
@@ -243,100 +243,100 @@ function checkFooterOrder(html, fout) {
 function checkNewsletterStrip(html, fout) {
   const voet = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? ''
   if (!/<h2 id="footer-newsletter"[^>]*>Nieuwsbrief<\/h2>/.test(voet))
-    return fout('de voet mist de kop Nieuwsbrief')
+    return fout('the footer lacks the heading Nieuwsbrief')
   const form = voet.match(/<form[^>]*action="\/api\/newsletter"[^>]*>[\s\S]*?<\/form>/)?.[0]
-  if (!form) return fout('de voet mist het aanmeldformulier voor de nieuwsbrief')
+  if (!form) return fout('the footer lacks the sign-up form for the newsletter')
   if (!/aria-labelledby="footer-newsletter"/.test(form))
-    fout('het aanmeldformulier heeft de kop niet als naam')
+    fout('the sign-up form does not have the heading as its name')
   for (const [naam, auto] of [
     ['firstName', 'given-name'],
     ['lastName', 'family-name'],
     ['email', 'email'],
   ]) {
     const veld = form.match(new RegExp(`<input[^>]*name="${naam}"[^>]*>`))?.[0] ?? ''
-    if (!veld) fout(`het aanmeldformulier mist het veld ${naam}`)
+    if (!veld) fout(`the sign-up form lacks the field ${naam}`)
     else if (!veld.includes(`autocomplete="${auto}"`))
-      fout(`het veld ${naam} mist autocomplete="${auto}"`)
+      fout(`the field ${naam} lacks autocomplete="${auto}"`)
     else if (veld.includes('placeholder='))
-      fout(`het veld ${naam} heeft een placeholder (het label zegt het al)`)
+      fout(`the field ${naam} has a placeholder (the label already says it)`)
     else if ((naam === 'email') !== /\srequired[\s>]/.test(veld))
-      fout(`alleen het e-mailadres is verplicht (veld ${naam})`)
+      fout(`only the e-mail address is required (field ${naam})`)
   }
   if ((form.match(/\(optioneel\)/g) ?? []).length !== 2)
-    fout("'(optioneel)' hoort bij precies twee labels (voornaam en achternaam)")
+    fout("'(optioneel)' belongs to exactly two labels (first name and last name)")
   if (!/<noscript[^>]*>[^<]*hallo@mariellemadern\.nl/.test(form))
-    fout('de regel zonder JavaScript met het e-mailadres ontbreekt bij het aanmeldformulier')
-  if (!/name="website"/.test(form)) fout('het aanmeldformulier mist de verborgen val')
+    fout('the line without JavaScript with the e-mail address is missing at the sign-up form')
+  if (!/name="website"/.test(form)) fout('the sign-up form lacks the hidden trap')
 }
 
 function checkJsonLd(route, html, fout) {
   const blocks = [
     ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
   ].map((m) => m[1])
-  if (!blocks.length) return fout('geen JSON-LD')
+  if (!blocks.length) return fout('no JSON-LD')
   const nodes = []
   for (const text of blocks) {
     try {
       const d = JSON.parse(text)
       nodes.push(...(d['@graph'] ?? [d]))
     } catch (e) {
-      return fout(`JSON-LD is geen geldige JSON (${e.message})`)
+      return fout(`JSON-LD is not valid JSON (${e.message})`)
     }
   }
   const typen = (n) => [].concat(n['@type'])
   const from = (t) => nodes.filter((n) => typen(n).includes(t))
   const ids = nodes.map((n) => n['@id']).filter(Boolean)
-  if (new Set(ids).size !== ids.length) fout("JSON-LD heeft dubbele @id's")
-  if (from('WebSite').length !== 1) fout('JSON-LD moet precies één WebSite hebben')
-  if (from('WebPage').length !== 1) fout('JSON-LD moet precies één WebPage hebben')
+  if (new Set(ids).size !== ids.length) fout("JSON-LD has duplicate @ids")
+  if (from('WebSite').length !== 1) fout('JSON-LD must have exactly one WebSite')
+  if (from('WebPage').length !== 1) fout('JSON-LD must have exactly one WebPage')
   if (from('VideoObject').length)
-    fout('VideoObject hoort er niet in (uploadDate is nog niet bevestigd)')
+    fout('VideoObject does not belong in it (uploadDate is not confirmed yet)')
   const people = from('Person')
   if (people.length !== 1 || people[0].name !== 'Mariëlle Madern')
-    fout('JSON-LD moet één Person "Mariëlle Madern" hebben')
+    fout('JSON-LD must have one Person "Mariëlle Madern"')
   else if ((people[0].sameAs ?? []).length !== countChannels)
     fout(
-      `Person.sameAs heeft ${(people[0].sameAs ?? []).length} kanalen, verwacht ${countChannels}`,
+      `Person.sameAs has ${(people[0].sameAs ?? []).length} channels, expected ${countChannels}`,
     )
   const keys = (o) =>
     o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => [k, ...keys(v)]) : []
   for (const k of keys(nodes))
-    if (FORBIDDEN.includes(k)) fout(`JSON-LD bevat ${k}, dat hoort er niet in`)
+    if (FORBIDDEN.includes(k)) fout(`JSON-LD contains ${k}, which does not belong in it`)
 
   const nummer = route.match(/^\/over-de-muziek\/([^/]+)\/$/)?.[1]
   if (nummer) {
     const [n] = from('MusicRecording')
-    if (!n) return fout('nummerpagina heeft geen MusicRecording')
+    if (!n) return fout('track page has no MusicRecording')
     if (n.url !== `${SITE}${route}`) fout(`MusicRecording.url is ${n.url}`)
     if (!/^PT\d+M\d{1,2}S$/.test(n.duration ?? '')) fout(`MusicRecording.duration is ${n.duration}`)
     if (n.byArtist?.['@id'] !== `${SITE}/#identity`)
-      fout('MusicRecording.byArtist verwijst niet naar de Person')
+      fout('MusicRecording.byArtist does not point to the Person')
     if (!!n.inAlbum !== ep.tracks.includes(nummer))
-      fout('MusicRecording.inAlbum klopt niet met de EP in content/releases')
+      fout('MusicRecording.inAlbum does not match the EP in content/releases')
     const [b] = from('BreadcrumbList')
-    if (b?.itemListElement?.length !== 3) fout('nummerpagina heeft geen kruimelpad van 3 stappen')
+    if (b?.itemListElement?.length !== 3) fout('track page has no breadcrumb of 3 steps')
     if ('lyrics' in n || 'datePublished' in n || 'recordingOf' in n)
-      fout('lyrics, datePublished en recordingOf horen er niet in (nog niet bevestigd)')
+      fout('lyrics, datePublished and recordingOf do not belong in it (not confirmed yet)')
   }
   if (route === '/bestel-de-ep/') {
     const [a] = from('MusicAlbum')
-    if (!a) fout('geen MusicAlbum')
+    if (!a) fout('no MusicAlbum')
     else if (a.numTracks !== ep.tracks.length || a.track?.length !== ep.tracks.length)
       fout(
-        `MusicAlbum: numTracks ${a.numTracks}, ${a.track?.length} tracks, maar de EP in content/releases heeft er ${ep.tracks.length}`,
+        `MusicAlbum: numTracks ${a.numTracks}, ${a.track?.length} tracks, but the EP in content/releases has ${ep.tracks.length}`,
       )
     if (from('Product').length || from('Offer').length)
-      fout('Product en Offer horen er niet in (geen webshop)')
+      fout('Product and Offer do not belong in it (not a web shop)')
   }
   if (route === '/over-de-muziek/') {
     const [l] = from('ItemList')
     if (l?.itemListElement?.length !== expectedCountTracks)
       fout(
-        `ItemList heeft ${l?.itemListElement?.length} nummers, EP en singles samen hebben er ${expectedCountTracks}`,
+        `ItemList has ${l?.itemListElement?.length} tracks, EP and singles together have ${expectedCountTracks}`,
       )
   }
-  if (route === '/contact/' && !from('ContactPage').length) fout('geen ContactPage')
-  if (route === '/over-mij/' && !from('AboutPage').length) fout('geen AboutPage')
+  if (route === '/contact/' && !from('ContactPage').length) fout('no ContactPage')
+  if (route === '/over-mij/' && !from('AboutPage').length) fout('no AboutPage')
   // [home-json-ld] The home page shows the featured track and the list of tracks; the JSON-LD follows that
   if (route === '/') {
     const list = from('ItemList')[0]
@@ -358,7 +358,7 @@ function checkJsonLd(route, html, fout) {
       home.featured &&
       !from('MusicRecording').some((n) => n.url === `${SITE}/over-de-muziek/${home.featured}/`)
     )
-      fout(`het uitgelichte nummer ${home.featured} ontbreekt als MusicRecording`)
+      fout(`the featured track ${home.featured} is missing as a MusicRecording`)
   }
 }
 
@@ -367,53 +367,53 @@ function checkFont(html, fout) {
   // First remove the <noscript> blocks: the normal (blocking) link is there on purpose, for those without JavaScript
   const withoutNoscript = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')
   const kit = [...withoutNoscript.matchAll(/<link[^>]*bxn6xtn\.css[^>]*>/g)].map((m) => m[0])
-  if (!kit.length) return fout('het stylesheet van Adobe Fonts ontbreekt')
+  if (!kit.length) return fout('the stylesheet of Adobe Fonts is missing')
   if (kit.some((t) => !/\smedia="print"/.test(t)))
-    fout('het stylesheet van Adobe Fonts blokkeert nog (media="print" ontbreekt)')
+    fout('the stylesheet of Adobe Fonts still blocks (media="print" is missing)')
   if (
     !html.includes(
       '<noscript><link rel="stylesheet" href="https://use.typekit.net/bxn6xtn.css"></noscript>',
     )
   )
-    fout('de <noscript>-terugval voor het lettertype ontbreekt')
+    fout('the <noscript> fallback for the font is missing')
 }
 
 // [hero-poster] The hero has a poster that is directly in the page (still image from the video)
 function checkHero(html, fout) {
   const poster = html.match(/<img[^>]*hero__poster[^>]*>/)?.[0]
-  if (!poster) return fout('de hero heeft geen poster (<img class="hero__poster">)')
+  if (!poster) return fout('the hero has no poster (<img class="hero__poster">)')
   if (!/fetchpriority="high"/.test(poster) || /loading="lazy"/.test(poster))
-    fout('de poster moet fetchpriority=high hebben en niet lazy zijn')
+    fout('the poster must have fetchpriority=high and must not be lazy')
   if (!/width="\d+"/.test(poster) || !/height="\d+"/.test(poster))
-    fout('de poster heeft width en height nodig (geen verspringing)')
+    fout('the poster needs width and height (no layout shift)')
   const src = poster.match(/\ssrc="([^"]+)"/)?.[1]
   if (!src || !existsSync(join(output, src)))
-    fout(`het poster-bestand bestaat niet in de bouw: ${src}`)
+    fout(`the poster file does not exist in the build: ${src}`)
   // Every file in the srcset exists, and the smallest is at least 576 px wide. The poster fills at least
   // 533 css pixels in the hero; a smaller file (384 px) made the browser choose the video as LCP on a 1x screen (6 s).
   const candidates = [
     ...(poster.match(/\ssrcset="([^"]+)"/)?.[1] ?? '').matchAll(/(\S+)\s+(\d+)w/g),
   ]
-  if (candidates.length === 0) fout('de poster heeft geen srcset met breedtes (w)')
+  if (candidates.length === 0) fout('the poster has no srcset with widths (w)')
   for (const [, path] of candidates)
     if (!existsSync(join(output, path)))
-      fout(`een poster in de srcset bestaat niet in de bouw: ${path}`)
+      fout(`a poster in the srcset does not exist in the build: ${path}`)
   const smallest = Math.min(...candidates.map((k) => Number(k[2])))
   if (smallest < 576)
     fout(
-      `het kleinste poster-bestand in de srcset is ${smallest} px breed, het moet minstens 576 px zijn`,
+      `the smallest poster file in the srcset is ${smallest} px wide, it must be at least 576 px`,
     )
   // Up to 767 px wide there is a <source> with at most poster-768 (on every screen density), and at least 576 px
   const source = html.match(/<source[^>]*media="\(max-width: 767px\)"[^>]*srcset="([^"]+)"/)?.[1]
   if (!source)
-    fout('de poster mist de <source> voor schermen tot 767 px (hoogstens poster-768, ook op 3x)')
+    fout('the poster lacks the <source> for screens up to 767 px (at most poster-768, also on 3x)')
   else {
     if (!existsSync(join(output, source)))
-      fout(`de poster voor schermen tot 767 px bestaat niet in de bouw: ${source}`)
+      fout(`the poster for screens up to 767 px does not exist in the build: ${source}`)
     const width = Number(source.match(/-(\d+)\.webp$/)?.[1])
     if (!(width >= 576 && width <= 768))
       fout(
-        `de poster voor schermen tot 767 px is ${width} px breed, het moet tussen 576 en 768 px zijn`,
+        `the poster for screens up to 767 px is ${width} px wide, it must be between 576 and 768 px`,
       )
   }
 }
@@ -423,33 +423,33 @@ function checkHeadingsAndLinks(route, html, fout) {
   const hoofd = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
   const headings = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]))
   const countH1 = headings.filter((k) => k === 1).length
-  if (countH1 !== 1) fout(`${countH1} h1's, verwacht precies 1`)
+  if (countH1 !== 1) fout(`${countH1} h1's, expected exactly 1`)
   headings.forEach((k, i) => {
-    if (i > 0 && k > headings[i - 1] + 1) fout(`kopniveau springt van h${headings[i - 1]} naar h${k}`)
+    if (i > 0 && k > headings[i - 1] + 1) fout(`heading level jumps from h${headings[i - 1]} to h${k}`)
   })
   if (/^\/over-de-muziek\/[^/]+\/$/.test(route)) {
     if (!/<h2[^>]*>Liedtekst<\/h2>/.test(hoofd))
-      fout('de kop boven de liedtekst moet "Liedtekst" zijn')
+      fout('the heading above the lyrics must be "Liedtekst"')
     if (!hoofd.includes('href="/over-de-muziek/"'))
-      fout('geen link naar Over de muziek in de inhoud')
+      fout('no link to Over de muziek in the content')
     if (!/rel="(prev|next)"/.test(hoofd))
-      fout('geen link naar een vorig of volgend nummer in de inhoud')
+      fout('no link to a previous or next track in the content')
   }
   if (route === '/contact/') {
     // The contact form: the fields are there, the e-mail address is visible as an alternative (in the introduction and in
     // the line without JavaScript), and the group with booking fields is only there when 'Boeking' is chosen
-    if (!/<form[^>]*action="\/api\/contact"/.test(hoofd)) fout('het contactformulier ontbreekt')
+    if (!/<form[^>]*action="\/api\/contact"/.test(hoofd)) fout('the contact form is missing')
     for (const naam of ['name', 'email', 'message', 'website'])
       if (!new RegExp(`name="${naam}"`).test(hoofd))
-        fout(`het contactformulier mist het veld ${naam}`)
+        fout(`the contact form lacks the field ${naam}`)
     const vraag = hoofd.match(/<input[^>]*name="subject"[^>]*value="question"[^>]*>/)?.[0] ?? ''
-    if (!/\schecked[\s>]/.test(vraag)) fout('"Algemene vraag" moet standaard gekozen zijn')
+    if (!/\schecked[\s>]/.test(vraag)) fout('"Algemene vraag" must be chosen by default')
     if (!hoofd.includes('href="mailto:hallo@mariellemadern.nl"'))
-      fout('het e-mailadres staat niet als link op de contactpagina')
+      fout('the e-mail address is not a link on the contact page')
     if (!/<noscript[^>]*>[^<]*hallo@mariellemadern\.nl/.test(hoofd))
-      fout('de regel zonder JavaScript met het e-mailadres ontbreekt')
+      fout('the line without JavaScript with the e-mail address is missing')
     if (/name="dateTime"/.test(hoofd))
-      fout('de boekingsvelden horen er pas te staan als Boeking is gekozen')
+      fout('the booking fields must only be there once Boeking is chosen')
   }
   if (route === '/over-de-muziek/') {
     // Every link to a track has a name: link text, alt text of the image or aria-label
@@ -460,7 +460,7 @@ function checkHeadingsAndLinks(route, html, fout) {
       const alt = inside.match(/\salt="([^"]+)"/)?.[1]
       const label = tag.match(/aria-label="([^"]+)"/)?.[1]
       if (!text && !alt && !label)
-        fout(`een link naar een nummer heeft geen naam (${tag.slice(0, 60)})`)
+        fout(`a link to a track has no name (${tag.slice(0, 60)})`)
     }
   }
 }
@@ -471,7 +471,7 @@ function checkTrackOrder(pagina, fout) {
   const order = [...overview.matchAll(/<a [^>]*href="(\/over-de-muziek\/[^"/]+\/)"/g)].map(
     (m) => m[1],
   )
-  if (!order.length) return fout('/over-de-muziek/: geen covers gevonden')
+  if (!order.length) return fout('/over-de-muziek/: no covers found')
   order.forEach((path, i) => {
     const hoofd = pagina[path]?.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
     const rel = (soort) =>
@@ -480,9 +480,9 @@ function checkTrackOrder(pagina, fout) {
         .find((a) => new RegExp(`rel="${soort}"`).test(a))
         ?.match(/href="([^"]+)"/)?.[1]
     if (rel('prev') !== order[i - 1])
-      fout(`${path}: vorige is ${rel('prev')}, verwacht ${order[i - 1]}`)
+      fout(`${path}: previous is ${rel('prev')}, expected ${order[i - 1]}`)
     if (rel('next') !== order[i + 1])
-      fout(`${path}: volgende is ${rel('next')}, verwacht ${order[i + 1]}`)
+      fout(`${path}: next is ${rel('next')}, expected ${order[i + 1]}`)
   })
 }
 
@@ -491,7 +491,7 @@ for (const [naam, m] of Object.entries(manifest)) {
   const isAllowed = naam === 'bestel-de-ep' ? allowed.ep === true : allowed.tracks.includes(naam)
   if (m.cover && !isAllowed)
     errors.push(
-      `${naam}.jpg gebruikt een hoes die niet op de toegestane lijst staat (scripts/share-images-allowed.json)`,
+      `${naam}.jpg uses a cover that is not on the allowed list (scripts/share-images-allowed.json)`,
     )
 }
 
@@ -538,8 +538,8 @@ for (const f of readdirSync(join(output, 'afbeeldingen', 'og')).filter((f) =>
 
 // 404.html (the page that Cloudflare shows for an unknown address): a title and a heading in the HTML itself
 const notFound = readFileSync(join(output, '404.html'), 'utf-8')
-if (!/<title>[^<]+<\/title>/.test(notFound)) errors.push('404.html heeft geen <title>')
-if (!/<h1[^>]*>[^<]+<\/h1>/.test(notFound)) errors.push('404.html heeft geen <h1>')
+if (!/<title>[^<]+<\/title>/.test(notFound)) errors.push('404.html has no <title>')
+if (!/<h1[^>]*>[^<]+<\/h1>/.test(notFound)) errors.push('404.html has no <h1>')
 
 // [meten] Google Analytics 4 only loads after 'Accepteren' (app/plugins/analytics.client.ts, app/analytics/ga.ts). So nothing of
 // Google may be in the built HTML (no script, no preconnect or preload, no measurement id), the name of the Google host is in
@@ -564,7 +564,7 @@ function checkAnalytics(fout) {
     )
     if (found)
       fout(
-        `${naam}: de HTML bevat '${found[0]}' (Google Analytics laadt alleen na toestemming, in de browser)`,
+        `${naam}: the HTML contains '${found[0]}' (Google Analytics only loads after consent, in the browser)`,
       )
   }
   const js = readdirSync(join(output, '_nuxt'))
@@ -573,21 +573,21 @@ function checkAnalytics(fout) {
   const withHost = js.filter(([, text]) => text.includes('googletagmanager.com')).map(([f]) => f)
   if (withHost.length !== 1)
     return fout(
-      `'googletagmanager.com' staat in ${withHost.length} bestanden in _nuxt, verwacht precies 1 (app/analytics/ga.ts)`,
+      `'googletagmanager.com' is in ${withHost.length} files in _nuxt, expected exactly 1 (app/analytics/ga.ts)`,
     )
   const chunk = withHost[0]
   if (!js.some(([, text]) => text.includes(ANALYTICS_ID)))
-    fout(`het meetid ${ANALYTICS_ID} staat niet in de bouw (of is veranderd)`)
+    fout(`the measurement id ${ANALYTICS_ID} is not in the build (or has changed)`)
   if (!js.find(([f]) => f === chunk)[1].includes('gtag/js?id='))
-    fout(`${chunk} laadt gtag.js niet meer op de verwachte manier`)
+    fout(`${chunk} no longer loads gtag.js in the expected way`)
   for (const [naam, html] of htmlPerFile) {
     if (html.includes(chunk))
-      fout(`${naam}: de GA4-chunk ${chunk} wordt vanuit de HTML geladen of voorgeladen`)
+      fout(`${naam}: the GA4 chunk ${chunk} is loaded or preloaded from the HTML`)
     for (const [, scriptSrc] of html.matchAll(/<script[^>]*\ssrc="\/_nuxt\/([^"]+)"/g)) {
       const entry = js.find(([f]) => f === scriptSrc)
       if (entry?.[1].includes('googletagmanager.com'))
         fout(
-          `${naam}: het hoofdbestand ${scriptSrc} bevat 'googletagmanager.com' (hoort alleen in de chunk van app/analytics/ga.ts)`,
+          `${naam}: the main file ${scriptSrc} contains 'googletagmanager.com' (it belongs only in the chunk of app/analytics/ga.ts)`,
         )
     }
   }
@@ -612,31 +612,31 @@ function checkCookieCard(fout) {
     )
   if (cardChunks.length !== 1)
     fout(
-      `de tekst van de cookiebanner staat in ${cardChunks.length} bestanden in _nuxt, verwacht precies 1`,
+      `the text of the cookie banner is in ${cardChunks.length} files in _nuxt, expected exactly 1`,
     )
   for (const [naam, html] of htmlPerFile) {
     if (/class="cookie[ "]|cookie__kop|Mag ik meten hoe de site wordt bekeken/.test(html))
-      fout(`${naam}: de cookiekaart staat in de HTML (hij hoort alleen in de browser te bestaan)`)
+      fout(`${naam}: the cookie card is in the HTML (it must only exist in the browser)`)
     if (cardChunks[0] && html.includes(cardChunks[0]))
-      fout(`${naam}: de chunk van de cookiekaart wordt vanuit de HTML geladen of vooraf opgehaald`)
+      fout(`${naam}: the chunk of the cookie card is loaded or prefetched from the HTML`)
     // (404.html is an empty shell without a footer; the error page with the footer comes in the browser)
     if (naam === '404.html') continue
     const button = html.match(/<button[^>]*id="cookie-settings-button"[^>]*>/)?.[0]
-    if (!button) fout(`${naam}: de knop 'Cookie-instellingen' ontbreekt in de voet`)
+    if (!button) fout(`${naam}: the button 'Cookie-instellingen' is missing in the footer`)
     else if (!/\shidden(=|\s|>)/.test(button))
-      fout(`${naam}: de knop 'Cookie-instellingen' moet zonder JavaScript verborgen zijn (hidden)`)
+      fout(`${naam}: the button 'Cookie-instellingen' must be hidden without JavaScript (hidden)`)
   }
   const privacy = htmlPerFile.find(([naam]) => naam === 'privacy/index.html')?.[1] ?? ''
   for (const old of ['verzamel ik geen bezoekcijfers', 'plaatst geen cookies voor statistieken'])
     if (privacy.includes(old))
-      fout(`privacy/index.html: bevat nog de zin '${old}', die niet meer klopt`)
+      fout(`privacy/index.html: still contains the sentence '${old}', which is no longer true`)
   if (!privacy.includes('Google Analytics'))
-    fout('privacy/index.html: noemt Google Analytics niet (de meting staat aan)')
+    fout('privacy/index.html: does not mention Google Analytics (measuring is on)')
 }
 checkCookieCard((t) => errors.push(t))
 
 if (errors.length) {
-  console.error(`Uitvoer: ${errors.length} fout(en)\n` + errors.map((f) => `  - ${f}`).join('\n'))
+  console.error(`Output: ${errors.length} error(s)\n` + errors.map((f) => `  - ${f}`).join('\n'))
   process.exit(1)
 }
-console.log(`Uitvoer: alles in orde (${list.length} pagina's).`)
+console.log(`Output: all in order (${list.length} pages).`)

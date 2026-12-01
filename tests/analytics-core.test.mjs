@@ -18,24 +18,24 @@ import {
 
 const NOW = Date.UTC(2026, 10, 29, 12, 0, 0)
 
-test('het meetid is dat van de property van de oude site', () => {
+test('the measurement id is that of the property of the old site', () => {
   assert.equal(ANALYTICS_ID, 'G-BGT61CLPN3')
 })
 
-test('leesKeuze: een geldige keuze wordt gelezen, een ontbrekende of kapotte nooit als ja', () => {
+test('readConsent: a valid choice is read, a missing or broken one never counts as yes', () => {
   assert.deepEqual(readConsent(consentText('ja', NOW), NOW), { ga: 'ja', t: NOW })
   assert.deepEqual(readConsent(consentText('nee', NOW), NOW), { ga: 'nee', t: NOW })
   for (const bad of [null, undefined, '', 'ja', 'true', '{', '[]', 'null', '1', '{"ga":"ja"}']) {
-    assert.equal(readConsent(bad, NOW), null, `geen keuze bij ${JSON.stringify(bad)}`)
+    assert.equal(readConsent(bad, NOW), null, `no choice for ${JSON.stringify(bad)}`)
   }
 })
 
-test('leesKeuze: andere versie, onbekende waarde, verkeerd type', () => {
+test('readConsent: another version, unknown value, wrong type', () => {
   assert.equal(readConsent('{"v":3,"ga":"ja","t":' + NOW + '}', NOW), null)
   assert.equal(
     readConsent('{"v":1,"ga":"ja","t":' + NOW + '}', NOW),
     null,
-    'een keuze van vóór de banner (v1) geldt niet',
+    'a choice from before the banner (v1) does not count',
   )
   assert.equal(readConsent('{"v":2,"ga":"misschien","t":' + NOW + '}', NOW), null)
   assert.equal(readConsent('{"v":2,"ga":true,"t":' + NOW + '}', NOW), null)
@@ -43,24 +43,24 @@ test('leesKeuze: andere versie, onbekende waarde, verkeerd type', () => {
   assert.equal(readConsent('{"v":2,"ga":"ja","t":null}', NOW), null)
 })
 
-test('leesKeuze: na 12 maanden verlopen, uit de toekomst ongeldig', () => {
+test('readConsent: expires after 12 months, invalid from the future', () => {
   const old = consentText('ja', NOW - CONSENT_VALID_MS + 1000)
-  assert.equal(readConsent(old, NOW)?.ga, 'ja', 'net binnen de termijn')
+  assert.equal(readConsent(old, NOW)?.ga, 'ja', 'just within the term')
   const expired = consentText('ja', NOW - CONSENT_VALID_MS - 1000)
-  assert.equal(readConsent(expired, NOW), null, 'net erbuiten: de banner vraagt opnieuw')
+  assert.equal(readConsent(expired, NOW), null, 'just outside: the banner asks again')
   assert.equal(
     readConsent(consentText('ja', NOW + 3 * 24 * 3600 * 1000), NOW),
     null,
-    'uit de toekomst',
+    'from the future',
   )
 })
 
-test('keuzeTekst bevat alleen de versie, ja of nee en een tijdstip (geen id, geen persoonsgegeven)', () => {
+test('consentText contains only the version, yes or no and a time (no id, no personal data)', () => {
   const o = JSON.parse(consentText('ja', NOW))
   assert.deepEqual(Object.keys(o).sort(), ['ga', 't', 'v'])
 })
 
-test('hostToegestaan: exact, kleine letters, geen deel van een naam, nooit workers.dev', () => {
+test('hostAllowed: exact, lower case, not part of a name, never workers.dev', () => {
   const list = 'mariellemadern.nl, www.mariellemadern.nl'
   assert.ok(hostAllowed('mariellemadern.nl', list))
   assert.ok(hostAllowed('WWW.MarielleMadern.nl', list))
@@ -74,10 +74,10 @@ test('hostToegestaan: exact, kleine letters, geen deel van een naam, nooit worke
   assert.ok(!hostAllowed('mariellemadern.nl.evil.com', list))
   assert.ok(!hostAllowed('', list))
   assert.ok(!hostAllowed('mariellemadern.nl', ''))
-  assert.ok(hostAllowed('localhost', 'localhost'), 'voor een proefbouw')
+  assert.ok(hostAllowed('localhost', 'localhost'), 'for a trial build')
 })
 
-test('paginaLocatie: geen hash, geen querystring behalve utm', () => {
+test('pageLocation: no hash, no query string except utm', () => {
   assert.equal(
     pageLocation('https://mariellemadern.nl/contact/'),
     'https://mariellemadern.nl/contact/',
@@ -102,7 +102,7 @@ test('paginaLocatie: geen hash, geen querystring behalve utm', () => {
   assert.ok(pageLocation('https://mariellemadern.nl/?utm_campaign=' + 'a'.repeat(500)).length < 200)
 })
 
-test('padVan: een hash of een andere utm is geen nieuwe pagina', () => {
+test('pathOf: a hash or another utm is not a new page', () => {
   assert.equal(pathOf(pageLocation('https://mariellemadern.nl/contact/#x')), '/contact/')
   assert.equal(pathOf(pageLocation('https://mariellemadern.nl/contact/?utm_source=a')), '/contact/')
   assert.notEqual(
@@ -111,7 +111,7 @@ test('padVan: een hash of een andere utm is geen nieuwe pagina', () => {
   )
 })
 
-test('schoneVerwijzer: alleen oorsprong en pad', () => {
+test('cleanReferrer: only origin and path', () => {
   assert.equal(
     cleanReferrer('https://www.google.com/search?q=geheim&x=1#y'),
     'https://www.google.com/search',
@@ -120,7 +120,7 @@ test('schoneVerwijzer: alleen oorsprong en pad', () => {
   assert.equal(cleanReferrer('geen url'), '')
 })
 
-test('gaCookieNamen: _ga en _ga_* en niets anders', () => {
+test('gaCookieNames: _ga and _ga_* and nothing else', () => {
   const cookies =
     '_ga=GA1.1.1.2; _ga_BGT61CLPN3=GS2.1.s1; _gid=x; ga=1; mm_ander=2; _gat_x=1;_ga_ZZZ=3'
   assert.deepEqual(gaCookieNames(cookies), ['_ga', '_ga_BGT61CLPN3', '_ga_ZZZ'])
@@ -128,7 +128,7 @@ test('gaCookieNamen: _ga en _ga_* en niets anders', () => {
   assert.deepEqual(gaCookieNames('anders=1'), [])
 })
 
-test('domeinKandidaten: de host en elk bovenliggend domein met twee delen', () => {
+test('domainCandidates: the host and every parent domain with two parts', () => {
   assert.deepEqual(domainCandidates('www.mariellemadern.nl'), [
     'www.mariellemadern.nl',
     'mariellemadern.nl',
@@ -138,7 +138,7 @@ test('domeinKandidaten: de host en elk bovenliggend domein met twee delen', () =
   assert.deepEqual(domainCandidates('127.0.0.1'), [])
 })
 
-test('wisTekst: verlopen, pad en optioneel domein', () => {
+test('deleteText: expired, path and optional domain', () => {
   assert.equal(deleteText('_ga'), '_ga=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/')
   assert.ok(deleteText('_ga', 'mariellemadern.nl').endsWith('; domain=mariellemadern.nl'))
 })

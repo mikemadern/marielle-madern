@@ -51,7 +51,7 @@ const items = loadItems()
 const unrecognized = only.filter((naam) => !items.some((item) => item.key === naam))
 if (unrecognized.length) {
   console.error(
-    `Onbekende naam: ${unrecognized.join(', ')}. Mogelijk: ${items.map((i) => i.key).join(', ')}`,
+    `Unknown name: ${unrecognized.join(', ')}. Possible: ${items.map((i) => i.key).join(', ')}`,
   )
   process.exit(1)
 }
@@ -259,6 +259,6 @@ if (!only.length) {
 writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n')
 
 if (errors.length) {
-  console.error('\nDeelafbeeldingen niet gemaakt:\n' + errors.map((f) => `  - ${f}`).join('\n'))
+  console.error('\nShare images not made:\n' + errors.map((f) => `  - ${f}`).join('\n'))
   process.exit(1)
 }

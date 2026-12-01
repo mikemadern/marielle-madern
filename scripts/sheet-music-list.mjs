@@ -18,4 +18,4 @@ for (const f of readdirSync(map)
 }
 mkdirSync(join(root, 'worker'), { recursive: true })
 writeFileSync(join(root, 'worker', 'sheet-music.json'), JSON.stringify(list, null, 2) + '\n')
-console.log(`Bladmuziek: ${Object.keys(list).length} nummer(s) met bladmuziek.`)
+console.log(`Sheet music: ${Object.keys(list).length} track(s) with sheet music.`)

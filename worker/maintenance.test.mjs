@@ -91,13 +91,13 @@ function makeFetch(resend = [], brevo = []) {
     calls.push({ url: String(url), init })
     if (String(url).includes('brevo')) {
       const resultB = brevo[b++] ?? 201
-      if (resultB === 'netwerk') throw new Error('geen verbinding')
+      if (resultB === 'netwerk') throw new Error('no connection')
       return new Response(JSON.stringify(resultB === 400 ? { code: 'duplicate_parameter' } : {}), {
         status: resultB,
       })
     }
     const off = resend[n++] ?? 200
-    if (off === 'netwerk') throw new Error('geen verbinding')
+    if (off === 'netwerk') throw new Error('no connection')
     return new Response('{}', { status: off })
   }
 }
@@ -124,8 +124,8 @@ beforeEach(() => {
 })
 afterEach(() => Object.assign(console, original))
 
-describe('opnieuw versturen', () => {
-  test('contact: de mail aan Mariëlle en daarna de bevestiging, met de Idempotency-Key van het bericht', async () => {
+describe('sending again', () => {
+  test('contact: the mail to Mariëlle and then the confirmation, with the Idempotency-Key of the message', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {
       extra: JSON.stringify({ place: 'Verzonnen-stad' }),
@@ -146,7 +146,7 @@ describe('opnieuw versturen', () => {
     assert.deepEqual([r.status_primary, r.status_secondary, r.attempts], ['sent', 'sent', 3])
   })
 
-  test('alleen de tweede mail nog open: de hoofdmail wordt niet opnieuw verstuurd (geen dubbele mail)', async () => {
+  test('only the secondary mail is still open: the primary mail is not sent again (no double mail)', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, { status_primary: 'sent', status_secondary: 'pending' })
     await run(env)
@@ -161,7 +161,7 @@ describe('opnieuw versturen', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('sheet-music: de pdf wordt opnieuw uit de bucket gelezen, de mail gaat naar de bezoeker, de aanmelding bij Brevo daarna', async () => {
+  test('sheet-music: the pdf is read from the bucket again, the mail goes to the visitor, the sign-up at Brevo afterwards', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -197,7 +197,7 @@ describe('opnieuw versturen', () => {
     )
   })
 
-  test('alleen de aanmelding bij Brevo is nog open: de pdf wordt niet opnieuw verstuurd (geen dubbele mail)', async () => {
+  test('only the sign-up at Brevo is still open: the pdf is not sent again (no double mail)', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -213,7 +213,7 @@ describe('opnieuw versturen', () => {
     assert.equal(row(env.MESSAGES, id).status_secondary, 'sent')
   })
 
-  test('Brevo mislukt tijdelijk (500, 401, 429, geen verbinding): wacht blijft staan en de volgende keer wordt het opnieuw geprobeerd', async () => {
+  test('Brevo fails temporarily (500, 401, 429, no connection): pending stays and the next time it is tried again', async () => {
     for (const off of [500, 401, 429, 'netwerk']) {
       const env = makeEnv()
       const id = set(env.MESSAGES, {
@@ -236,7 +236,7 @@ describe('opnieuw versturen', () => {
     }
   })
 
-  test('Brevo keurt het adres voorgoed af: mislukt, en niet opnieuw proberen', async () => {
+  test('Brevo rejects the address for good: failed, and not tried again', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -253,7 +253,7 @@ describe('opnieuw versturen', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('Brevo blijft 24 uur weg: daarna mislukt, en er wordt niet meer geprobeerd', async () => {
+  test('Brevo stays away for 24 hours: then failed, and no more attempts', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -270,7 +270,7 @@ describe('opnieuw versturen', () => {
     assert.equal(row(env.MESSAGES, id).status_secondary, 'failed')
   })
 
-  test('de nieuwsbrief is niet ingesteld (geen sleutel of lijstnummer): geen aanroep, de aanmelding wacht', async () => {
+  test('the newsletter is not set up (no key or list number): no call, the sign-up waits', async () => {
     for (const away of ['BREVO_API_KEY', 'BREVO_LIST_ID']) {
       const env = makeEnv()
       delete env[away]
@@ -289,7 +289,7 @@ describe('opnieuw versturen', () => {
     }
   })
 
-  test('de pdf is weg of het nummer staat niet meer in de lijst: mislukt, geen mail', async () => {
+  test('the pdf is gone or the track is no longer in the list: failed, no mail', async () => {
     const env = makeEnv({ pdf: false })
     const id = set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -314,7 +314,7 @@ describe('opnieuw versturen', () => {
     assert.equal(row(env2.MESSAGES, id2).status_primary, 'failed')
   })
 
-  test('de mail mislukt weer tijdelijk: het blijft op wacht staan en de volgende keer wordt het opnieuw geprobeerd', async () => {
+  test('the mail fails temporarily again: it stays pending and the next time it is tried again', async () => {
     for (const off of [500, 429, 'netwerk']) {
       const env = makeEnv()
       const id = set(env.MESSAGES, {})
@@ -334,7 +334,7 @@ describe('opnieuw versturen', () => {
     }
   })
 
-  test('de mail mislukt voorgoed (een andere 4xx): mislukt, en de bevestiging wordt niet meer verstuurd', async () => {
+  test('the mail fails for good (another 4xx): failed, and the confirmation is not sent any more', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {})
     await run(env, [422])
@@ -345,7 +345,7 @@ describe('opnieuw versturen', () => {
     )
   })
 
-  test('hooguit 20 berichten per keer, de oudste eerst', async () => {
+  test('at most 20 messages at a time, the oldest first', async () => {
     const env = makeEnv()
     const ids = []
     for (let i = 0; i < 25; i++)
@@ -357,7 +357,7 @@ describe('opnieuw versturen', () => {
     assert.deepEqual(sent, ids.slice(0, 20))
   })
 
-  test('een fout bij één bericht houdt de andere niet tegen', async () => {
+  test('an error with one message does not stop the others', async () => {
     const env = makeEnv()
     const broken = set(env.MESSAGES, { created_at: hourAgo(5), extra: '{kapot-json' })
     const good = set(env.MESSAGES, { created_at: hourAgo(4) })
@@ -368,8 +368,8 @@ describe('opnieuw versturen', () => {
   })
 })
 
-describe('na 24 uur: mislukt', () => {
-  test('wat na 24 uur nog op wacht staat wordt mislukt en niet meer geprobeerd; wat klaar is blijft', async () => {
+describe('after 24 hours: failed', () => {
+  test('what is still pending after 24 hours becomes failed and is not tried any more; what is done stays', async () => {
     const env = makeEnv()
     const old = set(env.MESSAGES, { created_at: hourAgo(25) })
     const oldHalf = set(env.MESSAGES, {
@@ -400,8 +400,8 @@ describe('na 24 uur: mislukt', () => {
   })
 })
 
-describe('anonimiseren na 30 dagen', () => {
-  test('naam, adres, bericht en extra verdwijnen; dag, soort, onderwerp en statussen blijven', async () => {
+describe('anonymizing after 30 days', () => {
+  test('name, address, message and extra disappear; day, kind, subject and statuses stay', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {
       day: '2026-10-25',
@@ -434,7 +434,7 @@ describe('anonimiseren na 30 dagen', () => {
     assert.equal((await run(env)).anonymized, 0)
   })
 
-  test('de grens ligt op 30 dagen (dag in Europe/Amsterdam): jonger blijft leesbaar', async () => {
+  test('the limit is at 30 days (day in Europe/Amsterdam): younger stays readable', async () => {
     const env = makeEnv()
     const young = set(env.MESSAGES, {
       day: '2026-11-02',
@@ -457,7 +457,7 @@ describe('anonimiseren na 30 dagen', () => {
     assert.equal(row(env.MESSAGES, old).name, null)
   })
 
-  test('ook mislukte berichten worden geanonimiseerd; berichten die nog op wacht staan niet', async () => {
+  test('failed messages are anonymized too; messages that are still pending are not', async () => {
     const env = makeEnv()
     const failed = set(env.MESSAGES, {
       day: '2026-10-01',
@@ -476,7 +476,7 @@ describe('anonimiseren na 30 dagen', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('de statistiek blijft: de aantallen per onderwerp en maand na het anonimiseren', async () => {
+  test('the statistics stay: the counts per subject and month after anonymizing', async () => {
     const env = makeEnv()
     for (const [day, subject] of [
       ['2026-10-01', 'spiegel'],
@@ -509,7 +509,7 @@ describe('anonimiseren na 30 dagen', () => {
   })
 })
 
-describe('de alinea over de nieuwsbrief in de herhaalde mail met de bladmuziek', () => {
+describe('the paragraph about the newsletter in the repeated mail with the sheet music', () => {
   const PARAGRAPH =
     'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
   const sheetMusicRow = (env, extra) =>
@@ -522,7 +522,7 @@ describe('de alinea over de nieuwsbrief in de herhaalde mail met de bladmuziek',
       status_secondary: extra.includes('true') ? 'pending' : 'not_applicable',
     })
 
-  test('met het vakje: de herhaalde mail bevat de alinea (platte tekst en HTML) vóór "Liefs,"', async () => {
+  test('with the box: the repeated mail contains the paragraph (plain text and HTML) before "Liefs,"', async () => {
     const env = makeEnv()
     sheetMusicRow(env, '{"newsletter":true}')
     await run(env)
@@ -530,7 +530,7 @@ describe('de alinea over de nieuwsbrief in de herhaalde mail met de bladmuziek',
     assert.ok(mail.text.includes(PARAGRAPH) && mail.html.includes(`<p>${PARAGRAPH}</p>`))
     assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Liefs,'))
   })
-  test('zonder het vakje: de herhaalde mail heeft de alinea niet', async () => {
+  test('without the box: the repeated mail does not have the paragraph', async () => {
     const env = makeEnv()
     sheetMusicRow(env, '{"newsletter":false}')
     await run(env)
@@ -539,7 +539,7 @@ describe('de alinea over de nieuwsbrief in de herhaalde mail met de bladmuziek',
   })
 })
 
-describe('de naam bij het vakje bij de bladmuziek (opnieuw proberen)', () => {
+describe('the name at the box at the sheet music (trying again)', () => {
   const rowWithCheckbox = (env, r = {}) =>
     set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -552,14 +552,14 @@ describe('de naam bij het vakje bij de bladmuziek (opnieuw proberen)', () => {
     })
   const attributes = () => signups()[0].body.attributes
 
-  test('de hele naam uit de rij gaat in FIRSTNAME, LASTNAME blijft leeg', async () => {
+  test('the whole name from the row goes in FIRSTNAME, LASTNAME stays empty', async () => {
     const env = makeEnv()
     rowWithCheckbox(env, { name: "Marie-Louise D'Hondt" })
     await run(env)
     assert.equal(attributes().FIRSTNAME, "Marie-Louise D'Hondt")
     assert.ok(!('LASTNAME' in attributes()))
   })
-  test('een naam tot 80 tekens mag, een langere of ongewone naam wordt weggelaten en de aanmelding gaat door', async () => {
+  test('a name up to 80 characters is allowed, a longer or unusual name is left out and the sign-up continues', async () => {
     for (const [name, along] of [
       ['a'.repeat(80), true],
       ['a'.repeat(81), false],
@@ -575,7 +575,7 @@ describe('de naam bij het vakje bij de bladmuziek (opnieuw proberen)', () => {
       assert.equal(row(env.MESSAGES, id).status_secondary, 'sent', String(name))
     }
   })
-  test('de naam blijft in de rij zolang de aanvraag (30 dagen), ook na een gelukte aanmelding: alleen het losse formulier wist meteen', async () => {
+  test('the name stays in the row as long as the request (30 days), also after a successful sign-up: only the separate form erases at once', async () => {
     const env = makeEnv()
     const id = rowWithCheckbox(env, { name: 'Anna Jansen' })
     await run(env)
@@ -585,7 +585,7 @@ describe('de naam bij het vakje bij de bladmuziek (opnieuw proberen)', () => {
   })
 })
 
-describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
+describe('sign-ups for the newsletter via the separate form', () => {
   const newsletter = (env, r = {}) =>
     set(env.MESSAGES, {
       kind: 'newsletter',
@@ -603,7 +603,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     return [x.name, x.email, x.message, x.extra]
   }
 
-  test('opnieuw proberen: één aanroep naar Brevo met adres, voornaam (naam) en achternaam (extra) en de dag van de eerste keer; daarna gewist', async () => {
+  test('trying again: one call to Brevo with address, first name (name) and last name (extra) and the day of the first time; erased afterwards', async () => {
     const env = makeEnv()
     const id = newsletter(env)
     await run(env)
@@ -625,7 +625,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.deepEqual(empty(env.MESSAGES, id), [null, null, null, null])
   })
 
-  test('alleen het adres: geen namen in de aanroep', async () => {
+  test('only the address: no names in the call', async () => {
     const env = makeEnv()
     newsletter(env, { name: null, extra: null })
     await run(env)
@@ -635,7 +635,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     })
   })
 
-  test('Brevo weer tijdelijk weg: de rij wacht met adres en namen; de volgende keer lukt het en dan zijn ze gewist', async () => {
+  test('Brevo away temporarily again: the row waits with address and names; the next time it succeeds and then they are erased', async () => {
     for (const off of [500, 401, 429, 'netwerk']) {
       const env = makeEnv()
       const id = newsletter(env)
@@ -654,7 +654,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     }
   })
 
-  test('Brevo keurt het adres voorgoed af: mislukt, meteen gewist, niet opnieuw proberen', async () => {
+  test('Brevo rejects the address for good: failed, erased at once, not tried again', async () => {
     const env = makeEnv()
     const id = newsletter(env)
     await run(env, [], NOW, [404])
@@ -665,7 +665,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('na 24 uur: mislukt en in dezelfde run gewist, zonder nog een aanroep', async () => {
+  test('after 24 hours: failed and erased in the same run, without another call', async () => {
     const env = makeEnv()
     const id = newsletter(env, { created_at: hourAgo(25) })
     const result = await run(env)
@@ -676,7 +676,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.deepEqual(empty(env.MESSAGES, id), [null, null, null, null])
   })
 
-  test('vangnet: een klaar bericht waar het wissen niet lukte, wordt door de Cron alsnog gewist', async () => {
+  test('safety net: a finished message where the erasing did not succeed is erased by the Cron after all', async () => {
     const env = makeEnv()
     const id = newsletter(env, { status_primary: 'sent' })
     const result = await run(env)
@@ -687,7 +687,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.equal((await run(env)).deleted, 0)
   })
 
-  test('het wissen raakt alleen nieuwsbrief-rijen die klaar zijn: een bladmuziekaanvraag en een rij die wacht blijven', async () => {
+  test('the erasing only touches newsletter rows that are done: a sheet music request and a row that is pending stay', async () => {
     const env = makeEnv()
     const sheet = set(env.MESSAGES, {
       kind: 'sheet_music',
@@ -705,7 +705,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.equal(row(env.MESSAGES, pending).email, 'test@example.org')
   })
 
-  test('de contact- en bladmuziekstappen werken nog (geen invloed op andere soorten)', async () => {
+  test('the contact and sheet music steps still work (no influence on other kinds)', async () => {
     const env = makeEnv()
     const id = set(env.MESSAGES, {})
     await run(env)
@@ -714,7 +714,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.equal(signups().length, 0)
   })
 
-  test('niet ingesteld (geen sleutel of lijstnummer): geen aanroep, de rij wacht met zijn gegevens', async () => {
+  test('not set up (no key or list number): no call, the row waits with its data', async () => {
     for (const away of ['BREVO_API_KEY', 'BREVO_LIST_ID']) {
       const env = makeEnv()
       delete env[away]
@@ -727,7 +727,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     }
   })
 
-  test('na 30 dagen is er van een klaar bericht alleen dag, soort, bron en status over', async () => {
+  test('after 30 days only day, kind, source and status are left of a finished message', async () => {
     const env = makeEnv()
     const id = newsletter(env, { day: '2026-10-01', status_primary: 'sent' })
     await run(env)
@@ -739,7 +739,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
 })
 
 describe('veilig', () => {
-  test('zonder binding: niets doen', async () => {
+  test('without binding: do nothing', async () => {
     assert.deepEqual(await run(makeEnv({ d1: null })), {
       expired: 0,
       repeated: 0,
@@ -749,7 +749,7 @@ describe('veilig', () => {
     assert.equal(calls.length, 0)
   })
 
-  test('een fout in één stap houdt de andere niet tegen, niets gelogd, en de uitkomst bevat alleen aantallen', async () => {
+  test('an error in one step does not stop the others, nothing logged, and the outcome contains only counts', async () => {
     const d1 = makeD1({ failOn: 'SELECT id' })
     const env = makeEnv({ d1 })
     set(d1, { day: '2026-10-01', status_primary: 'sent', status_secondary: 'sent' })
@@ -759,7 +759,7 @@ describe('veilig', () => {
     for (const v of Object.values(result)) assert.equal(typeof v, 'number')
   })
 
-  test('alle opdrachten zijn vast en gebruiken parameters: geen gegevens van bezoekers in de SQL', async () => {
+  test('all commands are fixed and use parameters: no data of visitors in the SQL', async () => {
     const env = makeEnv()
     set(env.MESSAGES, { name: "Robert'); DROP TABLE messages;--", message: 'geheim-bericht-xyz' })
     await run(env)
@@ -769,7 +769,7 @@ describe('veilig', () => {
     assert.equal(env.MESSAGES.db.prepare('SELECT count(*) AS n FROM messages').get().n, 1)
   })
 
-  test('de mails bevatten geen opgeslagen gegevens buiten wat de mail zelf nodig heeft: de bevestiging blijft vaste tekst', async () => {
+  test('the mails contain no stored data beyond what the mail itself needs: the confirmation stays fixed text', async () => {
     const env = makeEnv()
     set(env.MESSAGES, {
       name: 'Verzonnen <b>Naam</b>',

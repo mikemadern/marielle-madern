@@ -68,7 +68,7 @@ function makeFetch({
     if (String(url).includes('turnstile')) return new Response(JSON.stringify(turnstile))
     if (String(url).includes('brevo')) {
       const off = brevo[brevoTrack++] ?? 201
-      if (off === 'netwerk') throw new Error('geen verbinding')
+      if (off === 'netwerk') throw new Error('no connection')
       return new Response(JSON.stringify(off === 400 ? { code: 'invalid_parameter' } : { id: 1 }), {
         status: off,
       })
@@ -102,8 +102,8 @@ beforeEach(() => {
 })
 afterEach(() => Object.assign(console, original))
 
-describe('routes en uitgeschakeld', () => {
-  test('geen /api-verzoek: null (gaat naar de statische bestanden)', async () => {
+describe('routes and switched off', () => {
+  test('no /api request: null (goes to the static files)', async () => {
     assert.equal(await run(request(null, { methode: 'GET', path: '/over-mij/' })), null)
   })
   test('onbekend /api-pad: 404', async () => {
@@ -112,7 +112,7 @@ describe('routes en uitgeschakeld', () => {
   test('GET: 405', async () => {
     assert.equal((await run(request(null, { methode: 'GET' }))).status, 405)
   })
-  test('zonder secrets of bucket: 503 uitgeschakeld, en niets verzonden', async () => {
+  test('without secrets or bucket: 503 disabled, and nothing sent', async () => {
     for (const away of [
       'RESEND_API_KEY',
       'TURNSTILE_SECRET',
@@ -130,13 +130,13 @@ describe('routes en uitgeschakeld', () => {
     }
     assert.equal(calls.length, 0)
   })
-  test('lege omgeving (zoals nu op Cloudflare): 503', async () => {
+  test('empty environment (as now on Cloudflare): 503', async () => {
     assert.equal((await run(request(GOOD), {})).status, 503)
   })
 })
 
 describe('verzoek controleren', () => {
-  test('andere herkomst of geen herkomst: 403', async () => {
+  test('another origin or no origin: 403', async () => {
     assert.equal((await run(request(GOOD, { origin: 'https://kwaad.example' }))).status, 403)
     const without = new Request(SITE + '/api/sheet-music', {
       method: 'POST',
@@ -145,7 +145,7 @@ describe('verzoek controleren', () => {
     })
     assert.equal((await run(without)).status, 403)
   })
-  test('een body zonder content-length wordt gestreamd gelezen en stopt bij 4 KB: 413', async () => {
+  test('a body without content-length is read streamed and stops at 4 KB: 413', async () => {
     let choiceRead = 0
     const stream = new ReadableStream({
       pull(controller) {
@@ -162,10 +162,10 @@ describe('verzoek controleren', () => {
     assert.equal(request.headers.get('content-length'), null)
     const res = await run(request)
     assert.equal(res.status, 413)
-    assert.ok(choiceRead <= 8, `er is ${choiceRead} keer gelezen uit een oneindige stroom`)
+    assert.ok(choiceRead <= 8, `${choiceRead} reads were made from an endless stream`)
     assert.equal(calls.length, 0)
   })
-  test('geen JSON: 415', async () => {
+  test('no JSON: 415', async () => {
     assert.equal((await run(request('naam=x', { type: 'text/plain' }))).status, 415)
   })
   test('ongeldige JSON of te groot: 400 of 413', async () => {
@@ -175,7 +175,7 @@ describe('verzoek controleren', () => {
       413,
     )
   })
-  test('naam of adres leeg of ongeldig: 400 met het veld', async () => {
+  test('name or address empty or invalid: 400 with the field', async () => {
     const name = await run(request({ ...GOOD, name: '   ' }))
     assert.equal(name.status, 400)
     assert.deepEqual(await json(name), { error: 'invalid', field: 'name' })
@@ -186,7 +186,7 @@ describe('verzoek controleren', () => {
     }
     assert.equal(calls.length, 0)
   })
-  test('onbekend nummer of een bestandsnaam van de bezoeker: 404, geen bucket-aanroep', async () => {
+  test('unknown track or a file name of the visitor: 404, no bucket call', async () => {
     const env = makeEnvironment()
     for (const track of [
       'bestaat-niet',
@@ -204,14 +204,14 @@ describe('verzoek controleren', () => {
 })
 
 describe('misbruik', () => {
-  test('honeypot gevuld: 200, maar niets verzonden en niets gecontroleerd', async () => {
+  test('honeypot filled: 200, but nothing sent and nothing checked', async () => {
     const env = makeEnvironment()
     const res = await run(request({ ...GOOD, website: 'http://spam.example' }), env)
     assert.equal(res.status, 200)
     assert.equal(calls.length, 0)
     assert.deepEqual(env.SHEET_MUSIC.keys, [])
   })
-  test('Turnstile mislukt: 400, geen mail, geen bucket', async () => {
+  test('Turnstile fails: 400, no mail, no bucket', async () => {
     const env = makeEnvironment()
     const res = await run(request(GOOD), env, makeFetch({ turnstile: { success: false } }))
     assert.equal(res.status, 400)
@@ -219,7 +219,7 @@ describe('misbruik', () => {
     assert.equal(resendCalls().length, 0)
     assert.deepEqual(env.SHEET_MUSIC.keys, [])
   })
-  test('token van een andere hostname (andere site): 400, geen mail, geen bucket', async () => {
+  test('token of another host name (another site): 400, no mail, no bucket', async () => {
     const env = makeEnvironment()
     const res = await run(
       request(GOOD),
@@ -232,7 +232,7 @@ describe('misbruik', () => {
     assert.deepEqual(env.SHEET_MUSIC.keys, [])
     assert.deepEqual(env.RATE_LIMIT_IP.keys, [])
   })
-  test('hostname of actie ontbreekt of klopt niet in het antwoord van Turnstile: 400, geen mail', async () => {
+  test('host name or action missing or wrong in the answer of Turnstile: 400, no mail', async () => {
     for (const turnstile of [
       { success: true },
       { success: true, action: ACTION },
@@ -246,7 +246,7 @@ describe('misbruik', () => {
     }
     assert.equal(resendCalls().length, 0)
   })
-  test('andere hostnamen (preview, workers.dev, onbekend): 403, ook als Turnstile ze zou toestaan', async () => {
+  test('other host names (preview, workers.dev, unknown): 403, also if Turnstile would allow them', async () => {
     for (const host of [
       'preview-pr-1-mariellemadern.mmadern.workers.dev',
       'mariellemadern.mmadern.workers.dev',
@@ -269,7 +269,7 @@ describe('misbruik', () => {
       assert.deepEqual(await json(res), { error: 'host_not_allowed' })
       assert.equal(env.SHEET_MUSIC.keys.length, 0)
     }
-    assert.equal(calls.length, 0, 'geen Turnstile, geen Resend')
+    assert.equal(calls.length, 0, 'no Turnstile, no Resend')
   })
   test('the test address new.mariellemadern.nl (as in wrangler.jsonc): the Origin, the host name of Turnstile and the form work there', async () => {
     const config = JSON.parse(
@@ -319,7 +319,7 @@ describe('misbruik', () => {
     res = await run(post('mariellemadern.nl'), makeEnvironment(), turnstile('mariellemadern.nl'))
     assert.equal(res.status, 200)
   })
-  test('toegestane hosts: standaard het echte domein en www; ALLOWED_HOSTS breidt bewust uit', async () => {
+  test('allowed hosts: by default the real domain and www; ALLOWED_HOSTS extends on purpose', async () => {
     assert.deepEqual(ALLOWED_HOSTS, ['mariellemadern.nl', 'www.mariellemadern.nl'])
     assert.equal(hostAllowed({}, 'www.mariellemadern.nl'), true)
     assert.equal(hostAllowed({}, 'mariellemadern.mmadern.workers.dev'), false)
@@ -342,7 +342,7 @@ describe('misbruik', () => {
     )
     assert.equal(good.status, 200)
   })
-  test('ALLOWED_HOSTS is een exacte vergelijking: geen wildcard en geen suffixmatch (preview blijft geweigerd)', async () => {
+  test('ALLOWED_HOSTS is an exact comparison: no wildcard and no suffix match (preview stays refused)', async () => {
     const env = { ALLOWED_HOSTS: 'mariellemadern.mmadern.workers.dev' }
     // The main address of the Worker is in there on purpose (decision of the owner), the preview addresses are not
     assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), true)
@@ -430,7 +430,7 @@ describe('misbruik', () => {
     assert.equal(config.vars.BREVO_LIST_ID, '4')
     assert.ok(!JSON.stringify(config).includes('BREVO_API_KEY'))
   })
-  test('niet-toegestaan adres zonder secrets: 403 (de hostcontrole komt vóór de 503)', async () => {
+  test('a host that is not allowed without secrets: 403 (the host check comes before the 503)', async () => {
     const address = 'https://mariellemadern.mmadern.workers.dev'
     const request = new Request(address + '/api/sheet-music', {
       method: 'POST',
@@ -445,14 +445,14 @@ describe('misbruik', () => {
     })
     assert.equal(res.status, 503)
   })
-  test('limiet per adres bereikt: 429 met Retry-After, geen mail', async () => {
+  test('limit per address reached: 429 with Retry-After, no mail', async () => {
     const env = makeEnvironment({ rateLimit: false })
     const res = await run(request(GOOD), env)
     assert.equal(res.status, 429)
     assert.equal(res.headers.get('retry-after'), '60')
     assert.equal(resendCalls().length, 0)
   })
-  test('limiet per IP-adres bereikt: 429 en de andere limieten tellen niet mee', async () => {
+  test('limit per IP address reached: 429 and the other limits do not count', async () => {
     const env = makeEnvironment({ ipRateLimit: false })
     const res = await run(request(GOOD), env)
     assert.equal(res.status, 429)
@@ -460,7 +460,7 @@ describe('misbruik', () => {
     assert.deepEqual(env.RATE_LIMIT_GLOBAL.keys, [])
     assert.equal(resendCalls().length, 0)
   })
-  test('de IP-sleutel is een hash, hangt van het IP af en bevat het IP niet', async () => {
+  test('the IP key is a hash, depends on the IP and does not contain the IP', async () => {
     const env = makeEnvironment()
     const withIp = (ip) =>
       new Request(SITE + '/api/sheet-music', {
@@ -477,7 +477,7 @@ describe('misbruik', () => {
     assert.notEqual(a, c)
     assert.ok(!a.includes('192') && !a.includes('.'))
   })
-  test('de sleutel van de limiet is een hash, niet het adres', async () => {
+  test('the key of the limit is a hash, not the address', async () => {
     const env = makeEnvironment()
     await run(request({ ...GOOD, email: 'Test@Example.org' }), env)
     const key = env.RATE_LIMIT_ADDRESS.keys[0]
@@ -487,7 +487,7 @@ describe('misbruik', () => {
     await run(request({ ...GOOD, email: 'test@example.org' }), env)
     assert.equal(env.RATE_LIMIT_ADDRESS.keys[0], env.RATE_LIMIT_ADDRESS.keys[1])
   })
-  test('geen bestand in de bucket: 404 en geen mail', async () => {
+  test('no file in the bucket: 404 and no mail', async () => {
     const res = await run(request(GOOD), makeEnvironment({ file: false }))
     assert.equal(res.status, 404)
     assert.equal((await json(res)).error, 'no_file')
@@ -536,7 +536,7 @@ describe('the bucket: exactly sheet-music/<track>.pdf', () => {
 })
 
 describe('versturen', () => {
-  test('gelukt: één mail aan de bezoeker met de pdf als bijlage', async () => {
+  test('success: one mail to the visitor with the pdf as attachment', async () => {
     const env = makeEnvironment()
     const res = await run(request(GOOD), env)
     assert.equal(res.status, 200)
@@ -558,13 +558,13 @@ describe('versturen', () => {
     assert.match(body.html, /<p>Liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
     assert.doesNotMatch(body.text + body.html, /Hartelijke groet/)
   })
-  test('Turnstile krijgt het geheim en het token, niet het adres van de bezoeker', async () => {
+  test('Turnstile gets the secret and the token, not the address of the visitor', async () => {
     await run(request(GOOD))
     const t = calls.find((g) => g.url.includes('turnstile'))
     const fields = Object.fromEntries(t.init.body)
     assert.deepEqual(Object.keys(fields).sort(), ['response', 'secret'])
   })
-  test('met nieuwsbrief: het adres en de naam gaan naar Brevo; er is geen tweede mail en geen mail aan Mariëlle meer', async () => {
+  test('with newsletter: the address and the name go to Brevo; there is no second mail and no mail to Mariëlle any more', async () => {
     const res = await run(request({ ...GOOD, newsletter: true }), makeEnvironment(), makeFetch())
     assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     // exactly one mail (the sheet music to the visitor), nothing to hallo@
@@ -584,7 +584,7 @@ describe('versturen', () => {
     assert.equal(body.attributes.FIRSTNAME, 'Proefpersoon Verzonnen')
     assert.ok(!('LASTNAME' in body.attributes))
   })
-  test('de hele ingevulde naam gaat in FIRSTNAME en wordt nooit gesplitst; gewone namen blijven zoals getypt', async () => {
+  test('the whole filled-in name goes in FIRSTNAME and is never split; normal names stay as typed', async () => {
     for (const name of [
       "Marie-Louise D'Hondt",
       'Jan de Vries',
@@ -600,7 +600,7 @@ describe('versturen', () => {
       assert.ok(!('LASTNAME' in a), name)
     }
   })
-  test('een naam van precies 80 tekens gaat mee, 81 niet (de aanmelding gaat in beide gevallen door)', async () => {
+  test('a name of exactly 80 characters goes along, 81 does not (the sign-up continues in both cases)', async () => {
     let res = await run(request({ ...GOOD, name: 'a'.repeat(80), newsletter: true }))
     assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     assert.equal(JSON.parse(brevoCalls()[0].init.body).attributes.FIRSTNAME.length, 80)
@@ -609,7 +609,7 @@ describe('versturen', () => {
     assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
     assert.ok(!('FIRSTNAME' in JSON.parse(brevoCalls()[0].init.body).attributes))
   })
-  test('een naam die er niet gewoon uitziet wordt weggelaten bij Brevo en blokkeert niets: de bladmuziek en de aanmelding gaan door', async () => {
+  test('a name that does not look normal is left out at Brevo and blocks nothing: the sheet music and the sign-up continue', async () => {
     const bad = [
       'http://kwaad.example',
       'www.kwaad.example',
@@ -631,16 +631,16 @@ describe('versturen', () => {
       assert.equal(a.SOURCE, 'sheet-music:hart-van-glas')
     }
   })
-  test('regeleinden en stuurtekens in de naam komen niet bij Brevo (de naam wordt eerst schoongemaakt)', async () => {
+  test('line breaks and control characters in the name do not reach Brevo (the name is cleaned first)', async () => {
     await run(request({ ...GOOD, name: 'Anna\r\nJansen', newsletter: true }))
     const a = JSON.parse(brevoCalls()[0].init.body).attributes
     assert.equal(a.FIRSTNAME, 'Anna Jansen')
   })
-  test('zonder het vakje gaat de naam nergens heen: geen aanroep naar Brevo', async () => {
+  test('without the box the name goes nowhere: no call to Brevo', async () => {
     await run(request({ ...GOOD, name: 'Marie-Louise', newsletter: false }))
     assert.equal(brevoCalls().length, 0)
   })
-  test('een ontbrekend eigen attribuut kost de naam niet: eerst zonder SOURCE en SUBSCRIBED_AT, de naam blijft', async () => {
+  test('a missing attribute of our own does not cost the name: first without SOURCE and SUBSCRIBED_AT, the name stays', async () => {
     const res = await run(
       request({ ...GOOD, newsletter: true }),
       makeEnvironment(),
@@ -651,24 +651,24 @@ describe('versturen', () => {
     assert.equal(body.length, 2)
     assert.deepEqual(body[1].attributes, { FIRSTNAME: 'Proefpersoon Verzonnen' })
   })
-  test('de naam staat nooit in een antwoord of een log', async () => {
+  test('the name is never in an answer or a log', async () => {
     const res = await run(request({ ...GOOD, newsletter: true }))
     assert.ok(!(await res.clone().text()).includes('Proefpersoon'))
     assert.deepEqual(logLines, [])
   })
-  test('zonder het vakje: geen aanroep naar Brevo', async () => {
+  test('without the box: no call to Brevo', async () => {
     const res = await run(request(GOOD))
     assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: false })
     assert.equal(brevoCalls().length, 0)
   })
-  test('de aanmelding komt ná de mail met de pdf', async () => {
+  test('the sign-up comes after the mail with the pdf', async () => {
     await run(request({ ...GOOD, newsletter: true }))
     const order = calls
       .filter((g) => !g.url.includes('turnstile'))
       .map((g) => (g.url.includes('resend') ? 'mail' : 'brevo'))
     assert.deepEqual(order, ['mail', 'brevo'])
   })
-  test('de mail met de pdf mislukt: geen aanmelding bij Brevo (de bezoeker krijgt een foutmelding en probeert het opnieuw)', async () => {
+  test('the mail with the pdf fails: no sign-up at Brevo (the visitor gets an error message and tries again)', async () => {
     const res = await run(
       request({ ...GOOD, newsletter: true }),
       makeEnvironment(),
@@ -677,7 +677,7 @@ describe('versturen', () => {
     assert.equal(res.status, 502)
     assert.equal(brevoCalls().length, 0)
   })
-  test('Brevo mislukt (500, 401, geen verbinding, ongeldig): de bezoeker krijgt de bladmuziek wel, zonder fout', async () => {
+  test('Brevo fails (500, 401, no connection, invalid): the visitor does get the sheet music, without an error', async () => {
     for (const brevo of [[500], [401], ['netwerk'], [400, 400, 400]]) {
       calls = []
       const res = await run(
@@ -690,7 +690,7 @@ describe('versturen', () => {
       assert.equal(resendCalls().length, 1)
     }
   })
-  test('Brevo niet ingesteld (geen sleutel of lijstnummer): de bladmuziek gaat gewoon, geen aanroep naar Brevo', async () => {
+  test('Brevo not set up (no key or list number): the sheet music is sent as usual, no call to Brevo', async () => {
     for (const away of ['BREVO_API_KEY', 'BREVO_LIST_ID']) {
       calls = []
       const env = makeEnvironment()
@@ -701,7 +701,7 @@ describe('versturen', () => {
       assert.equal(brevoCalls().length, 0)
     }
   })
-  test('een naam met HTML of regeleinden komt niet in de mail aan de bezoeker: alleen Dag,', async () => {
+  test('a name with HTML or line breaks does not end up in the mail to the visitor: only Dag,', async () => {
     await run(request({ ...GOOD, name: '<b>Proef</b>\r\nBcc: x@example.org' }))
     const body = JSON.parse(resendCalls()[0].init.body)
     assert.match(body.text, /^Dag,\n\n/)
@@ -711,7 +711,7 @@ describe('versturen', () => {
     )
     assert.ok(!body.text.includes('\r'))
   })
-  test('Resend: daglimiet of maandlimiet geeft 503, een andere fout 502', async () => {
+  test('Resend: daily or monthly limit gives 503, another error 502', async () => {
     assert.equal(
       (await run(request(GOOD), makeEnvironment(), makeFetch({ resend: [429] }))).status,
       503,
@@ -724,7 +724,7 @@ describe('versturen', () => {
 })
 
 describe('privacy', () => {
-  test('geen naam of adres in antwoorden of in wat de Worker logt', async () => {
+  test('no name or address in answers or in what the Worker logs', async () => {
     const name = 'Proefpersoon Verzonnen'
     const email = 'test@example.org'
     const ip = '192.0.2.7'
@@ -746,7 +746,7 @@ describe('privacy', () => {
     }
     assert.deepEqual(logLines, [])
   })
-  test('antwoorden zijn niet te bewaren en niet te indexeren', async () => {
+  test('answers cannot be stored and cannot be indexed', async () => {
     const res = await run(request(GOOD))
     assert.equal(res.headers.get('cache-control'), 'no-store')
     assert.equal(res.headers.get('x-robots-tag'), 'noindex')
@@ -754,7 +754,7 @@ describe('privacy', () => {
   })
 })
 
-describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
+describe('the paragraph about the newsletter in the mail with the sheet music', () => {
   const PARAGRAPH =
     'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
   const WITHOUT = [
@@ -766,13 +766,13 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
   ]
   const WITH = [...WITHOUT.slice(0, 3), PARAGRAPH, ...WITHOUT.slice(3)]
 
-  test('zonder het vakje is de mail ongewijzigd (precies de bestaande tekst, platte tekst en HTML)', () => {
+  test('without the box the mail is unchanged (exactly the existing text, plain text and HTML)', () => {
     const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: false })
     assert.equal(mail.text, WITHOUT.join('\n\n'))
     assert.equal(mail.html, WITHOUT.map((a) => `<p>${a}</p>`).join('\n'))
     assert.ok(!mail.text.includes('newsletter') && !mail.html.includes('newsletter'))
   })
-  test('met het vakje staat de alinea na "Ik hoop dat het nummer..." en vóór "Liefs," en "Mariëlle Madern", in platte tekst en HTML', () => {
+  test('with the box the paragraph is after "Ik hoop dat het nummer..." and before "Liefs," and "Mariëlle Madern", in plain text and HTML', () => {
     const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: true })
     assert.equal(mail.text, WITH.join('\n\n'))
     assert.equal(mail.html, WITH.map((a) => `<p>${a}</p>`).join('\n'))
@@ -782,7 +782,7 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
     // the subject line stays the same
     assert.equal(mail.subject, 'De bladmuziek van Spiegel')
   })
-  test('geen dubbele lege regels, geen lege alinea, geen em dash, geen persoonsgegevens in de alinea', () => {
+  test('no double blank lines, no empty paragraph, no em dash, no personal data in the paragraph', () => {
     for (const name of ['Anna', '<b>Anna</b>', 'anna@voorbeeld.nl', '']) {
       const mail = mailVisitor({ name, title: 'Spiegel', newsletter: true })
       assert.ok(!/\n{3,}/.test(mail.text), name)
@@ -801,12 +801,12 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
     }).text
     assert.ok(a.includes(PARAGRAPH) && two.includes(PARAGRAPH))
   })
-  test('bij een naam die niet gewoon is, staat er "Dag," en de alinea blijft op dezelfde plek', () => {
+  test('with a name that is not normal, it says "Dag," and the paragraph stays in the same place', () => {
     const mail = mailVisitor({ name: 'http://kwaad.example', title: 'Spiegel', newsletter: true })
     assert.match(mail.text, /^Dag,\n\n/)
     assert.equal(mail.text, ['Dag,', ...WITH.slice(1)].join('\n\n'))
   })
-  test('via het eindpunt: met het vakje staat de alinea in de mail met de pdf, zonder vakje niet; geen tweede mail', async () => {
+  test('via the endpoint: with the box the paragraph is in the mail with the pdf, without the box it is not; no second mail', async () => {
     await run(request({ ...GOOD, newsletter: true }))
     const mails = resendCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(mails.length, 1)
@@ -819,7 +819,7 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
     assert.equal(without.length, 1)
     assert.ok(!without[0].text.includes('newsletter') && !without[0].html.includes('newsletter'))
   })
-  test('de mail gaat ook uit met de alinea als de aanmelding bij Brevo mislukt (de mail komt eerst)', async () => {
+  test('the mail also goes out with the paragraph if the sign-up at Brevo fails (the mail comes first)', async () => {
     await run(
       request({ ...GOOD, newsletter: true }),
       makeEnvironment(),
@@ -831,8 +831,8 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
   })
 })
 
-describe('veiligeNaam met een eigen maximum (voor Brevo)', () => {
-  test('standaard 40 tekens (de aanhef); met een maximum van 60 of 80 mogen langere namen', () => {
+describe('safeName with a maximum of its own (for Brevo)', () => {
+  test('default 40 characters (the greeting); with a maximum of 60 or 80 longer names are allowed', () => {
     const lang = 'Anna Maria van der Berg-Jansen Wilhelmina Oranje'.slice(0, 48)
     assert.equal(safeName(lang), null)
     assert.equal(safeName(lang, 60), lang)
@@ -841,7 +841,7 @@ describe('veiligeNaam met een eigen maximum (voor Brevo)', () => {
     assert.equal(safeName('a'.repeat(80), 80)?.length, 80)
     assert.equal(safeName('a'.repeat(81), 80), null)
   })
-  test("Marie-Louise, D’Hondt en D'Hondt blijven, een punt of cijfer niet, op elk maximum", () => {
+  test("Marie-Louise, D’Hondt and D'Hondt stay, a full stop or digit does not, at every maximum", () => {
     for (const max of [40, 60, 80]) {
       assert.equal(safeName('Marie-Louise', max), 'Marie-Louise')
       assert.equal(safeName("D'Hondt", max), "D'Hondt")
@@ -852,8 +852,8 @@ describe('veiligeNaam met een eigen maximum (voor Brevo)', () => {
   })
 })
 
-describe('aanhef van de mail met de bladmuziek', () => {
-  test("gewone namen staan in de aanhef: 'Dag <naam>,'", () => {
+describe('greeting of the mail with the sheet music', () => {
+  test("normal names are in the greeting: 'Dag <name>,'", () => {
     for (const name of [
       'Anna',
       'Anna-Marie',
@@ -879,7 +879,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
     assert.equal(safeName('Zoe\u0308'), 'Zoe\u0308')
   })
 
-  test("al het andere geeft 'Dag,' zonder naam", () => {
+  test("everything else gives 'Dag,' without a name", () => {
     for (const name of [
       'anna@voorbeeld.nl',
       'http://x.nl',
@@ -914,7 +914,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
     }
   })
 
-  test('de grens ligt op 40 tekens (na trimmen en dubbele spaties samenvoegen)', () => {
+  test('the limit is at 40 characters (after trimming and merging double spaces)', () => {
     assert.equal(safeName('x'.repeat(40)), 'x'.repeat(40))
     assert.equal(safeName('x'.repeat(41)), null)
     assert.equal(safeName('  ' + 'x'.repeat(40) + '  '), 'x'.repeat(40))
@@ -927,7 +927,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
     assert.equal(safeName('😀'.repeat(3)), null)
   })
 
-  test('platte tekst en HTML hebben dezelfde aanhef; een apostrof wordt in de HTML veilig gemaakt', () => {
+  test('plain text and HTML have the same greeting; an apostrophe is made safe in the HTML', () => {
     const mail = mailVisitor({ name: "O'Neil", title: 'Spiegel', newsletter: false })
     assert.match(mail.text, /^Dag O'Neil,\n\n/)
     assert.match(mail.html, /^<p>Dag O&#39;Neil,<\/p>/)
