@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
+import { classDifferences, classNamesOf, selectorClasses } from '../scripts/rename/class-names.mjs'
 import {
   compareBuilds,
   makeContentTranslators,
@@ -13,7 +14,13 @@ import {
   makeIdTranslators,
   makeTranslator,
 } from '../scripts/rename/compare.mjs'
-import { checkApproved, joinName, splitName, translateName } from '../scripts/rename/names.mjs'
+import {
+  checkApproved,
+  joinName,
+  splitName,
+  translateName,
+  translateWord,
+} from '../scripts/rename/names.mjs'
 import { normalisePath, normaliseText } from '../scripts/rename/normalise.mjs'
 import { diffManifests, makeManifest } from '../scripts/rename/snapshot.mjs'
 import { diffGolden, recordGolden } from '../scripts/rename/worker-golden.mjs'
@@ -91,6 +98,22 @@ describe('name translation', () => {
     assert.equal(translateName('aangemaakt', glossary, 'dbColumn').name, 'created_at')
     assert.equal(translateName('$el', glossary, 'identifier').name, '$el')
     assert.equal(translateName('.github', glossary, 'file').name, '.github')
+  })
+
+  test('an English word that is not in the glossary is not split into pieces', () => {
+    for (const word of ['without', 'listen', 'checkbox', 'textarea', 'wrapper']) {
+      const t = translateWord(word, glossary)
+      assert.deepEqual(t.words, [word], word)
+      assert.equal(t.known, false, `${word} is reported as unknown`)
+    }
+    // a glued Dutch word is still split
+    assert.deepEqual(translateWord('nummernav', glossary).words, ['track', 'nav'])
+    assert.deepEqual(translateWord('sitekop', glossary).words, ['site', 'header'])
+    assert.equal(
+      translateName('field__input--textarea', glossary, 'class').name,
+      'field__input--textarea',
+    )
+    assert.equal(translateName('listen__player', glossary, 'class').name, 'listen__player')
   })
 
   test('uses the override for a name that does not translate word by word', () => {
@@ -700,5 +723,43 @@ describe('apply-content.mjs on a small repository', () => {
     // the same data in another order and with other indexes is the same
     assert.equal(t.json(old), t.canonJson(next.replace('"color"', '"kleur"')))
     assert.match(t.json(old), /"cardLine": "Een regel\."/)
+  })
+})
+
+describe('class-names.mjs', () => {
+  const site = (name, cls, css) =>
+    writeSite(name, {
+      'index.html': `<p class="${cls}">x</p><style>${css}</style>`,
+      '_nuxt/a.css': css,
+    })
+
+  test('reads class names in HTML attributes, style blocks and CSS selectors, and not in comments, strings or values', () => {
+    assert.deepEqual(
+      [...selectorClasses('/* .x */ .a:hover, .b > .c{content:".d";margin:.5rem}')].sort(),
+      ['a', 'b', 'c'],
+    )
+    const names = classNamesOf(site('cn-read', 'one two', '.three{color:red}'))
+    assert.deepEqual([...names].sort(), ['one', 'three', 'two'])
+  })
+
+  test('a class that is renamed shows up unless it is allowed, and an allowed one does not', () => {
+    const before = classNamesOf(
+      site('cn-old', 'with-script banner--lichtgoud', '.with-script{a:b}.banner--lichtgoud{a:b}'),
+    )
+    const after = classNamesOf(
+      site(
+        'cn-new',
+        'with-out-script banner--light-gold',
+        '.with-out-script{a:b}.banner--light-gold{a:b}',
+      ),
+    )
+    const unallowed = classDifferences(before, after, { 'banner--lichtgoud': 'banner--light-gold' })
+    assert.deepEqual(unallowed.removed, ['with-script'])
+    assert.deepEqual(unallowed.added, ['with-out-script'])
+    const allowed = classDifferences(before, after, {
+      'banner--lichtgoud': 'banner--light-gold',
+      'with-script': 'with-out-script',
+    })
+    assert.deepEqual(allowed, { removed: [], added: [] })
   })
 })

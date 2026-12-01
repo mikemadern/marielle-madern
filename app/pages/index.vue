@@ -131,7 +131,7 @@ useSchemaOrg([
     </section>
 
     <section aria-labelledby="listen-heading">
-      <div v-if="current" class="list-and__player section--panel">
+      <div v-if="current" class="listen__player section--panel">
         <div class="container center">
           <HeadingBlock
             :accent="home.videoKicker"
@@ -140,7 +140,7 @@ useSchemaOrg([
             heading-id="listen-heading"
             normal
           />
-          <div class="list-and__block">
+          <div class="listen__block">
             <FeaturedTrack
               ref="playerBlock"
               :nummer="current"
@@ -165,7 +165,7 @@ useSchemaOrg([
             :duration-word="home.durationWord"
             @choose="choose"
           />
-          <p class="list-and__more">
+          <p class="listen__more">
             <NuxtLink class="button" :to="home.musicButton.link">{{
               home.musicButton.text
             }}</NuxtLink>
@@ -219,15 +219,15 @@ useSchemaOrg([
 </template>
 
 <style scoped>
-.list-and__player {
+.listen__player {
   background: var(--background-soft);
 }
 
-.list-and__block {
+.listen__block {
   margin-block-start: 3.5rem;
 }
 
-.list-and__more {
+.listen__more {
   margin: 3rem 0 0;
 }
 

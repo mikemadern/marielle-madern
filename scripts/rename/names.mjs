@@ -113,6 +113,10 @@ function segment(w, glossary) {
   }
   const pieces = go(0)
   if (!pieces || pieces.length < 2) return null
+  // A word is only a glued Dutch word when one of its pieces is a Dutch word of at least three letters (nummer + nav). Without
+  // that evidence it is an English word that the glossary does not list, and splitting it would damage it: without is not
+  // with + out, listen is not list + en (and), checkbox is not check + box, textarea is not text + area. It stays and is reported.
+  if (!pieces.some((p) => p.length >= 3 && glossary.words[p] !== undefined)) return null
   return pieces.flatMap((p) =>
     glossary.words[p] !== undefined ? glossary.words[p].split(' ') : [p],
   )

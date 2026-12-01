@@ -247,6 +247,35 @@ function searchOpenPoints(map) {
 }
 searchOpenPoints('content')
 
+// The shape of content/: only home.yml and the folders pages, tracks and releases with files of the right kind directly in them. The
+// build and the checks above read a folder one level deep, so a file in a subfolder, a folder with an old name or any other file
+// would be missed: it is an error.
+{
+  const SHAPE = { pages: '.md', tracks: '.md', releases: '.yml' }
+  for (const entry of readdirSync(join(root, 'content'), { withFileTypes: true })) {
+    const path = `content/${entry.name}`
+    if (entry.isFile()) {
+      if (entry.name !== 'home.yml')
+        fout(
+          path,
+          'hoort hier niet: in content/ staat alleen home.yml en de mappen pages, tracks en releases',
+        )
+    } else if (!(entry.name in SHAPE)) {
+      fout(
+        path,
+        'hoort hier niet: in content/ staan alleen de mappen pages, tracks en releases (een oude mapnaam?)',
+      )
+    } else {
+      for (const inner of readdirSync(join(root, path), { withFileTypes: true }))
+        if (!inner.isFile() || !inner.name.endsWith(SHAPE[entry.name]))
+          fout(
+            `${path}/${inner.name}`,
+            `hoort hier niet: in ${path} staan alleen bestanden van het type ${SHAPE[entry.name]}, geen mappen`,
+          )
+    }
+  }
+}
+
 if (errors.length) {
   console.error(`Content: ${errors.length} fout(en)\n` + errors.map((f) => `  - ${f}`).join('\n'))
   process.exit(1)

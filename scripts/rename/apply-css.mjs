@@ -26,10 +26,18 @@ const plan = JSON.parse(read('scripts/rename/plan/rename-plan.json'))
 const glossary = JSON.parse(read('scripts/rename/glossary.json'))
 // Classes that are made from a value of the content (`banner--${kleur}`): they change when that value changes (step 3)
 const DEFERRED_CLASSES = new Set(args.includes('--no-defer') ? [] : ['banner--lichtgoud'])
+// A step that renames only the classes in this list (the content step: banner--lichtgoud follows the colour value): nothing else
+// in the CSS, in the custom properties or in the keyframes is touched
+const ONLY = flag('--only-classes')?.split(',') ?? null
 const classMap = new Map(
-  plan.class.filter((e) => e.changed && !DEFERRED_CLASSES.has(e.old)).map((e) => [e.old, e.new]),
+  plan.class
+    .filter((e) => e.changed && !DEFERRED_CLASSES.has(e.old) && (!ONLY || ONLY.includes(e.old)))
+    .map((e) => [e.old, e.new]),
 )
-const varMap = new Map(plan.cssVar.filter((e) => e.changed).map((e) => [e.old, e.new]))
+if (ONLY)
+  for (const name of ONLY)
+    if (!classMap.has(name)) throw new Error(`--only-classes: '${name}' is not in the plan`)
+const varMap = new Map(ONLY ? [] : plan.cssVar.filter((e) => e.changed).map((e) => [e.old, e.new]))
 
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
   .split('\n')
@@ -67,7 +75,7 @@ for (const f of files) {
 const keyframeMap = new Map()
 for (const name of keyframeNames) {
   const to = translateName(name, glossary, 'class').name
-  if (to !== name) keyframeMap.set(name, to)
+  if (to !== name && !ONLY) keyframeMap.set(name, to)
 }
 
 // ---- helpers -----------------------------------------------------------------------------------------------------------

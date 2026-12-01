@@ -456,12 +456,29 @@ for (const file of JSON_FILES) {
   note(file, 'keys')
 }
 // 3. the class banner--lichtgoud follows the value
-log.notes.push(run('apply-css.mjs', '--no-defer', '--no-texts').trim())
+// the only class this step renames (it follows the value of the colour key): apply-css.mjs is given nothing else
+const APPROVED_CLASSES = ['banner--lichtgoud'].filter((c) =>
+  plan.class.some((e) => e.old === c && e.changed),
+)
+if (APPROVED_CLASSES.length)
+  log.notes.push(
+    run(
+      'apply-css.mjs',
+      '--no-defer',
+      '--no-texts',
+      '--only-classes',
+      APPROVED_CLASSES.join(','),
+    ).trim(),
+  )
 // 4. the content files and the folders
 for (const [file, text] of results)
   if (file.startsWith('content/')) writeFileSync(join(root, file), text)
-for (const [old, next] of dirMap)
+for (const [old, next] of dirMap) {
+  // git mv into a folder that exists moves the old folder inside it (content/pages/paginas): never
+  if (existsSync(join(root, 'content', next)))
+    throw new Error(`content/${next} exists already: not moving content/${old} into it`)
   execFileSync('git', ['mv', `content/${old}`, `content/${next}`], { cwd: root })
+}
 lines.push(
   '## Files of content/ changed',
   '',
