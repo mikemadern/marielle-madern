@@ -29,7 +29,10 @@ const skip = (f) =>
   f.startsWith('app/bronafbeeldingen') ||
   f.startsWith('scripts/rename/') ||
   f === 'tests/rename-tools.test.mjs'
-const codeFiles = tracked.filter((f) => CODE_DIRS.some((d) => f.startsWith(d)) && !skip(f))
+const ROOT_CODE = ['nuxt.config.ts', 'content.config.ts', 'eslint.config.mjs']
+const codeFiles = tracked.filter(
+  (f) => (CODE_DIRS.some((d) => f.startsWith(d)) || ROOT_CODE.includes(f)) && !skip(f),
+)
 const read = (f) => readFileSync(join(root, f), 'utf-8')
 
 // layer -> Map(old name -> { count, files:Set })
