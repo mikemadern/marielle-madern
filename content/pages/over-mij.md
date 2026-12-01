@@ -1,10 +1,10 @@
 ---
 title: "Over mij"
-seoTitel: "Over Mariëlle Madern - haar verhaal en muziek"
+seoTitle: "Over Mariëlle Madern - haar verhaal en muziek"
 description: "Lees het verhaal van Mariëlle Madern: een leven vol muziek, haar liefde voor God en hoe het verlangen ontstond om zelf aanbiddingsmuziek te maken."
-kleur: sage
+color: sage
 accent: "Mariëlle Madern"
-kop: "Muziek, een heel leven lang al"
+heading: "Muziek, een heel leven lang al"
 ---
 
 Mijn naam is Mariëlle Madern-Overeem. Ik ben 33 jaar, getrouwd met Mike en moeder van twee prachtige kinderen, Adam en Amber.

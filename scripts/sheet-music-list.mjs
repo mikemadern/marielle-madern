@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const map = join(root, 'content', 'nummers')
+const map = join(root, 'content', 'tracks')
 const list = {}
 for (const f of readdirSync(map)
   .filter((f) => f.endsWith('.md'))
   .sort()) {
   const m = readFileSync(join(map, f), 'utf-8').match(/^---\n([\s\S]*?)\n---/)
   const d = parse(m?.[1] ?? '') ?? {}
-  if (d.bladmuziek === true) list[f.replace(/\.md$/, '')] = { titel: String(d.title) }
+  if (d.sheetMusic === true) list[f.replace(/\.md$/, '')] = { title: String(d.title) }
 }
 mkdirSync(join(root, 'worker'), { recursive: true })
 writeFileSync(join(root, 'worker', 'sheet-music.json'), JSON.stringify(list, null, 2) + '\n')

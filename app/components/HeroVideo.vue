@@ -5,7 +5,7 @@
 //   daarna om hem te pauzeren. Alleen deze bezoekers zien de knop.
 // - Bij "dataverbruik beperken" is er geen video, alleen het stilstaande beeld.
 // - De video start pas als de pagina klaar is, zodat hij de eerste weergave niet vertraagt.
-defineProps<{ lines: { tekst: string; vet: boolean }[] }>()
+defineProps<{ lines: { text: string; bold: boolean }[] }>()
 
 const video = ref<HTMLVideoElement | null>(null)
 const withVideo = ref(false)
@@ -79,8 +79,8 @@ function toggle() {
     <div class="hero__layer" />
     <p class="hero__quote">
       <template v-for="(line, i) in lines" :key="i">
-        <strong v-if="line.vet">{{ line.tekst }}</strong>
-        <template v-else>{{ line.tekst }}</template>
+        <strong v-if="line.bold">{{ line.text }}</strong>
+        <template v-else>{{ line.text }}</template>
         <br v-if="i < lines.length - 1" />
       </template>
     </p>

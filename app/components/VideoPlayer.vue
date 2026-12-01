@@ -4,7 +4,7 @@
 // (een klik op een nummerkaart is de toestemming om YouTube te laden).
 const props = defineProps<{
   id: string
-  titel: string
+  title: string
   image: string
   note: string
   start?: number
@@ -43,7 +43,7 @@ const address = computed(
         ref="iframe"
         class="player__iframe"
         :src="address"
-        :title="`Video: ${titel}`"
+        :title="`Video: ${title}`"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"
@@ -62,7 +62,7 @@ const address = computed(
           <svg class="player__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 5v14l11-7z" fill="currentColor" />
           </svg>
-          <span class="visually-hidden">Speel video af: {{ titel }}</span>
+          <span class="visually-hidden">Speel video af: {{ title }}</span>
         </button>
       </template>
     </div>

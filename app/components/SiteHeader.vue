@@ -36,9 +36,9 @@ onBeforeUnmount(() => {
 })
 
 const links = [
-  { to: '/over-mij/', tekst: 'Over mij' },
-  { to: '/over-de-muziek/', tekst: 'Over de muziek' },
-  { to: '/contact/', tekst: 'Contact' },
+  { to: '/over-mij/', text: 'Over mij' },
+  { to: '/over-de-muziek/', text: 'Over de muziek' },
+  { to: '/contact/', text: 'Contact' },
 ]
 
 // Een nummerpagina (/over-de-muziek/<nummer>/) hoort bij 'Over de muziek': de router ziet de overzichtspagina en een
@@ -95,7 +95,7 @@ function current(to: string): 'page' | 'true' | undefined {
       >
         <ul>
           <li v-for="link in links" :key="link.to">
-            <NuxtLink :to="link.to" :aria-current="current(link.to)">{{ link.tekst }}</NuxtLink>
+            <NuxtLink :to="link.to" :aria-current="current(link.to)">{{ link.text }}</NuxtLink>
           </li>
         </ul>
       </nav>

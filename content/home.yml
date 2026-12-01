@@ -1,23 +1,23 @@
-seoTitel: Mariëlle Madern - oprechte en authentieke aanbidding
+seoTitle: Mariëlle Madern - oprechte en authentieke aanbidding
 description: Laat je raken door de oprechte en authentieke aanbidding van Mariëlle Madern. Nederlandstalige christelijke muziek die je raakt en tot rust brengt.
-heroRegels:
-  - tekst: Ik geef me aan U over
-    vet: false
-  - tekst: want U bent zoveel groter
-    vet: true
-  - tekst: dan wat ik denk
-    vet: false
+heroLines:
+  - text: Ik geef me aan U over
+    bold: false
+  - text: want U bent zoveel groter
+    bold: true
+  - text: dan wat ik denk
+    bold: false
 kicker: Laat je raken
 slogan: Door oprechte en authentieke aanbidding
 intro:
   - Ik hoop dat je geraakt wordt op een nieuwe manier.
   - Als mijn muziek je bij mag staan, je mee mag nemen in de rust en je zo in verbinding mag brengen met God, dan is het mij gelukt om muziek te maken zoals ik dat graag wil.
-introKnop:
-  tekst: Meer over mij
+introButton:
+  text: Meer over mij
   link: /over-mij/
 videoKicker: hoor en ervaar
-videoKop: Hoe Hij spreekt door muziek heen
-videolijst:
+videoHeading: Hoe Hij spreekt door muziek heen
+videoList:
   - kijk-eens-waar-je-nu-staat
   - hart-van-glas
   - voor-nu-en-voor-altijd
@@ -27,31 +27,31 @@ videolijst:
   - noem-mijn-naam
   - u-geeft-leven
   - wat-een-liefde
-uitgelicht: voor-nu-en-voor-altijd
-uitgelichtRegel: Een lied over blijven geloven in Gods liefde.
-spelerNoot: Het filmpje laadt pas na een klik. Tot die tijd gaat er niets naar YouTube.
-luisterSpotify: Luister op Spotify
-luisterAppleMusic: Luister op Apple Music
-luisterYoutube: Bekijk op YouTube
-verhaalKnop: Lees het verhaal
-afspeelKnop: Speel af
-duurWoord: "Duur: "
+featured: voor-nu-en-voor-altijd
+featuredLine: Een lied over blijven geloven in Gods liefde.
+playerNote: Het filmpje laadt pas na een klik. Tot die tijd gaat er niets naar YouTube.
+listenSpotify: Luister op Spotify
+listenAppleMusic: Luister op Apple Music
+listenYoutube: Bekijk op YouTube
+storyButton: Lees het verhaal
+playButton: Speel af
+durationWord: "Duur: "
 epAccent: nu beschikbaar
-epRegel: Zes nummers en twee instrumentale versies. Je bestelt per e-mail en ontvangt daarna een betaalverzoek.
-epPrijs: De cd kost {prijs}, inclusief verzending.
+epLine: Zes nummers en twee instrumentale versies. Je bestelt per e-mail en ontvangt daarna een betaalverzoek.
+epPrice: De cd kost {prijs}, inclusief verzending.
 epCoverAlt: "Hoes van de EP U ziet mij: een lachende vrouw met lang haar en een lichte blouse kijkt opzij, voor groen gebladerte."
-epKnop:
-  tekst: Bestel de EP
+epButton:
+  text: Bestel de EP
   link: /bestel-de-ep/
-contactKop: Voor boekingen of andere vragen
-contactRegel: Voor boekingen, samenwerkingen en vragen over mijn muziek.
-contactKnop:
-  tekst: Neem contact op
+contactHeading: Voor boekingen of andere vragen
+contactLine: Voor boekingen, samenwerkingen en vragen over mijn muziek.
+contactButton:
+  text: Neem contact op
   link: /contact/
-muziekKnop:
-  tekst: Over mijn muziek
+musicButton:
+  text: Over mijn muziek
   link: /over-de-muziek/
-voetlijst:
+footerList:
   - kijk-eens-waar-je-nu-staat
   - hart-van-glas
   - voor-nu-en-voor-altijd
@@ -61,4 +61,4 @@ voetlijst:
   - noem-mijn-naam
   - in-het-licht
   - spiegel
-deelafbeeldingRegel: Oprechte en authentieke aanbidding
+shareImageLine: Oprechte en authentieke aanbidding

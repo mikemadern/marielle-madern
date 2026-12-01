@@ -2,18 +2,18 @@
 import type { TrackItem } from '~/components/TrackCards.vue'
 
 const { data: home } = await useAsyncData('home', () => queryCollection('home').first())
-const { data: nummers } = await useAsyncData('home-nummers', () =>
-  queryCollection('nummers')
+const { data: tracks } = await useAsyncData('home-nummers', () =>
+  queryCollection('tracks')
     .select(
       'path',
       'title',
-      'duur',
+      'duration',
       'cover',
-      'videoBeeld',
+      'videoStill',
       'youtube',
       'spotify',
       'appleMusic',
-      'kaartregel',
+      'cardLine',
     )
     .all(),
 )
@@ -24,20 +24,20 @@ if (!home.value) {
 
 // Volgorde van de kaarten staat in content/home.yml
 const items = computed<TrackItem[]>(() => {
-  const list = nummers.value ?? []
-  return (home.value?.videolijst ?? []).flatMap((slug) => {
+  const list = tracks.value ?? []
+  return (home.value?.videoList ?? []).flatMap((slug) => {
     const n = list.find((x) => x.path.endsWith(`/${slug}`))
     return n
       ? [
           {
             slug,
-            titel: n.title,
-            duur: n.duur,
-            image: n.videoBeeld,
+            title: n.title,
+            duration: n.duration,
+            image: n.videoStill,
             youtube: n.youtube,
             spotify: n.spotify,
             appleMusic: n.appleMusic || undefined,
-            line: n.kaartregel,
+            line: n.cardLine,
             path: `${n.path}/`,
           },
         ]
@@ -46,21 +46,21 @@ const items = computed<TrackItem[]>(() => {
 })
 
 // Het EP-blok: titel, cover en prijs komen uit de gegevens van de EP (content/uitgaven)
-const { data: uitgave } = await useAsyncData('home-uitgave', () =>
-  queryCollection('uitgaven').first(),
+const { data: release } = await useAsyncData('home-uitgave', () =>
+  queryCollection('releases').first(),
 )
-const epPrijs = computed(() => {
-  if (!home.value || !uitgave.value) return ''
-  const amount = (uitgave.value.cdPrijs + uitgave.value.verzendkosten).toFixed(2).replace('.', ',')
-  return home.value.epPrijs.replace('{prijs}', `€ ${amount}`)
+const epPrice = computed(() => {
+  if (!home.value || !release.value) return ''
+  const amount = (release.value.cdPrice + release.value.shippingCosts).toFixed(2).replace('.', ',')
+  return home.value.epPrice.replace('{prijs}', `€ ${amount}`)
 })
 
 // Het nummer in de grote speler: bij het laden het uitgelichte nummer, daarna wat de bezoeker kiest
-const chosen = ref(home.value.uitgelicht)
+const chosen = ref(home.value.featured)
 const current = computed(() => items.value.find((n) => n.slug === chosen.value) ?? items.value[0])
 // Bij het uitgelichte nummer staat zijn eigen regel, bij een ander nummer de regel van zijn kaart
 const line = computed(() =>
-  chosen.value === home.value?.uitgelicht ? home.value.uitgelichtRegel : current.value?.line,
+  chosen.value === home.value?.featured ? home.value.featuredLine : current.value?.line,
 )
 
 // Elke klik op een kaart verhoogt de teller: de speler begint dan meteen met dat nummer
@@ -78,16 +78,16 @@ async function choose(slug: string) {
   })
 }
 
-useHead({ title: home.value.seoTitel })
+useHead({ title: home.value.seoTitle })
 useSeoMeta({ description: home.value.description })
 
 // De deelafbeelding van de homepage: het logo en de regel uit content/home.yml (scripts/og)
-useShareImage('home', `Mariëlle Madern: ${home.value.deelafbeeldingRegel}`)
+useShareImage('home', `Mariëlle Madern: ${home.value.shareImageLine}`)
 
 // Schema.org: het uitgelichte nummer en de lijst met de negen nummers, zoals ze op de pagina staan
 const site = useSiteConfig().url
-const featuredSlug = home.value.uitgelicht
-const featuredTrack = (nummers.value ?? []).find((n) => n.path.endsWith(`/${featuredSlug}`))
+const featuredSlug = home.value.featured
+const featuredTrack = (tracks.value ?? []).find((n) => n.path.endsWith(`/${featuredSlug}`))
 if (!featuredTrack) {
   throw createError({
     statusCode: 500,
@@ -96,14 +96,14 @@ if (!featuredTrack) {
   })
 }
 useSchemaOrg([
-  defineMusicRecording(trackSchema(site, featuredTrack, uitgave.value)),
+  defineMusicRecording(trackSchema(site, featuredTrack, release.value)),
   defineItemList({
     '@id': `${site}/#nummers`,
     name: 'Nummers van Mariëlle Madern',
     itemListElement: items.value.map((n, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: n.titel,
+      name: n.title,
       url: `${site}${n.path}`,
     })),
   }),
@@ -112,43 +112,45 @@ useSchemaOrg([
 
 <template>
   <div v-if="home">
-    <HeroVideo :lines="home.heroRegels" />
+    <HeroVideo :lines="home.heroLines" />
 
     <section class="section section--end">
       <div class="center">
         <div class="column--wide">
-          <HeadingBlock :accent="home.kicker" :kop="home.slogan" :level="1" />
+          <HeadingBlock :accent="home.kicker" :heading="home.slogan" :level="1" />
         </div>
         <div class="column text">
           <p v-for="paragraph in home.intro" :key="paragraph">{{ paragraph }}</p>
         </div>
         <p>
-          <NuxtLink class="button" :to="home.introKnop.link">{{ home.introKnop.tekst }}</NuxtLink>
+          <NuxtLink class="button" :to="home.introButton.link">{{
+            home.introButton.text
+          }}</NuxtLink>
         </p>
       </div>
     </section>
 
     <section aria-labelledby="listen-heading">
-      <div v-if="current" class="listen__player section--panel">
+      <div v-if="current" class="list-and__player section--panel">
         <div class="container center">
           <HeadingBlock
             :accent="home.videoKicker"
-            :kop="home.videoKop"
-            accent-kleur="gold-text"
+            :heading="home.videoHeading"
+            accent-color="gold-text"
             heading-id="listen-heading"
             normal
           />
-          <div class="listen__block">
+          <div class="list-and__block">
             <FeaturedTrack
               ref="playerBlock"
               :nummer="current"
               :line="line ?? ''"
               :start="start"
-              :speler-noot="home.spelerNoot"
-              :verhaal-knop="home.verhaalKnop"
-              :luister-spotify="home.luisterSpotify"
-              :luister-apple-music="home.luisterAppleMusic"
-              :luister-youtube="home.luisterYoutube"
+              :player-note="home.playerNote"
+              :story-button="home.storyButton"
+              :listen-spotify="home.listenSpotify"
+              :listen-apple-music="home.listenAppleMusic"
+              :listen-youtube="home.listenYoutube"
             />
           </div>
         </div>
@@ -156,27 +158,27 @@ useSchemaOrg([
       <div class="section--panel-tight">
         <div class="container center">
           <TrackCards
-            :nummers="items"
+            :tracks="items"
             :chosen="chosen"
-            :afspeel-knop="home.afspeelKnop"
-            :verhaal-knop="home.verhaalKnop"
-            :duur-woord="home.duurWoord"
+            :play-button="home.playButton"
+            :story-button="home.storyButton"
+            :duration-word="home.durationWord"
             @choose="choose"
           />
-          <p class="listen__more">
-            <NuxtLink class="button" :to="home.muziekKnop.link">{{
-              home.muziekKnop.tekst
+          <p class="list-and__more">
+            <NuxtLink class="button" :to="home.musicButton.link">{{
+              home.musicButton.text
             }}</NuxtLink>
           </p>
         </div>
       </div>
     </section>
 
-    <section v-if="uitgave" class="ep section--panel-tight" aria-labelledby="ep-heading">
+    <section v-if="release" class="ep section--panel-tight" aria-labelledby="ep-heading">
       <div class="ep__inside">
         <NuxtImg
           class="ep__cover"
-          :src="uitgave.cover"
+          :src="release.cover"
           :alt="home.epCoverAlt"
           width="256"
           height="256"
@@ -186,15 +188,15 @@ useSchemaOrg([
         <div class="ep__text">
           <HeadingBlock
             :accent="home.epAccent"
-            :kop="uitgave.title"
-            accent-kleur="deep"
+            :heading="release.title"
+            accent-color="deep"
             heading-id="ep-heading"
             normal
           />
-          <p>{{ home.epRegel }}</p>
-          <p>{{ epPrijs }}</p>
+          <p>{{ home.epLine }}</p>
+          <p>{{ epPrice }}</p>
           <p class="ep__button">
-            <NuxtLink class="button" :to="home.epKnop.link">{{ home.epKnop.tekst }}</NuxtLink>
+            <NuxtLink class="button" :to="home.epButton.link">{{ home.epButton.text }}</NuxtLink>
           </p>
         </div>
       </div>
@@ -202,13 +204,13 @@ useSchemaOrg([
 
     <section class="section--panel-tight" aria-labelledby="contact-heading">
       <div class="center">
-        <HeadingBlock :kop="home.contactKop" heading-id="contact-heading" normal />
+        <HeadingBlock :heading="home.contactHeading" heading-id="contact-heading" normal />
         <div class="column">
-          <p class="contact__line">{{ home.contactRegel }}</p>
+          <p class="contact__line">{{ home.contactLine }}</p>
         </div>
         <p class="contact__button">
-          <NuxtLink class="button" :to="home.contactKnop.link">{{
-            home.contactKnop.tekst
+          <NuxtLink class="button" :to="home.contactButton.link">{{
+            home.contactButton.text
           }}</NuxtLink>
         </p>
       </div>
@@ -217,15 +219,15 @@ useSchemaOrg([
 </template>
 
 <style scoped>
-.listen__player {
+.list-and__player {
   background: var(--background-soft);
 }
 
-.listen__block {
+.list-and__block {
   margin-block-start: 3.5rem;
 }
 
-.listen__more {
+.list-and__more {
   margin: 3rem 0 0;
 }
 

@@ -4,9 +4,9 @@
 defineProps<{
   // Zonder accent staat er alleen een kop
   accent?: string
-  kop?: string
+  heading?: string
   level?: 1 | 2
-  accentKleur?: 'goud' | 'terracotta' | 'gold-text' | 'deep'
+  accentColor?: 'gold' | 'terracotta' | 'gold-text' | 'deep'
   normal?: boolean
   // Het id van de kop, voor aria-labelledby van de sectie eromheen
   headingId?: string
@@ -17,17 +17,17 @@ defineProps<{
   <div class="heading-block">
     <p
       v-if="accent"
-      :class="['accent', accentKleur && accentKleur !== 'goud' && `accent--${accentKleur}`]"
+      :class="['accent', accentColor && accentColor !== 'gold' && `accent--${accentColor}`]"
     >
       {{ accent }}
     </p>
     <component
       :is="`h${level ?? 2}`"
-      v-if="kop"
+      v-if="heading"
       :id="headingId"
       class="heading"
       :style="normal ? 'text-transform: none' : undefined"
-      >{{ kop }}</component
+      >{{ heading }}</component
     >
   </div>
 </template>

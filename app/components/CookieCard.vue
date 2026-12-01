@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
   >
     <!-- De banner bij het eerste bezoek. Geen kruisje: Weigeren is één klik en een derde knop maakt de keuze minder helder. -->
     <template v-if="mode === 'vraag'">
-      <p :id="`${id}-heading`" class="cookie__heading">{{ T.kop }}</p>
+      <p :id="`${id}-heading`" class="cookie__heading">{{ T.heading }}</p>
       <p class="cookie__text">
         {{ T.explanation }} {{ T.linkFor }} <NuxtLink to="/privacy/">{{ T.linkText }}</NuxtLink>.
       </p>

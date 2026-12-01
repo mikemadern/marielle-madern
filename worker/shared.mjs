@@ -37,7 +37,7 @@ export const response = (status, body = {}, extra = {}) =>
 // Sleutel voor een limiet: een HMAC (met het Turnstile-geheim als sleutel) van het adres of het IP-adres, in hex.
 // Zo staat het adres zelf nergens en is de sleutel niet terug te rekenen door iemand zonder het geheim.
 // De limiet-binding houdt alleen een teller in het geheugen bij; er wordt niets bewaard of gelogd.
-export async function rateLimitKey(env, tekst) {
+export async function rateLimitKey(env, text) {
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(env.TURNSTILE_SECRET),
@@ -45,7 +45,7 @@ export async function rateLimitKey(env, tekst) {
     false,
     ['sign'],
   )
-  const hash = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(tekst))
+  const hash = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text))
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
@@ -80,9 +80,9 @@ export async function readJson(request, url, max) {
   let input
   try {
     // Gestreamd en met een maximum, ook als er geen content-length is
-    const tekst = await readLimited(request, max)
-    if (tekst === null) return { response: response(413, { fout: 'te_groot' }) }
-    input = JSON.parse(tekst)
+    const text = await readLimited(request, max)
+    if (text === null) return { response: response(413, { fout: 'te_groot' }) }
+    input = JSON.parse(text)
   } catch {
     return { response: response(400, { fout: 'ongeldig' }) }
   }
@@ -115,8 +115,8 @@ export async function checkTurnstile(env, deps, token, url, action) {
 // volgende limiet). Elke regel is [limiet-binding, tekst]; tekst null is de limiet voor de hele site. Geeft true als
 // een limiet is bereikt.
 export async function tooOften(env, lines) {
-  for (const [rateLimit, tekst] of lines) {
-    const key = tekst === null ? 'algemeen' : await rateLimitKey(env, tekst)
+  for (const [rateLimit, text] of lines) {
+    const key = text === null ? 'algemeen' : await rateLimitKey(env, text)
     if (!(await rateLimit.limit({ key: key })).success) return true
   }
   return false

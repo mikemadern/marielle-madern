@@ -1,24 +1,24 @@
 ---
 title: "Kijk eens waar je nu staat"
 description: "Een lied over de strijd met jezelf en kijken naar waar je vandaan komt. Lees het verhaal en de liedtekst van 'Kijk eens waar je nu staat'."
-uitgave: single
-volgorde: 3
-duur: "3:47"
-kaartregel: "Over de strijd met jezelf en waar je vandaan komt."
-bladmuziek: true
+release: single
+order: 3
+duration: "3:47"
+cardLine: "Over de strijd met jezelf en waar je vandaan komt."
+sheetMusic: true
 cover:
   src: /covers/kijk-eens-waar-je-nu-staat.webp
   alt: "Kijk eens waar je nu staat"
-videoBeeld: /videos/kijk-eens-waar-je-nu-staat.webp
+videoStill: /videos/kijk-eens-waar-je-nu-staat.webp
 youtube: 40oNF7e4R9k
 spotify: 4EtEELmpDdfWWvHADL113f
-verhaal: |
+story: |
   Kijk eens waar je nu staat raakt zoveel van de strijd die ik in en met mezelf heb gevoerd, en is tegelijk zo bemoedigend, hoopvol en helend. Kijkend naar de huidige omstandigheden kunnen we zomaar ontevreden zijn, meer of beter willen. Maar wat als je kijkt waar je vandaan gekomen bent? Dan zul je zien dat waar je nu staat helemaal geen slechte plek is. Kijk eens waar je nu staat, hoe mooi heb je ’t gedaan.
-bijzonder: |
+special: |
   Met dit lied wil ik die verbinding terugbrengen. De verbinding met het kind dat in mij leeft. Vertellen wat er mis ging maar ook vertellen hoe het leven verlopen is, dat het niet alleen over verliezen ging maar ook over vinden en gevonden worden.
 
   Extra speciaal is de vocale bijdrage van mijn zoon Adam.
-liedtekst: |
+lyrics: |
   Hallo ik
   Ik kijk terug en zie je staan
   Een buitenbeentje, achteraan

@@ -10,7 +10,7 @@ import { handle } from './api.mjs'
 import { dayAmsterdam, SCHEMA } from './storage.mjs'
 
 const HOSTNAME = 'mariellemadern.nl'
-const LIST = { 'hart-van-glas': { titel: 'Hart van glas' } }
+const LIST = { 'hart-van-glas': { title: 'Hart van glas' } }
 const PDF = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10])
 const CONTACT = {
   naam: 'Proefpersoon Verzonnen',
@@ -29,7 +29,7 @@ const BLADMUZIEK = {
 
 let calls
 let logLines
-let origineel
+let original
 let sqls
 
 // Een D1-achtige binding op echte SQLite. `fout`: 'prepare' of 'run' laat de database kapot gaan.
@@ -120,7 +120,7 @@ const contact = (body = CONTACT, env = makeEnvironment(), options = {}, extra = 
     fetch: makeFetch({ action: 'contact', ...options }),
     ...extra,
   })
-const bladmuziek = (body = BLADMUZIEK, env = makeEnvironment(), options = {}, extra = {}) =>
+const sheetMusic = (body = BLADMUZIEK, env = makeEnvironment(), options = {}, extra = {}) =>
   handle(request('/api/bladmuziek', body), env, {
     list: LIST,
     fetch: makeFetch({ action: 'bladmuziek', ...options }),
@@ -134,10 +134,10 @@ beforeEach(() => {
   calls = []
   logLines = []
   sqls = []
-  origineel = { log: console.log, error: console.error, warn: console.warn }
+  original = { log: console.log, error: console.error, warn: console.warn }
   for (const k of ['log', 'error', 'warn']) console[k] = (...a) => logLines.push(a.join(' '))
 })
-afterEach(() => Object.assign(console, origineel))
+afterEach(() => Object.assign(console, original))
 
 describe('opslaan bij gelukt versturen', () => {
   test('contact: het bericht staat in de database, beide mails zijn verzonden', async () => {
@@ -186,7 +186,7 @@ describe('opslaan bij gelukt versturen', () => {
 
   test('bladmuziek: soort, nummer en nieuwsbriefvlag; geen bericht; zonder nieuwsbrief geen tweede mail', async () => {
     const env = makeEnvironment()
-    const res = await bladmuziek(BLADMUZIEK, env)
+    const res = await sheetMusic(BLADMUZIEK, env)
     assert.equal(res.status, 200)
     const [r] = rows(env.BERICHTEN)
     assert.deepEqual(
@@ -206,7 +206,7 @@ describe('opslaan bij gelukt versturen', () => {
 
   test('bladmuziek met nieuwsbrief: de aanmelding bij Brevo heeft zijn eigen status (tweede)', async () => {
     const env = makeEnvironment()
-    const res = await bladmuziek({ ...BLADMUZIEK, nieuwsbrief: true }, env)
+    const res = await sheetMusic({ ...BLADMUZIEK, nieuwsbrief: true }, env)
     assert.deepEqual(await json(res), { ok: true, nieuwsbriefAangemeld: true })
     const [r] = rows(env.BERICHTEN)
     assert.deepEqual(JSON.parse(r.extra), { nieuwsbrief: true })
@@ -217,7 +217,7 @@ describe('opslaan bij gelukt versturen', () => {
     // Brevo mislukt tijdelijk: de bezoeker heeft de pdf, de tweede status blijft op wacht (voor een nieuwe poging)
     for (const brevo of [[500], [401], ['netwerk']]) {
       const env2 = makeEnvironment()
-      const res2 = await bladmuziek({ ...BLADMUZIEK, nieuwsbrief: true }, env2, { brevo })
+      const res2 = await sheetMusic({ ...BLADMUZIEK, nieuwsbrief: true }, env2, { brevo })
       assert.deepEqual(await json(res2), { ok: true, nieuwsbriefAangemeld: false })
       const [r2] = rows(env2.BERICHTEN)
       assert.deepEqual([r2.status_hoofd, r2.status_tweede], ['verzonden', 'wacht'], String(brevo))
@@ -225,13 +225,13 @@ describe('opslaan bij gelukt versturen', () => {
     }
     // De naam van de aanvraag gaat mee naar Brevo (de hele naam in FIRSTNAME), en de rij houdt hem 30 dagen
     const env4 = makeEnvironment()
-    await bladmuziek({ ...BLADMUZIEK, nieuwsbrief: true }, env4)
+    await sheetMusic({ ...BLADMUZIEK, nieuwsbrief: true }, env4)
     const b = brevoCalls().pop()
     assert.equal(JSON.parse(b.init.body).attributes.FIRSTNAME, 'Proefpersoon Verzonnen')
     assert.equal(rows(env4.BERICHTEN)[0].naam, 'Proefpersoon Verzonnen')
     // Brevo keurt het adres voorgoed af (een andere 400): mislukt, geen nieuwe poging
     const env3 = makeEnvironment()
-    await bladmuziek({ ...BLADMUZIEK, nieuwsbrief: true }, env3, { brevo: [400, 400] })
+    await sheetMusic({ ...BLADMUZIEK, nieuwsbrief: true }, env3, { brevo: [400, 400] })
     assert.equal(rows(env3.BERICHTEN)[0].status_tweede, 'mislukt')
   })
 
@@ -253,7 +253,7 @@ describe('opslaan bij gelukt versturen', () => {
 
 describe('zonder binding of met een kapotte database: het versturen gaat gewoon door', () => {
   test('zonder binding: dezelfde uitkomst en geen Idempotency-Key', async () => {
-    for (const call of [contact, bladmuziek]) {
+    for (const call of [contact, sheetMusic]) {
       calls = []
       const res = await call(call === contact ? CONTACT : BLADMUZIEK, makeEnvironment({ d1: null }))
       assert.equal(res.status, 200)
@@ -264,7 +264,7 @@ describe('zonder binding of met een kapotte database: het versturen gaat gewoon 
 
   test('de database geeft een fout (bij voorbereiden of uitvoeren): 200 en de mails zijn verzonden, niets gelogd', async () => {
     for (const fout of ['prepare', 'run']) {
-      for (const call of [contact, bladmuziek]) {
+      for (const call of [contact, sheetMusic]) {
         calls = []
         const env = makeEnvironment({ d1: makeD1({ fout }) })
         const res = await call(call === contact ? CONTACT : BLADMUZIEK, env)
@@ -286,8 +286,8 @@ describe('zonder binding of met een kapotte database: het versturen gaat gewoon 
     const env = makeEnvironment({ d1: makeD1({ fout: 'run' }) })
     assert.equal((await contact(CONTACT, env, { resend: [500] })).status, 502)
     assert.equal((await contact(CONTACT, env, { resend: [429] })).status, 503)
-    assert.equal((await bladmuziek(BLADMUZIEK, env, { resend: [500] })).status, 502)
-    assert.equal((await bladmuziek(BLADMUZIEK, env, { resend: [429] })).status, 503)
+    assert.equal((await sheetMusic(BLADMUZIEK, env, { resend: [500] })).status, 502)
+    assert.equal((await sheetMusic(BLADMUZIEK, env, { resend: [429] })).status, 503)
   })
 })
 
@@ -296,7 +296,7 @@ describe('de mail mislukt', () => {
     for (const off of [500, 503, 429, 'netwerk']) {
       for (const [call, body, extra] of [
         [contact, CONTACT, { bevestigingVerstuurd: false }],
-        [bladmuziek, BLADMUZIEK, { nieuwsbriefAangemeld: false }],
+        [sheetMusic, BLADMUZIEK, { nieuwsbriefAangemeld: false }],
       ]) {
         const env = makeEnvironment()
         const res = await call(body, env, { resend: [off] })
@@ -322,7 +322,7 @@ describe('de mail mislukt', () => {
 
   test('permanent (een andere 4xx): status mislukt en 502', async () => {
     const env = makeEnvironment()
-    const res = await bladmuziek(BLADMUZIEK, env, { resend: [422] })
+    const res = await sheetMusic(BLADMUZIEK, env, { resend: [422] })
     assert.equal(res.status, 502)
     assert.deepEqual(await json(res), { fout: 'verzenden_mislukt' })
     assert.equal(rows(env.BERICHTEN)[0].status_hoofd, 'mislukt')
@@ -356,13 +356,13 @@ describe('wat niet wordt opgeslagen', () => {
             { list: LIST, fetch: makeFetch({ action: 'contact' }) },
           ),
       ],
-      ['bladmuziek ongeldig', (e) => bladmuziek({ ...BLADMUZIEK, nummer: 'bestaat-niet' }, e)],
-      ['bladmuziek honeypot', (e) => bladmuziek({ ...BLADMUZIEK, website: 'x' }, e)],
-      ['bladmuziek Turnstile', (e) => bladmuziek(BLADMUZIEK, e, { turnstile: { success: false } })],
-      ['bladmuziek limiet', (e) => bladmuziek(BLADMUZIEK, { ...e, LIMIET_ADRES: rateLimit })],
+      ['bladmuziek ongeldig', (e) => sheetMusic({ ...BLADMUZIEK, nummer: 'bestaat-niet' }, e)],
+      ['bladmuziek honeypot', (e) => sheetMusic({ ...BLADMUZIEK, website: 'x' }, e)],
+      ['bladmuziek Turnstile', (e) => sheetMusic(BLADMUZIEK, e, { turnstile: { success: false } })],
+      ['bladmuziek limiet', (e) => sheetMusic(BLADMUZIEK, { ...e, LIMIET_ADRES: rateLimit })],
       [
         'bladmuziek geen pdf',
-        (e) => bladmuziek(BLADMUZIEK, { ...e, BLADMUZIEK: { get: async () => null } }),
+        (e) => sheetMusic(BLADMUZIEK, { ...e, BLADMUZIEK: { get: async () => null } }),
       ],
     ]
     for (const [naam, call] of cases) {
@@ -380,7 +380,7 @@ describe('privacy', () => {
       { ...CONTACT, naam: "Robert'); DROP TABLE berichten;--", bericht: 'geheim-bericht-xyz' },
       env,
     )
-    await bladmuziek(BLADMUZIEK, env)
+    await sheetMusic(BLADMUZIEK, env)
     assert.equal(sqls.length, 5)
     for (const sql of sqls) {
       assert.ok(!/Robert|DROP|geheim-bericht|test@example|Proefpersoon/.test(sql), sql)
@@ -395,16 +395,16 @@ describe('privacy', () => {
     const responses = []
     for (const [call, body] of [
       [contact, CONTACT],
-      [bladmuziek, BLADMUZIEK],
+      [sheetMusic, BLADMUZIEK],
     ]) {
       for (const options of [{}, { resend: [500] }, { resend: [422] }, { resend: ['netwerk'] }]) {
         responses.push(await (await call(body, makeEnvironment(), options)).text())
       }
     }
-    for (const tekst of [...responses, ...logLines]) {
+    for (const text of [...responses, ...logLines]) {
       assert.ok(
-        !['Proefpersoon', 'test@example.org', 'verzonnen vraag'].some((x) => tekst.includes(x)),
-        tekst,
+        !['Proefpersoon', 'test@example.org', 'verzonnen vraag'].some((x) => text.includes(x)),
+        text,
       )
     }
     assert.deepEqual(logLines, [])

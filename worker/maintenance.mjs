@@ -64,7 +64,7 @@ async function repeatRow(env, deps, r, now) {
     if (result === 'ok' || result === 'permanent') await erase(env, r.id)
     return
   }
-  const titel = deps.list?.[r.onderwerp]?.titel
+  const title = deps.list?.[r.onderwerp]?.title
   if (r.status_hoofd === 'wacht') {
     let mail
     if (r.soort === 'contact') {
@@ -81,13 +81,13 @@ async function repeatRow(env, deps, r, now) {
       }
     } else {
       // De pdf wordt opnieuw uit de bucket gelezen; is hij weg (of het nummer niet meer in de lijst), dan lukt het nooit meer
-      const pdf = titel ? await readPdf(env, r.onderwerp) : { fout: 'geen_bestand' }
+      const pdf = title ? await readPdf(env, r.onderwerp) : { fout: 'geen_bestand' }
       if (pdf.fout) return markFailed(env, r.id, ['status_hoofd', 'status_tweede'])
       mail = sheetMusicMail({
         naam: r.naam,
         email: r.email,
         nummer: r.onderwerp,
-        titel,
+        title,
         nieuwsbrief: extra.nieuwsbrief === true,
         content: pdf.content,
       })

@@ -2,17 +2,15 @@
 // daarna de singles, de nieuwste (hoogste volgorde) eerst.
 interface TrackOrder {
   path: string
-  uitgave: string
-  volgorde: number
+  release: string
+  order: number
 }
 
-export function trackOrder<T extends TrackOrder>(nummers: T[], epTracks: string[]): T[] {
+export function trackOrder<T extends TrackOrder>(tracks: T[], epTracks: string[]): T[] {
   const ep = epTracks.flatMap((slug) => {
-    const n = nummers.find((x) => x.path.endsWith(`/${slug}`))
+    const n = tracks.find((x) => x.path.endsWith(`/${slug}`))
     return n ? [n] : []
   })
-  const singles = nummers
-    .filter((n) => n.uitgave === 'single')
-    .sort((a, b) => b.volgorde - a.volgorde)
+  const singles = tracks.filter((n) => n.release === 'single').sort((a, b) => b.order - a.order)
   return [...ep, ...singles]
 }

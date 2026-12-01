@@ -1,23 +1,23 @@
 ---
 title: "Hart van glas"
 description: "Een lied over echtscheiding, vanuit het kind dat het meemaakte: geen verwijt, maar hoop en troost. Lees het verhaal en de liedtekst van 'Hart van glas'."
-uitgave: single
-volgorde: 2
-duur: "2:44"
-kaartregel: "Over echtscheiding: geen verwijt, maar hoop."
+release: single
+order: 2
+duration: "2:44"
+cardLine: "Over echtscheiding: geen verwijt, maar hoop."
 cover:
   src: /covers/hart-van-glas.webp
   alt: "Hart van glas"
-videoBeeld: /videos/hart-van-glas.webp
+videoStill: /videos/hart-van-glas.webp
 youtube: vmzR9MXRnWU
 spotify: 1tammyvuVAz4xVzUixsyBu
-verhaal: |
+story: |
   Hart van glas gaat over echtscheiding. Het lied is geen verwijt, maar vooral om onder woorden te brengen wat ik als kind ervaren heb, in de hoop dat het bemoedigend zal zijn voor andere kinderen van gescheiden ouders. Niet voorbijgaand aan de realiteit, maar blijvend liefdevol en tegelijkertijd hoopvol.
-bijzonder: |
+special: |
   Wat me het meest geraakt heeft in de tijd van mijn ouders’ scheiding waren familie, vrienden of bekenden die ‘partij kozen’. Het voelde als dat de helft van mij daarmee werd afgewezen. Ik voelde me verraden. Heftig gevoel, maar wel waar.
 
   Met ‘Hart van glas’ wil ik geen verwijten op tafel gooien. Enkel een verhaal vertellen en daarmee hopelijk hoop en troost bieden. En laten zien dat scheiding uiteindelijk niet het einde van alles betekent, al kan dat voor een kind wel zo voelen.
-liedtekst: |
+lyrics: |
   De scherven op de grond
   Ik zie ze nog liggen
   Alles leek kapot

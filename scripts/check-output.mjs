@@ -20,12 +20,12 @@ const countChannels = [
 const kopblok = (path) =>
   parse(readFileSync(join(root, path), 'utf-8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '') ?? {}
 const home = parse(readFileSync(join(root, 'content', 'home.yml'), 'utf-8')) ?? {}
-const ep = parse(readFileSync(join(root, 'content', 'uitgaven', 'u-ziet-mij.yml'), 'utf-8'))
+const ep = parse(readFileSync(join(root, 'content', 'releases', 'u-ziet-mij.yml'), 'utf-8'))
 // Over de muziek toont de nummers van de EP en alle singles
-const countSingles = readdirSync(join(root, 'content', 'nummers'))
+const countSingles = readdirSync(join(root, 'content', 'tracks'))
   .filter((f) => f.endsWith('.md'))
-  .filter((f) => kopblok(`content/nummers/${f}`).uitgave === 'single').length
-const expectedCountTracks = ep.nummers.length + countSingles
+  .filter((f) => kopblok(`content/tracks/${f}`).release === 'single').length
+const expectedCountTracks = ep.tracks.length + countSingles
 // Persoonsgegevens horen niet in de schema.org-gegevens (besluit van de eigenaar, 2026-11-16)
 const FORBIDDEN = [
   'birthDate',
@@ -85,7 +85,7 @@ if (list.length < 15)
 
 for (const path of list) {
   const route = '/' + relative(output, path).replace(/index\.html$/, '')
-  const fout = (tekst) => errors.push(`${route}: ${tekst}`)
+  const fout = (text) => errors.push(`${route}: ${text}`)
   const html = readFileSync(path, 'utf-8')
   const tags = metaTags(html)
 
@@ -108,8 +108,8 @@ for (const path of list) {
   if (naam) {
     const line = manifest[naam]
     if (!line) fout(`${naam}.jpg staat niet in het manifest (pnpm og)`)
-    else if (!meta(tags, 'og:image:alt')?.toLowerCase().includes(line.titel.toLowerCase()))
-      fout(`og:image:alt bevat de tekst op de afbeelding niet: "${line.titel}"`)
+    else if (!meta(tags, 'og:image:alt')?.toLowerCase().includes(line.title.toLowerCase()))
+      fout(`og:image:alt bevat de tekst op de afbeelding niet: "${line.title}"`)
   }
   if (meta(tags, 'twitter:image') !== ogImage) fout('twitter:image is niet gelijk aan og:image')
   if (!meta(tags, 'og:image:alt')?.trim()) fout('og:image:alt ontbreekt')
@@ -233,9 +233,9 @@ function checkJsonLd(route, html, fout) {
   ].map((m) => m[1])
   if (!blocks.length) return fout('geen JSON-LD')
   const nodes = []
-  for (const tekst of blocks) {
+  for (const text of blocks) {
     try {
-      const d = JSON.parse(tekst)
+      const d = JSON.parse(text)
       nodes.push(...(d['@graph'] ?? [d]))
     } catch (e) {
       return fout(`JSON-LD is geen geldige JSON (${e.message})`)
@@ -269,8 +269,8 @@ function checkJsonLd(route, html, fout) {
     if (!/^PT\d+M\d{1,2}S$/.test(n.duration ?? '')) fout(`MusicRecording.duration is ${n.duration}`)
     if (n.byArtist?.['@id'] !== `${SITE}/#identity`)
       fout('MusicRecording.byArtist verwijst niet naar de Person')
-    if (!!n.inAlbum !== ep.nummers.includes(nummer))
-      fout('MusicRecording.inAlbum klopt niet met de EP in content/uitgaven')
+    if (!!n.inAlbum !== ep.tracks.includes(nummer))
+      fout('MusicRecording.inAlbum klopt niet met de EP in content/releases')
     const [b] = from('BreadcrumbList')
     if (b?.itemListElement?.length !== 3) fout('nummerpagina heeft geen kruimelpad van 3 stappen')
     if ('lyrics' in n || 'datePublished' in n || 'recordingOf' in n)
@@ -279,9 +279,9 @@ function checkJsonLd(route, html, fout) {
   if (route === '/bestel-de-ep/') {
     const [a] = from('MusicAlbum')
     if (!a) fout('geen MusicAlbum')
-    else if (a.numTracks !== ep.nummers.length || a.track?.length !== ep.nummers.length)
+    else if (a.numTracks !== ep.tracks.length || a.track?.length !== ep.tracks.length)
       fout(
-        `MusicAlbum: numTracks ${a.numTracks}, ${a.track?.length} tracks, maar de EP in content/uitgaven heeft er ${ep.nummers.length}`,
+        `MusicAlbum: numTracks ${a.numTracks}, ${a.track?.length} tracks, maar de EP in content/releases heeft er ${ep.tracks.length}`,
       )
     if (from('Product').length || from('Offer').length)
       fout('Product en Offer horen er niet in (geen webshop)')
@@ -298,16 +298,16 @@ function checkJsonLd(route, html, fout) {
   // [home-json-ld] De homepage toont het uitgelichte nummer en de lijst met nummers; de JSON-LD volgt dat
   if (route === '/') {
     const list = from('ItemList')[0]
-    const expected = (home.videolijst ?? []).length
+    const expected = (home.videoList ?? []).length
     if (list?.itemListElement?.length !== expected)
       fout(
         `ItemList heeft ${list?.itemListElement?.length} nummers, de videolijst in content/home.yml heeft er ${expected}`,
       )
     if (
-      home.uitgelicht &&
-      !from('MusicRecording').some((n) => n.url === `${SITE}/over-de-muziek/${home.uitgelicht}/`)
+      home.featured &&
+      !from('MusicRecording').some((n) => n.url === `${SITE}/over-de-muziek/${home.featured}/`)
     )
-      fout(`het uitgelichte nummer ${home.uitgelicht} ontbreekt als MusicRecording`)
+      fout(`het uitgelichte nummer ${home.featured} ontbreekt als MusicRecording`)
   }
 }
 
@@ -405,10 +405,10 @@ function checkHeadingsAndLinks(route, html, fout) {
     for (const [, tag, inside] of hoofd.matchAll(
       /<a ([^>]*href="\/over-de-muziek\/[^"/]+\/"[^>]*)>([\s\S]*?)<\/a>/g,
     )) {
-      const tekst = inside.replace(/<[^>]+>/g, '').trim()
+      const text = inside.replace(/<[^>]+>/g, '').trim()
       const alt = inside.match(/\salt="([^"]+)"/)?.[1]
       const label = tag.match(/aria-label="([^"]+)"/)?.[1]
-      if (!tekst && !alt && !label)
+      if (!text && !alt && !label)
         fout(`een link naar een nummer heeft geen naam (${tag.slice(0, 60)})`)
     }
   }
@@ -417,27 +417,27 @@ function checkHeadingsAndLinks(route, html, fout) {
 // De vorige- en volgende-links op elke nummerpagina volgen de volgorde van de covers op Over de muziek
 function checkTrackOrder(pagina, fout) {
   const overview = pagina['/over-de-muziek/']?.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
-  const volgorde = [...overview.matchAll(/<a [^>]*href="(\/over-de-muziek\/[^"/]+\/)"/g)].map(
+  const order = [...overview.matchAll(/<a [^>]*href="(\/over-de-muziek\/[^"/]+\/)"/g)].map(
     (m) => m[1],
   )
-  if (!volgorde.length) return fout('/over-de-muziek/: geen covers gevonden')
-  volgorde.forEach((path, i) => {
+  if (!order.length) return fout('/over-de-muziek/: geen covers gevonden')
+  order.forEach((path, i) => {
     const hoofd = pagina[path]?.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
     const rel = (soort) =>
       [...hoofd.matchAll(/<a ([^>]*)>/g)]
         .map((m) => m[1])
         .find((a) => new RegExp(`rel="${soort}"`).test(a))
         ?.match(/href="([^"]+)"/)?.[1]
-    if (rel('prev') !== volgorde[i - 1])
-      fout(`${path}: vorige is ${rel('prev')}, verwacht ${volgorde[i - 1]}`)
-    if (rel('next') !== volgorde[i + 1])
-      fout(`${path}: volgende is ${rel('next')}, verwacht ${volgorde[i + 1]}`)
+    if (rel('prev') !== order[i - 1])
+      fout(`${path}: vorige is ${rel('prev')}, verwacht ${order[i - 1]}`)
+    if (rel('next') !== order[i + 1])
+      fout(`${path}: volgende is ${rel('next')}, verwacht ${order[i + 1]}`)
   })
 }
 
 // Privacy: een hoes mag alleen als deelafbeelding als het nummer op de toegestane lijst staat
 for (const [naam, m] of Object.entries(manifest)) {
-  const isAllowed = naam === 'bestel-de-ep' ? allowed.ep === true : allowed.nummers.includes(naam)
+  const isAllowed = naam === 'bestel-de-ep' ? allowed.ep === true : allowed.tracks.includes(naam)
   if (m.cover && !isAllowed)
     errors.push(
       `${naam}.jpg gebruikt een hoes die niet op de toegestane lijst staat (scripts/share-images-allowed.json)`,
@@ -491,13 +491,13 @@ function checkAnalytics(fout) {
   const js = readdirSync(join(output, '_nuxt'))
     .filter((f) => f.endsWith('.js'))
     .map((f) => [f, readFileSync(join(output, '_nuxt', f), 'utf-8')])
-  const withHost = js.filter(([, tekst]) => tekst.includes('googletagmanager.com')).map(([f]) => f)
+  const withHost = js.filter(([, text]) => text.includes('googletagmanager.com')).map(([f]) => f)
   if (withHost.length !== 1)
     return fout(
       `'googletagmanager.com' staat in ${withHost.length} bestanden in _nuxt, verwacht precies 1 (app/analytics/ga.ts)`,
     )
   const chunk = withHost[0]
-  if (!js.some(([, tekst]) => tekst.includes(ANALYTICS_ID)))
+  if (!js.some(([, text]) => text.includes(ANALYTICS_ID)))
     fout(`het meetid ${ANALYTICS_ID} staat niet in de bouw (of is veranderd)`)
   if (!js.find(([f]) => f === chunk)[1].includes('gtag/js?id='))
     fout(`${chunk} laadt gtag.js niet meer op de verwachte manier`)
@@ -542,9 +542,9 @@ function checkCookieCard(fout) {
       fout(`${naam}: de chunk van de cookiekaart wordt vanuit de HTML geladen of vooraf opgehaald`)
     // (404.html is een leeg schil zonder voet; de foutpagina met de voet komt in de browser)
     if (naam === '404.html') continue
-    const knop = html.match(/<button[^>]*id="cookie-settings-button"[^>]*>/)?.[0]
-    if (!knop) fout(`${naam}: de knop 'Cookie-instellingen' ontbreekt in de voet`)
-    else if (!/\shidden(=|\s|>)/.test(knop))
+    const button = html.match(/<button[^>]*id="cookie-settings-button"[^>]*>/)?.[0]
+    if (!button) fout(`${naam}: de knop 'Cookie-instellingen' ontbreekt in de voet`)
+    else if (!/\shidden(=|\s|>)/.test(button))
       fout(`${naam}: de knop 'Cookie-instellingen' moet zonder JavaScript verborgen zijn (hidden)`)
   }
   const privacy = htmlPerFile.find(([naam]) => naam === 'privacy/index.html')?.[1] ?? ''

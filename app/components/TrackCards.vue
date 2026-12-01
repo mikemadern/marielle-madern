@@ -3,8 +3,8 @@
 // (de ouder regelt dat); de link gaat naar de pagina met het verhaal.
 export interface TrackItem {
   slug: string
-  titel: string
-  duur: string
+  title: string
+  duration: string
   image: string
   youtube: string
   spotify: string
@@ -14,11 +14,11 @@ export interface TrackItem {
 }
 
 defineProps<{
-  nummers: TrackItem[]
+  tracks: TrackItem[]
   chosen: string
-  afspeelKnop: string
-  verhaalKnop: string
-  duurWoord: string
+  playButton: string
+  storyButton: string
+  durationWord: string
 }>()
 
 defineEmits<{ choose: [slug: string] }>()
@@ -26,11 +26,11 @@ defineEmits<{ choose: [slug: string] }>()
 
 <template>
   <ul class="cards">
-    <li v-for="nummer in nummers" :key="nummer.slug" class="card">
+    <li v-for="nummer in tracks" :key="nummer.slug" class="card">
       <button
         type="button"
         class="card__image-button"
-        :aria-label="`${afspeelKnop}: ${nummer.titel}`"
+        :aria-label="`${playButton}: ${nummer.title}`"
         :aria-current="nummer.slug === chosen ? 'true' : undefined"
         @click="$emit('choose', nummer.slug)"
       >
@@ -48,14 +48,14 @@ defineEmits<{ choose: [slug: string] }>()
         </svg>
       </button>
       <div class="card__text">
-        <h3 class="card__title">{{ nummer.titel }}</h3>
+        <h3 class="card__title">{{ nummer.title }}</h3>
         <p class="card__duration">
-          <span class="visually-hidden">{{ duurWoord }}</span>{{ nummer.duur }}
+          <span class="visually-hidden">{{ durationWord }}</span>{{ nummer.duration }}
         </p>
         <p class="card__line">{{ nummer.line }}</p>
         <p class="card__link">
-          <NuxtLink :to="nummer.path" :aria-label="`${verhaalKnop} van ${nummer.titel}`">{{
-            verhaalKnop
+          <NuxtLink :to="nummer.path" :aria-label="`${storyButton} van ${nummer.title}`">{{
+            storyButton
           }}</NuxtLink>
         </p>
       </div>

@@ -16,7 +16,7 @@ const GOOD = { email: 'test@example.org', token: 'proef' }
 
 let calls
 let logLines
-let origineel
+let original
 
 function makeD1({ fout = null } = {}) {
   const db = new DatabaseSync(':memory:')
@@ -111,10 +111,10 @@ const json = (res) => res.json()
 beforeEach(() => {
   calls = []
   logLines = []
-  origineel = { log: console.log, error: console.error, warn: console.warn }
+  original = { log: console.log, error: console.error, warn: console.warn }
   for (const k of ['log', 'error', 'warn']) console[k] = (...a) => logLines.push(a.join(' '))
 })
-afterEach(() => Object.assign(console, origineel))
+afterEach(() => Object.assign(console, original))
 
 describe('routes, uit en de hostcontrole', () => {
   test('GET: 405', async () => {
@@ -481,8 +481,8 @@ describe('privacy en de configuratie', () => {
       },
     }
     responses.push(await (await run(body, rateLimit)).text())
-    for (const tekst of [...responses, ...logLines])
-      for (const g of secrets) assert.ok(!tekst.includes(g), `${g} in ${tekst}`)
+    for (const text of [...responses, ...logLines])
+      for (const g of secrets) assert.ok(!text.includes(g), `${g} in ${text}`)
     assert.deepEqual(logLines, [])
   })
   test('antwoorden zijn niet te bewaren en niet te indexeren', async () => {
@@ -491,9 +491,9 @@ describe('privacy en de configuratie', () => {
     assert.equal(res.headers.get('x-robots-tag'), 'noindex')
   })
   test('wrangler.jsonc: drie eigen limieten met eigen namespace_id; het eindpunt staat aan (NIEUWSBRIEF_AAN is aan, in het bestand); het lijstnummer is 4', () => {
-    const tekst = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
+    const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
-      tekst
+      text
         .split('\n')
         .filter((line) => !/^\s*\/\//.test(line))
         .join('\n'),

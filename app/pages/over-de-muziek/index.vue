@@ -1,13 +1,13 @@
 <script setup lang="ts">
 const { data: pagina } = await useAsyncData('pagina-over-de-muziek', () =>
-  queryCollection('paginas').path('/over-de-muziek').first(),
+  queryCollection('pages').path('/over-de-muziek').first(),
 )
-const { data: nummers } = await useAsyncData('nummers-overzicht', () =>
-  queryCollection('nummers').select('path', 'title', 'cover', 'uitgave', 'volgorde').all(),
+const { data: tracks } = await useAsyncData('nummers-overzicht', () =>
+  queryCollection('tracks').select('path', 'title', 'cover', 'release', 'order').all(),
 )
 // De EP: titel en de zes nummers in de volgorde van de cd staan in content/uitgaven
-const { data: uitgave } = await useAsyncData('uitgave-overzicht', () =>
-  queryCollection('uitgaven').first(),
+const { data: release } = await useAsyncData('uitgave-overzicht', () =>
+  queryCollection('releases').first(),
 )
 
 if (!pagina.value) {
@@ -16,21 +16,19 @@ if (!pagina.value) {
 
 // De covers van de EP, in de volgorde van de cd
 const epTracks = computed(() =>
-  (uitgave.value?.nummers ?? []).flatMap((slug) => {
-    const n = (nummers.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
+  (release.value?.tracks ?? []).flatMap((slug) => {
+    const n = (tracks.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
     return n ? [n] : []
   }),
 )
 
 // De singles: alle nummers met uitgave: single, de nieuwste (hoogste volgorde) eerst
 const singles = computed(() =>
-  (nummers.value ?? [])
-    .filter((n) => n.uitgave === 'single')
-    .sort((a, b) => b.volgorde - a.volgorde),
+  (tracks.value ?? []).filter((n) => n.release === 'single').sort((a, b) => b.order - a.order),
 )
 
 useSeoMeta({
-  title: pagina.value.seoTitel ?? pagina.value.title,
+  title: pagina.value.seoTitle ?? pagina.value.title,
   description: pagina.value.description,
 })
 useShareImage('over-de-muziek', 'Over de muziek van Mariëlle Madern')
@@ -58,11 +56,11 @@ useSchemaOrg([
 
 <template>
   <article v-if="pagina">
-    <PageBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
+    <PageBanner :title="pagina.bannerTitle ?? pagina.title" :color="pagina.color" />
 
     <div class="section">
       <div class="column">
-        <HeadingBlock :accent="pagina.accent" :kop="pagina.kop" />
+        <HeadingBlock :accent="pagina.accent" :heading="pagina.heading" />
         <div class="text">
           <ContentRenderer :value="pagina" />
         </div>
@@ -73,11 +71,11 @@ useSchemaOrg([
       <div class="column">
         <HeadingBlock
           :accent="pagina.epAccent ?? ''"
-          :kop="uitgave?.title"
+          :heading="release?.title"
           heading-id="ep-heading"
           normal
         />
-        <p v-if="pagina.epRegel">{{ pagina.epRegel }}</p>
+        <p v-if="pagina.epLine">{{ pagina.epLine }}</p>
         <ul class="covers">
           <li v-for="nummer in epTracks" :key="nummer.path">
             <NuxtLink :to="`${nummer.path}/`" :aria-label="nummer.title">
@@ -92,8 +90,8 @@ useSchemaOrg([
             </NuxtLink>
           </li>
         </ul>
-        <p v-if="pagina.epKnop" class="ep__button">
-          <NuxtLink class="button" :to="pagina.epKnop.link">{{ pagina.epKnop.tekst }}</NuxtLink>
+        <p v-if="pagina.epButton" class="ep__button">
+          <NuxtLink class="button" :to="pagina.epButton.link">{{ pagina.epButton.text }}</NuxtLink>
         </p>
       </div>
     </section>
@@ -102,10 +100,10 @@ useSchemaOrg([
       <div class="column">
         <HeadingBlock
           :accent="pagina.singlesAccent ?? ''"
-          :kop="pagina.singlesKop"
+          :heading="pagina.singlesHeading"
           heading-id="singles-heading"
         />
-        <p v-if="pagina.singlesRegel">{{ pagina.singlesRegel }}</p>
+        <p v-if="pagina.singlesLine">{{ pagina.singlesLine }}</p>
         <ul class="covers">
           <li v-for="nummer in singles" :key="nummer.path">
             <NuxtLink :to="`${nummer.path}/`" :aria-label="nummer.title">

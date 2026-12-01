@@ -104,7 +104,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
     <noscript class="newsletter__line">{{ T.withoutScript }}</noscript>
     <!-- Laadt het script niet, dan staat er een formulier dat niets doet: na een paar seconden verschijnt dan dezelfde
          uitleg (alleen CSS, dus geen hydratatieverschil). Is de pagina geladen, dan verdwijnt deze regel. -->
-    <p v-if="!ready" class="newsletter__line without-script">{{ T.withoutScript }}</p>
+    <p v-if="!ready" class="newsletter__line with-out-script">{{ T.withoutScript }}</p>
 
     <div class="newsletter__names">
       <FormField
@@ -216,7 +216,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
       <template v-if="busy">
         <span class="button__circle" aria-hidden="true" />{{ T.buttonBusy }}
       </template>
-      <template v-else>{{ T.knop }}</template>
+      <template v-else>{{ T.button }}</template>
     </button>
 
     <p id="newsletter-explanation" class="newsletter__explanation">

@@ -204,7 +204,7 @@
 
 /* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
    pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
-.newsletter .without-script {
+.newsletter .with-out-script {
   margin-block-end: -1rem;
   block-size: 0;
   overflow: hidden;
@@ -222,7 +222,7 @@
 }
 
 @media (scripting: none) {
-  .newsletter .without-script {
+  .newsletter .with-out-script {
     display: none;
   }
 }

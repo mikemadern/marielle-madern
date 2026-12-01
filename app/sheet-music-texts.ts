@@ -3,7 +3,7 @@
 export const MAIL = 'hallo@mariellemadern.nl'
 
 export const TEXTS = {
-  kop: 'Bladmuziek van dit nummer',
+  heading: 'Bladmuziek van dit nummer',
   link: 'Bladmuziek van dit nummer',
   line: 'Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis.',
   naam: 'Naam',
@@ -18,7 +18,7 @@ export const TEXTS = {
   // goedkeuren voordat de feature aan gaat.
   withoutScript: 'Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar ',
   withoutScriptAfter: ' en het nummer noemen waar je de bladmuziek voor wilt.',
-  knop: 'Stuur mij de bladmuziek',
+  button: 'Stuur mij de bladmuziek',
   buttonBusy: 'Bezig met versturen',
   explanationFor:
     'Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de ',

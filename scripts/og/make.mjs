@@ -72,7 +72,7 @@ function titleElement(item, size, extra = {}, wrap = 'wrap') {
       textWrap: wrap,
       ...extra,
     },
-    { children: item.titel },
+    { children: item.title },
   )
 }
 
@@ -116,8 +116,8 @@ async function coverUri(path) {
 function titleStyle(item) {
   if (item.variant === 'home') return { size: 36, extra: { lineHeight: 1.25, marginTop: 4 } }
   if (item.variant === 'hoes')
-    return { size: titleSize(item.titel.length, 'hoes'), extra: { marginTop: 22 } }
-  return { size: titleSize(item.titel.length, 'pagina'), extra: {} }
+    return { size: titleSize(item.title.length, 'hoes'), extra: { marginTop: 22 } }
+  return { size: titleSize(item.title.length, 'pagina'), extra: {} }
 }
 
 async function buildTree(item, style, wrap) {
@@ -157,7 +157,7 @@ async function buildTree(item, style, wrap) {
       position: 'relative',
       width: WIDTH,
       height: HEIGHT,
-      background: COLORS[item.kleur],
+      background: COLORS[item.color],
       overflow: 'hidden',
     },
     {
@@ -211,11 +211,11 @@ for (const item of items) {
   }
   const problem =
     measurement.lines > 2
-      ? `de titel "${item.titel}" is ${measurement.lines} regels op ${style.size} px; hoogstens 2 (kort de titel in of overleg met de Designer)`
+      ? `de titel "${item.title}" is ${measurement.lines} regels op ${style.size} px; hoogstens 2 (kort de titel in of overleg met de Designer)`
       : measurement.width > COLUMN
-        ? `de titel "${item.titel}" is ${measurement.width} px breed, de kolom is ${COLUMN} (de vierkante uitsnede loopt van x 344 tot 856)`
+        ? `de titel "${item.title}" is ${measurement.width} px breed, de kolom is ${COLUMN} (de vierkante uitsnede loopt van x 344 tot 856)`
         : measurement.deviation > 2
-          ? `de titel "${item.titel}" staat ${measurement.deviation} px naast het midden`
+          ? `de titel "${item.title}" staat ${measurement.deviation} px naast het midden`
           : null
   if (problem) {
     errors.push(`${item.key}: ${problem}`)
@@ -233,8 +233,8 @@ for (const item of items) {
   writeFileSync(join(OUT_DIR, `${item.key}.jpg`), jpg)
   manifest[item.key] = {
     variant: item.variant,
-    titel: item.titel,
-    kleur: item.kleur,
+    title: item.title,
+    color: item.color,
     cover: item.cover !== null,
     lines: measurement.lines,
     titleWidth: measurement.width,

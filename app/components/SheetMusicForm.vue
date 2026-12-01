@@ -9,7 +9,7 @@
 // (`useFormulierVerzending`) zijn gedeeld met de andere formulieren van de site.
 import { MAIL, TEXTS } from '~/sheet-music-texts'
 
-const props = defineProps<{ nummer: string; titel: string }>()
+const props = defineProps<{ nummer: string; title: string }>()
 
 const T = TEXTS
 const F = TEXTS.errors
@@ -99,7 +99,7 @@ const { busy, done, melding, send } = useFormSubmission({
 
 <template>
   <section id="sheet-music" class="sheet-music" aria-labelledby="sheet-music-heading">
-    <HeadingBlock :kop="T.kop" heading-id="sheet-music-heading" />
+    <HeadingBlock :heading="T.heading" heading-id="sheet-music-heading" />
 
     <div v-if="done" class="card">
       <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
@@ -127,7 +127,7 @@ const { busy, done, melding, send } = useFormSubmission({
       <!-- Laadt het script niet (storing, geblokkeerd bestand), dan staat er een formulier dat niets doet: na een
            paar seconden verschijnt dan dezelfde uitleg (alleen CSS, zonder script, dus geen hydratatieverschil).
            Is de pagina geladen, dan verdwijnt deze regel. -->
-      <p v-if="!ready" class="card__line without-script">
+      <p v-if="!ready" class="card__line with-out-script">
         {{ T.withoutScript }}{{ MAIL }}{{ T.withoutScriptAfter }}
       </p>
 
@@ -199,12 +199,12 @@ const { busy, done, melding, send } = useFormSubmission({
         </label>
       </div>
 
-      <div class="checkbox">
-        <label for="sheet-music-newsletter" class="checkbox__row">
+      <div class="check-box">
+        <label for="sheet-music-newsletter" class="check-box__row">
           <input
             id="sheet-music-newsletter"
             v-model="nieuwsbrief"
-            class="checkbox__input"
+            class="check-box__input"
             type="checkbox"
             name="nieuwsbrief"
             :disabled="!ready"
@@ -212,7 +212,7 @@ const { busy, done, melding, send } = useFormSubmission({
           />
           <span>{{ T.nieuwsbrief }}</span>
         </label>
-        <p class="checkbox__explanation">{{ T.newsletterExplanation }}</p>
+        <p class="check-box__explanation">{{ T.newsletterExplanation }}</p>
       </div>
 
       <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
@@ -237,12 +237,12 @@ const { busy, done, melding, send } = useFormSubmission({
         class="button card__button"
         :disabled="!ready"
         :aria-disabled="busy ? 'true' : undefined"
-        :aria-label="busy ? undefined : `${T.knop} van ${titel}`"
+        :aria-label="busy ? undefined : `${T.button} van ${title}`"
       >
         <template v-if="busy">
           <span class="button__circle" aria-hidden="true" />{{ T.buttonBusy }}
         </template>
-        <template v-else>{{ T.knop }}</template>
+        <template v-else>{{ T.button }}</template>
       </button>
 
       <p :id="explanationId" class="card__explanation">
@@ -299,7 +299,7 @@ const { busy, done, melding, send } = useFormSubmission({
 }
 
 /* Het vakje: de hele rij is aan te tikken (44 px hoog), het vakje zelf is 24 px */
-.checkbox__row {
+.check-box__row {
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -307,7 +307,7 @@ const { busy, done, melding, send } = useFormSubmission({
   cursor: pointer;
 }
 
-.checkbox__input {
+.check-box__input {
   flex: none;
   inline-size: 1.5rem;
   block-size: 1.5rem;
@@ -315,7 +315,7 @@ const { busy, done, melding, send } = useFormSubmission({
   accent-color: var(--color-terracotta-deep);
 }
 
-.checkbox__explanation {
+.check-box__explanation {
   margin: 0.25rem 0 0;
   padding-inline-start: 2.25rem;
   font-size: var(--text-small);
@@ -324,7 +324,7 @@ const { busy, done, melding, send } = useFormSubmission({
 
 /* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
    pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
-.without-script {
+.with-out-script {
   margin-block-end: -1.25rem;
   block-size: 0;
   overflow: hidden;
@@ -342,7 +342,7 @@ const { busy, done, melding, send } = useFormSubmission({
 }
 
 @media (scripting: none) {
-  .without-script {
+  .with-out-script {
     display: none;
   }
 }

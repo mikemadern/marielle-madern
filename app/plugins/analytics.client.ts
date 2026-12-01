@@ -37,20 +37,20 @@ export default defineNuxtPlugin((nuxtApp) => {
   let memory: string | null = null
 
   function read(): Consent | null {
-    let tekst: string | null = memory
+    let text: string | null = memory
     try {
-      tekst = localStorage.getItem(CONSENT_KEY) ?? memory
+      text = localStorage.getItem(CONSENT_KEY) ?? memory
     } catch {
       // niet beschikbaar: geheugen
     }
-    return readConsent(tekst, Date.now())
+    return readConsent(text, Date.now())
   }
 
   function save(value: GaConsent) {
-    const tekst = consentText(value, Date.now())
-    memory = tekst
+    const text = consentText(value, Date.now())
+    memory = text
     try {
-      localStorage.setItem(CONSENT_KEY, tekst)
+      localStorage.setItem(CONSENT_KEY, text)
     } catch {
       // niet beschikbaar: alleen het geheugen
     }
