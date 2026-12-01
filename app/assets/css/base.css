@@ -12,6 +12,21 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Vloeiend scrollen naar een anker (zoals 'Bladmuziek van dit nummer'), alleen voor wie geen verminderde beweging vraagt. Het staat pas aan
+   als de pagina is gehydrateerd (app/plugins/scroll.client.ts zet de klasse): een adres met een anker (#sheet-music) springt bij het laden
+   direct, zonder lange scroll vanaf boven. Een routewissel of de terugknop scrollt ook niet vloeiend (zelfde plugin), en de skip-link
+   'Ga naar de inhoud' springt direct. */
+@media (prefers-reduced-motion: no-preference) {
+  html.smooth-scroll {
+    scroll-behavior: smooth;
+  }
+
+  /* De skip-link 'Ga naar de inhoud': de sprong naar de inhoud is direct. Het anker is dan het doel (:target) */
+  html.smooth-scroll:has(#main-content:target) {
+    scroll-behavior: auto;
+  }
+}
+
 /* Zolang de cookiekaart open is, komt een veld met focus of een anker nooit onder de kaart te liggen (WCAG 2.2, 2.4.11) */
 html.cookie-open {
   scroll-padding-block-end: calc(var(--cookie-space, 0px) + 1.5rem);
