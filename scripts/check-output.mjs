@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { headerProblems } from './headers-check.mjs'
+import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
 
 const SITE = 'https://mariellemadern.nl'
@@ -133,7 +133,9 @@ for (const path of list) {
   }
   checkFont(html, fout)
   checkJsonLd(route, html, fout)
-  checkNewsletterStrip(html, fout)
+  // On the thank-you page after signing up the strip is not there on purpose (the visitor has just signed up)
+  if (route === '/nieuwsbrief-aangemeld/') checkNoNewsletterStrip(html, fout)
+  else checkNewsletterStrip(html, fout)
   checkGoLivePage(route, html, tags, fout)
 }
 
@@ -145,7 +147,10 @@ function checkGoLivePage(route, html, tags, fout) {
     if (html.includes(brand))
       fout(`de HTML bevat '${brand}' (Cloudflare mag niets herschrijven of toevoegen)`)
   const robots = meta(tags, 'robots') ?? ''
-  if (/noindex/i.test(robots))
+  // The thank-you pages after a form are noindex on purpose (NOINDEX_PAGES): there the meta tag is required. Every other page with noindex stays an error.
+  if (NOINDEX_PAGES.includes(route)) {
+    if (!/noindex/i.test(robots)) fout(`the thank-you page must have noindex in the meta tag robots (robots: ${robots})`)
+  } else if (/noindex/i.test(robots))
     fout(`de pagina heeft noindex (robots: ${robots}); dat hoort alleen op workers.dev`)
   if (route === '/' && !/^[\w-]{30,60}$/.test(meta(tags, 'google-site-verification') ?? ''))
     fout('de homepage mist de verificatie van Google Search Console (google-site-verification)')
@@ -181,6 +186,12 @@ function checkRedirects(fout) {
       fout(`${w}: het doel moet een pad zijn op deze site`)
     if (sources.has(source)) fout(`${w}: dezelfde bron staat al op regel ${sources.get(source)}`)
     sources.set(source, nr)
+    // A source must not be a page in the build: Cloudflare runs _redirects before the static file, so that page would be unreachable
+    const asFile = join(output, source)
+    const isPage = source.endsWith('/')
+      ? existsSync(join(asFile, 'index.html'))
+      : existsSync(asFile) && statSync(asFile).isFile()
+    if (isPage) fout(`${w}: the source is a page in the build, which this line would make unreachable`)
   }
   for (const [l, nr] of lines) {
     const [, target] = l.split(/\s+/)
@@ -193,6 +204,15 @@ function checkRedirects(fout) {
     if (sources.has(target))
       fout(`_redirects regel ${nr} (${l}): het doel is zelf een bron (een lus)`)
   }
+}
+
+// The footer of the thank-you page after signing up has no strip 'Nieuwsbrief' (no heading, no form), but the rest of the footer is there
+function checkNoNewsletterStrip(html, fout) {
+  const footer = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? ''
+  if (!footer) return fout('the footer is missing')
+  if (footer.includes('id="footer-newsletter"') || footer.includes('action="/api/newsletter"'))
+    fout('the sign-up strip for the newsletter must not be in the footer of this page')
+  if (!footer.includes('id="footer-quick"')) fout('the columns of the footer are missing')
 }
 
 // The strip 'Nieuwsbrief' at the top of the footer is on every page: an h2 as the name of the form, first name and last name
@@ -444,7 +464,35 @@ for (const [naam, m] of Object.entries(manifest)) {
     )
 }
 
+// The thank-you pages after a form (NOINDEX_PAGES): built, not in the sitemap, not linked from any page, and neutral (no title of a track
+// in the HTML: the page is the same for everybody, a request only shows after loading, from history.state)
+function checkThanksPages(fout) {
+  const sitemap = existsSync(join(output, 'sitemap.xml'))
+    ? readFileSync(join(output, 'sitemap.xml'), 'utf-8')
+    : null
+  const titles = readdirSync(join(root, 'content', 'tracks'))
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => kopblok(`content/tracks/${f}`).title)
+    .filter(Boolean)
+  for (const path of NOINDEX_PAGES) {
+    const html = pageHtml[path]
+    if (!html) {
+      fout(`${path}: the thank-you page is not built`)
+      continue
+    }
+    // Only the main content: the footer lists the tracks on every page
+    const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
+    for (const title of titles)
+      if (main.includes(title)) fout(`${path}: the content contains the track title '${title}' (the page must be neutral)`)
+    if (sitemap?.includes(`${SITE}${path}`)) fout(`${path}: the thank-you page is in sitemap.xml`)
+    for (const [other, otherHtml] of Object.entries(pageHtml))
+      if (new RegExp(`<a [^>]*href="${path}"`).test(otherHtml))
+        fout(`${other}: links to the thank-you page ${path} (it must not be linked)`)
+  }
+}
+
 checkHeaders((t) => errors.push(t))
+checkThanksPages((t) => errors.push(t))
 checkRedirects((t) => errors.push(t))
 checkTrackOrder(pageHtml, (t) => errors.push(t))
 

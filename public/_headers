@@ -47,3 +47,13 @@ https://:version.:subdomain.workers.dev/*
 # new.mariellemadern.nl and for the previews on preview.mariellemadern.nl, which this file does not cover.
 https://new.mariellemadern.nl/*
   X-Robots-Tag: noindex, nofollow
+
+# The thank-you pages after a form (app/components/ThanksPage.vue) are not indexed: this header and the robots meta tag in the
+# page. Exactly these three addresses, nothing else; the output check (scripts/check-output.mjs, scripts/headers-check.mjs) fails
+# when another page has noindex. A Disallow in robots.txt would hide the noindex from crawlers and is therefore not used.
+/bladmuziek-aangevraagd/
+  X-Robots-Tag: noindex, nofollow
+/bericht-verzonden/
+  X-Robots-Tag: noindex, nofollow
+/nieuwsbrief-aangemeld/
+  X-Robots-Tag: noindex, nofollow
