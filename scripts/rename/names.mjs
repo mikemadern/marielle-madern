@@ -48,12 +48,14 @@ export function joinName(parts) {
       continue
     }
     const w = p.words.map((x) => x.toLowerCase())
+    // an acronym (URL, HTML, UUID) that stays keeps its capitals in camelCase and PascalCase
+    const keepCaps = (x, i) => (ACRONYM.test(p.words[i]) ? p.words[i] : x)
     switch (p.style) {
       case 'camel':
-        out += w.map((x, i) => (i === 0 ? x : cap(x))).join('')
+        out += w.map((x, i) => (i === 0 ? x : keepCaps(cap(x), i))).join('')
         break
       case 'pascal':
-        out += w.map(cap).join('')
+        out += w.map((x, i) => keepCaps(cap(x), i)).join('')
         break
       case 'kebab':
         out += w.join('-')
@@ -73,6 +75,7 @@ export function joinName(parts) {
   return out
 }
 
+const ACRONYM = /^[A-Z][A-Z0-9]+$/
 const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : x)
 
 // Looks up one lower-case word: the glossary first (exact word), then a compound split: a Dutch word glued from words that are
@@ -141,7 +144,9 @@ export function translateName(name, glossary, layer = 'any') {
     for (const w of p.words) {
       const t = translateWord(w, glossary)
       if (!t.known) unknown.push(w.toLowerCase())
-      words.push(...t.words)
+      // a word that stays is passed on as it was written (so an acronym keeps its capitals)
+      if (t.words.length === 1 && t.words[0] === w.toLowerCase()) words.push(w)
+      else words.push(...t.words)
     }
     // one glued Dutch word that became several words takes the style of its layer
     if (p.style === 'lower' && words.length > p.words.length) {
@@ -151,7 +156,10 @@ export function translateName(name, glossary, layer = 'any') {
     }
     return { words, style: p.style === 'lower' && words.length > 1 ? 'kebab' : p.style }
   })
-  return { name: lead + joinName(out), unknown }
+  const joined = lead + joinName(out)
+  // a name made only of words that stay is returned exactly as it was written
+  const same = joined.toLowerCase().replace(/[-_]/g, '') === name.toLowerCase().replace(/[-_]/g, '')
+  return { name: same && !/[-_]/.test(name + joined) ? name : joined, unknown }
 }
 
 // Checks the glossary against the approved table (approved.json): every approved term must translate to exactly the

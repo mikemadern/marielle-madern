@@ -7,6 +7,7 @@
 //
 // Usage: node scripts/rename/worker-golden.mjs [--root <repo dir>] [--out golden.json]
 //        node scripts/rename/worker-golden.mjs [--root <repo dir>] --check scripts/rename/reference/worker-golden.json
+// --set key=value changes a name in NAMES (for example --set fileStorage=storage.mjs after the files were renamed).
 // With --check the record is compared with the file and the exit code is 1 when anything differs.
 // The scenario names, field names and environment names below are the ones of the code at PR 0 (Dutch). The rename in
 // the Worker interface (PR 4) changes the NAMES table, nothing else.
@@ -74,9 +75,20 @@ export const NAMES = {
   exportHandle: 'behandel',
   exportMaintenance: 'onderhoud',
   exportSchema: 'SCHEMA',
+  depsList: 'lijst',
 }
 
 const N = NAMES
+// Overrides on the command line (--set key=value, repeatable) change names in NAMES: used when a rename step has changed them
+{
+  const argv = process.argv.slice(2)
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] !== '--set') continue
+    const [key, ...value] = argv[i + 1].split('=')
+    if (!(key in NAMES)) throw new Error(`Unknown name in NAMES: ${key}`)
+    NAMES[key] = value.join('=')
+  }
+}
 const NOW = new Date('2026-11-24T10:00:00Z')
 const HOST = 'mariellemadern.nl'
 const LIST = { [N.slug]: { titel: 'Hart van glas' } }
@@ -423,7 +435,7 @@ async function runScenario(modules, [title, kind, body, req = {}, sim = {}]) {
     const env = makeEnv(sim, state, modules.schema)
     const fetchFn = makeFetch({ ...sim, action: ACTIONS[kind] }, calls)
     const response = await modules.handle(makeRequest(kind, body, req), env, {
-      lijst: LIST,
+      [N.depsList]: LIST,
       fetch: fetchFn,
     })
     return {
@@ -548,7 +560,7 @@ async function runMaintenance(modules) {
     const calls = []
     await modules.maintenance(
       env,
-      { lijst: LIST, fetch: makeFetch({ action: 'x', turnstile: {} }, calls) },
+      { [N.depsList]: LIST, fetch: makeFetch({ action: 'x', turnstile: {} }, calls) },
       NOW,
     )
     return {

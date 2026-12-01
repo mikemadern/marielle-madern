@@ -66,7 +66,29 @@ const DEFERRED_LAYERS = [
   'storageKey',
 ]
 const changed = (layer) => plan[layer].filter((e) => e.changed)
-const deferredNames = new Set(DEFERRED_LAYERS.flatMap((l) => plan[l].map((e) => e.old)))
+// Names of the Worker interface that are not in a layer of the plan: the fields of the answer, the values of the subject, the
+// booking fields, and the two kinds of mail that are also part of an idempotency key. They change with the Worker (PR 4).
+const INTERFACE_NAMES = [
+  'fout',
+  'veld',
+  'vraag',
+  'boeking',
+  'datumtijd',
+  'plaats',
+  'gelegenheid',
+  'aantal',
+  'speeltijden',
+  'hoofd',
+  'tweede',
+  'nieuwsbriefAangemeld',
+  'bevestigingVerstuurd',
+  'BRON',
+  'AANGEMELD_OP',
+]
+const deferredNames = new Set([
+  ...DEFERRED_LAYERS.flatMap((l) => plan[l].map((e) => e.old)),
+  ...INTERFACE_NAMES,
+])
 const baseMap = new Map()
 let identMap = baseMap
 const deferred = []
@@ -82,10 +104,113 @@ const FILE_OVERRIDES = {
   'worker/brevo.test.mjs': { aanmelden: 'signUp' },
   'worker/onderhoud.mjs': { uitkomst: 'outcome' },
 }
+const external = externalNames()
+const own = ownDeclaredNames()
+const leftAlone = []
+for (const [name] of [...baseMap]) {
+  if (external.has(name) && !own.has(name)) {
+    baseMap.delete(name)
+    leftAlone.push(name)
+  }
+}
 const mapFor = (file) =>
   FILE_OVERRIDES[file] ? new Map([...baseMap, ...Object.entries(FILE_OVERRIDES[file])]) : baseMap
 // the page names of the routes are addresses: files in app/pages keep their names
 const PAGE_DIRS = ['app/pages/']
+
+// ---- names that belong to someone else ---------------------------------------------------------------------------------------
+// A property like `padStart` or a method like `querySelector` is part of JavaScript, the browser, Node, Vue or Nuxt and must keep
+// its name even when one of its parts looks like a Dutch word ('pad' in padStart). The names that the type declarations of those
+// libraries use are collected, and a name is left alone when it is one of them and our own code never declares it.
+function externalNames() {
+  const names = new Set()
+  const dirs = []
+  const pnpm = join(root, 'node_modules', '.pnpm')
+  const pick = (re) => (existsSync(pnpm) ? readdirSync(pnpm).filter((d) => re.test(d)) : [])
+  dirs.push(join(root, 'node_modules', 'typescript', 'lib'))
+  for (const d of pick(/^@types\+node@/)) dirs.push(join(pnpm, d, 'node_modules', '@types', 'node'))
+  for (const d of pick(/^@vue\+(runtime-core|runtime-dom|reactivity)@/))
+    dirs.push(
+      join(
+        pnpm,
+        d,
+        'node_modules',
+        '@vue',
+        d.split('@')[1].replace(/\+/g, '/').split('/')[1] ?? '',
+      ),
+    )
+  for (const d of pick(/^nuxt@/)) dirs.push(join(pnpm, d, 'node_modules', 'nuxt', 'dist'))
+  for (const d of pick(/^@nuxt\+schema@/))
+    dirs.push(join(pnpm, d, 'node_modules', '@nuxt', 'schema', 'dist'))
+  for (const d of pick(/^@nuxt\+(content|image)@/))
+    dirs.push(
+      join(pnpm, d, 'node_modules', '@nuxt', d.split('@')[1].split('+')[1].split('_')[0], 'dist'),
+    )
+  for (const name of ['vue', 'vue-router', 'sharp', 'satori', 'yaml', 'zod'])
+    dirs.push(join(root, 'node_modules', name))
+  const walk = (dir, depth) => {
+    if (depth > 6 || !existsSync(dir)) return
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name)
+      if (e.isDirectory()) {
+        if (e.name !== 'node_modules') walk(full, depth + 1)
+      } else if (/\.d\.(ts|mts|cts)$/.test(e.name)) {
+        const text = readFileSync(full, 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, ' ')
+          .replace(/\/\/.*$/gm, ' ')
+        for (const m of text.matchAll(/[A-Za-z_$][\w$]*/g)) names.add(m[0])
+      }
+    }
+  }
+  for (const d of dirs) walk(d, 0)
+  return names
+}
+
+// Names that our own code declares (a variable, a parameter, a function, a property of an object we write, an import)
+function ownDeclaredNames() {
+  const own = new Set()
+  for (const file of tracked) {
+    if (!inScope(file)) continue
+    const ext = extname(file)
+    const pieces = []
+    if (ext === '.vue') {
+      const { descriptor } = parseSfc(read(file), { filename: file })
+      for (const b of [descriptor.script, descriptor.scriptSetup])
+        if (b) pieces.push([b.content, ts.ScriptKind.TS])
+    } else if (ext === '.ts') pieces.push([read(file), ts.ScriptKind.TS])
+    else if (ext === '.mjs' || ext === '.js') pieces.push([read(file), ts.ScriptKind.JS])
+    for (const [code, kind] of pieces) {
+      const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, kind)
+      const walk = (n) => {
+        if (ts.isIdentifier(n)) {
+          const p = n.parent
+          const isName =
+            (p.name === n &&
+              (ts.isVariableDeclaration(p) ||
+                ts.isParameter(p) ||
+                ts.isFunctionDeclaration(p) ||
+                ts.isFunctionExpression(p) ||
+                ts.isClassDeclaration(p) ||
+                ts.isMethodDeclaration(p) ||
+                ts.isPropertyDeclaration(p) ||
+                ts.isPropertySignature(p) ||
+                ts.isMethodSignature(p) ||
+                ts.isPropertyAssignment(p) ||
+                ts.isBindingElement(p) ||
+                ts.isImportSpecifier(p) ||
+                ts.isEnumMember(p) ||
+                ts.isTypeAliasDeclaration(p) ||
+                ts.isInterfaceDeclaration(p))) ||
+            ts.isShorthandPropertyAssignment(p)
+          if (isName) own.add(n.text)
+        }
+        ts.forEachChild(n, walk)
+      }
+      walk(sf)
+    }
+  }
+  return own
+}
 
 // ---- files and folders ------------------------------------------------------------------------------------------------
 const fileMap = new Map(plan.file.map((e) => [e.old, e.new]))
@@ -115,30 +240,26 @@ function resolveSpecifier(spec, fromFile) {
   } else if (spec.startsWith('~/') || spec.startsWith('@/')) candidates.push(`app/${spec.slice(2)}`)
   else if (spec.startsWith('~~/') || spec.startsWith('@@/')) candidates.push(spec.slice(3))
   else return null
+  // `added` is what the file name has more than the specifier (an extension, or /index.ext): it is not part of the style we keep
   for (const c of candidates)
     for (const ext of EXTENSIONS) {
-      if (oldPathSet.has(c + ext) || EXTRA_PATHS.has(c + ext)) return { path: c + ext, ext }
-      if (oldPathSet.has(`${c}/index${ext}`)) return { path: `${c}/index${ext}`, ext, index: true }
+      if (oldPathSet.has(c + ext) || EXTRA_PATHS.has(c + ext)) return { path: c + ext, added: ext }
+      if (oldPathSet.has(`${c}/index${ext}`))
+        return { path: `${c}/index${ext}`, added: `/index${ext}` }
     }
   return null
 }
 
-// Gives the specifier for the moved target, in the style of the old one
+// Gives the specifier for the moved target, in the style of the old one (with or without extension)
 function newSpecifier(spec, fromFile, hit) {
   const target = newPathOf(hit.path)
-  const targetNoExt = hit.index
-    ? posix.dirname(target)
-    : hit.ext
-      ? target.slice(0, -hit.ext.length)
-      : target
+  const kept = hit.added ? target.slice(0, target.length - hit.added.length) : target
   const from = newPathOf(fromFile)
   if (spec.startsWith('~/') || spec.startsWith('@/'))
-    return `${spec.slice(0, 2)}${posix.relative('app', targetNoExt)}${hit.ext && !hit.index ? hit.ext : ''}`
-  if (spec.startsWith('~~/') || spec.startsWith('@@/'))
-    return `${spec.slice(0, 3)}${targetNoExt}${hit.ext && !hit.index ? hit.ext : ''}`
-  let rel = posix.relative(posix.dirname(from), targetNoExt)
-  if (!rel.startsWith('.')) rel = `./${rel}`
-  return rel + (hit.ext && !hit.index ? hit.ext : '')
+    return `${spec.slice(0, 2)}${posix.relative('app', kept)}`
+  if (spec.startsWith('~~/') || spec.startsWith('@@/')) return `${spec.slice(0, 3)}${kept}`
+  const rel = posix.relative(posix.dirname(from), kept)
+  return rel.startsWith('.') ? rel : `./${rel}`
 }
 
 // ---- edits on source text -------------------------------------------------------------------------------------------------
@@ -169,6 +290,8 @@ const STRING_RENAMES = {
   'app/components/ContactFormulier.vue': FORM_KEYS,
   'app/components/NieuwsbriefFormulier.vue': FORM_KEYS,
   'nuxt.config.ts': ['statisch'],
+  // the keys of the counters that a maintenance run returns (counted by name)
+  'worker/onderhoud.mjs': ['verlopen', 'herhaald', 'gewist', 'geanonimiseerd'],
 }
 
 const EMIT_CALLS = new Set(['emit', '$emit'])
@@ -181,7 +304,10 @@ function scriptEdits(code, file, kind, offset, edits, sheet) {
   const visit = (n, inEmitsType) => {
     if (ts.isIdentifier(n)) {
       seen?.add(n.text)
-      const to = identMap.get(n.text)
+      // the keys in content.config.ts are the names of collections and of content fields: they change with the content (PR 3)
+      const isContentKey =
+        file === 'content.config.ts' && ts.isPropertyAssignment(n.parent) && n.parent.name === n
+      const to = isContentKey ? undefined : identMap.get(n.text)
       if (to) {
         edits.push({ start: offset + n.getStart(sf), end: offset + n.getEnd(), text: to })
         note(file, 'identifiers')
@@ -243,7 +369,41 @@ function scriptEdits(code, file, kind, offset, edits, sheet) {
       note(file, 'paths')
     }
   }
+  // join(root, 'scripts', 'file.json'): the string parts of a path that names a moved file
+  const joinedPath = (n) => {
+    const callee = ts.isIdentifier(n.expression)
+      ? n.expression.text
+      : ts.isPropertyAccessExpression(n.expression)
+        ? n.expression.name.text
+        : ''
+    if (!['join', 'resolve'].includes(callee)) return
+    const lits = []
+    for (const a of n.arguments) {
+      if (ts.isStringLiteral(a)) lits.push(a)
+      else lits.length = 0
+    }
+    for (let from = 0; from < lits.length; from++) {
+      const parts = lits.slice(from)
+      const flat = parts.map((l) => l.text).join('/')
+      const target = newPathOf(flat)
+      if (target === flat) continue
+      const next = target.split('/')
+      if (next.length !== parts.length) continue
+      parts.forEach((l, i) => {
+        if (l.text !== next[i]) {
+          edits.push({
+            start: offset + l.getStart(sf) + 1,
+            end: offset + l.getEnd() - 1,
+            text: next[i],
+          })
+          note(file, 'paths')
+        }
+      })
+      return
+    }
+  }
   const walkPaths = (n) => {
+    if (ts.isCallExpression(n)) joinedPath(n)
     if (
       (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
       n.moduleSpecifier &&
@@ -555,6 +715,34 @@ function checkSameMeaning(before, after, file, ext) {
   })
 }
 
+// Strings that name a moved file or component in a way no rule can follow (a chunk name, a path built from parts)
+const TEXT_REPLACEMENTS = {
+  'nuxt.config.ts': [
+    ["k.includes('BladmuziekFormulier')", "k.includes('SheetMusicForm')"],
+    ["k.includes('ContactFormulier')", "k.includes('ContactForm')"],
+    ["k.includes('NieuwsbriefFormulier')", "k.includes('NewsletterForm')"],
+    ["k.includes('meten/ga')", "k.includes('analytics/ga')"],
+    ["k.includes('CookieKaart')", "k.includes('CookieCard')"],
+  ],
+  // the Worker recorder names the modules and exports it loads: they follow the move
+  'scripts/rename/worker-golden.mjs': [
+    ["fileStorage: 'opslag.mjs'", "fileStorage: 'storage.mjs'"],
+    ["fileMaintenance: 'onderhoud.mjs'", "fileMaintenance: 'maintenance.mjs'"],
+    ["exportHandle: 'behandel'", "exportHandle: 'handle'"],
+    ["exportMaintenance: 'onderhoud'", "exportMaintenance: 'maintenance'"],
+    ["depsList: 'lijst'", "depsList: 'list'"],
+  ],
+}
+function replaceTexts(text, file) {
+  let out = text
+  for (const [from, to] of TEXT_REPLACEMENTS[file] ?? []) {
+    if (!out.includes(from)) throw new Error(`${file}: expected text not found: ${from}`)
+    out = out.split(from).join(to)
+    note(file, 'texts')
+  }
+  return out
+}
+
 // ---- run -------------------------------------------------------------------------------------------------------------------
 const results = new Map() // file -> new text
 for (const file of tracked) {
@@ -576,8 +764,17 @@ for (const file of tracked) {
       checkSameMeaning(before, text, file, ext)
   }
   if (file === 'package.json') text = packageJsonRewrite(text)
-  text = textRewrite(text, file)
+  text = replaceTexts(textRewrite(text, file), file)
   if (text !== before) results.set(file, text)
+}
+
+// the recorder is in scripts/rename (which the loop above skips): only its table of names follows the rename
+{
+  const f = 'scripts/rename/worker-golden.mjs'
+  if (existsSync(join(root, f))) {
+    const text = replaceTexts(read(f), f)
+    if (text !== read(f)) results.set(f, text)
+  }
 }
 
 // ---- report ----------------------------------------------------------------------------------------------------------------
@@ -596,6 +793,11 @@ lines.push(
 lines.push('## String literals equal to a renamed name that were not changed (look at each)', '')
 const uniq = [...new Map(log.strings.map((s) => [`${s.file}:${s.text}`, s])).values()]
 lines.push(...(uniq.length ? uniq.map((s) => `- ${s.file}: '${s.text}'`) : ['None.']), '')
+lines.push(
+  '## Left alone: names of JavaScript, the browser, Node, Vue or Nuxt that our code does not declare',
+  '',
+)
+lines.push(leftAlone.map((n) => `\`${n}\``).join(', '), '')
 lines.push('## Deferred identifiers (renamed with their own layer)', '')
 lines.push(deferred.map((e) => `\`${e.old}\``).join(', '), '')
 lines.push('## Moves', '', ...[...moves].map(([o, n]) => `- ${o} to ${n}`), '')
@@ -606,6 +808,37 @@ for (const [f, c] of [...log.files].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
       .map(([k, v]) => `${k} ${v}`)
       .join(', ')}`,
   )
+// the names that were renamed, for the tools that migrate stored data (og-manifest.mjs)
+mkdirSync(join(root, 'scripts/rename/plan'), { recursive: true })
+writeFileSync(
+  join(root, 'scripts/rename/plan/ident-map.json'),
+  `${JSON.stringify({ base: Object.fromEntries(baseMap), files: FILE_OVERRIDES }, null, 1)}\n`,
+)
+// the same in the format of compare.mjs --map: exactly what this step renamed (and nothing that it left for later)
+writeFileSync(
+  join(root, 'scripts/rename/plan/applied-map.json'),
+  `${JSON.stringify(
+    {
+      identifier: [...baseMap].map(([old, to]) => ({ old, new: to })),
+      // component files give the names of the chunks; the other file names do not show in the output
+      file: [...moves]
+        .map(([old, to]) => ({
+          old: posix.basename(old).split('.')[0],
+          new: posix.basename(to).split('.')[0],
+        }))
+        .filter((e) => /^[A-Z]/.test(e.old)),
+      // strings that were renamed because they are keys (see STRING_RENAMES)
+      string: [...new Set(Object.values(STRING_RENAMES).flat())]
+        .filter((old) => baseMap.has(old))
+        .map((old) => ({ old, new: baseMap.get(old) })),
+      runtimeConfig: [...baseMap]
+        .filter(([old]) => plan.runtimeConfig.some((e) => e.old === old))
+        .map(([old, to]) => ({ old, new: to })),
+    },
+    null,
+    1,
+  )}\n`,
+)
 if (reportFile) writeFileSync(reportFile, `${lines.join('\n')}\n`)
 console.log(lines.slice(0, 8).join('\n'))
 if (log.collisions.length) {

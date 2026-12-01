@@ -1,7 +1,8 @@
 // Tests of the rename tools (scripts/rename): name translation, build normalisation, comparison, and the Worker recorder.
 // Run: pnpm test:app
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
@@ -201,5 +202,164 @@ describe('Worker recorder', () => {
     assert.equal(booking.calls.filter((c) => c.url.includes('resend')).length, 2)
     assert.equal(booking.rows.length, 1)
     assert.match(booking.rows[0].id, /^00000000-0000-4000-8000-/)
+  })
+})
+
+describe('apply.mjs on a small repository', () => {
+  const plan = (identifiers) => {
+    const layers = [
+      'class',
+      'cssVar',
+      'contentKey',
+      'contentValue',
+      'apiPath',
+      'errorCode',
+      'envName',
+      'requestField',
+      'turnstileAction',
+      'dbTable',
+      'dbColumn',
+      'dbIndex',
+      'storageKey',
+      'runtimeConfig',
+      'dir',
+    ]
+    return {
+      identifier: identifiers.map(([old, to]) => ({ old, new: to, changed: true })),
+      file: [
+        { old: 'KaartLijst', new: 'CardList', changed: true },
+        { old: 'tel-hulp', new: 'count-helper', changed: true },
+      ],
+      ...Object.fromEntries(layers.map((l) => [l, []])),
+      requestField: [{ old: 'naam', new: 'name', changed: true }],
+    }
+  }
+  const makeRepo = (name, files, identifiers) => {
+    const root = join(temp, name)
+    for (const [rel, body] of Object.entries(files)) {
+      mkdirSync(join(root, rel, '..'), { recursive: true })
+      writeFileSync(join(root, rel), body)
+    }
+    mkdirSync(join(root, 'scripts/rename/plan'), { recursive: true })
+    writeFileSync(
+      join(root, 'scripts/rename/plan/rename-plan.json'),
+      JSON.stringify(plan(identifiers)),
+    )
+    const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'pipe' })
+    git('init', '-q')
+    git('add', '-A')
+    return root
+  }
+  const apply = (root, ...extra) =>
+    spawnSync(
+      process.execPath,
+      [new URL('../scripts/rename/apply.mjs', import.meta.url).pathname, '--root', root, ...extra],
+      { encoding: 'utf8' },
+    )
+
+  const FILES = {
+    'app/components/KaartLijst.vue': [
+      '<script setup lang="ts">',
+      "import { teller } from '../utils/tel-hulp'",
+      'const props = defineProps<{ naamLijst: string[]; naam: string }>()',
+      "const emit = defineEmits<{ (e: 'kiesNaam', waarde: string): void }>()",
+      'const aantalNamen = teller(props.naamLijst)',
+      '</script>',
+      '<template>',
+      '  <ul class="kaart"><li v-for="item in naamLijst" :key="item" @click="emit(\'kiesNaam\', item)">{{ item }} {{ aantalNamen }} {{ naam }}</li></ul>',
+      '</template>',
+    ].join('\n'),
+    'app/pages/index.vue': [
+      '<script setup lang="ts">',
+      "import { teller } from '~/utils/tel-hulp'",
+      "const naamLijst = ['a', 'b']",
+      'const hoeveel = teller(naamLijst)',
+      '</script>',
+      '<template><KaartLijst :naam-lijst="naamLijst" naam="x" @kies-naam="hoeveel" /></template>',
+    ].join('\n'),
+    'app/utils/tel-hulp.ts': 'export const teller = (lijst: string[]) => lijst.length\n',
+    'package.json': JSON.stringify(
+      {
+        scripts: {
+          controle: 'node scripts/controle.mjs',
+          generate: 'pnpm controle && nuxt generate',
+        },
+      },
+      null,
+      2,
+    ),
+    'scripts/controle.mjs': 'console.log(1)\n',
+  }
+
+  test('moves files, follows imports, renames names, and leaves a name of a later layer alone', () => {
+    const root = makeRepo('apply-ok', FILES, [
+      ['KaartLijst', 'CardList'],
+      ['naamLijst', 'nameList'],
+      ['kiesNaam', 'chooseName'],
+      ['aantalNamen', 'nameCount'],
+      ['teller', 'counter'],
+      ['hoeveel', 'howMany'],
+      ['lijst', 'list'],
+      ['waarde', 'value'],
+      ['naam', 'name'],
+    ])
+    const run = apply(root, '--git')
+    assert.equal(run.status, 0, run.stderr + run.stdout)
+    assert.ok(existsSync(join(root, 'app/components/CardList.vue')))
+    assert.ok(!existsSync(join(root, 'app/components/KaartLijst.vue')))
+    assert.ok(existsSync(join(root, 'app/utils/count-helper.ts')))
+    const card = readFileSync(join(root, 'app/components/CardList.vue'), 'utf8')
+    assert.match(card, /from '\.\.\/utils\/count-helper'/)
+    assert.match(
+      card,
+      /nameList: string\[\]; naam: string/,
+      'the request field naam is left for its own layer',
+    )
+    assert.match(
+      card,
+      /\(e: 'chooseName', value: string\)/,
+      'the event name in defineEmits follows',
+    )
+    assert.match(card, /v-for="item in nameList"/)
+    assert.match(card, /emit\('chooseName', item\)/)
+    const page = readFileSync(join(root, 'app/pages/index.vue'), 'utf8')
+    assert.match(page, /from '~\/utils\/count-helper'/)
+    assert.match(page, /<CardList :name-list="nameList" naam="x" @choose-name="howMany" \/>/)
+    const pkg = readFileSync(join(root, 'package.json'), 'utf8')
+    assert.match(pkg, /"check": "node scripts\/controle\.mjs"/)
+    assert.match(pkg, /pnpm check && nuxt generate/)
+  })
+
+  test('stops when two names become one in the same scope', () => {
+    const root = makeRepo(
+      'apply-collision',
+      {
+        'app/utils/a.ts':
+          'export function f() {\n  const nummer = 1\n  const number = 2\n  return nummer + number\n}\n',
+      },
+      [['nummer', 'number']],
+    )
+    const run = apply(root)
+    assert.equal(run.status, 1)
+    assert.match(run.stderr + run.stdout, /no longer points at the same declaration/)
+    assert.match(
+      readFileSync(join(root, 'app/utils/a.ts'), 'utf8'),
+      /const nummer = 1/,
+      'nothing was changed',
+    )
+  })
+
+  test('stops when a new name is a reserved word, and does not touch names of the platform', () => {
+    const root = makeRepo(
+      'apply-reserved',
+      { 'app/utils/b.ts': "export const wis = (s: string) => s.padStart(3, '0')\n" },
+      [
+        ['wis', 'delete'],
+        ['pad', 'path'],
+      ],
+    )
+    const run = apply(root)
+    assert.equal(run.status, 1)
+    assert.match(readFileSync(join(root, 'app/utils/b.ts'), 'utf8'), /padStart/)
   })
 })
