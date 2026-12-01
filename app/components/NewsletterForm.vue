@@ -39,9 +39,10 @@ const {
   action: 'newsletter',
   spot: widgetSpot,
 })
-// The form is being used: fetch the thank-you page already (a few kilobytes), so that the transition after sending is almost direct
+// The form is being used: fetch the thank-you page already (its chunk and its data, a few kilobytes), so that the transition after
+// sending is almost direct. Without them the form shows its own confirmation (app/utils/thanks-transition.ts)
 const load = () => {
-  void preloadRouteComponents(THANKS_PATHS.newsletter)
+  void prepareThanksPage(THANKS_PATHS.newsletter)
   return loadTurnstile()
 }
 
