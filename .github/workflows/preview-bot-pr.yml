@@ -38,8 +38,9 @@ env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
   PR: ${{ github.event.pull_request.number || inputs.pr }}
-  # Een preview-adres is <branch>-<worker>.<account>.workers.dev; in de branchnaam wordt / een -
-  PREVIEW_HOST_SUFFIX: -mariellemadern.mmadern.workers.dev
+  # Een preview-adres is <branch>.preview.mariellemadern.nl (de Custom Domain preview.mariellemadern.nl van de Worker,
+  # alleen voor previews); in de branchnaam wordt / een -. Het adres op workers.dev noemen we niet meer.
+  PREVIEW_HOST_SUFFIX: .preview.mariellemadern.nl
 
 jobs:
   preview:
