@@ -58,7 +58,7 @@ export const TEXTS = {
   button: 'Verstuur mijn bericht',
   buttonBusy: 'Bezig met versturen',
   explanationFor:
-    'Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik voor je vraag of boekingsverzoek. Vink je het vakje voor de nieuwsbrief aan, dan ook voor de nieuwsbrief. Lees hoe ik met je gegevens omga in de ',
+    'Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik voor je vraag of boekingsverzoek. Vink je het vakje voor de nieuwsbrief aan, dan gebruik ik je naam en je e-mailadres ook daarvoor. Lees hoe ik met je gegevens omga in de ',
   explanationLink: 'privacyverklaring',
   explanationAfter: '.',
   errors: {

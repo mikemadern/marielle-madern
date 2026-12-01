@@ -115,7 +115,7 @@ const { busy, done, delayed, newsletterSubscribed, melding, send } = useFormSubm
       v: 1,
       form: 'contact',
       delayed,
-      ...(newsletterSubscribed ? { newsletter: true } : {}),
+      ...(newsletterLineShown(newsletter.value, newsletterSubscribed) ? { newsletter: true } : {}),
     }),
   // The server rejected a field: the error is then shown at that field (the booking fields and the subject cannot
   // go wrong because of what the visitor can type: the fields have the same maximums as the Worker)
@@ -143,7 +143,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           <p class="message__heading">{{ T.confirmationHeading }}</p>
           <p>{{ T.bevestiging }}</p>
         </div>
-        <p v-if="newsletterSubscribed">{{ T.confirmationNewsletter }}</p>
+        <p v-if="newsletterLineShown(newsletter, newsletterSubscribed)">{{ T.confirmationNewsletter }}</p>
       </FormMessage>
     </div>
 
