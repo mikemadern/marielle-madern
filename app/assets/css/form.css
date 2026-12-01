@@ -202,13 +202,18 @@
   overflow: hidden;
 }
 
-/* The explanation for a form that does not load: invisible and without space, and visible after 6 seconds (only if the
-   page has not loaded by then). Without JavaScript the noscript line is already there; then this line stays away. */
+/* The explanation for a form that does not load: invisible and without space, and visible after 6 seconds, but only if the
+   page itself has not loaded by then (no `html.app-mounted`, see app/plugins/app-mounted.client.ts). A page that has loaded but whose
+   form wakes up later (the strip in the footer wakes up when it comes into view) must not show the line in between: it would
+   disappear again and shift the page. Without JavaScript the noscript line is already there; then this line stays away. */
 .newsletter .without-script {
   margin-block-end: -1rem;
   block-size: 0;
   overflow: hidden;
   visibility: hidden;
+}
+
+html:not(.app-mounted) .newsletter .without-script {
   animation: newsletter-show-explanation 0.01s 6s forwards;
 }
 
