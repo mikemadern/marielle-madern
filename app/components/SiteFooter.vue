@@ -48,7 +48,9 @@ onMounted(() => {
       aria-labelledby="footer-newsletter"
     >
       <div class="footer__newsletter-text">
-        <h2 id="footer-newsletter" class="footer__heading">{{ NEWSLETTER_HEADING }}</h2>
+        <h2 id="footer-newsletter" class="accent accent--gold-text footer__newsletter-heading">
+          {{ NEWSLETTER_HEADING }}
+        </h2>
         <p>{{ NEWSLETTER_LINE }}</p>
       </div>
       <LazyNewsletterForm
@@ -148,6 +150,13 @@ onMounted(() => {
 
 .footer__newsletter-text p {
   margin: 0;
+}
+
+/* The heading 'Nieuwsbrief' is in the handwriting like the lines above the headings in the pages (.accent, gold text color). The
+   text stays 'Nieuwsbrief' (the letters are lower case through CSS only) and it stays an h2. A line above a heading has a negative
+   margin below it, here the heading has 8 px of space below instead. */
+.footer__newsletter-heading {
+  margin-block-end: 0.5rem;
 }
 
 /* On a tablet the form is not wider than the text column (600 px), as in the design */
