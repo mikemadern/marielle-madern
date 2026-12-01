@@ -146,6 +146,7 @@ for (const path of list) {
   if (route === '/nieuwsbrief-aangemeld/') checkNoNewsletterStrip(html, fout)
   else checkNewsletterStrip(html, fout)
   checkFooterOrder(html, fout)
+  if (route === '/contact/') checkContactBox(html, fout)
   checkGoLivePage(route, html, tags, fout)
 }
 
@@ -450,18 +451,6 @@ function checkHeadingsAndLinks(route, html, fout) {
       fout('the line without JavaScript with the e-mail address is missing')
     if (/name="dateTime"/.test(hoofd))
       fout('the booking fields must only be there once Boeking is chosen')
-    // The box for the newsletter: in the prebuilt HTML (so the form does not grow when it wakes up), a real checkbox, not ticked in
-    // advance (no `checked`), switched off until the page has loaded (`disabled`), and after the message field
-    const box = hoofd.match(/<input[^>]*id="contact-newsletter"[^>]*>/)?.[0] ?? ''
-    if (!box) fout('the contact form lacks the box for the newsletter (#contact-newsletter)')
-    else {
-      if (!/type="checkbox"/.test(box) || !/name="newsletter"/.test(box))
-        fout('the box for the newsletter must be a checkbox named newsletter')
-      if (/\schecked[\s>=]/.test(box)) fout('the box for the newsletter must not be ticked in advance')
-      if (!/\sdisabled[\s>=]/.test(box)) fout('the box for the newsletter must be disabled in the prebuilt HTML (like the other fields)')
-      if (hoofd.indexOf('id="contact-newsletter"') < hoofd.indexOf('id="contact-message"'))
-        fout('the box for the newsletter must come after the message field')
-    }
   }
   if (route === '/over-de-muziek/') {
     // Every link to a track has a name: link text, alt text of the image or aria-label
@@ -505,6 +494,20 @@ for (const [naam, m] of Object.entries(manifest)) {
     errors.push(
       `${naam}.jpg uses a cover that is not on the allowed list (scripts/share-images-allowed.json)`,
     )
+}
+
+// The box for the newsletter at the contact form: in the prebuilt HTML (so the form does not grow when it wakes up), a real checkbox, not
+// ticked in advance (no `checked`), switched off until the page has loaded (`disabled`), and after the message field
+function checkContactBox(html, fout) {
+  const box = html.match(/<input[^>]*id="contact-newsletter"[^>]*>/)?.[0] ?? ''
+  if (!box) return fout('the contact form lacks the box for the newsletter (#contact-newsletter)')
+  if (!/type="checkbox"/.test(box) || !/name="newsletter"/.test(box))
+    fout('the box for the newsletter must be a checkbox named newsletter')
+  if (/\schecked[\s>=]/.test(box)) fout('the box for the newsletter must not be ticked in advance')
+  if (!/\sdisabled[\s>=]/.test(box))
+    fout('the box for the newsletter must be disabled in the prebuilt HTML (like the other fields)')
+  if (html.indexOf('id="contact-newsletter"') < html.indexOf('id="contact-message"'))
+    fout('the box for the newsletter must come after the message field')
 }
 
 // The thank-you pages after a form (NOINDEX_PAGES): built, not in the sitemap, not linked from any page, and neutral (no title of a track
