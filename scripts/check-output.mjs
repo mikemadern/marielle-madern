@@ -161,7 +161,7 @@ function checkGoLivePage(route, html, tags, fout) {
   if (NOINDEX_PAGES.includes(route)) {
     if (!/noindex/i.test(robots)) fout(`the thank-you page must have noindex in the meta tag robots (robots: ${robots})`)
   } else if (/noindex/i.test(robots))
-    fout(`de pagina heeft noindex (robots: ${robots}); dat hoort alleen op het testadres en de bedankpagina's`)
+    fout(`the page has noindex (robots: ${robots}); that belongs only on the test address and the thank-you pages`)
   if (route === '/' && !/^[\w-]{30,60}$/.test(meta(tags, 'google-site-verification') ?? ''))
     fout('the home page lacks the Google Search Console verification (google-site-verification)')
 }
@@ -343,7 +343,7 @@ function checkJsonLd(route, html, fout) {
     const expected = (home.videoList ?? []).length
     if (list?.itemListElement?.length !== expected)
       fout(
-        `ItemList heeft ${list?.itemListElement?.length} nummers, de videolijst in content/home.yml heeft er ${expected}`,
+        `ItemList has ${list?.itemListElement?.length} tracks, the videoList in content/home.yml has ${expected}`,
       )
     // The order of the list is the order of the cards: by the day of release, the newest first (the same function as the page)
     const expectedUrls = listByRelease(home.videoList ?? [], trackFiles()).map(

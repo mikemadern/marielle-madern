@@ -394,7 +394,7 @@ describe('misbruik', () => {
     )
     assert.equal(good.status, 200)
   })
-  test('wrangler.jsonc: de variabele ALLOWED_HOSTS staat daar (niet in het dashboard) en is precies het testadres; geen adres op workers.dev', () => {
+  test('wrangler.jsonc: the variable ALLOWED_HOSTS is there (not in the dashboard) and is exactly the test address; no address on workers.dev', () => {
     // wrangler.jsonc has comment lines; remove them and read the rest as JSON
     const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
