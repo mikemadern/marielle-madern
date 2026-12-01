@@ -119,7 +119,9 @@ describe('the sign-up for the newsletter at the contact form', () => {
     assert.match(source, /newsletterExplanation: 'Je kunt je altijd weer afmelden\.'/)
     const explanation = source.match(/explanationFor:\s*'([^']+)'/)[1]
     assert.ok(!/\balleen\b/.test(explanation))
-    assert.ok(explanation.includes('Vink je het vakje voor de nieuwsbrief aan, dan ook voor de nieuwsbrief.'))
+    assert.ok(
+      explanation.includes('Vink je het vakje voor de nieuwsbrief aan, dan gebruik ik je naam en je e-mailadres ook daarvoor.'),
+    )
     assert.ok(!source.includes('\u2014'))
   })
 })
