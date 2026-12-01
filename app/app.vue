@@ -14,6 +14,8 @@ useAdobeFont()
     <main id="main-content" tabindex="-1">
       <NuxtPage />
     </main>
-    <SiteFooter />
+    <!-- A new footer element for every page: when a form page is swapped for its thank-you page, the footer of the old page must not be
+         the same element in a new place (the browser counts how far a visible element moved; app/utils/thanks-transition.ts) -->
+    <SiteFooter :key="$route.path" />
   </div>
 </template>
