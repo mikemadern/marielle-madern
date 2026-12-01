@@ -48,6 +48,37 @@ export function normaliseText(text) {
     .replace(BARE_CHUNK, '$1HASH.$2')
 }
 
+// The minifier writes a group of selectors in alphabetical order, so a rename can change the order of a group: it is sorted
+// here (the order of a group has no meaning). Applies to CSS and to the <style> of HTML.
+function sortGroups(css) {
+  return css.replace(/([^{};]+)\{/g, (m, prelude) => {
+    if (/^\s*@/.test(prelude) || !prelude.includes(',')) return m
+    const parts = []
+    let depth = 0
+    let current = ''
+    for (const ch of prelude) {
+      if (ch === '(' || ch === '[') depth++
+      if (ch === ')' || ch === ']') depth--
+      if (ch === ',' && depth === 0) {
+        parts.push(current)
+        current = ''
+      } else current += ch
+    }
+    parts.push(current)
+    return `${parts.sort().join(',')}{`
+  })
+}
+
+export function normaliseByType(rel, text) {
+  if (rel.endsWith('.css')) return sortGroups(text)
+  if (rel.endsWith('.html'))
+    return text.replace(
+      /(<style[^>]*>)([\s\S]*?)(<\/style>)/g,
+      (m, a, body, z) => a + sortGroups(body) + z,
+    )
+  return text
+}
+
 export function normalisePath(rel) {
   return normaliseText(rel).replace(/^_nuxt\/(?:[^/]+\.)?HASH\.(js|css)$/, '_nuxt/HASH.$1')
 }
@@ -67,7 +98,7 @@ export function readBuild(dir) {
           rel,
           path: normalisePath(rel),
           bytes,
-          text: text ? normaliseText(bytes.toString('utf8')) : null,
+          text: text ? normaliseByType(rel, normaliseText(bytes.toString('utf8'))) : null,
         })
       }
     }

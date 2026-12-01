@@ -1,13 +1,15 @@
 // Compares two generated sites after normalisation (see normalise.mjs). Exit code 0 when they are equal, 1 when not.
 // Usage: node scripts/rename/compare.mjs <old dir> <new dir> [--map scripts/rename/plan/rename-plan.json] [--layers class,cssVar,...] [--layers-js identifier,...] [--ignore path,path]
 // --layers-js sets extra layers for .js files, which are translated outside the strings only (the --layers are translated everywhere).
+// --css-map takes plan/applied-css-map.json (apply-css.mjs): the class, custom property and keyframe names of a CSS step, translated only where they are names.
 // --loose-js also replaces the one- and two-letter names that a minifier gives, in the code outside the strings.
 // --map also takes plan/applied-map.json (written by apply.mjs: exactly the names that a step renamed); --ignore leaves out files by their path.
 // With --map, the names of the old site are first translated with the plan (the layers that show up in the output:
 // class, cssVar, contentKey, contentValue, apiPath, storageKey, file, requestField, turnstileAction, runtimeConfig),
 // longest name first and only on whole-name boundaries, so a pure rename compares equal and anything else stays visible.
 import { readFileSync } from 'node:fs'
-import { readBuild, buildKey } from './normalise.mjs'
+import ts from 'typescript'
+import { readBuild, buildKey, normaliseByType } from './normalise.mjs'
 
 const NAME_CHARS = '[\\w$-]'
 const DEFAULT_LAYERS = [
@@ -90,10 +92,159 @@ function looseCode(text) {
   return out + text.slice(last).replace(SHORT, '$')
 }
 
+// Translates the CSS names of a step (classes, custom properties, keyframes) in the old output, only where they are names:
+// the class attributes and <style> of HTML, the selectors of CSS files, and strings of JavaScript that are lists of class names or
+// selectors. Visible texts that contain the same words are not touched.
+export function makeCssTranslators(map) {
+  const cls = new Map(map.class.map((e) => [e.old, e.new]))
+  const vars = new Map(map.cssVar.map((e) => [e.old, e.new]))
+  const frames = new Map((map.keyframes ?? []).map((e) => [e.old, e.new]))
+  // a string of class names may mix old names, new names (made by the pass for compound names) and names that stay
+  const known = new Set([...(map.known ?? []), ...map.class.map((e) => e.new)])
+  const values = new Map((map.values ?? []).map((e) => [e.old, e.new]))
+  const classTokens = (text) => text.replace(/[^\s]+/g, (t) => cls.get(t) ?? t)
+  const varNames = (text) =>
+    text.replace(/(?<![\w-])--([a-zA-Z][\w-]*)(?![\w-])/g, (m, n) =>
+      vars.has(n) ? `--${vars.get(n)}` : m,
+    )
+  const blank = (m) => m.replace(/[^\n]/g, ' ')
+  const css = (text) => {
+    const masked = text
+      .replace(/\/\*[\s\S]*?\*\//g, blank)
+      .replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, blank)
+      .replace(/url\([^)]*\)/g, blank)
+    const edits = []
+    for (const m of masked.matchAll(/([^{};]+)\{/g)) {
+      const prelude = m[1]
+      if (/^\s*@/.test(prelude)) {
+        const kf = prelude.match(/^\s*@(?:-\w+-)?keyframes\s+([\w-]+?)(-HASH)?\s*$/)
+        if (kf && frames.has(kf[1])) {
+          const start = m.index + prelude.indexOf(kf[1], prelude.indexOf('keyframes'))
+          edits.push([start, start + kf[1].length, frames.get(kf[1])])
+        }
+        continue
+      }
+      for (const c of prelude.matchAll(/(?<!\d)\.([a-zA-Z_][\w-]*)/g))
+        if (cls.has(c[1]))
+          edits.push([m.index + c.index + 1, m.index + c.index + 1 + c[1].length, cls.get(c[1])])
+    }
+    for (const m of masked.matchAll(/(?<![\w-])animation(?:-name)?\s*:([^;}]*)/g))
+      for (const t of m[1].matchAll(/[\w-]+/g)) {
+        const bare = t[0].replace(/-HASH$/, '')
+        if (frames.has(bare)) {
+          const start = m.index + m[0].length - m[1].length + t.index
+          edits.push([start, start + bare.length, frames.get(bare)])
+        }
+      }
+    let out = text
+    for (const [a, b, to] of edits.sort((x, y) => y[0] - x[0]))
+      out = out.slice(0, a) + to + out.slice(b)
+    return varNames(out)
+  }
+  const html = (text) =>
+    text
+      .replace(/(\sclass=)(?:"([^"]*)"|'([^']*)')/g, (m, pre, a, b) =>
+        a !== undefined ? `${pre}"${classTokens(a)}"` : `${pre}'${classTokens(b)}'`,
+      )
+      .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, body, z) => a + css(body) + z)
+      .replace(/(\sstyle=")([^"]*)"/g, (m, a, v) => `${a}${varNames(v)}"`)
+  // a class name that has __ or -- or a hyphen is not a word of a text: it is translated wherever it stands in JavaScript
+  // (the strings of a large chunk are not always found right; the plain words are only translated in strings that are found)
+  const compound = [...cls.keys()]
+    .filter((c) => /__|--|-/.test(c))
+    .sort((a, b) => b.length - a.length)
+  const compoundRe = compound.length
+    ? new RegExp(
+        `(?<![\\w$.-])(?:${compound.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w-])`,
+        'g',
+      )
+    : null
+  const js = (text) => {
+    if (compoundRe) text = text.replace(compoundRe, (m) => cls.get(m))
+    // the base of a class that is made with ${...}: `melding--${x}`
+    text = text.replace(/(?<![\w$.-])([\w]+)(--|__)(?=\$\{)/g, (m, base, sep) =>
+      cls.has(base) ? cls.get(base) + sep : m,
+    )
+    return jsStrings(text)
+  }
+  const translateLiteral = (lit) => {
+    // lit is a string literal with its quotes (or a template piece without ${ })
+    const quote = lit[0]
+    const inner = lit.slice(1, -1)
+    const tokens = inner.split(/\s+/).filter(Boolean)
+    let out = inner
+    // static markup inside a string: class="..."
+    out = out.replace(/(\sclass=\\?["'])([^"'\\]*)/g, (m, pre, list) => pre + classTokens(list))
+    if (values.has(inner)) return quote + values.get(inner) + quote
+    if (
+      tokens.length &&
+      tokens.some((t) => cls.has(t)) &&
+      tokens.every((t) => cls.has(t) || known.has(t))
+    )
+      out = classTokens(inner)
+    else if (inner.length <= 120 && !/[&;{}|=]/.test(inner) && /\.[a-zA-Z_][\w-]*/.test(inner))
+      out = inner.replace(/(?<!\d)\.([a-zA-Z_][\w-]*)/g, (m, n) =>
+        cls.has(n) ? `.${cls.get(n)}` : m,
+      )
+    return quote + varNames(out) + quote
+  }
+  // JavaScript is read with the TypeScript scanner, so strings, template literals and regular expressions are told apart
+  const jsStrings = (text) => {
+    const scanner = ts.createScanner(
+      ts.ScriptTarget.Latest,
+      false,
+      ts.LanguageVariant.Standard,
+      text,
+    )
+    const K = ts.SyntaxKind
+    const afterValue = new Set([
+      K.Identifier,
+      K.NumericLiteral,
+      K.StringLiteral,
+      K.CloseParenToken,
+      K.CloseBracketToken,
+      K.CloseBraceToken,
+      K.PlusPlusToken,
+      K.MinusMinusToken,
+      K.ThisKeyword,
+      K.NoSubstitutionTemplateLiteral,
+      K.TemplateTail,
+      K.TrueKeyword,
+      K.FalseKeyword,
+      K.NullKeyword,
+    ])
+    const braces = [] // for each open template: the depth of braces inside its ${ }
+    let out = ''
+    let last = 0
+    let previous = null
+    for (let token = scanner.scan(); token !== K.EndOfFileToken; token = scanner.scan()) {
+      if ((token === K.SlashToken || token === K.SlashEqualsToken) && !afterValue.has(previous))
+        token = scanner.reScanSlashToken()
+      if (token === K.OpenBraceToken && braces.length) braces[braces.length - 1]++
+      if (token === K.CloseBraceToken && braces.length) {
+        if (braces[braces.length - 1] === 0) {
+          braces.pop()
+          token = scanner.reScanTemplateToken(false)
+        } else braces[braces.length - 1]--
+      }
+      if (token === K.TemplateHead) braces.push(0)
+      if (token === K.StringLiteral || token === K.NoSubstitutionTemplateLiteral) {
+        const start = scanner.getTokenStart()
+        const end = scanner.getTokenEnd()
+        out += text.slice(last, start) + translateLiteral(text.slice(start, end))
+        last = end
+      }
+      previous = token
+    }
+    return out + text.slice(last)
+  }
+  return { html, css, js }
+}
+
 export function compareBuilds(
   oldDir,
   newDir,
-  { plan = null, layers, jsLayers, loose = false, ignore = [] } = {},
+  { plan = null, layers, jsLayers, loose = false, ignore = [], cssMap = null } = {},
 ) {
   const translate = plan ? makeTranslator(plan, layers) : (t) => t
   const inJs = plan
@@ -101,11 +252,25 @@ export function compareBuilds(
     : (t) => t
   const translateJs = (t) => inJs(translate(t))
   const finishJs = loose ? looseCode : (t) => t
+  const css = cssMap ? makeCssTranslators(cssMap) : null
   const toMap = (dir, tr, trJs) =>
     new Map(
       readBuild(dir).map((f) => {
         const isJs = f.path.endsWith('.js')
-        const text = f.text === null ? null : isJs ? finishJs(trJs(f.text)) : tr(f.text)
+        const pre =
+          !css || f.text === null
+            ? (t) => t
+            : f.path.endsWith('.html')
+              ? css.html
+              : f.path.endsWith('.css')
+                ? css.css
+                : isJs
+                  ? css.js
+                  : (t) => t
+        const translated =
+          f.text === null ? null : isJs ? finishJs(trJs(pre(f.text))) : tr(pre(f.text))
+        // the order of a group of selectors is the minifier's: sorted again after the names changed
+        const text = translated === null ? null : normaliseByType(f.path, translated)
         return [buildKey({ ...f, text: text ?? '', path: f.path }), { ...f, text }]
       }),
     )
@@ -180,6 +345,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     ? (args.splice(args.indexOf('--loose-js'), 1), true)
     : false
   const ignore = (flag('--ignore') ?? '').split(',').filter(Boolean)
+  const cssMapFile = flag('--css-map')
   const [oldDir, newDir] = args
   if (!oldDir || !newDir) {
     console.error(
@@ -193,6 +359,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     jsLayers,
     loose,
     ignore,
+    cssMap: cssMapFile ? JSON.parse(readFileSync(cssMapFile, 'utf8')) : null,
   })
   console.log(
     `equal: ${report.equal}, different: ${report.different.length}, only in old: ${report.onlyOld.length}, only in new: ${report.onlyNew.length}`,

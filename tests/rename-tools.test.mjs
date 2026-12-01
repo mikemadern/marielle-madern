@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
-import { compareBuilds, makeTranslator } from '../scripts/rename/compare.mjs'
+import { compareBuilds, makeCssTranslators, makeTranslator } from '../scripts/rename/compare.mjs'
 import { checkApproved, joinName, splitName, translateName } from '../scripts/rename/names.mjs'
 import { normalisePath, normaliseText } from '../scripts/rename/normalise.mjs'
 import { diffManifests, makeManifest } from '../scripts/rename/snapshot.mjs'
@@ -361,5 +361,113 @@ describe('apply.mjs on a small repository', () => {
     const run = apply(root)
     assert.equal(run.status, 1)
     assert.match(readFileSync(join(root, 'app/utils/b.ts'), 'utf8'), /padStart/)
+  })
+})
+
+describe('apply-css.mjs on a small repository', () => {
+  const classes = [
+    ['kaart', 'card'],
+    ['kaart__titel', 'card__title'],
+    ['knop', 'button'],
+    ['melding', 'message'],
+    ['melding--fout', 'message--error'],
+  ]
+  const makeRepo = (name, files) => {
+    const root = join(temp, name)
+    for (const [rel, body] of Object.entries(files)) {
+      mkdirSync(join(root, rel, '..'), { recursive: true })
+      writeFileSync(join(root, rel), body)
+    }
+    mkdirSync(join(root, 'scripts/rename/plan'), { recursive: true })
+    const empty = (list) => list.map(([old, to]) => ({ old, new: to, changed: true }))
+    writeFileSync(
+      join(root, 'scripts/rename/plan/rename-plan.json'),
+      JSON.stringify({ class: empty(classes), cssVar: empty([['kleur-groen', 'color-green']]) }),
+    )
+    writeFileSync(
+      join(root, 'scripts/rename/glossary.json'),
+      readFileSync(new URL('../scripts/rename/glossary.json', import.meta.url)),
+    )
+    const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'pipe' })
+    git('init', '-q')
+    git('add', '-A')
+    return root
+  }
+  const run = (root) =>
+    spawnSync(
+      process.execPath,
+      [new URL('../scripts/rename/apply-css.mjs', import.meta.url).pathname, '--root', root],
+      { encoding: 'utf8' },
+    )
+
+  test('renames selectors, custom properties, keyframes, class attributes and class lists, and nothing else', () => {
+    const root = makeRepo('css-ok', {
+      'app/assets/css/a.css': [
+        '/* de .kaart in een commentaar blijft */',
+        ':root { --kleur-groen: #0a0; }',
+        '.kaart, a.knop:hover { color: var(--kleur-groen); content: ".kaart"; }',
+        '.kaart__titel::after { animation: draai 1s; }',
+        '@keyframes draai { to { opacity: 1; } }',
+        '@media (min-width: 48rem) { .kaart > .melding--fout { margin: 0; } }',
+      ].join('\n'),
+      'app/components/X.vue': [
+        '<script setup lang="ts">',
+        "document.documentElement.classList.add('kaart')",
+        "const el = document.querySelector('.kaart__titel, .knop')",
+        "const tekst = 'een kaart met een knop'",
+        '</script>',
+        '<template>',
+        '  <div class="kaart knop" :class="[\'melding\', { knop: open }, `melding--${soort}`]">kaart</div>',
+        '</template>',
+        '<style scoped>',
+        '.kaart { color: var(--kleur-groen); }',
+        '</style>',
+      ].join('\n'),
+    })
+    const out = run(root)
+    assert.equal(out.status, 0, out.stderr + out.stdout)
+    const css = readFileSync(join(root, 'app/assets/css/a.css'), 'utf8')
+    assert.match(css, /\/\* de \.kaart in een commentaar blijft \*\//)
+    assert.match(css, /--color-green: #0a0/)
+    assert.match(css, /\.card, a\.button:hover \{ color: var\(--color-green\); content: "\.kaart"/)
+    assert.match(css, /\.card__title::after \{ animation: spin 1s/)
+    assert.match(css, /@keyframes spin/)
+    assert.match(css, /\.card > \.message--error/)
+    const vue = readFileSync(join(root, 'app/components/X.vue'), 'utf8')
+    assert.match(vue, /classList\.add\('card'\)/)
+    assert.match(vue, /querySelector\('\.card__title, \.button'\)/)
+    assert.match(vue, /'een kaart met een knop'/, 'a text stays')
+    assert.match(
+      vue,
+      /class="card button" :class="\['message', \{ button: open \}, `message--\$\{soort\}`\]">kaart</,
+    )
+    assert.match(vue, /\.card \{ color: var\(--color-green\); \}/)
+    assert.match(out.stdout, /Classes in the plan: 5/)
+  })
+
+  test('the translators of the comparison only touch names, not the words of a text', () => {
+    const map = {
+      class: [
+        { old: 'kaart', new: 'card' },
+        { old: 'kaart__titel', new: 'card__title' },
+      ],
+      cssVar: [{ old: 'kleur-groen', new: 'color-green' }],
+      keyframes: [{ old: 'draai', new: 'spin' }],
+      known: ['knop'],
+      values: [],
+    }
+    const t = makeCssTranslators(map)
+    assert.equal(
+      t.html('<p class="kaart knop">een kaart</p>'),
+      '<p class="card knop">een kaart</p>',
+    )
+    assert.equal(
+      t.css('.kaart{color:var(--kleur-groen)}@keyframes draai{}'),
+      '.card{color:var(--color-green)}@keyframes spin{}',
+    )
+    assert.equal(
+      t.js('a={class:`kaart knop`,x:`een kaart`,y:`.kaart__titel`}'),
+      'a={class:`card knop`,x:`een kaart`,y:`.card__title`}',
+    )
   })
 })

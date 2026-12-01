@@ -2,7 +2,7 @@
 // of the words the glossary does not know yet. Nothing is changed. Output (generated, not in git): scripts/rename/plan/rename-plan.json, UNKNOWN.md and PROBLEMS.md.
 // Usage: node scripts/rename/plan.mjs
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -88,11 +88,16 @@ function cssNames(css, file) {
     .replace(/"[^"]*"|'[^']*'/g, ' ')
   // only selectors: text before a '{' (also inside @media blocks), not the declarations
   for (const m of clean.matchAll(/([^{};]+)\{/g))
-    for (const c of m[1].matchAll(/(?<![\w\d.-])\.([a-zA-Z_][\w-]*)/g)) add('class', c[1], file)
-  for (const m of clean.matchAll(/--[a-zA-Z][\w-]*/g)) add('cssVar', m[0].slice(2), file)
+    for (const c of m[1].matchAll(/(?<!\d)\.([a-zA-Z_][\w-]*)/g)) add('class', c[1], file)
+  // a custom property is declared (`--x:`) or used (`var(--x)`); `--x` inside a selector is a BEM modifier of a class
+  for (const m of clean.matchAll(/(?<![\w-])--([a-zA-Z][\w-]*)\s*:/g)) add('cssVar', m[1], file)
+  for (const m of clean.matchAll(/var\(\s*--([a-zA-Z][\w-]*)/g)) add('cssVar', m[1], file)
 }
 for (const f of codeFiles.filter((x) => /\.(ts|mjs|vue)$/.test(x)))
-  for (const m of read(f).matchAll(/var\(--([a-zA-Z][\w-]*)/g)) add('cssVar', m[1], f)
+  for (const m of read(f).matchAll(
+    /var\(\s*--([a-zA-Z][\w-]*)|setProperty\(\s*['"`]--([a-zA-Z][\w-]*)|(?<![\w-])--([a-zA-Z][\w-]*)\s*:\s*[^;{}]*[;'"`]/g,
+  ))
+    add('cssVar', m[1] ?? m[2] ?? m[3], f)
 
 // ---- files and folders (names without extension; slugs of content stay) ----
 const dirs = new Set()
@@ -159,9 +164,13 @@ const wr = read('wrangler.jsonc')
 for (const m of wr.matchAll(/"([A-Z][A-Z0-9_]+)"\s*:/g)) add('envName', m[1], 'wrangler.jsonc')
 for (const m of wr.matchAll(/"(?:binding|name)":\s*"([A-Z][A-Z0-9_]+)"/g))
   add('envName', m[1], 'wrangler.jsonc')
-for (const m of read('app/meten/kern.ts').matchAll(/KEUZE_SLEUTEL = '([\w-]+)'/g))
-  add('storageKey', m[1], 'app/meten/kern.ts')
-for (const m of read('nuxt.config.ts').matchAll(/\b(meten[A-Za-z]*)\s*:/g))
+// the stored choice of the cookie banner: the file and the constant have the Dutch or the English name, depending on the step
+const coreFile = existsSync(join(root, 'app/analytics/core.ts'))
+  ? 'app/analytics/core.ts'
+  : 'app/meten/kern.ts'
+for (const m of read(coreFile).matchAll(/(?:KEUZE_SLEUTEL|CONSENT_KEY) = '([\w-]+)'/g))
+  add('storageKey', m[1], coreFile)
+for (const m of read('nuxt.config.ts').matchAll(/\b((?:meten|analytics)[A-Za-z]*)\s*:/g))
   add('runtimeConfig', m[1], 'nuxt.config.ts')
 
 // ---- translate ----
