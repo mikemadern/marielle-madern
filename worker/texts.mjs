@@ -80,7 +80,10 @@ const short = (text, max) => [...line(text)].slice(0, max).join('')
 // The mail to Mariëlle. Everything the visitor types ends up here (plain text and HTML made safe); the
 // answer goes via reply_to to the visitor. Subject: a fixed prefix, the subject from the fixed list and
 // the name (one line, at most 60 characters): 'Contactformulier: Boeking (Naam)'.
-export function mailContactMarielle({ name, email, subject, message, booking }) {
+// With the box for the newsletter ticked one extra line (proposal, for the Tekstschrijver to confirm): without it the mail is exactly as before.
+export const NEWSLETTER_LINE_MARIELLE = 'Nieuwsbrief: ja (vakje aangevinkt bij het contactformulier)'
+
+export function mailContactMarielle({ name, email, subject, message, booking, newsletter }) {
   const b = booking ?? {}
   const fields =
     subject === 'booking'
@@ -92,6 +95,7 @@ export function mailContactMarielle({ name, email, subject, message, booking }) 
     `Onderwerp: ${SUBJECTS[subject]}`,
     `Naam: ${line(name)}`,
     `E-mailadres: ${email}`,
+    ...(newsletter ? [NEWSLETTER_LINE_MARIELLE] : []),
     ...(fields.length ? ['', ...fields] : []),
     '',
     'Bericht:',

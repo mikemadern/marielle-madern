@@ -15,6 +15,7 @@ import {
   SUBJECTS,
 } from './texts.mjs'
 import { save, sendAndMark } from './storage.mjs'
+import { signUpFromContact } from './newsletter.mjs'
 
 export const PATH = '/api/contact'
 // 5,000 characters can be up to 20 KB of UTF-8, plus the other fields and the token
@@ -75,7 +76,9 @@ export function check(input) {
       booking[field] = clean
     }
   }
-  return { name, email, subject, message, token, booking }
+  // The box for the newsletter: only a real `true` counts, anything else is no (a flag, never an error)
+  const newsletter = input.newsletter === true
+  return { name, email, subject, message, token, booking, newsletter }
 }
 
 // Gives a Response for a request to /api/contact (the router only sends that path here).
@@ -122,7 +125,11 @@ export async function handle(request, env, deps) {
       name: v.name,
       email: v.email,
       message: v.message,
-      extra: Object.keys(v.booking).length ? v.booking : null,
+      // The booking fields, and for a ticked box for the newsletter the flag (needed to repeat the mail with its extra line)
+      extra:
+        Object.keys(v.booking).length || v.newsletter
+          ? { ...v.booking, ...(v.newsletter ? { newsletter: true } : {}) }
+          : null,
       secondary: true,
     },
     now,
@@ -136,14 +143,20 @@ export async function handle(request, env, deps) {
       id,
       which: 'primary',
       sender: SENDER,
-      mail: { to: [ADDRESS_MARIELLE], reply_to: v.email, ...mailContactMarielle(v) },
+      mail: { to: [ADDRESS_MARIELLE], reply_to: v.email, ...mailContactMarielle(v) }, // v has the flag `newsletter`
     },
     now,
   )
   if (toMarielle !== 'ok') {
-    // A temporary error with the message stored safely: the visitor hears that it arrived, the mail follows
+    // A temporary error with the message stored safely: the visitor hears that it arrived, the mail follows. The message is
+    // accepted, so the sign-up for the newsletter (if the box is ticked) goes ahead.
     if (id && (toMarielle === 'limit' || toMarielle === 'delayed'))
-      return response(200, { ok: true, delayed: true, confirmationSent: false })
+      return response(200, {
+        ok: true,
+        delayed: true,
+        confirmationSent: false,
+        ...(await signUp(env, deps, v, now)),
+      })
     if (toMarielle === 'limit') return response(503, { error: 'unavailable' })
     return response(502, { error: 'send_failed' })
   }
@@ -161,5 +174,13 @@ export async function handle(request, env, deps) {
       },
       now,
     )) === 'ok'
-  return response(200, { ok: true, confirmationSent })
+  return response(200, { ok: true, confirmationSent, ...(await signUp(env, deps, v, now)) })
+}
+
+// The sign-up for the newsletter of a ticked box, only after the message is accepted (a request that fails never signs up
+// anyone). Gives `{ newsletterSubscribed }` (true only if Brevo has accepted it), or nothing without the box. A Brevo
+// that is away or refuses never fails the message: the answer then says false and the Cron tries again (worker/newsletter.mjs).
+async function signUp(env, deps, v, now) {
+  if (!v.newsletter) return {}
+  return { newsletterSubscribed: await signUpFromContact(env, deps, { name: v.name, email: v.email }, now) }
 }
