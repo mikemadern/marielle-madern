@@ -3,19 +3,22 @@
 Tools for the rename of the site, the Worker and the content to English, in small steps with proof per step. They change
 nothing in the site by themselves. They live here until the last step of the rename, then they are removed.
 
-| File                | What it does                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `glossary.json`     | The approved glossary: `words` (Dutch to English), `keep` (words that stay), `overrides` (`layer:name` or `any:name`)                       |
-| `names.mjs`         | Splits a name into words, translates them, joins them again in the style of the layer (camel, kebab, snake)                                 |
-| `plan.mjs`          | Reads the repository and writes the plan: every name per layer, its English name, and the problems                                          |
-| `plan/`             | The output of `plan.mjs`, generated and not in git: `rename-plan.json`, `UNKNOWN.md` (words the glossary lacks), `PROBLEMS.md` (collisions) |
-| `approved.json`     | The owner-approved table (terms and example names); `plan.mjs` stops when the glossary differs from it                                      |
-| `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                                        |
-| `snapshot.mjs`      | Writes a manifest of a build, or checks a build against a manifest                                                                          |
-| `compare.mjs`       | Compares two builds file by file; with `--map` the old names are first translated with the plan                                             |
-| `shots.mjs`         | Screenshots of every page at 375, 768 and 1280 px, and a pixel comparison of two sets                                                       |
-| `worker-golden.mjs` | Records the Worker for 54 requests and a maintenance run, with everything simulated                                                         |
-| `reference/`        | The frozen reference of main at `7bd3c3e`: `manifest.json` and `worker-golden.json`                                                         |
+| File                | What it does                                                                                                                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glossary.json`     | The approved glossary: `words` (Dutch to English), `keep` (words that stay), `overrides` (`layer:name` or `any:name`)                                                                           |
+| `names.mjs`         | Splits a name into words, translates them, joins them again in the style of the layer (camel, kebab, snake)                                                                                     |
+| `plan.mjs`          | Reads the repository and writes the plan: every name per layer, its English name, and the problems                                                                                              |
+| `plan/`             | The output of `plan.mjs`, generated and not in git: `rename-plan.json`, `UNKNOWN.md` (words the glossary lacks), `PROBLEMS.md` (collisions)                                                     |
+| `approved.json`     | The owner-approved table (terms and example names); `plan.mjs` stops when the glossary differs from it                                                                                          |
+| `apply.mjs`         | Applies a step: moves files and folders (`git mv`), rewrites imports and paths, renames names in `.ts`, `.mjs` and `.vue`; checks per file that every name still points at the same declaration |
+| `og-manifest.mjs`   | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                    |
+| `interactions.mjs`  | Drives the forms, the cookie banner, the menu and the player in Chrome and records what a visitor sees and what is sent to the Worker                                                           |
+| `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                                                                                            |
+| `snapshot.mjs`      | Writes a manifest of a build, or checks a build against a manifest                                                                                                                              |
+| `compare.mjs`       | Compares two builds file by file; with `--map` the old names are first translated with the plan                                                                                                 |
+| `shots.mjs`         | Screenshots of every page at 375, 768 and 1280 px, and a pixel comparison of two sets                                                                                                           |
+| `worker-golden.mjs` | Records the Worker for 54 requests and a maintenance run, with everything simulated                                                                                                             |
+| `reference/`        | The frozen reference of main at `7bd3c3e`: `manifest.json` and `worker-golden.json`                                                                                                             |
 
 ## Layers
 
@@ -34,14 +37,28 @@ The plan stops when the glossary differs from `approved.json`. Check `plan/UNKNO
 same English name; it is only a problem when both are in the same scope, and the step that applies the names decides
 per case.
 
+## Apply a step (step 1: files and names in the code)
+
+```sh
+node scripts/rename/plan.mjs                 # the plan, from the current code
+node scripts/rename/apply.mjs --git --report /tmp/rename-report.md
+node scripts/rename/og-manifest.mjs          # only after a rename in scripts/og
+```
+
+Run it on a copy of the repository first (`git worktree add`), build there, and compare. `apply.mjs` stops, and changes
+nothing, when after the rename a name no longer points at the declaration it pointed at before (a new name that is already
+in the scope, two names that become one, a reserved word). Names that belong to a later layer (a content key, a field of the
+request or the answer, a class, a column, an environment name) are not renamed in this step and are listed in the report.
+
 ## Proof per step
 
 1. Build: `pnpm nuxt generate` (the output is in `.output/public`).
 2. Same output as the reference (steps that must not change anything): `node scripts/rename/snapshot.mjs .output/public --check scripts/rename/reference/manifest.json`.
-3. After a rename (names changed, nothing else): `node scripts/rename/compare.mjs <reference output> .output/public --map scripts/rename/plan/rename-plan.json`. Equal means that every difference is explained by the plan.
+3. After a rename (names changed, nothing else): `node scripts/rename/compare.mjs <reference output> .output/public --map scripts/rename/plan/applied-map.json --layers file,runtimeConfig --layers-js identifier,string --loose-js --ignore afbeeldingen/og/manifest.json`. `applied-map.json` is written by `apply.mjs` and holds exactly what the step renamed. HTML, CSS and files must be equal; for the JavaScript chunks the tool shows each difference that is left (only renamed property names, and names in strings that stay on purpose, are expected there).
 4. Pixels: `node scripts/rename/shots.mjs shoot .output/public <dir>` and `node scripts/rename/shots.mjs diff <reference screenshots> <dir>`. This needs `PUPPETEER_CORE` and `CHROME_PATH` in the environment (puppeteer-core and Chrome are not dependencies of the project).
-5. Worker: `node scripts/rename/worker-golden.mjs --out <file>` and compare with `reference/worker-golden.json` (or run it with `--check scripts/rename/reference/worker-golden.json`, which exits 1 on any difference), after translating the field names (the NAMES table at the top of `worker-golden.mjs` is the only place that changes in the Worker step).
-6. `pnpm test:app`, `pnpm test:worker`, `pnpm lint`, `pnpm typecheck`, and the size of the chunks in the manifest (`totals`).
+5. Behaviour: `node scripts/rename/interactions.mjs <output dir> <file>` before and after; the two files must be equal (forms with every answer of the Worker, the request bodies, the cookie banner, the menu).
+6. Worker: `node scripts/rename/worker-golden.mjs --out <file>` and compare with `reference/worker-golden.json` (or run it with `--check scripts/rename/reference/worker-golden.json`, which exits 1 on any difference), after translating the field names (the NAMES table at the top of `worker-golden.mjs` is the only place that changes in the Worker step).
+7. `pnpm test:app`, `pnpm test:worker`, `pnpm lint`, `pnpm typecheck`, and the size of the chunks in the manifest (`totals`).
 
 ## The reference
 

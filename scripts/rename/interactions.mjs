@@ -1,0 +1,277 @@
+// Behaviour proof for the rename: drives the forms, the cookie banner and the player of a generated site in Chrome and writes down
+// what a visitor would see (messages, states) and what the page sends to the Worker (the request bodies). Run it on the site before a
+// step and after it: the two files must be equal. The selectors use ids, input names, roles and texts, not classes, so they work
+// before and after a step that renames classes. The Worker is simulated: the name that is typed decides the answer.
+//
+//   node scripts/rename/interactions.mjs <output dir> <result.json>
+// Needs PUPPETEER_CORE and CHROME_PATH like shots.mjs.
+import { writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { serve } from './shots.mjs'
+
+const ANSWERS = [
+  [/^Vaak/, 429, { fout: 'te_vaak' }],
+  [/^Druk/, 503, { fout: 'tijdelijk_niet_beschikbaar' }],
+  [/^Mis/, 502, { fout: 'verzenden_mislukt' }],
+  [/^Ongeldig/, 400, { fout: 'ongeldig', veld: 'email' }],
+  [/^Later/, 200, { ok: true, later: true }],
+]
+const TURNSTILE_STUB =
+  "window.turnstile={render(el,o){setTimeout(()=>o.callback('proef-token'),10);return 'w'},reset(){},remove(){}}"
+const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+
+export async function recordInteractions(dir) {
+  const core = process.env.PUPPETEER_CORE
+  const chrome = process.env.CHROME_PATH
+  if (!core || !chrome) throw new Error('Set PUPPETEER_CORE and CHROME_PATH (see shots.mjs)')
+  const puppeteer = (await import(pathToFileURL(core).href)).default
+  const requests = []
+  const server = await serve(dir, async (req, res, url) => {
+    let body = ''
+    for await (const chunk of req) body += chunk
+    let parsed = null
+    try {
+      parsed = JSON.parse(body)
+    } catch {
+      /* not JSON */
+    }
+    requests.push({ method: req.method, path: url.pathname, body: parsed ?? body })
+    const name = String(parsed?.naam ?? parsed?.voornaam ?? parsed?.email ?? '')
+    const [, status, answer] = ANSWERS.find(([re]) => re.test(name)) ?? [null, 200, { ok: true }]
+    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(answer))
+  })
+  const base = `http://127.0.0.1:${server.address().port}`
+  const browser = await puppeteer.launch({
+    executablePath: chrome,
+    args: ['--no-sandbox'],
+    headless: true,
+  })
+  const result = {}
+  const open = async (path, width = 1280) => {
+    // a fresh browser context for every step: nothing from an earlier step (a stored choice) is left
+    const context = await browser.createBrowserContext()
+    const page = await context.newPage()
+    await page.setViewport({ width, height: 900 })
+    await page.setRequestInterception(true)
+    page.on('request', (r) => {
+      const u = r.url()
+      if (u.startsWith('https://challenges.cloudflare.com'))
+        r.respond({ status: 200, contentType: 'text/javascript', body: TURNSTILE_STUB })
+      else if (/\.(mp4|webm)(\?|$)/.test(u) || !u.startsWith(base)) r.abort()
+      else r.continue()
+    })
+    await page.goto(base + path, { waitUntil: 'networkidle0' })
+    await pause(300)
+    return page
+  }
+  const textOf = (page, selector) =>
+    page.$eval(selector, (el) => el.innerText.replace(/\s+/g, ' ').trim()).catch(() => null)
+  const attr = (page, selector, name) =>
+    page.$eval(selector, (el, n) => el.getAttribute(n), name).catch(() => null)
+  const type = async (page, selector, text) => {
+    // the fields are disabled until the page has been hydrated
+    await page.waitForFunction(
+      (q) => document.querySelector(q) && !document.querySelector(q).disabled,
+      { timeout: 8000 },
+      selector,
+    )
+    await page.click(selector, { clickCount: 3 }).catch(() => {})
+    await page.keyboard.press('Backspace')
+    if (text) await page.type(selector, text)
+  }
+  const step = async (name, fn) => {
+    try {
+      result[name] = await fn()
+    } catch (error) {
+      result[name] = `ERROR ${error.message}`
+    }
+  }
+
+  // The forms: empty, wrong, and every answer of the Worker
+  const forms = [
+    {
+      key: 'contact',
+      path: '/contact/',
+      fields: {
+        '#contact-naam': 'NAME',
+        '#contact-email': 'MAIL',
+        '#contact-bericht': 'Een verzonnen vraag.',
+      },
+    },
+    {
+      key: 'sheet-music',
+      path: '/over-de-muziek/in-het-licht/',
+      area: '#bladmuziek',
+      fields: { '#bladmuziek-naam': 'NAME', '#bladmuziek-email': 'MAIL' },
+    },
+    {
+      key: 'newsletter',
+      path: '/',
+      fields: { '#nieuwsbrief-voornaam': 'NAME', '#nieuwsbrief-email': 'MAIL' },
+    },
+  ]
+  for (const form of forms) {
+    const submit = `form:has(${Object.keys(form.fields)[0]}) button[type=submit]`
+    const area = form.area ?? `form:has(${Object.keys(form.fields)[0]})`
+    await step(`${form.key}: empty`, async () => {
+      const page = await open(form.path)
+      await page.click(submit)
+      await pause(400)
+      const out = {
+        text: await textOf(page, area),
+        invalid: await page.$$eval(`${area} [aria-invalid=true]`, (els) => els.map((e) => e.id)),
+        focus: await page.evaluate(
+          () => document.activeElement?.id ?? document.activeElement?.tagName,
+        ),
+      }
+      await page.close()
+      return out
+    })
+    for (const [label, name, mail] of [
+      ['wrong email', 'Proef', 'geen-adres'],
+      ['ok', 'Proef', 'a@example.org'],
+      ['too often', 'Vaak', 'a@example.org'],
+      ['busy', 'Druk', 'a@example.org'],
+      ['failed', 'Mis', 'a@example.org'],
+      ['later', 'Later', 'a@example.org'],
+    ]) {
+      await step(`${form.key}: ${label}`, async () => {
+        const page = await open(form.path)
+        const before = requests.length
+        for (const [selector, value] of Object.entries(form.fields))
+          await type(page, selector, value === 'NAME' ? name : value === 'MAIL' ? mail : value)
+        await page.click(submit)
+        await pause(1200)
+        const out = {
+          text: await textOf(page, area),
+          invalid: await page.$$eval(`${area} [aria-invalid=true]`, (els) => els.map((e) => e.id)),
+          sent: requests.slice(before),
+          disabled: await page.$eval(submit, (b) => b.disabled).catch(() => null),
+        }
+        await page.close()
+        return out
+      })
+    }
+  }
+  await step('contact: booking', async () => {
+    const page = await open('/contact/')
+    const before = requests.length
+    await page.click('#contact-onderwerp-boeking')
+    await type(page, '#contact-naam', 'Proef')
+    await type(page, '#contact-email', 'a@example.org')
+    await type(page, '#contact-bericht', 'Een boeking.')
+    const fields = await page.$$eval('form input[type=text], form textarea', (els) =>
+      els.map((e) => e.id),
+    )
+    for (const id of fields)
+      if (/contact-(datumtijd|plaats|gelegenheid|aantal|speeltijden|budget)/.test(id))
+        await type(page, `#${id}`, `waarde ${id}`)
+    await page.click('form:has(#contact-naam) button[type=submit]')
+    await pause(1200)
+    const out = {
+      fields,
+      sent: requests.slice(before),
+      text: await textOf(page, 'form:has(#contact-naam)'),
+    }
+    await page.close()
+    return out
+  })
+
+  // The cookie banner: first visit, accept, reject, settings
+  await step('cookies: first visit', async () => {
+    const page = await open('/')
+    await pause(3500)
+    const out = {
+      text: await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie'),
+      buttons: await page.$$eval('[role=dialog] button, .cookie button', (b) =>
+        b.map((x) => x.innerText.trim()),
+      ),
+      stored: await page.evaluate(() => JSON.stringify(Object.entries(localStorage))),
+    }
+    await page.close()
+    return out
+  })
+  for (const label of ['Accepteren', 'Weigeren']) {
+    await step(`cookies: ${label}`, async () => {
+      const page = await open('/')
+      await pause(3500)
+      const [button] = await page.$$(`xpath/.//button[normalize-space()='${label}']`)
+      await button.click()
+      await pause(600)
+      const out = {
+        text: await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie'),
+        stored: await page.evaluate(() =>
+          JSON.stringify(
+            Object.entries(localStorage).map(([k, v]) => [k, v.replace(/"t":\d+/, '"t":T')]),
+          ),
+        ),
+        google: await page.evaluate(() => Boolean(window.dataLayer)),
+      }
+      await page.reload({ waitUntil: 'networkidle0' })
+      await pause(3500)
+      out.afterReload = await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie')
+      await page.close()
+      return out
+    })
+  }
+  await step('cookies: settings', async () => {
+    const page = await open('/')
+    await pause(3500)
+    await page.click('#cookie-instellingen-knop')
+    await pause(600)
+    const out = { text: await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie') }
+    const toggle = await page.$('[role=switch]')
+    if (toggle) {
+      await toggle.click()
+      await pause(500)
+      out.afterToggle = await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie')
+      out.checked = await page.$eval('[role=switch]', (el) => el.checked)
+    }
+    await page.close()
+    return out
+  })
+
+  // The track player on the home page and the page of a track
+  await step('player: buttons', async () => {
+    const page = await open('/')
+    const out = await page.$$eval('button[aria-label^="Speel af"]', (b) =>
+      b.map((x) => x.getAttribute('aria-label')),
+    )
+    await page.close()
+    return out
+  })
+  await step('menu: open and close', async () => {
+    const page = await open('/', 375)
+    const expanded = async () => attr(page, 'button[aria-controls=hoofdmenu]', 'aria-expanded')
+    const out = { before: await expanded() }
+    await page.click('button[aria-controls=hoofdmenu]')
+    await pause(300)
+    out.open = await expanded()
+    await page.keyboard.press('Escape')
+    await pause(300)
+    out.afterEscape = await expanded()
+    await page.close()
+    return out
+  })
+
+  await browser.close()
+  server.close()
+  return result
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [, , dir, out] = process.argv
+  if (!dir || !out) {
+    console.error('Usage: node scripts/rename/interactions.mjs <output dir> <result.json>')
+    process.exit(2)
+  }
+  const result = await recordInteractions(dir)
+  writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`)
+  const errors = Object.entries(result).filter(
+    ([, v]) => typeof v === 'string' && v.startsWith('ERROR'),
+  )
+  console.log(
+    `${Object.keys(result).length} steps recorded in ${out}${errors.length ? `, ${errors.length} with an error` : ''}`,
+  )
+  for (const [k, v] of errors) console.log(`  ${k}: ${v}`)
+}

@@ -46,11 +46,13 @@ export function pagesOf(dir) {
 const fileNameOf = (path, width) =>
   `${path === '/' ? 'home' : path.replace(/^\/|\/$/g, '').replace(/\//g, '_')}-${width}.png`
 
-function serve(dir) {
+export function serve(dir, api = null) {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost')
-    if (url.pathname.startsWith('/api/'))
+    if (url.pathname.startsWith('/api/')) {
+      if (api) return api(req, res, url)
       return res.writeHead(503, { 'content-type': 'application/json' }).end('{}')
+    }
     let file = join(dir, decodeURIComponent(url.pathname))
     try {
       if (statSync(file).isDirectory()) file = join(file, 'index.html')
