@@ -26,6 +26,11 @@ import {
 } from '../scripts/rename/comments.mjs'
 import { mapInteractions, mapScenario } from '../scripts/rename/map-worker.mjs'
 import {
+  applyTo as applyStrings,
+  sameCode as sameStrings,
+  targetsOf,
+} from '../scripts/rename/strings.mjs'
+import {
   checkApproved,
   joinName,
   splitName,
@@ -937,5 +942,55 @@ describe('comments.mjs (step 5)', () => {
     assert.ok(looksDutch(' Een regel met de tekst van het formulier'))
     assert.ok(!looksDutch(' A line with the text of the form'))
     assert.ok(looksDutch(' De kop'))
+  })
+})
+
+describe('strings.mjs (step 5b)', () => {
+  const test_ = `import assert from 'node:assert/strict'
+import { test, describe } from 'node:test'
+describe('een groep', () => {
+  test('een titel', () => {
+    assert.equal(a, 1, 'een melding')
+    assert.deepEqual(b, [1], \`de waarde is \${b}\`)
+    assert.equal(c, 'geen melding: een waarde')
+  })
+})
+`
+  const script = `const errors = []
+function check(fout) {
+  fout(\`een fout bij \${naam}\`)
+  errors.push('een andere fout')
+  console.log('Klaar: ' + n + ' dingen')
+  throw new Error('stop')
+}
+`
+  const texts = (file, source) => targetsOf(file, source).map((t) => source.slice(t.start, t.end))
+
+  test('finds the titles and messages of a test and the messages of a script, and not the values that are compared', () => {
+    assert.deepEqual(texts('a.test.mjs', test_), [
+      "'een groep'",
+      "'een titel'",
+      "'een melding'",
+      '`de waarde is ${b}`',
+    ])
+    assert.deepEqual(texts('scripts/x.mjs', script), [
+      '`een fout bij ${naam}`',
+      "'een andere fout'",
+      "'Klaar: ' + n + ' dingen'",
+      "'stop'",
+    ])
+  })
+
+  test('replaces whole texts, keeps the ${} parts, and refuses a change in the code', () => {
+    const next = applyStrings('a.test.mjs', test_, { 0: "'a group'", 3: '`the value is ${b}`' })
+    assert.equal(next.count, 2)
+    assert.ok(sameStrings('a.test.mjs', test_, next.out))
+    assert.ok(next.out.includes("describe('a group'"))
+    // a different expression inside ${} or a changed value that is compared is code, not text
+    assert.ok(!sameStrings('a.test.mjs', test_, test_.replace('${b}', '${c}')))
+    assert.ok(!sameStrings('a.test.mjs', test_, test_.replace("'geen melding: een waarde'", "'x'")))
+    // a text inside an expression of a template may change (it is masked)
+    const withFallback = "test('t', () => assert.ok(a, `x ${a ? b : 'een woord'}`))"
+    assert.ok(sameStrings('b.test.mjs', withFallback, withFallback.replace('een woord', 'a word')))
   })
 })

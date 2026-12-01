@@ -19,6 +19,7 @@ nothing in the site by themselves. They live here until the last step of the ren
 | `map-worker.mjs`            | Translates a record of the old Worker (`worker-golden.mjs --vocabulary old`) or of the forms (`interactions.mjs --vocabulary old`) into the new names, and compares it with a record of the new site (`--against`); the mails are compared byte for byte                                                                                                                                                          |
 | `worker-recorder-names.mjs` | The table of names of the Worker recorder, before (`OLD_NAMES`) and after (`NEW_NAMES`) step 4                                                                                                                                                                                                                                                                                                                    |
 | `comments.mjs`              | The comment step: lists the comments of the code (`list`, `--dutch`), replaces comments with a translation (`apply`; nothing else changes), lists what still looks Dutch (`remaining`), and proves that the code without comments is equal to a base (`check`)                                                                                                                                                    |
+| `strings.mjs`               | The strings step: the texts that developers read in tests and in the checks of the build (titles of tests, messages of assertions, messages of the checks and the scripts): `list`, `apply` (nothing else changes), `remaining`, and `check` (the code with those texts masked is equal to a base)                                                                                                                |
 | `map-ids.mjs`               | Translates the ids in a recording of `interactions.mjs`, so a recording of the old site can be compared with one of the new site                                                                                                                                                                                                                                                                                  |
 | `class-names.mjs`           | Guard: compares the class names that two builds use, from the files as they are (nothing translated), and fails on any difference that is not an allowed rename; run it after every step                                                                                                                                                                                                                          |
 | `og-manifest.mjs`           | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                                                                                                                                                                                                                                      |
@@ -138,6 +139,22 @@ node scripts/rename/comments.mjs remaining                               # what 
 `apply` refuses a file when the code without comments changes (tokens of scripts, text without comments of styles, templates and YAML).
 The proof of the step: that check, the same built output as the commit before the step (`compare.mjs`: only `_headers`, which is copied with its
 comments, may differ), the same class names, the same Worker record (`worker-golden.mjs --check`) and `pnpm generate`.
+
+## Apply the strings step (step 5b)
+
+```sh
+node scripts/rename/strings.mjs list --dutch --text /tmp/strings.txt   # the Dutch texts at the call sites, per file, with their index
+# write the translations in the same format as for comments.mjs ('## file', then '[index] <the whole argument>')
+node scripts/rename/strings.mjs apply /tmp/translations.txt
+node scripts/rename/strings.mjs check --base <commit before the step>  # the code with the texts masked is equal
+node scripts/rename/strings.mjs remaining                              # what still looks Dutch at a call site
+```
+
+A target is the whole argument of `test()`, `describe()`, `it()`, of an assertion message, and of `fout()`, `errors.push()`, `console.log()` or
+`new Error()` in the scripts. The `${...}` parts of a template stay exactly as they are (`check` compares them, except a text inside them).
+What a visitor reads (the site, the mails, the answers of the Worker) and the data of the tests (made-up names, URLs, the Dutch texts that the
+mails are compared with) are not targets. The proof: that check, the same tests passing in the same order, the checks of the build failing at the
+same places for broken outputs, and `pnpm generate`.
 
 ## Proof per step
 
