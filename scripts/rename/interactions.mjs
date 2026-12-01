@@ -3,9 +3,11 @@
 // step and after it: the two files must be equal. The selectors use ids, input names, roles and texts, not classes, so they work
 // before and after a step that renames classes. The Worker is simulated: the name that is typed decides the answer.
 //
-//   node scripts/rename/interactions.mjs <output dir> <result.json>
+//   node scripts/rename/interactions.mjs <output dir> <result.json> [<screenshot dir>]
+// With a screenshot dir, the state at the end of every step is also saved as a picture (compare two sets with shots.mjs diff).
 // Needs PUPPETEER_CORE and CHROME_PATH like shots.mjs.
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { serve } from './shots.mjs'
 
@@ -20,7 +22,9 @@ const TURNSTILE_STUB =
   "window.turnstile={render(el,o){setTimeout(()=>o.callback('proef-token'),10);return 'w'},reset(){},remove(){}}"
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export async function recordInteractions(dir) {
+export async function recordInteractions(dir, shotsDir = null) {
+  if (shotsDir) mkdirSync(shotsDir, { recursive: true })
+  let currentStep = ''
   const core = process.env.PUPPETEER_CORE
   const chrome = process.env.CHROME_PATH
   if (!core || !chrome) throw new Error('Set PUPPETEER_CORE and CHROME_PATH (see shots.mjs)')
@@ -61,6 +65,10 @@ export async function recordInteractions(dir) {
       else r.continue()
     })
     await page.goto(base + path, { waitUntil: 'networkidle0' })
+    // no spell-check underline in the pictures: it appears or not, depending on timing
+    await page.evaluate(() =>
+      document.querySelectorAll('input, textarea').forEach((el) => (el.spellcheck = false)),
+    )
     await pause(300)
     return page
   }
@@ -80,7 +88,17 @@ export async function recordInteractions(dir) {
     await page.keyboard.press('Backspace')
     if (text) await page.type(selector, text)
   }
+  // closes a page; with a screenshot of its state when shotsDir is set (the pixels of every state that was driven)
+  const done = async (page) => {
+    if (shotsDir)
+      await page.screenshot({
+        path: join(shotsDir, `${currentStep.replace(/[^a-z0-9]+/gi, '-')}.png`),
+        fullPage: true,
+      })
+    await page.close()
+  }
   const step = async (name, fn) => {
+    currentStep = name
     try {
       result[name] = await fn()
     } catch (error) {
@@ -125,7 +143,7 @@ export async function recordInteractions(dir) {
           () => document.activeElement?.id ?? document.activeElement?.tagName,
         ),
       }
-      await page.close()
+      await done(page)
       return out
     })
     for (const [label, name, mail] of [
@@ -149,7 +167,7 @@ export async function recordInteractions(dir) {
           sent: requests.slice(before),
           disabled: await page.$eval(submit, (b) => b.disabled).catch(() => null),
         }
-        await page.close()
+        await done(page)
         return out
       })
     }
@@ -174,7 +192,7 @@ export async function recordInteractions(dir) {
       sent: requests.slice(before),
       text: await textOf(page, 'form:has(#contact-naam)'),
     }
-    await page.close()
+    await done(page)
     return out
   })
 
@@ -189,7 +207,7 @@ export async function recordInteractions(dir) {
       ),
       stored: await page.evaluate(() => JSON.stringify(Object.entries(localStorage))),
     }
-    await page.close()
+    await done(page)
     return out
   })
   for (const label of ['Accepteren', 'Weigeren']) {
@@ -211,7 +229,7 @@ export async function recordInteractions(dir) {
       await page.reload({ waitUntil: 'networkidle0' })
       await pause(3500)
       out.afterReload = await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie')
-      await page.close()
+      await done(page)
       return out
     })
   }
@@ -228,7 +246,7 @@ export async function recordInteractions(dir) {
       out.afterToggle = await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie')
       out.checked = await page.$eval('[role=switch]', (el) => el.checked)
     }
-    await page.close()
+    await done(page)
     return out
   })
 
@@ -238,7 +256,7 @@ export async function recordInteractions(dir) {
     const out = await page.$$eval('button[aria-label^="Speel af"]', (b) =>
       b.map((x) => x.getAttribute('aria-label')),
     )
-    await page.close()
+    await done(page)
     return out
   })
   await step('menu: open and close', async () => {
@@ -251,7 +269,7 @@ export async function recordInteractions(dir) {
     await page.keyboard.press('Escape')
     await pause(300)
     out.afterEscape = await expanded()
-    await page.close()
+    await done(page)
     return out
   })
 
@@ -261,12 +279,12 @@ export async function recordInteractions(dir) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [, , dir, out] = process.argv
+  const [, , dir, out, shots] = process.argv
   if (!dir || !out) {
     console.error('Usage: node scripts/rename/interactions.mjs <output dir> <result.json>')
     process.exit(2)
   }
-  const result = await recordInteractions(dir)
+  const result = await recordInteractions(dir, shots ?? null)
   writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`)
   const errors = Object.entries(result).filter(
     ([, v]) => typeof v === 'string' && v.startsWith('ERROR'),
