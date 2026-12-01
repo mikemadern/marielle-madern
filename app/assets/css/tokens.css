@@ -7,101 +7,101 @@
 
 :root {
   /* Merkkleuren, ongewijzigd uit de huidige site */
-  --kleur-groen: #52623b;
-  --kleur-groen-diep: #465332; /* ingedrukt (:active), 8,26:1 met wit */
-  --kleur-terracotta: #b5744e;
-  --kleur-goud: #ce9f5b;
-  --kleur-lichtgoud: #e3d49b;
-  --kleur-salie: #acb897;
-  --kleur-blush: #f2d5cd;
-  --kleur-creme: #faf5ef;
-  --kleur-tekst: #41423c;
-  --kleur-wit: #ffffff;
+  --color-green: #52623b;
+  --color-green-deep: #465332; /* ingedrukt (:active), 8,26:1 met wit */
+  --color-terracotta: #b5744e;
+  --color-gold: #ce9f5b;
+  --color-light-gold: #e3d49b;
+  --color-sage: #acb897;
+  --color-blush: #f2d5cd;
+  --color-cream: #faf5ef;
+  --color-text: #41423c;
+  --color-white: #ffffff;
 
   /* Toegankelijke varianten (nieuw), alleen deze gebruiken voor tekst en knoppen */
-  --kleur-terracotta-diep: #9d6342; /* 4,89:1 op wit, 4,51:1 op crème */
-  --kleur-goud-tekst: #93692c; /* 4,89:1 op wit, 4,51:1 op crème */
-  --kleur-goud-groot: #ba8437; /* 3,26:1 op wit. Alleen tekst vanaf 24px, niet op crème */
+  --color-terracotta-deep: #9d6342; /* 4,89:1 op wit, 4,51:1 op crème */
+  --color-gold-text: #93692c; /* 4,89:1 op wit, 4,51:1 op crème */
+  --color-gold-large: #ba8437; /* 3,26:1 op wit. Alleen tekst vanaf 24px, niet op crème */
 
   /* Foutmeldingen (voorstel Designer, akkoord eigenaar nodig): 6,9:1 op wit, 6,4:1 op crème */
-  --kleur-fout: #a3312b;
-  --tekst-zacht: #5c5d55; /* alleen voor aanvullingen zoals '(optioneel)' in een label: 6,2:1 op crème, 6,7:1 op wit */
+  --color-error: #a3312b;
+  --text-soft: #5c5d55; /* alleen voor aanvullingen zoals '(optioneel)' in een label: 6,2:1 op crème, 6,7:1 op wit */
 
   /* Rollen */
-  --achtergrond: var(--kleur-wit);
-  --achtergrond-zacht: var(--kleur-creme);
-  --achtergrond-accent: var(--kleur-lichtgoud);
-  --tekst: var(--kleur-tekst);
-  --kop: var(--kleur-tekst);
-  --kop-accent: var(--kleur-groen);
-  --link: var(--kleur-groen); /* goedgekeurd voorstel, de huidige linkkleur is niet vastgesteld */
-  --knop-achtergrond: var(--kleur-terracotta-diep);
-  --knop-achtergrond-hover: var(--kleur-groen);
-  --knop-tekst: var(--kleur-wit);
+  --background: var(--color-white);
+  --background-soft: var(--color-cream);
+  --background-accent: var(--color-light-gold);
+  --text: var(--color-text);
+  --heading: var(--color-text);
+  --heading-accent: var(--color-green);
+  --link: var(--color-green); /* goedgekeurd voorstel, de huidige linkkleur is niet vastgesteld */
+  --button-background: var(--color-terracotta-deep);
+  --button-background-hover: var(--color-green);
+  --button-text: var(--color-white);
   --overlay-hero: rgb(
     65 66 60 / 0.65
   ); /* tekstkleur, voor wit op foto of video. Ook op een wit beeld haalt wit hier 3,9:1 */
 
   /* Focus: groen heeft 6,63:1 op wit en 6,11:1 op crème */
-  --focus-kleur: var(--kleur-groen);
-  --focus-breedte: 3px;
-  --focus-afstand: 3px;
+  --focus-color: var(--color-green);
+  --focus-width: 3px;
+  --focus-distance: 3px;
 
   /* Lettertypen. mae-variable komt uit de Adobe Fonts-kit bxn6xtn. Atlantis: licentie aanwezig, omzetten naar WOFF2 toegestaan */
-  --font-tekst:
+  --font-text:
     'mae-variable', 'mae-variable Fallback', system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
   --font-accent: 'Atlantis', 'Segoe Script', 'Brush Script MT', cursive;
 
   /* Lettergroottes in rem, zodat bezoekers hun eigen tekstgrootte behouden. Basis is 19px (1,1875rem) zoals nu */
-  --tekst-basis: 1.1875rem;
-  --tekst-klein: 1rem;
-  --tekst-kop: 2.375rem; /* 38px */
-  --tekst-hero: clamp(2.25rem, 1.2rem + 4vw, 3.75rem); /* nu 60px */
-  --tekst-banner: clamp(
+  --text-base: 1.1875rem;
+  --text-small: 1rem;
+  --text-heading: 2.375rem; /* 38px */
+  --text-hero: clamp(2.25rem, 1.2rem + 4vw, 3.75rem); /* nu 60px */
+  --text-banner: clamp(
     2.375rem,
     0.95rem + 6.1vw,
     4.75rem
   ); /* titel in de kopbalk: 76px, op mobiel 38px */
-  --tekst-accent: 4.375rem; /* 70px, Atlantis, ook op mobiel */
+  --text-accent: 4.375rem; /* 70px, Atlantis, ook op mobiel */
 
-  --gewicht-licht: 300; /* hairline-achtige tekst, alleen voor grote tekst */
-  --gewicht-tekst: 400; /* lopende tekst, een stap dikker dan de huidige site (300) op jouw verzoek */
-  --gewicht-banner: 200; /* titel in de kopbalk, de huidige site gebruikt 100 */
-  --gewicht-normaal: 400;
-  --gewicht-vet: 600;
+  --weight-light: 300; /* hairline-achtige tekst, alleen voor grote tekst */
+  --weight-text: 400; /* lopende tekst, een stap dikker dan de huidige site (300) op jouw verzoek */
+  --weight-banner: 200; /* titel in de kopbalk, de huidige site gebruikt 100 */
+  --weight-normal: 400;
+  --weight-bold: 600;
 
-  --regelhoogte-tekst: 1.5; /* zoals de huidige site (28,5 px bij 19 px) */
-  --regelhoogte-kop: 1.2;
-  --regelhoogte-accent: 1.1;
-  --lettertekenafstand-hero: -0.033em; /* nu -2px bij 60px */
-  --regelbreedte-max: 70ch; /* liedteksten en lopende tekst */
+  --line-height-text: 1.5; /* zoals de huidige site (28,5 px bij 19 px) */
+  --line-height-heading: 1.2;
+  --line-height-accent: 1.1;
+  --letter-spacing-hero: -0.033em; /* nu -2px bij 60px */
+  --line-width-max: 70ch; /* liedteksten en lopende tekst */
 
   /* Indeling van de huidige site */
-  --kolom: 37.5rem; /* 600px, de smalle tekstkolom */
-  --kop-hoogte: 6.375rem; /* 102px, op mobiel 83px */
-  --banner-hoogte: 13.75rem; /* 220px, op mobiel 120px */
+  --column: 37.5rem; /* 600px, de smalle tekstkolom */
+  --heading-height: 6.375rem; /* 102px, op mobiel 83px */
+  --banner-height: 13.75rem; /* 220px, op mobiel 120px */
 
   /* Ruimte */
-  --ruimte-1: 0.25rem;
-  --ruimte-2: 0.5rem;
-  --ruimte-3: 0.75rem;
-  --ruimte-4: 1rem;
-  --ruimte-5: 1.5rem;
-  --ruimte-6: 2rem;
-  --ruimte-7: 3rem;
-  --ruimte-8: 4rem;
-  --ruimte-9: 6rem;
-  --ruimte-element: 1.25rem; /* 20px, zoals de afstand tussen elementen nu */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-element: 1.25rem; /* 20px, zoals de afstand tussen elementen nu */
 
   /* Vorm */
-  --radius-knop: 25px; /* de huidige knoppen en velden zijn afgerond met 25px */
-  --radius-kaart: 25px;
+  --radius-button: 25px; /* de huidige knoppen en velden zijn afgerond met 25px */
+  --radius-card: 25px;
 
   /* Indeling. Breekpunten kunnen niet als variabele in een media query: 1024px en 767px */
-  --container-breedte: 71.25rem; /* 1140px */
+  --container-width: 71.25rem; /* 1140px */
   --container-marge: clamp(1rem, 4vw, 2rem);
 
   /* Aanraakdoelen, WCAG 2.5.8 vraagt minimaal 24px, wij mikken hoger */
-  --doel-min: 2.75rem; /* 44px */
+  --target-min: 2.75rem; /* 44px */
 }

@@ -44,27 +44,27 @@ const listenLinks = computed(() => {
 </script>
 
 <template>
-  <div class="uitgelicht">
+  <div class="featured">
     <VideoPlayer
       :id="nummer.youtube"
-      class="uitgelicht__speler"
+      class="featured__player"
       :titel="nummer.titel"
       :image="nummer.image"
       :note="spelerNoot"
       :start="start"
     />
-    <div class="uitgelicht__rij">
-      <div class="uitgelicht__tekst">
-        <h3 class="uitgelicht__titel">{{ nummer.titel }}</h3>
-        <p class="uitgelicht__regel">{{ line }}</p>
+    <div class="featured__row">
+      <div class="featured__text">
+        <h3 class="featured__title">{{ nummer.titel }}</h3>
+        <p class="featured__line">{{ line }}</p>
       </div>
-      <NuxtLink class="knop" :to="nummer.path">{{ verhaalKnop }}</NuxtLink>
+      <NuxtLink class="button" :to="nummer.path">{{ verhaalKnop }}</NuxtLink>
     </div>
-    <ul class="uitgelicht__links">
+    <ul class="featured__links">
       <li v-for="link in listenLinks" :key="link.icoon">
-        <a class="knop knop--licht" :href="link.href" :aria-label="link.naam">
+        <a class="button button--light" :href="link.href" :aria-label="link.naam">
           <Icon :naam="link.icoon" />
-          <span class="uitgelicht__linktekst">{{ link.tekst }}</span>
+          <span class="featured__link-text">{{ link.tekst }}</span>
         </a>
       </li>
     </ul>
@@ -72,12 +72,12 @@ const listenLinks = computed(() => {
 </template>
 
 <style scoped>
-.uitgelicht {
+.featured {
   inline-size: min(100%, 55rem);
   margin-inline: auto;
 }
 
-.uitgelicht__rij {
+.featured__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -86,20 +86,20 @@ const listenLinks = computed(() => {
   text-align: start;
 }
 
-.uitgelicht__titel {
+.featured__title {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: var(--gewicht-vet);
+  font-weight: var(--weight-bold);
   line-height: 1.2;
 }
 
-.uitgelicht__regel {
-  margin: var(--ruimte-1) 0 0;
-  font-size: var(--tekst-basis);
-  font-weight: var(--gewicht-tekst);
+.featured__line {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-text);
 }
 
-.uitgelicht__links {
+.featured__links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -114,36 +114,36 @@ const listenLinks = computed(() => {
    dus de toegankelijke naam (aria-label) blijft de volle tekst. Passen ze niet naast de knop (onder ongeveer
    380 px), dan staan ze eronder, links uitgelijnd. */
 @media (max-width: 53.125rem) {
-  .uitgelicht {
+  .featured {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 0.75rem;
   }
 
-  .uitgelicht__speler {
+  .featured__player {
     flex: 0 0 100%;
   }
 
   /* De rij zelf valt weg: de tekst, de knop en de links worden de onderdelen van .uitgelicht */
-  .uitgelicht__rij {
+  .featured__row {
     display: contents;
   }
 
-  .uitgelicht__tekst {
+  .featured__text {
     flex: 0 0 100%;
     margin-block-start: 0.5rem;
     text-align: start;
   }
 
-  .uitgelicht__links {
+  .featured__links {
     flex-wrap: nowrap;
     justify-content: flex-start;
     gap: 0.5rem;
     margin: 0;
   }
 
-  .uitgelicht__links .knop--licht {
+  .featured__links .button--light {
     inline-size: 2.75rem;
     block-size: 2.75rem;
     min-block-size: 0;
@@ -151,7 +151,7 @@ const listenLinks = computed(() => {
     gap: 0;
   }
 
-  .uitgelicht__linktekst {
+  .featured__link-text {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

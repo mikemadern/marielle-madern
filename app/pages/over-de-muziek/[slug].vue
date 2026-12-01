@@ -59,66 +59,66 @@ const formulier = ref<{ load: () => void } | null>(null)
   <article v-if="nummer">
     <PageBanner :titel="nummer.title" kleur="lichtgoud" />
 
-    <div class="sectie">
-      <div class="kolom">
+    <div class="section">
+      <div class="column">
         <HeadingBlock
           :accent="`Waar gaat ${nummer.title} over`"
           kop="Het verhaal achter het lied"
         />
-        <div class="tekst">
+        <div class="text">
           <template v-for="(paragraph, i) in verhaal" :key="i">
-            <blockquote v-if="paragraph.startsWith('“')" class="citaat">{{ paragraph }}</blockquote>
+            <blockquote v-if="paragraph.startsWith('“')" class="quote">{{ paragraph }}</blockquote>
             <p v-else>{{ paragraph }}</p>
           </template>
         </div>
       </div>
     </div>
 
-    <div class="sectie sectie--pil">
-      <div class="kolom">
-        <div class="pil">
-          <Icon naam="apple" class="pil__noot" />
-          <p class="pil__titel">{{ nummer.title }}</p>
+    <div class="section section--pill">
+      <div class="column">
+        <div class="pill">
+          <Icon naam="apple" class="pill__note" />
+          <p class="pill__title">{{ nummer.title }}</p>
           <a
-            class="pil__link"
+            class="pill__link"
             :href="`https://open.spotify.com/track/${nummer.spotify}`"
             :aria-label="`Luister op Spotify: ${nummer.title}`"
           >
             <Icon naam="spotify" />
           </a>
           <a
-            class="pil__link"
+            class="pill__link"
             :href="`https://youtu.be/${nummer.youtube}`"
             :aria-label="`Bekijk op YouTube: ${nummer.title}`"
           >
             <Icon naam="youtube" />
           </a>
         </div>
-        <a v-if="withSheetMusic" class="bladlink" href="#bladmuziek" @click="formulier?.load()">
-          <span class="bladlink__tekst">Bladmuziek van dit nummer</span
-          ><span class="bladlink__pijl" aria-hidden="true">↓</span>
+        <a v-if="withSheetMusic" class="sheet-link" href="#bladmuziek" @click="formulier?.load()">
+          <span class="sheet-link__text">Bladmuziek van dit nummer</span
+          ><span class="sheet-link__arrow" aria-hidden="true">↓</span>
         </a>
       </div>
     </div>
 
-    <div class="sectie">
-      <div class="kolom">
+    <div class="section">
+      <div class="column">
         <HeadingBlock
           :accent="nummer.title"
           :kop="nummer.bijzonderKop ?? 'Wat dit nummer zo bijzonder maakt'"
         />
-        <div class="bijzonder">
+        <div class="special">
           <NuxtImg
-            class="bijzonder__cover"
+            class="special__cover"
             :src="nummer.cover.src"
             :alt="`Hoes van ${nummer.title}`"
             width="120"
             height="120"
             densities="x1 x2"
           />
-          <div class="tekst">
+          <div class="text">
             <template v-for="(paragraph, i) in bijzonder" :key="i">
-              <blockquote v-if="paragraph.startsWith('“')" class="citaat">
+              <blockquote v-if="paragraph.startsWith('“')" class="quote">
                 {{ paragraph }}
               </blockquote>
               <p v-else>{{ paragraph }}</p>
@@ -128,19 +128,19 @@ const formulier = ref<{ load: () => void } | null>(null)
       </div>
     </div>
 
-    <div :class="['sectie', !withSheetMusic && 'sectie--eind']">
-      <div class="kolom">
+    <div :class="['section', !withSheetMusic && 'section--end']">
+      <div class="column">
         <HeadingBlock :accent="nummer.title" kop="Liedtekst" />
-        <div class="tekst">
-          <p v-for="(verse, i) in strofen" :key="i" class="strofen">{{ verse }}</p>
+        <div class="text">
+          <p v-for="(verse, i) in strofen" :key="i" class="verses">{{ verse }}</p>
         </div>
         <TrackNav v-if="!withSheetMusic" :previous="previous" :next="next" />
       </div>
     </div>
 
     <!-- Na de liedtekst, boven de voet (design/bladmuziek-formulier.md) -->
-    <div v-if="withSheetMusic" class="sectie sectie--eind">
-      <div class="kolom">
+    <div v-if="withSheetMusic" class="section section--end">
+      <div class="column">
         <LazySheetMusicForm ref="formulier" :nummer="slug" :titel="nummer.title" />
         <!-- De nummerlinks blijven als laatste vóór de voet: bij een nummer met formulier staan ze eronder -->
         <TrackNav :previous="previous" :next="next" />
@@ -151,28 +151,28 @@ const formulier = ref<{ load: () => void } | null>(null)
 
 <style scoped>
 /* De crème balk met het nummer en de links naar Spotify en YouTube, 50 px onder het verhaal */
-.sectie--pil {
+.section--pill {
   padding-block-start: 4.375rem;
 }
 
-.pil {
+.pill {
   display: flex;
   align-items: center;
   gap: 1rem;
   min-block-size: 3.8125rem;
   padding-inline: 1.5rem;
   border-radius: 3.125rem;
-  background: var(--kleur-creme);
+  background: var(--color-cream);
 }
 
-.pil__noot {
+.pill__note {
   flex: none;
   inline-size: 1.5rem;
   block-size: 1.5rem;
-  color: var(--kleur-terracotta-diep);
+  color: var(--color-terracotta-deep);
 }
 
-.pil__titel {
+.pill__title {
   flex: 1;
   margin: 0;
   font-size: 1.425rem;
@@ -180,37 +180,37 @@ const formulier = ref<{ load: () => void } | null>(null)
   line-height: 1.2;
 }
 
-.pil__link {
+.pill__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--doel-min);
-  block-size: var(--doel-min);
-  color: var(--kleur-terracotta-diep);
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  color: var(--color-terracotta-deep);
 }
 
 /* De koppeling naar het formulier onder de luisterbalk: een tikdoel van minstens 44 px */
-.bladlink {
+.sheet-link {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
   margin-block-start: 0.5rem;
   color: var(--link);
   text-decoration: none;
 }
 
-.bladlink__tekst {
+.sheet-link__text {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
 /* De pijl omlaag staat buiten de onderstreping, in de tekstkleur */
-.bladlink__pijl {
+.sheet-link__arrow {
   margin-inline-start: 0.4rem;
-  color: var(--tekst);
+  color: var(--text);
 }
 
-.bijzonder {
+.special {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -218,11 +218,11 @@ const formulier = ref<{ load: () => void } | null>(null)
   margin-block-start: 1.25rem;
 }
 
-.bijzonder .tekst {
+.special .text {
   flex: 1 1 18rem;
 }
 
-.bijzonder__cover {
+.special__cover {
   flex: none;
   inline-size: 7.5rem;
   block-size: 7.5rem;

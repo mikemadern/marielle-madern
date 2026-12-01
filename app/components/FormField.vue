@@ -17,24 +17,24 @@ defineProps<{
 </script>
 
 <template>
-  <div :class="['veld', help && 'veld--hulp']">
+  <div :class="['field', help && 'field--help']">
     <!-- Het veld zelf staat in de slot (en heeft het `id`), het label hoort er dus bij via `for` -->
     <template v-if="help">
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-      <label :for="id" class="veld__label veld__label--hulp">{{ label }}</label>
-      <p :id="`${id}-hulp`" class="veld__hulp">{{ help }}</p>
+      <label :for="id" class="field__label field__label--help">{{ label }}</label>
+      <p :id="`${id}-hulp`" class="field__help">{{ help }}</p>
       <slot />
     </template>
     <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-    <label v-else :for="id" class="veld__etiket">
-      <span class="veld__label"
-        >{{ label }}<span v-if="optional" class="veld__optioneel"> ({{ optional }})</span></span
+    <label v-else :for="id" class="field__caption">
+      <span class="field__label"
+        >{{ label }}<span v-if="optional" class="field__optional"> ({{ optional }})</span></span
       >
       <slot />
     </label>
     <div :id="errorId" role="alert">
-      <p v-if="fout" class="veld__fout">
-        <svg class="melding__icoon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <p v-if="fout" class="field__error">
+        <svg class="message__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="12" fill="currentColor" />
           <path d="M12 6.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
           <circle cx="12" cy="17.4" r="1.6" fill="#fff" />

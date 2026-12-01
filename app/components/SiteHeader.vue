@@ -52,22 +52,22 @@ function current(to: string): 'page' | 'true' | undefined {
 </script>
 
 <template>
-  <header class="sitekop">
-    <div class="sitekop__binnen">
-      <NuxtLink to="/" class="sitekop__logo" aria-label="Mariëlle Madern, naar de homepage">
+  <header class="site-header">
+    <div class="site-header__inside">
+      <NuxtLink to="/" class="site-header__logo" aria-label="Mariëlle Madern, naar de homepage">
         <img src="/logo/mariellemadern-logo-donker.svg" alt="" width="175" height="45" />
       </NuxtLink>
 
       <button
         ref="menuButton"
         type="button"
-        class="sitekop__knop"
+        class="site-header__button"
         :aria-expanded="open"
         aria-controls="hoofdmenu"
         @click="open = !open"
       >
-        <span class="verborgen">Menu</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="sitekop__icoon">
+        <span class="visually-hidden">Menu</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="site-header__icon">
           <path
             v-if="!open"
             d="M3 6h18M3 12h18M3 18h18"
@@ -90,7 +90,7 @@ function current(to: string): 'page' | 'true' | undefined {
       <nav
         id="hoofdmenu"
         ref="menu"
-        :class="['sitekop__menu', open && 'sitekop__menu--open']"
+        :class="['site-header__menu', open && 'site-header__menu--open']"
         aria-label="Hoofdmenu"
       >
         <ul>
@@ -104,15 +104,15 @@ function current(to: string): 'page' | 'true' | undefined {
 </template>
 
 <style scoped>
-.sitekop {
+.site-header {
   position: relative;
   z-index: 2;
-  block-size: var(--kop-hoogte);
+  block-size: var(--heading-height);
   /* Effen wit, zodat de bladtekening achter het menu nooit het contrast van de menutekst beinvloedt */
-  background: var(--achtergrond);
+  background: var(--background);
 }
 
-.sitekop__binnen {
+.site-header__inside {
   position: relative;
   display: flex;
   align-items: center;
@@ -122,40 +122,40 @@ function current(to: string): 'page' | 'true' | undefined {
   margin-inline: auto;
 }
 
-.sitekop__logo {
+.site-header__logo {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
 }
 
-.sitekop__knop {
+.site-header__button {
   display: none;
   align-items: center;
   justify-content: center;
-  inline-size: var(--doel-min);
-  block-size: var(--doel-min);
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--tekst);
+  color: var(--text);
   cursor: pointer;
 }
 
 /* Ingedrukt: een crème vlak over het hele tikvlak */
-.sitekop__knop {
+.site-header__button {
   transition: background-color 100ms;
 }
 
-.sitekop__knop:active {
-  background: var(--kleur-creme);
+.site-header__button:active {
+  background: var(--color-cream);
 }
 
-.sitekop__icoon {
+.site-header__icon {
   inline-size: 1.75rem;
   block-size: 1.75rem;
 }
 
-.sitekop__menu ul {
+.site-header__menu ul {
   display: flex;
   gap: 1.15rem;
   margin: 0;
@@ -163,17 +163,17 @@ function current(to: string): 'page' | 'true' | undefined {
   list-style: none;
 }
 
-.sitekop__menu a {
+.site-header__menu a {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
-  color: var(--tekst);
+  min-block-size: var(--target-min);
+  color: var(--text);
   font-weight: 400;
   text-decoration: none;
   transition: color 100ms;
 }
 
-.sitekop__menu a:hover {
+.site-header__menu a:hover {
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
@@ -181,26 +181,26 @@ function current(to: string): 'page' | 'true' | undefined {
 /* De huidige pagina in goud, met een dunne gouden streep eronder (voorstel van de Designer): niet alleen de kleur
    maar ook de streep laat zien waar je bent. Goud tekst haalt 4,89:1 op wit, het oorspronkelijke goud 2,40:1.
    aria-current="true" staat op het onderdeel waar een nummerpagina bij hoort. */
-.sitekop__menu a[aria-current] {
-  color: var(--kleur-goud-tekst);
+.site-header__menu a[aria-current] {
+  color: var(--color-gold-text);
   text-decoration: underline;
-  text-decoration-color: var(--kleur-goud-tekst);
+  text-decoration-color: var(--color-gold-text);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
 }
 
 @media (max-width: 47.9375rem) {
-  .sitekop {
+  .site-header {
     block-size: 5.1875rem;
   }
 
-  .sitekop__knop {
+  .site-header__button {
     display: inline-flex;
   }
 
   /* Het menu is altijd aanwezig en wordt zichtbaar met visibility en opacity (in plaats van display), zodat het kan
      overgaan. visibility: hidden houdt de links onbereikbaar met Tab en schermlezer zolang het menu dicht is. */
-  .sitekop__menu {
+  .site-header__menu {
     display: block;
     visibility: hidden;
     opacity: 0;
@@ -208,11 +208,11 @@ function current(to: string): 'page' | 'true' | undefined {
     inset-block-start: 100%;
     inset-inline: -1.25rem;
     padding: 0.5rem 1.25rem 1rem;
-    background: var(--kleur-wit);
+    background: var(--color-white);
     box-shadow: 0 0.75rem 1.5rem rgb(65 66 60 / 0.12);
   }
 
-  .sitekop__menu--open {
+  .site-header__menu--open {
     visibility: visible;
     opacity: 1;
   }
@@ -220,7 +220,7 @@ function current(to: string): 'page' | 'true' | undefined {
   /* Openen 150 ms (ease-out): doorzichtigheid 0 naar 1, 8 px omlaag naar zijn plek. Sluiten 100 ms (ease-in): omgekeerd.
      Wie 'minder beweging' heeft ingesteld, krijgt geen overgang: het menu verschijnt en verdwijnt direct, zoals voorheen. */
   @media (prefers-reduced-motion: no-preference) {
-    .sitekop__menu {
+    .site-header__menu {
       translate: 0 -0.5rem;
       transition:
         opacity 100ms ease-in,
@@ -228,7 +228,7 @@ function current(to: string): 'page' | 'true' | undefined {
         visibility 0s linear 100ms;
     }
 
-    .sitekop__menu--open {
+    .site-header__menu--open {
       translate: 0 0;
       transition:
         opacity 150ms ease-out,
@@ -237,15 +237,15 @@ function current(to: string): 'page' | 'true' | undefined {
     }
   }
 
-  .sitekop__menu ul {
+  .site-header__menu ul {
     flex-direction: column;
     gap: 0;
   }
 }
 
 /* Ingedrukt: terracotta diep (4,89:1 op wit) en onderstreept */
-.sitekop__menu a:active {
-  color: var(--kleur-terracotta-diep);
+.site-header__menu a:active {
+  color: var(--color-terracotta-deep);
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }

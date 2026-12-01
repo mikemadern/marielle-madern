@@ -39,20 +39,20 @@ if (uitgave.value) {
 </script>
 
 <template>
-  <section v-if="uitgave" class="sectie">
-    <div class="kolom">
-      <div class="midden">
+  <section v-if="uitgave" class="section">
+    <div class="column">
+      <div class="center">
         <HeadingBlock accent="Nummers op de EP" kop="met instrumentale versies" />
         <p>{{ uitgave.extraTekst }}</p>
       </div>
       <ul class="ep">
-        <li v-for="nummer in tracks" :key="nummer.path" class="ep__rij">
-          <Icon naam="apple" class="ep__noot" />
-          <NuxtLink :to="`${nummer.path}/`" class="ep__titel">{{ nummer.title }}</NuxtLink>
+        <li v-for="nummer in tracks" :key="nummer.path" class="ep__row">
+          <Icon naam="apple" class="ep__note" />
+          <NuxtLink :to="`${nummer.path}/`" class="ep__title">{{ nummer.title }}</NuxtLink>
         </li>
-        <li v-for="extra in uitgave.extra" :key="extra" class="ep__rij">
-          <Icon naam="apple" class="ep__noot" />
-          <span class="ep__titel">{{ extra }}</span>
+        <li v-for="extra in uitgave.extra" :key="extra" class="ep__row">
+          <Icon naam="apple" class="ep__note" />
+          <span class="ep__title">{{ extra }}</span>
         </li>
       </ul>
     </div>
@@ -68,46 +68,46 @@ if (uitgave.value) {
   list-style: none;
 }
 
-.ep__rij {
+.ep__row {
   display: flex;
   align-items: center;
   gap: 1.25rem;
   min-block-size: 3.8125rem;
   padding-inline: 1.5rem;
   border-radius: 3.125rem;
-  background: var(--kleur-creme);
+  background: var(--color-cream);
 }
 
 /* De noot is versiering. Goud mag hier, want het is geen tekst. */
-.ep__noot {
+.ep__note {
   flex: none;
   inline-size: 1.5rem;
   block-size: 1.5rem;
-  color: var(--kleur-goud);
+  color: var(--color-gold);
 }
 
-.ep__titel {
+.ep__title {
   font-size: 1.425rem;
   font-weight: 700;
-  color: var(--tekst);
+  color: var(--text);
   text-decoration: none;
   transition: color 100ms;
 }
 
-a.ep__titel {
+a.ep__title {
   /* De link is 44 px hoog om aan te raken (de rij eromheen is hoger, dus de indeling blijft gelijk) */
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
 }
 
-a.ep__titel:hover {
+a.ep__title:hover {
   text-decoration: underline;
 }
 
 /* Ingedrukt: terracotta diep (4,89:1 op wit) en onderstreept */
-a.ep__titel:active {
-  color: var(--kleur-terracotta-diep);
+a.ep__title:active {
+  color: var(--color-terracotta-deep);
   text-decoration: underline;
 }
 </style>

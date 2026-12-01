@@ -36,13 +36,13 @@ const icoon = computed(() => ICONS[props.naam])
 </script>
 
 <template>
-  <svg class="icoon" :viewBox="icoon.vb" aria-hidden="true" focusable="false" fill="currentColor">
+  <svg class="icon" :viewBox="icoon.vb" aria-hidden="true" focusable="false" fill="currentColor">
     <path :d="icoon.d" />
   </svg>
 </template>
 
 <style scoped>
-.icoon {
+.icon {
   display: block;
   inline-size: 1.5em;
   block-size: 1.5em;

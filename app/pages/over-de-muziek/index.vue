@@ -60,17 +60,17 @@ useSchemaOrg([
   <article v-if="pagina">
     <PageBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
 
-    <div class="sectie">
-      <div class="kolom">
+    <div class="section">
+      <div class="column">
         <HeadingBlock :accent="pagina.accent" :kop="pagina.kop" />
-        <div class="tekst">
+        <div class="text">
           <ContentRenderer :value="pagina" />
         </div>
       </div>
     </div>
 
-    <section class="sectie" aria-labelledby="ep-kop">
-      <div class="kolom">
+    <section class="section" aria-labelledby="ep-kop">
+      <div class="column">
         <HeadingBlock
           :accent="pagina.epAccent ?? ''"
           :kop="uitgave?.title"
@@ -92,14 +92,14 @@ useSchemaOrg([
             </NuxtLink>
           </li>
         </ul>
-        <p v-if="pagina.epKnop" class="ep__knop">
-          <NuxtLink class="knop" :to="pagina.epKnop.link">{{ pagina.epKnop.tekst }}</NuxtLink>
+        <p v-if="pagina.epKnop" class="ep__button">
+          <NuxtLink class="button" :to="pagina.epKnop.link">{{ pagina.epKnop.tekst }}</NuxtLink>
         </p>
       </div>
     </section>
 
-    <section class="sectie sectie--eind" aria-labelledby="singles-kop">
-      <div class="kolom">
+    <section class="section section--end" aria-labelledby="singles-kop">
+      <div class="column">
         <HeadingBlock
           :accent="pagina.singlesAccent ?? ''"
           :kop="pagina.singlesKop"
@@ -135,7 +135,7 @@ useSchemaOrg([
   list-style: none;
 }
 
-.ep__knop {
+.ep__button {
   margin: 2rem 0 0;
 }
 

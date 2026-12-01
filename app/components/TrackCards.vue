@@ -25,17 +25,17 @@ defineEmits<{ choose: [slug: string] }>()
 </script>
 
 <template>
-  <ul class="kaarten">
-    <li v-for="nummer in nummers" :key="nummer.slug" class="kaart">
+  <ul class="cards">
+    <li v-for="nummer in nummers" :key="nummer.slug" class="card">
       <button
         type="button"
-        class="kaart__beeldknop"
+        class="card__image-button"
         :aria-label="`${afspeelKnop}: ${nummer.titel}`"
         :aria-current="nummer.slug === chosen ? 'true' : undefined"
         @click="$emit('choose', nummer.slug)"
       >
         <NuxtImg
-          class="kaart__beeld"
+          class="card__image"
           :src="nummer.image"
           alt=""
           width="364"
@@ -43,17 +43,17 @@ defineEmits<{ choose: [slug: string] }>()
           densities="x1 x2"
           loading="lazy"
         />
-        <svg class="kaart__rondje" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <svg class="card__circle" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M8 5v14l11-7z" fill="currentColor" />
         </svg>
       </button>
-      <div class="kaart__tekst">
-        <h3 class="kaart__titel">{{ nummer.titel }}</h3>
-        <p class="kaart__duur">
-          <span class="verborgen">{{ duurWoord }}</span>{{ nummer.duur }}
+      <div class="card__text">
+        <h3 class="card__title">{{ nummer.titel }}</h3>
+        <p class="card__duration">
+          <span class="visually-hidden">{{ duurWoord }}</span>{{ nummer.duur }}
         </p>
-        <p class="kaart__regel">{{ nummer.line }}</p>
-        <p class="kaart__link">
+        <p class="card__line">{{ nummer.line }}</p>
+        <p class="card__link">
           <NuxtLink :to="nummer.path" :aria-label="`${verhaalKnop} van ${nummer.titel}`">{{
             verhaalKnop
           }}</NuxtLink>
@@ -64,7 +64,7 @@ defineEmits<{ choose: [slug: string] }>()
 </template>
 
 <style scoped>
-.kaarten {
+.cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2.5rem 1.5rem;
@@ -75,14 +75,14 @@ defineEmits<{ choose: [slug: string] }>()
 }
 
 @media (max-width: 47.9375rem) {
-  .kaarten {
+  .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.75rem 1rem;
   }
 }
 
 /* De knop is het hele beeld */
-.kaart__beeldknop {
+.card__image-button {
   position: relative;
   display: block;
   inline-size: 100%;
@@ -90,23 +90,23 @@ defineEmits<{ choose: [slug: string] }>()
   border: 0;
   border-radius: 1rem;
   background: transparent;
-  color: var(--kleur-wit);
+  color: var(--color-white);
   cursor: pointer;
 }
 
 /* Het nummer in de speler: een ring van 2 px met 2 px wit ertussen, ook zichtbaar op een donker beeld.
    Een schaduw in plaats van een rand: de focusring (outline) blijft zo ongemoeid. */
-.kaart__beeldknop[aria-current='true'] {
+.card__image-button[aria-current='true'] {
   box-shadow:
-    0 0 0 2px var(--achtergrond),
-    0 0 0 4px var(--kleur-groen);
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--color-green);
 }
 
-.kaart__beeldknop[aria-current='true']:focus-visible {
+.card__image-button[aria-current='true']:focus-visible {
   outline-offset: 6px;
 }
 
-.kaart__beeld {
+.card__image {
   display: block;
   inline-size: 100%;
   block-size: auto;
@@ -116,41 +116,41 @@ defineEmits<{ choose: [slug: string] }>()
   transition: filter 100ms;
 }
 
-.kaart__rondje {
+.card__circle {
   position: absolute;
   inset-block-end: 0.75rem;
   inset-inline-start: 0.75rem;
   inline-size: 2.75rem;
   block-size: 2.75rem;
   padding: 0.6875rem;
-  border: 2px solid var(--kleur-wit);
+  border: 2px solid var(--color-white);
   border-radius: 50%;
-  background: var(--kleur-terracotta-diep);
+  background: var(--color-terracotta-deep);
   transition:
     background-color 100ms,
     scale 100ms;
 }
 
-.kaart__beeldknop:hover .kaart__rondje {
-  background: var(--kleur-groen);
+.card__image-button:hover .card__circle {
+  background: var(--color-green);
 }
 
 /* Ingedrukt: het rondje groen diep (en zonder 'minder beweging' 6% kleiner), de hoes 6% donkerder */
-.kaart__beeldknop:active .kaart__rondje {
-  background: var(--kleur-groen-diep);
+.card__image-button:active .card__circle {
+  background: var(--color-green-deep);
 }
 
-.kaart__beeldknop:active .kaart__beeld {
+.card__image-button:active .card__image {
   filter: brightness(0.94);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .kaart__beeldknop:active .kaart__rondje {
+  .card__image-button:active .card__circle {
     scale: 0.94;
   }
 }
 
-.kaart__tekst {
+.card__text {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 1rem;
@@ -158,59 +158,59 @@ defineEmits<{ choose: [slug: string] }>()
   margin-block-start: 0.875rem;
 }
 
-.kaart__tekst p,
-.kaart__tekst h3 {
+.card__text p,
+.card__text h3 {
   margin: 0;
 }
 
-.kaart__titel {
-  font-size: var(--tekst-basis);
-  font-weight: var(--gewicht-vet);
+.card__title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
   line-height: 1.3;
   /* Een korte titel in twee regels: de regels even lang, zodat er geen los woord blijft staan ('Voor nu en voor
      altijd' op 320 px). Zelfde aanpak als de koppen (.kop in basis.css). */
   text-wrap: balance;
 }
 
-.kaart__duur {
-  font-size: var(--tekst-klein);
+.card__duration {
+  font-size: var(--text-small);
 }
 
-.kaart__regel,
-.kaart__link {
+.card__line,
+.card__link {
   grid-column: 1 / -1;
-  font-size: var(--tekst-klein);
-  color: var(--tekst);
+  font-size: var(--text-small);
+  color: var(--text);
 }
 
-.kaart__regel {
+.card__line {
   margin-block-start: 0.25rem;
 }
 
-.kaart__link a {
+.card__link a {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
   color: var(--link);
   text-decoration: underline;
   transition: color 100ms;
 }
 
-.kaart__link a:active {
-  color: var(--kleur-terracotta-diep);
+.card__link a:active {
+  color: var(--color-terracotta-deep);
 }
 
 @media (max-width: 47.9375rem) {
-  .kaart__tekst {
+  .card__text {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .kaart__titel {
+  .card__title {
     font-size: 1.0625rem;
   }
 
   /* Op de kleine beelden raakt een rondje van 44 px de getekende titel: 36 px, het hele beeld blijft klikbaar */
-  .kaart__rondje {
+  .card__circle {
     inset-block-end: 0.5rem;
     inset-inline-start: 0.5rem;
     inline-size: 2.25rem;

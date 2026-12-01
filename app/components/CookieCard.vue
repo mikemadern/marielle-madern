@@ -104,7 +104,7 @@ function measureSpace() {
   if (!el) return
   const under = Number.parseFloat(getComputedStyle(el).bottom) || 0
   document.documentElement.style.setProperty(
-    '--cookie-ruimte',
+    '--cookie-space',
     `${Math.ceil(el.getBoundingClientRect().height + under)}px`,
   )
 }
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('pointerdown', onPointer)
   document.documentElement.classList.remove('cookie-open')
-  document.documentElement.style.removeProperty('--cookie-ruimte')
+  document.documentElement.style.removeProperty('--cookie-space')
 })
 </script>
 
@@ -148,22 +148,22 @@ onBeforeUnmount(() => {
   <section
     ref="kaart"
     :key="mode"
-    :class="['cookie', mode === 'bevestiging' && 'cookie--bevestiging']"
+    :class="['cookie', mode === 'bevestiging' && 'cookie--confirmation']"
     :aria-labelledby="mode === 'bevestiging' ? undefined : `${id}-kop`"
     :aria-label="mode === 'bevestiging' ? T.footerButton : undefined"
     tabindex="-1"
   >
     <!-- De banner bij het eerste bezoek. Geen kruisje: Weigeren is één klik en een derde knop maakt de keuze minder helder. -->
     <template v-if="mode === 'vraag'">
-      <p :id="`${id}-kop`" class="cookie__kop">{{ T.kop }}</p>
-      <p class="cookie__tekst">
+      <p :id="`${id}-kop`" class="cookie__heading">{{ T.kop }}</p>
+      <p class="cookie__text">
         {{ T.explanation }} {{ T.linkFor }} <NuxtLink to="/privacy/">{{ T.linkText }}</NuxtLink>.
       </p>
-      <div class="cookie__knoppen">
-        <button type="button" class="cookie__knop" @click="choose('ja', $event)">
+      <div class="cookie__buttons">
+        <button type="button" class="cookie__button" @click="choose('ja', $event)">
           {{ T.accept }}
         </button>
-        <button type="button" class="cookie__knop" @click="choose('nee', $event)">
+        <button type="button" class="cookie__button" @click="choose('nee', $event)">
           {{ T.refuse }}
         </button>
       </div>
@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
 
     <!-- Korte bevestiging na een keuze -->
     <template v-else-if="mode === 'bevestiging'">
-      <svg class="cookie__vinkje" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <svg class="cookie__checkmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="10.8" fill="none" stroke="currentColor" stroke-width="2.4" />
         <path
           d="M7 12.4l3.6 3.6 6.4-7"
@@ -182,13 +182,13 @@ onBeforeUnmount(() => {
           stroke-linejoin="round"
         />
       </svg>
-      <p class="cookie__tekst" role="status">
+      <p class="cookie__text" role="status">
         {{ confirmationText }}
       </p>
       <button
         ref="closeButton"
         type="button"
-        class="cookie__sluit"
+        class="cookie__close"
         :aria-label="T.close"
         @click="closeCard(true)"
       >
@@ -206,9 +206,9 @@ onBeforeUnmount(() => {
 
     <!-- Cookie-instellingen: één schakelaar, een wijziging geldt meteen -->
     <template v-else>
-      <div class="cookie__titelrij">
-        <p :id="`${id}-kop`" class="cookie__kop">{{ T.settingsTitle }}</p>
-        <button type="button" class="cookie__sluit" :aria-label="T.close" @click="closeCard(true)">
+      <div class="cookie__title-row">
+        <p :id="`${id}-kop`" class="cookie__heading">{{ T.settingsTitle }}</p>
+        <button type="button" class="cookie__close" :aria-label="T.close" @click="closeCard(true)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
               d="M6 6l12 12M18 6L6 18"
@@ -220,10 +220,10 @@ onBeforeUnmount(() => {
           </svg>
         </button>
       </div>
-      <p :class="['cookie__stand', statusText && 'cookie__stand--klaar']" role="status">
+      <p :class="['cookie__state', statusText && 'cookie__state--done']" role="status">
         <svg
           v-if="statusText"
-          class="cookie__vinkje cookie__vinkje--klein"
+          class="cookie__checkmark cookie__checkmark--small"
           viewBox="0 0 24 24"
           aria-hidden="true"
           focusable="false"
@@ -242,18 +242,18 @@ onBeforeUnmount(() => {
       </p>
       <!-- De regel kan het vinkvak in het label niet zien; het is een gewoon vinkvak in een label (zoals bij FormulierVeld) -->
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
-      <label class="cookie__rij">
+      <label class="cookie__row">
         <span class="cookie__label">{{ T.switchLabel }}</span>
         <input
           type="checkbox"
           role="switch"
           v-bind="{ switch: '' }"
-          class="cookie__schakelaar"
+          class="cookie__switch"
           :checked="enabled"
           @change="toggle"
         />
       </label>
-      <p class="cookie__tekst">{{ T.switchExplanation }}</p>
+      <p class="cookie__text">{{ T.switchExplanation }}</p>
     </template>
   </section>
 </template>
@@ -268,12 +268,12 @@ onBeforeUnmount(() => {
   inset-inline: 0.75rem;
   inset-block-end: 0.75rem;
   padding: 1rem 1.25rem 1.25rem;
-  border: 1px solid var(--kleur-lichtgoud);
-  border-radius: var(--radius-kaart);
-  background: var(--kleur-wit);
+  border: 1px solid var(--color-light-gold);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
   box-shadow: 0 0.5rem 2rem rgb(65 66 60 / 0.18);
-  color: var(--tekst);
-  font-size: var(--tekst-klein);
+  color: var(--text);
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 
@@ -290,108 +290,108 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
-.cookie__kop {
+.cookie__heading {
   margin: 0 0 0.125rem;
   font-size: 1.0625rem;
-  font-weight: var(--gewicht-vet);
+  font-weight: var(--weight-bold);
   line-height: 1.5;
 }
 
-.cookie__tekst {
+.cookie__text {
   margin: 0;
 }
 
-.cookie__tekst a {
+.cookie__text a {
   color: var(--link);
   text-underline-offset: 0.15em;
 }
 
 /* Accepteren en Weigeren: precies gelijk (vorm, maat, kleur, gewicht, rand), naast elkaar, even breed */
-.cookie__knoppen {
+.cookie__buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   margin-block-start: 0.75rem;
 }
 
-.cookie__knop {
+.cookie__button {
   min-block-size: 3rem;
   padding: 0.25rem 0.5rem;
-  border: 2px solid var(--kleur-groen);
-  border-radius: var(--radius-knop);
-  background: var(--kleur-wit);
-  color: var(--kleur-groen);
+  border: 2px solid var(--color-green);
+  border-radius: var(--radius-button);
+  background: var(--color-white);
+  color: var(--color-green);
   font: inherit;
   font-size: 1.0625rem;
-  font-weight: var(--gewicht-vet);
+  font-weight: var(--weight-bold);
   cursor: pointer;
   transition: background-color 100ms;
 }
 
-.cookie__knop:hover {
-  background: var(--kleur-groen);
-  color: var(--kleur-wit);
+.cookie__button:hover {
+  background: var(--color-green);
+  color: var(--color-white);
 }
 
-.cookie__knop:active {
-  background: var(--kleur-groen-diep);
-  color: var(--kleur-wit);
+.cookie__button:active {
+  background: var(--color-green-deep);
+  color: var(--color-white);
 }
 
 /* Bevestiging: een lage kaart met vinkje, tekst en kruisje; groene rand met een dikke groene linkerrand, zoals 'gelukt' bij
    de formulieren */
-.cookie--bevestiging {
+.cookie--confirmation {
   display: flex;
   gap: 0.75rem;
   align-items: center;
   padding: 0.84375rem 0.5rem 0.84375rem 1.25rem;
-  border-color: var(--kleur-groen);
+  border-color: var(--color-green);
   border-inline-start-width: 6px;
 }
 
-.cookie__vinkje {
+.cookie__checkmark {
   flex: none;
   inline-size: 1.25rem;
   block-size: 1.25rem;
-  color: var(--kleur-groen);
+  color: var(--color-green);
 }
 
-.cookie--bevestiging .cookie__tekst {
+.cookie--confirmation .cookie__text {
   flex: 1;
 }
 
 /* Het kruisje ligt dicht bij de tekst (de tekst krijgt de ruimte, zodat hij op een telefoon in drie regels past) */
-.cookie--bevestiging .cookie__sluit {
+.cookie--confirmation .cookie__close {
   margin-inline-start: -0.5rem;
 }
 
 /* Kruisje: 44 x 44 px */
-.cookie__sluit {
+.cookie__close {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: var(--doel-min);
-  block-size: var(--doel-min);
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--tekst);
+  color: var(--text);
   cursor: pointer;
 }
 
-.cookie__sluit:hover {
-  background: var(--kleur-creme);
+.cookie__close:hover {
+  background: var(--color-cream);
 }
 
-.cookie__sluit svg {
+.cookie__close svg {
   inline-size: 1.25rem;
   block-size: 1.25rem;
 }
 
 /* Instellingen */
-.cookie__titelrij {
+.cookie__title-row {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -399,51 +399,51 @@ onBeforeUnmount(() => {
   margin-block: -0.25rem 0;
 }
 
-.cookie__titelrij .cookie__kop {
+.cookie__title-row .cookie__heading {
   margin: 0;
 }
 
-.cookie__titelrij .cookie__sluit {
+.cookie__title-row .cookie__close {
   margin-inline-end: -0.5rem;
 }
 
-.cookie__stand {
+.cookie__state {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   margin: 0;
-  color: var(--tekst-zacht);
+  color: var(--text-soft);
 }
 
-.cookie__stand--klaar {
-  color: var(--kleur-groen);
-  font-weight: var(--gewicht-vet);
+.cookie__state--done {
+  color: var(--color-green);
+  font-weight: var(--weight-bold);
 }
 
-.cookie__vinkje--klein {
+.cookie__checkmark--small {
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
 
 /* De hele rij (tekst en schakelaar) is aan te klikken, 44 px hoog */
-.cookie__rij {
+.cookie__row {
   display: flex;
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
   margin-block: 0.125rem;
   cursor: pointer;
 }
 
 .cookie__label {
   font-size: 1.0625rem;
-  font-weight: var(--gewicht-vet);
+  font-weight: var(--weight-bold);
 }
 
 /* Schakelaar 52 x 32 px (een gewoon vinkvak met role switch, zodat de hele rij en de spatiebalk vanzelf werken; het `switch`-attribuut geeft Safari 17.4 en hoger de eigen schakelaar-semantiek, in de andere browsers is dit de opgemaakte terugval uit de richtlijn). Uit: wit met grijze rand en bolletje (6,7:1 op wit). Aan: groen vlak, wit bolletje (6,1:1). De stand
    staat daarnaast altijd ook in tekst. */
-.cookie__schakelaar {
+.cookie__switch {
   position: relative;
   flex: none;
   appearance: none;
@@ -451,13 +451,13 @@ onBeforeUnmount(() => {
   inline-size: 3.25rem;
   block-size: 2rem;
   padding: 0;
-  border: 2px solid var(--tekst-zacht);
+  border: 2px solid var(--text-soft);
   border-radius: 1rem;
-  background: var(--kleur-wit);
+  background: var(--color-white);
   cursor: pointer;
 }
 
-.cookie__schakelaar::after {
+.cookie__switch::after {
   content: '';
   position: absolute;
   inset-block-start: 50%;
@@ -465,23 +465,23 @@ onBeforeUnmount(() => {
   inline-size: 1.25rem;
   block-size: 1.25rem;
   border-radius: 50%;
-  background: var(--tekst-zacht);
+  background: var(--text-soft);
   translate: 0 -50%;
 }
 
-.cookie__schakelaar:checked {
-  border-color: var(--kleur-groen);
-  background: var(--kleur-groen);
+.cookie__switch:checked {
+  border-color: var(--color-green);
+  background: var(--color-green);
 }
 
-.cookie__schakelaar:checked::after {
-  background: var(--kleur-wit);
+.cookie__switch:checked::after {
+  background: var(--color-white);
   translate: 1.25rem -50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cookie__schakelaar,
-  .cookie__schakelaar::after {
+  .cookie__switch,
+  .cookie__switch::after {
     transition:
       translate 150ms,
       background-color 150ms;
