@@ -6,7 +6,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
-import { compareBuilds, makeCssTranslators, makeTranslator } from '../scripts/rename/compare.mjs'
+import {
+  compareBuilds,
+  makeCssTranslators,
+  makeIdTranslators,
+  makeTranslator,
+} from '../scripts/rename/compare.mjs'
 import { checkApproved, joinName, splitName, translateName } from '../scripts/rename/names.mjs'
 import { normalisePath, normaliseText } from '../scripts/rename/normalise.mjs'
 import { diffManifests, makeManifest } from '../scripts/rename/snapshot.mjs'
@@ -468,6 +473,100 @@ describe('apply-css.mjs on a small repository', () => {
     assert.equal(
       t.js('a={class:`kaart knop`,x:`een kaart`,y:`.kaart__titel`}'),
       'a={class:`card knop`,x:`een kaart`,y:`.card__title`}',
+    )
+  })
+})
+
+describe('apply-ids.mjs on a small repository', () => {
+  const makeRepo = (name, files) => {
+    const root = join(temp, name)
+    for (const [rel, body] of Object.entries(files)) {
+      mkdirSync(join(root, rel, '..'), { recursive: true })
+      writeFileSync(join(root, rel), body)
+    }
+    mkdirSync(join(root, 'scripts/rename'), { recursive: true })
+    writeFileSync(
+      join(root, 'scripts/rename/glossary.json'),
+      readFileSync(new URL('../scripts/rename/glossary.json', import.meta.url)),
+    )
+    const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'pipe' })
+    git('init', '-q')
+    git('add', '-A')
+    return root
+  }
+
+  test('renames ids and every reference to them, and not the words of a text', () => {
+    const root = makeRepo('ids-ok', {
+      'app/app.vue': [
+        '<template>',
+        '  <a href="#inhoud">Ga naar de inhoud</a>',
+        '  <main id="inhoud" tabindex="-1" :aria-labelledby="`${id}-kop`">',
+        '    <h2 :id="`${id}-kop`">De inhoud</h2>',
+        '    <label for="contact-naam">Naam</label>',
+        '    <input id="contact-naam" :aria-describedby="fout ? \'contact-naam-fout\' : undefined" />',
+        '    <FormField error-id="contact-naam-fout" />',
+        '  </main>',
+        '</template>',
+        '<script setup lang="ts">',
+        "document.getElementById('inhoud')?.focus()",
+        "if (location.hash === '#inhoud') go()",
+        'const explanationId = `${id}-uitleg`',
+        "const tekst = 'de inhoud van de pagina'",
+        '</script>',
+        '<style>',
+        '#inhoud { margin: 0; }',
+        '.inhoud { margin: 0; }',
+        '</style>',
+      ].join('\n'),
+    })
+    const out = spawnSync(
+      process.execPath,
+      [new URL('../scripts/rename/apply-ids.mjs', import.meta.url).pathname, '--root', root],
+      { encoding: 'utf8' },
+    )
+    assert.equal(out.status, 0, out.stderr + out.stdout)
+    const vue = readFileSync(join(root, 'app/app.vue'), 'utf8')
+    assert.match(vue, /<a href="#main-content">Ga naar de inhoud<\/a>/)
+    assert.match(
+      vue,
+      /<main id="main-content" tabindex="-1" :aria-labelledby="`\$\{id\}-heading`">/,
+    )
+    assert.match(vue, /<h2 :id="`\$\{id\}-heading`">De inhoud<\/h2>/)
+    assert.match(vue, /<label for="contact-name">Naam<\/label>/)
+    assert.match(
+      vue,
+      /id="contact-name" :aria-describedby="fout \? 'contact-name-error' : undefined"/,
+    )
+    assert.match(vue, /error-id="contact-name-error"/)
+    assert.match(vue, /getElementById\('main-content'\)/)
+    assert.match(vue, /location\.hash === '#main-content'/)
+    assert.match(vue, /`\$\{id\}-explanation`/)
+    assert.match(vue, /'de inhoud van de pagina'/, 'a text stays')
+    assert.match(
+      vue,
+      /#main-content \{ margin: 0; \}\n\.inhoud \{/,
+      'a selector for an id changes, one for a class does not',
+    )
+  })
+
+  test('the translators of the comparison only touch ids, not the words of a text', () => {
+    const map = {
+      ids: [
+        { old: 'inhoud', new: 'main-content' },
+        { old: 'contact-naam-fout', new: 'contact-name-error' },
+      ],
+      suffixes: [{ old: '-kop', new: '-heading' }],
+    }
+    const t = makeIdTranslators(map)
+    assert.equal(
+      t.html(
+        '<a href="#inhoud">Ga naar de inhoud</a><main id="inhoud" aria-describedby="contact-naam-fout">',
+      ),
+      '<a href="#main-content">Ga naar de inhoud</a><main id="main-content" aria-describedby="contact-name-error">',
+    )
+    assert.equal(
+      t.js("a=document.getElementById(`inhoud`),b=`${x}-kop`,c='de inhoud'"),
+      "a=document.getElementById(`main-content`),b=`${x}-heading`,c='de inhoud'",
     )
   })
 })

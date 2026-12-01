@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { serve } from './shots.mjs'
+import { pagesOf, serve } from './shots.mjs'
 
 const ANSWERS = [
   [/^Vaak/, 429, { fout: 'te_vaak' }],
@@ -21,6 +21,30 @@ const ANSWERS = [
 const TURNSTILE_STUB =
   "window.turnstile={render(el,o){setTimeout(()=>o.callback('proef-token'),10);return 'w'},reset(){},remove(){}}"
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// Every reference to an id in the page (aria-labelledby, aria-describedby, aria-controls, label for, href="#x") that has no element
+const referenceProblems = (page) =>
+  page.evaluate(() => {
+    const problems = []
+    const exists = (id) => Boolean(document.getElementById(id))
+    for (const el of document.querySelectorAll(
+      '[aria-labelledby], [aria-describedby], [aria-controls], [aria-owns], label[for]',
+    ))
+      for (const attribute of [
+        'aria-labelledby',
+        'aria-describedby',
+        'aria-controls',
+        'aria-owns',
+        'for',
+      ])
+        for (const id of (el.getAttribute(attribute) ?? '').split(/\s+/).filter(Boolean))
+          if (!exists(id)) problems.push(`${el.tagName.toLowerCase()}[${attribute}]=${id}`)
+    for (const a of document.querySelectorAll('a[href^="#"]')) {
+      const id = decodeURIComponent(a.getAttribute('href').slice(1))
+      if (id && !exists(id)) problems.push(`a[href]=#${id}`)
+    }
+    return problems
+  })
 
 export async function recordInteractions(dir, shotsDir = null) {
   if (shotsDir) mkdirSync(shotsDir, { recursive: true })
@@ -112,21 +136,21 @@ export async function recordInteractions(dir, shotsDir = null) {
       key: 'contact',
       path: '/contact/',
       fields: {
-        '#contact-naam': 'NAME',
+        '#contact-name': 'NAME',
         '#contact-email': 'MAIL',
-        '#contact-bericht': 'Een verzonnen vraag.',
+        '#contact-message': 'Een verzonnen vraag.',
       },
     },
     {
       key: 'sheet-music',
       path: '/over-de-muziek/in-het-licht/',
-      area: '#bladmuziek',
-      fields: { '#bladmuziek-naam': 'NAME', '#bladmuziek-email': 'MAIL' },
+      area: '#sheet-music',
+      fields: { '#sheet-music-name': 'NAME', '#sheet-music-email': 'MAIL' },
     },
     {
       key: 'newsletter',
       path: '/',
-      fields: { '#nieuwsbrief-voornaam': 'NAME', '#nieuwsbrief-email': 'MAIL' },
+      fields: { '#newsletter-first-name': 'NAME', '#newsletter-email': 'MAIL' },
     },
   ]
   for (const form of forms) {
@@ -142,6 +166,7 @@ export async function recordInteractions(dir, shotsDir = null) {
         focus: await page.evaluate(
           () => document.activeElement?.id ?? document.activeElement?.tagName,
         ),
+        broken: await referenceProblems(page),
       }
       await done(page)
       return out
@@ -175,24 +200,56 @@ export async function recordInteractions(dir, shotsDir = null) {
   await step('contact: booking', async () => {
     const page = await open('/contact/')
     const before = requests.length
-    await page.click('#contact-onderwerp-boeking')
-    await type(page, '#contact-naam', 'Proef')
+    await page.click('#contact-subject-booking')
+    await type(page, '#contact-name', 'Proef')
     await type(page, '#contact-email', 'a@example.org')
-    await type(page, '#contact-bericht', 'Een boeking.')
+    await type(page, '#contact-message', 'Een boeking.')
     const fields = await page.$$eval('form input[type=text], form textarea', (els) =>
       els.map((e) => e.id),
     )
     for (const id of fields)
       if (/contact-(datumtijd|plaats|gelegenheid|aantal|speeltijden|budget)/.test(id))
         await type(page, `#${id}`, `waarde ${id}`)
-    await page.click('form:has(#contact-naam) button[type=submit]')
+    await page.click('form:has(#contact-name) button[type=submit]')
     await pause(1200)
     const out = {
       fields,
       sent: requests.slice(before),
-      text: await textOf(page, 'form:has(#contact-naam)'),
+      text: await textOf(page, 'form:has(#contact-name)'),
     }
     await done(page)
+    return out
+  })
+
+  // Keyboard: the skip link is the first stop, Enter moves the focus to the main content, and no reference points at nothing
+  await step('skip link: keyboard', async () => {
+    const page = await open('/over-mij/')
+    await page.keyboard.press('Tab')
+    const first = await page.evaluate(() => ({
+      text: document.activeElement.textContent.trim(),
+      href: document.activeElement.getAttribute('href'),
+    }))
+    await page.keyboard.press('Enter')
+    await pause(300)
+    const after = await page.evaluate(() => ({
+      active: document.activeElement.tagName.toLowerCase(),
+      activeId: document.activeElement.id,
+      hash: location.hash,
+      mainTop: Math.round(document.querySelector('main').getBoundingClientRect().top),
+    }))
+    await done(page)
+    return { first, after }
+  })
+  await step('anchors: no reference points at nothing, on every page', async () => {
+    const out = {}
+    for (const path of pagesOf(dir)) {
+      const page = await open(path, 375)
+      // let the lazily hydrated forms and the menu get their ids
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await pause(400)
+      out[path] = await referenceProblems(page)
+      await page.close()
+    }
     return out
   })
 
@@ -236,7 +293,7 @@ export async function recordInteractions(dir, shotsDir = null) {
   await step('cookies: settings', async () => {
     const page = await open('/')
     await pause(3500)
-    await page.click('#cookie-instellingen-knop')
+    await page.click('#cookie-settings-button')
     await pause(600)
     const out = { text: await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie') }
     const toggle = await page.$('[role=switch]')
@@ -261,9 +318,9 @@ export async function recordInteractions(dir, shotsDir = null) {
   })
   await step('menu: open and close', async () => {
     const page = await open('/', 375)
-    const expanded = async () => attr(page, 'button[aria-controls=hoofdmenu]', 'aria-expanded')
+    const expanded = async () => attr(page, 'button[aria-controls=main-menu]', 'aria-expanded')
     const out = { before: await expanded() }
-    await page.click('button[aria-controls=hoofdmenu]')
+    await page.click('button[aria-controls=main-menu]')
     await pause(300)
     out.open = await expanded()
     await page.keyboard.press('Escape')

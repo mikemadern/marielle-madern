@@ -13,7 +13,7 @@
     "aanwijzer": "pointer",
     "accepteren": "accept",
     "achtergrond": "background",
-    "achternaam": "lastname",
+    "achternaam": "last name",
     "actie": "action",
     "adres": "address",
     "afbeelding": "image",
@@ -317,6 +317,7 @@
     "sleutels": "keys",
     "sluit": "close",
     "sluiten": "close",
+    "snel": "quick",
     "soort": "kind",
     "speelt": "plays",
     "speeltijden": "play times",
@@ -401,13 +402,14 @@
     "voet": "footer",
     "voetlijst": "footer list",
     "vol": "full",
+    "volg": "follow",
     "volgend": "next",
     "volgende": "next",
     "volgorde": "order",
     "volledige": "full",
     "voor": "for",
     "voorbeelden": "examples",
-    "voornaam": "firstname",
+    "voornaam": "first name",
     "vopties": "request options",
     "vorige": "previous",
     "vorm": "form",
@@ -1138,6 +1140,7 @@
     "errorCode:adres_niet_toegestaan": "host_not_allowed",
     "errorCode:controle_mislukt": "verification_failed",
     "errorCode:te_vaak": "too_many_requests",
-    "errorCode:tijdelijk_niet_beschikbaar": "unavailable"
+    "errorCode:tijdelijk_niet_beschikbaar": "unavailable",
+    "id:inhoud": "main-content"
   }
 }

@@ -12,6 +12,8 @@ nothing in the site by themselves. They live here until the last step of the ren
 | `approved.json`     | The owner-approved table (terms and example names); `plan.mjs` stops when the glossary differs from it                                                                                                       |
 | `apply.mjs`         | Applies a step: moves files and folders (`git mv`), rewrites imports and paths, renames names in `.ts`, `.mjs` and `.vue`; checks per file that every name still points at the same declaration              |
 | `apply-css.mjs`     | Applies the CSS step: names of classes, custom properties (`--x`) and keyframes in selectors, `class` and `:class` in templates, `classList` and `querySelector` in scripts; reports what it could not place |
+| `apply-ids.mjs`     | Applies the id step: the values of `id` and every reference (`for`, `aria-*`, `href="#x"`, `getElementById`, `#x` in CSS, props that carry an id, the fixed ends of ids made with `${}`)                     |
+| `map-ids.mjs`       | Translates the ids in a recording of `interactions.mjs`, so a recording of the old site can be compared with one of the new site                                                                             |
 | `og-manifest.mjs`   | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                                 |
 | `interactions.mjs`  | Drives the forms, the cookie banner, the menu and the player in Chrome and records what a visitor sees and what is sent to the Worker                                                                        |
 | `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                                                                                                         |
@@ -65,6 +67,18 @@ Compare with `compare.mjs ... --css-map scripts/rename/plan/applied-css-map.json
 names: class attributes, selectors, strings with class names) and record the driven states as pictures with
 `interactions.mjs <dir> <file> <picture dir>`; compare two sets of pictures with `shots.mjs diff` (a spell-check underline in a text
 field can flicker: run it again before believing a difference of a few pixels).
+
+## Apply the id step (step 2b)
+
+```sh
+node scripts/rename/apply-ids.mjs --report /tmp/ids-report.md
+```
+
+The report lists the ids, the fixed ends of ids that are made with `${}`, and every string that equals an old id and was not
+changed. Compare with `compare.mjs ... --id-map scripts/rename/plan/applied-id-map.json`. `interactions.mjs` also presses Tab and Enter on the
+skip link (first stop, focus and scroll) and checks on all 15 pages that no reference points at an id that does not exist. To
+compare a recording of the old site with one of the new site, run the old selectors against the old site and translate that
+recording with `map-ids.mjs`.
 
 ## Proof per step
 
