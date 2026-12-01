@@ -76,8 +76,8 @@ function toggle() {
     >
       <source src="/video/hero.mp4" type="video/mp4" />
     </video>
-    <div class="hero__laag" />
-    <p class="hero__citaat">
+    <div class="hero__layer" />
+    <p class="hero__quote">
       <template v-for="(line, i) in lines" :key="i">
         <strong v-if="line.vet">{{ line.tekst }}</strong>
         <template v-else>{{ line.tekst }}</template>
@@ -90,11 +90,11 @@ function toggle() {
     <button
       v-if="withVideo"
       type="button"
-      class="hero__pauze"
+      class="hero__pause"
       :aria-label="plays ? 'Pauzeer achtergrondvideo' : 'Speel achtergrondvideo af'"
       @click="toggle"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="hero__pauze-icoon">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="hero__pause-icon">
         <path v-if="plays" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
         <path v-else d="M8 5v14l11-7z" fill="currentColor" />
       </svg>
@@ -111,8 +111,8 @@ function toggle() {
   justify-items: center;
   grid-template-rows: 1fr auto;
   min-block-size: 37.5rem;
-  background: var(--kleur-salie);
-  color: var(--kleur-wit);
+  background: var(--color-sage);
+  color: var(--color-white);
   overflow: hidden;
   text-align: center;
 }
@@ -134,7 +134,7 @@ function toggle() {
 
 .hero__poster,
 .hero__video,
-.hero__laag {
+.hero__layer {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -147,25 +147,25 @@ function toggle() {
 }
 
 /* Donkere laag in de tekstkleur, zodat wit op elk beeld goed leesbaar blijft (65 procent) */
-.hero__laag {
+.hero__layer {
   background: var(--overlay-hero);
 }
 
-.hero__citaat {
+.hero__quote {
   position: relative;
   inline-size: min(100% - 2.5rem, 50rem);
   margin: 0;
-  font-size: var(--tekst-hero);
+  font-size: var(--text-hero);
   font-weight: 400;
   line-height: 1.1667;
   letter-spacing: -0.0333em;
 }
 
-.hero__citaat strong {
+.hero__quote strong {
   font-weight: 600;
 }
 
-.hero__pauze {
+.hero__pause {
   /* Rechtsonder in de hero, 44 px rond, in de stijl van de afspeelknop bij het uitgelichte nummer (terracotta diep,
      witte rand), zoals in het voorstel van de Designer */
   position: absolute;
@@ -174,39 +174,39 @@ function toggle() {
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--doel-min);
-  block-size: var(--doel-min);
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
   padding: 0;
-  border: 2px solid var(--kleur-wit);
+  border: 2px solid var(--color-white);
   border-radius: 50%;
-  background: var(--kleur-terracotta-diep);
-  color: var(--kleur-wit);
+  background: var(--color-terracotta-deep);
+  color: var(--color-white);
   cursor: pointer;
   transition:
     background-color 100ms,
     scale 100ms;
 }
 
-.hero__pauze:hover {
-  background: var(--kleur-groen);
+.hero__pause:hover {
+  background: var(--color-green);
 }
 
 /* Ingedrukt: groen diep, en zonder 'minder beweging' 6% kleiner */
-.hero__pauze:active {
-  background: var(--kleur-groen-diep);
+.hero__pause:active {
+  background: var(--color-green-deep);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero__pauze:active {
+  .hero__pause:active {
     scale: 0.94;
   }
 }
 
-.hero__pauze:focus-visible {
-  outline-color: var(--kleur-wit);
+.hero__pause:focus-visible {
+  outline-color: var(--color-white);
 }
 
-.hero__pauze-icoon {
+.hero__pause-icon {
   inline-size: 1.25rem;
   block-size: 1.25rem;
 }

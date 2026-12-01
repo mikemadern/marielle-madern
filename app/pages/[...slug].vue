@@ -29,21 +29,21 @@ usePageShareImage(path, pagina.value.title)
 <template>
   <article v-if="pagina">
     <PageBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
-    <div class="sectie sectie--eind">
-      <div :class="['kolom', pagina.midden && 'midden']">
+    <div class="section section--end">
+      <div :class="['column', pagina.midden && 'center']">
         <HeadingBlock
           :accent="pagina.accent"
           :kop="pagina.kop"
           :accent-kleur="pagina.accentKleur"
         />
-        <div class="tekst">
+        <div class="text">
           <ContentRenderer :value="pagina" />
         </div>
         <p v-if="pagina.knop">
-          <a class="knop" :href="pagina.knop.link">{{ pagina.knop.tekst }}</a>
+          <a class="button" :href="pagina.knop.link">{{ pagina.knop.tekst }}</a>
         </p>
         <!-- Het contactformulier staat onder de inleiding (design/contactformulier.md) -->
-        <LazyContactForm v-if="path === '/contact'" class="formulier" />
+        <LazyContactForm v-if="path === '/contact'" class="form" />
       </div>
       <EpTracks v-if="pagina.path === '/bestel-de-ep'" />
     </div>
@@ -52,7 +52,7 @@ usePageShareImage(path, pagina.value.title)
 
 <style scoped>
 /* 32 px onder de inleiding */
-.formulier {
+.form {
   display: block;
   margin-block-start: 2rem;
 }

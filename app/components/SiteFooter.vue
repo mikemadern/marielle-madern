@@ -42,25 +42,25 @@ onMounted(() => {
 </script>
 
 <template>
-  <footer class="voet">
+  <footer class="footer">
     <!-- De strook 'Nieuwsbrief' bovenin de voet, op elke pagina (design/nieuwsbrief-aanmelden.md). Het formulier ontwaakt pas
          als de strook in beeld komt (hydrate-on-visible) en wordt niet vooraf geladen. -->
-    <section class="voet__nieuwsbrief" aria-labelledby="voet-nieuwsbrief">
-      <div class="voet__nieuwsbrief-tekst">
-        <h2 id="voet-nieuwsbrief" class="voet__kop">{{ NEWSLETTER_HEADING }}</h2>
+    <section class="footer__newsletter" aria-labelledby="voet-nieuwsbrief">
+      <div class="footer__newsletter-text">
+        <h2 id="voet-nieuwsbrief" class="footer__heading">{{ NEWSLETTER_HEADING }}</h2>
         <p>{{ NEWSLETTER_LINE }}</p>
       </div>
       <LazyNewsletterForm
         hydrate-on-visible
-        class="voet__nieuwsbrief-formulier"
+        class="footer__newsletter-form"
         labelledby="voet-nieuwsbrief"
       />
     </section>
 
-    <div class="voet__binnen">
+    <div class="footer__inside">
       <nav aria-labelledby="voet-snel">
-        <h2 id="voet-snel" class="voet__kop">Snel naar</h2>
-        <ul class="voet__lijst">
+        <h2 id="voet-snel" class="footer__heading">Snel naar</h2>
+        <ul class="footer__list">
           <li><NuxtLink to="/over-mij/">Over mij</NuxtLink></li>
           <li><NuxtLink to="/over-de-muziek/">Over de muziek</NuxtLink></li>
           <li><NuxtLink to="/contact/">Contact</NuxtLink></li>
@@ -68,8 +68,8 @@ onMounted(() => {
       </nav>
 
       <nav aria-labelledby="voet-muziek">
-        <h2 id="voet-muziek" class="voet__kop">De muziek die ik maak</h2>
-        <ul class="voet__lijst">
+        <h2 id="voet-muziek" class="footer__heading">De muziek die ik maak</h2>
+        <ul class="footer__list">
           <li v-for="nummer in list" :key="nummer.path">
             <NuxtLink :to="`${nummer.path}/`">{{ nummer.title }}</NuxtLink>
           </li>
@@ -77,15 +77,15 @@ onMounted(() => {
       </nav>
 
       <div>
-        <h2 class="voet__kop">Neem contact op</h2>
+        <h2 class="footer__heading">Neem contact op</h2>
         <p>
-          <a class="voet__mail" href="mailto:hallo@mariellemadern.nl">hallo@mariellemadern.nl</a>
+          <a class="footer__mail" href="mailto:hallo@mariellemadern.nl">hallo@mariellemadern.nl</a>
         </p>
       </div>
 
       <nav aria-labelledby="voet-volg">
-        <h2 id="voet-volg" class="voet__kop">Volg mij</h2>
-        <ul class="voet__iconen">
+        <h2 id="voet-volg" class="footer__heading">Volg mij</h2>
+        <ul class="footer__icons">
           <li v-for="channel in channels" :key="channel.naam">
             <a :href="channel.link" :aria-label="channel.naam">
               <Icon :naam="channel.icoon" />
@@ -95,7 +95,7 @@ onMounted(() => {
       </nav>
     </div>
 
-    <div class="voet__onder">
+    <div class="footer__under">
       <p>Copyright {{ year }} Mariëlle Madern - alle rechten voorbehouden</p>
       <nav aria-label="Privacy en contact">
         <NuxtLink to="/privacy/">Privacy</NuxtLink>
@@ -106,7 +106,7 @@ onMounted(() => {
           <button
             id="cookie-instellingen-knop"
             type="button"
-            class="voet__cookie"
+            class="footer__cookie"
             :hidden="!done"
             @click="openCookies"
           >
@@ -121,145 +121,145 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.voet {
-  background: var(--achtergrond-zacht);
+.footer {
+  background: var(--background-soft);
   /* Zolang de cookiekaart open is (--cookie-ruimte), krijgt de voet onderaan extra ruimte ter hoogte van de kaart: de onderste
      regel blijft bereikbaar en er schuift niets op wat je ziet */
-  padding-block: 5rem calc(3rem + var(--cookie-ruimte, 0px));
+  padding-block: 5rem calc(3rem + var(--cookie-space, 0px));
 }
 
-.voet__nieuwsbrief,
-.voet__binnen,
-.voet__onder {
+.footer__newsletter,
+.footer__inside,
+.footer__under {
   inline-size: min(100% - 2.5rem, 68.75rem);
   margin-inline: auto;
 }
 
 /* De strook 'Nieuwsbrief': 32 px ruimte en een lijn van 1 px lichtgoud eronder, even breed als de voetkolommen. Vanaf
    1024 px links de kop en de regel en rechts het formulier (gelijk met de vier voetkolommen), eronder onder elkaar. */
-.voet__nieuwsbrief {
+.footer__newsletter {
   display: grid;
   gap: 1rem;
   padding-block-end: 2rem;
   margin-block-end: 2rem;
-  border-block-end: 1px solid var(--kleur-lichtgoud);
+  border-block-end: 1px solid var(--color-light-gold);
 }
 
-.voet__nieuwsbrief-tekst p {
+.footer__newsletter-text p {
   margin: 0;
 }
 
 /* Op een tablet is het formulier niet breder dan de tekstkolom (600 px), zoals in het ontwerp */
-.voet__nieuwsbrief-formulier {
+.footer__newsletter-form {
   max-inline-size: 37.5rem;
 }
 
 @media (min-width: 64rem) {
-  .voet__nieuwsbrief {
+  .footer__newsletter {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2.5rem;
   }
 
-  .voet__nieuwsbrief-tekst {
+  .footer__newsletter-text {
     grid-column: 1 / span 2;
   }
 
-  .voet__nieuwsbrief-formulier {
+  .footer__newsletter-form {
     grid-column: 3 / span 2;
   }
 }
 
-.voet__binnen {
+.footer__inside {
   display: grid;
   gap: 2.5rem;
 }
 
 @media (min-width: 40rem) {
-  .voet__binnen {
+  .footer__inside {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64rem) {
-  .voet__binnen {
+  .footer__inside {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-.voet__kop {
+.footer__heading {
   margin-block-end: 0.75rem;
   font-size: 1rem;
   font-weight: 500;
 }
 
-.voet__lijst,
-.voet__iconen {
+.footer__list,
+.footer__icons {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.voet__lijst a,
-.voet__mail {
+.footer__list a,
+.footer__mail {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
-  color: var(--tekst);
+  min-block-size: var(--target-min);
+  color: var(--text);
   font-weight: 400;
   text-decoration: none;
   transition: color 100ms;
 }
 
-.voet__lijst a:hover,
-.voet__mail:hover {
+.footer__list a:hover,
+.footer__mail:hover {
   text-decoration: underline;
 }
 
 /* Ingedrukt: de links terracotta diep (4,51:1 op crème), het e-mailadres groen (6,11:1) */
-.voet__lijst a:active {
-  color: var(--kleur-terracotta-diep);
+.footer__list a:active {
+  color: var(--color-terracotta-deep);
   text-decoration: underline;
 }
 
 /* E-mailadres in terracotta diep: het oorspronkelijke terracotta haalt 3,48:1 op crème */
-.voet__mail {
-  color: var(--kleur-terracotta-diep);
+.footer__mail {
+  color: var(--color-terracotta-deep);
   text-decoration: underline;
   transition: color 100ms;
 }
 
-.voet__mail:active {
-  color: var(--kleur-groen);
+.footer__mail:active {
+  color: var(--color-green);
 }
 
-.voet__iconen {
+.footer__icons {
   display: flex;
   flex-wrap: wrap;
 }
 
-.voet__iconen a {
+.footer__icons a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--doel-min);
-  block-size: var(--doel-min);
-  color: var(--kleur-terracotta-diep);
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  color: var(--color-terracotta-deep);
   transition:
     color 100ms,
     scale 100ms;
 }
 
-.voet__iconen a:active {
-  color: var(--kleur-groen);
+.footer__icons a:active {
+  color: var(--color-green);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .voet__iconen a:active {
+  .footer__icons a:active {
     scale: 0.94;
   }
 }
 
-.voet__onder {
+.footer__under {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -269,21 +269,21 @@ onMounted(() => {
   font-size: 0.875rem;
 }
 
-.voet__onder p {
+.footer__under p {
   margin: 0;
 }
 
-.voet__onder a,
-.voet__cookie {
+.footer__under a,
+.footer__cookie {
   /* Klikvlak minstens 1,5rem hoog (24 px), anders is de link te klein om te raken */
   display: inline-flex;
   align-items: center;
   min-block-size: 1.5rem;
-  color: var(--kleur-terracotta-diep);
+  color: var(--color-terracotta-deep);
 }
 
 /* 'Cookie-instellingen' is een knop maar ziet eruit als de links ernaast (Privacy, Contact): terracotta diep, onderstreept */
-.voet__cookie {
+.footer__cookie {
   padding: 0;
   border: 0;
   background: none;
@@ -292,7 +292,7 @@ onMounted(() => {
   cursor: pointer;
 }
 
-.voet__cookie[hidden] {
+.footer__cookie[hidden] {
   display: none;
 }
 </style>

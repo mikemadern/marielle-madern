@@ -81,10 +81,10 @@ const { busy, done, later, melding, send } = useFormSubmission({
 </script>
 
 <template>
-  <div v-if="done" class="nb">
-    <FormMessage ref="bevestiging" soort="goed" role="status" tabindex="-1">
+  <div v-if="done" class="newsletter">
+    <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
       <div>
-        <p class="melding__kop">{{ T.confirmationHeading }}</p>
+        <p class="message__heading">{{ T.confirmationHeading }}</p>
         <p>{{ later ? T.confirmationLater : T.bevestiging }}</p>
       </div>
     </FormMessage>
@@ -92,7 +92,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
 
   <form
     v-else
-    class="nb"
+    class="newsletter"
     method="post"
     action="/api/nieuwsbrief"
     novalidate
@@ -101,12 +101,12 @@ const { busy, done, later, melding, send } = useFormSubmission({
     @focusin="load"
   >
     <!-- Alleen tekst in noscript (geen elementen): anders klopt de hydratatie niet met wat de browser ziet -->
-    <noscript class="nb__regel">{{ T.withoutScript }}</noscript>
+    <noscript class="newsletter__line">{{ T.withoutScript }}</noscript>
     <!-- Laadt het script niet, dan staat er een formulier dat niets doet: na een paar seconden verschijnt dan dezelfde
          uitleg (alleen CSS, dus geen hydratatieverschil). Is de pagina geladen, dan verdwijnt deze regel. -->
-    <p v-if="!ready" class="nb__regel zonder-script">{{ T.withoutScript }}</p>
+    <p v-if="!ready" class="newsletter__line without-script">{{ T.withoutScript }}</p>
 
-    <div class="nb__namen">
+    <div class="newsletter__names">
       <FormField
         id="nieuwsbrief-voornaam"
         error-id="nieuwsbrief-voornaam-fout"
@@ -116,7 +116,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
         <input
           id="nieuwsbrief-voornaam"
           v-model="voornaam"
-          class="veld__invoer"
+          class="field__input"
           type="text"
           name="voornaam"
           autocomplete="given-name"
@@ -134,7 +134,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
         <input
           id="nieuwsbrief-achternaam"
           v-model="achternaam"
-          class="veld__invoer"
+          class="field__input"
           type="text"
           name="achternaam"
           autocomplete="family-name"
@@ -155,7 +155,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
         id="nieuwsbrief-email"
         ref="emailField"
         v-model="email"
-        class="veld__invoer"
+        class="field__input"
         type="email"
         name="email"
         autocomplete="email"
@@ -174,7 +174,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
     </FormField>
 
     <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
-    <div class="val" aria-hidden="true">
+    <div class="honeypot" aria-hidden="true">
       <label for="nieuwsbrief-website"
         >Website
         <input
@@ -193,8 +193,8 @@ const { busy, done, later, melding, send } = useFormSubmission({
     <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
     <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
-    <div role="alert" class="houder">
-      <FormMessage v-if="melding" soort="fout">
+    <div role="alert" class="holder">
+      <FormMessage v-if="melding" soort="error">
         <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
         <p v-else-if="melding === 'druk'">
           {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
@@ -209,17 +209,17 @@ const { busy, done, later, melding, send } = useFormSubmission({
 
     <button
       type="submit"
-      class="knop nb__knop"
+      class="button newsletter__button"
       :disabled="!ready"
       :aria-disabled="busy ? 'true' : undefined"
     >
       <template v-if="busy">
-        <span class="knop__rondje" aria-hidden="true" />{{ T.buttonBusy }}
+        <span class="button__circle" aria-hidden="true" />{{ T.buttonBusy }}
       </template>
       <template v-else>{{ T.knop }}</template>
     </button>
 
-    <p id="nieuwsbrief-uitleg" class="nb__uitleg">
+    <p id="nieuwsbrief-uitleg" class="newsletter__explanation">
       {{ T.explanationFor }}<NuxtLink to="/privacy/">{{ T.explanationLink }}</NuxtLink
       >{{ T.explanationAfter }}
     </p>

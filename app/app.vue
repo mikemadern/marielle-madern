@@ -7,8 +7,8 @@ useAdobeFont()
 </script>
 
 <template>
-  <div class="pagina">
-    <a class="sla-over" href="#inhoud">Ga naar de inhoud</a>
+  <div class="page">
+    <a class="skip-link" href="#inhoud">Ga naar de inhoud</a>
     <CookieManager />
     <SiteHeader />
     <main id="inhoud" tabindex="-1">

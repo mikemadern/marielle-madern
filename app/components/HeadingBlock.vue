@@ -6,7 +6,7 @@ defineProps<{
   accent?: string
   kop?: string
   level?: 1 | 2
-  accentKleur?: 'goud' | 'terracotta' | 'goudtekst' | 'diep'
+  accentKleur?: 'goud' | 'terracotta' | 'gold-text' | 'deep'
   normal?: boolean
   // Het id van de kop, voor aria-labelledby van de sectie eromheen
   headingId?: string
@@ -14,7 +14,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="kopblok">
+  <div class="heading-block">
     <p
       v-if="accent"
       :class="['accent', accentKleur && accentKleur !== 'goud' && `accent--${accentKleur}`]"
@@ -25,7 +25,7 @@ defineProps<{
       :is="`h${level ?? 2}`"
       v-if="kop"
       :id="headingId"
-      class="kop"
+      class="heading"
       :style="normal ? 'text-transform: none' : undefined"
       >{{ kop }}</component
     >

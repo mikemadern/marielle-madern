@@ -14,20 +14,20 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 </script>
 
 <template>
-  <div class="pagina">
-    <a class="sla-over" href="#inhoud">Ga naar de inhoud</a>
+  <div class="page">
+    <a class="skip-link" href="#inhoud">Ga naar de inhoud</a>
     <CookieManager />
     <SiteHeader />
     <main id="inhoud" tabindex="-1">
       <PageBanner :titel="titel" kleur="sage" />
-      <section class="sectie sectie--eind">
-        <div class="kolom">
+      <section class="section section--end">
+        <div class="column">
           <p v-if="isNotFound">
             Deze pagina bestaat niet (meer). Misschien is het adres veranderd of is er een typfout
             gemaakt.
           </p>
           <p v-else>Probeer het later nog eens.</p>
-          <p><NuxtLink class="knop" to="/">Naar de homepage</NuxtLink></p>
+          <p><NuxtLink class="button" to="/">Naar de homepage</NuxtLink></p>
           <p>
             <NuxtLink class="error__link" to="/over-de-muziek/"
               >Of lees het verhaal achter de muziek</NuxtLink
@@ -45,6 +45,6 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 .error__link {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
 }
 </style>

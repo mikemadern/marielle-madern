@@ -110,11 +110,11 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
 <template>
   <section class="contact" aria-label="Contactformulier">
-    <div v-if="done" class="kaart">
-      <FormMessage ref="bevestiging" soort="goed" role="status" tabindex="-1">
+    <div v-if="done" class="card">
+      <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
         <p v-if="later">{{ T.confirmationLater }}</p>
         <div v-else>
-          <p class="melding__kop">{{ T.confirmationHeading }}</p>
+          <p class="message__heading">{{ T.confirmationHeading }}</p>
           <p>{{ T.bevestiging }}</p>
         </div>
       </FormMessage>
@@ -122,7 +122,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
     <form
       v-else
-      class="kaart"
+      class="card"
       method="post"
       action="/api/contact"
       novalidate
@@ -130,19 +130,19 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       @focusin="load"
     >
       <!-- Alleen tekst in noscript (geen elementen): anders klopt de hydratatie niet met wat de browser ziet -->
-      <noscript class="kaart__regel">{{ T.withoutScript }}</noscript>
+      <noscript class="card__line">{{ T.withoutScript }}</noscript>
       <!-- Laadt het script niet, dan staat er een formulier dat niets doet: na een paar seconden verschijnt dan
            dezelfde uitleg (alleen CSS, dus geen hydratatieverschil). Is de pagina geladen, dan verdwijnt deze regel. -->
-      <p v-if="!ready" class="kaart__regel zonder-script">{{ T.withoutScript }}</p>
+      <p v-if="!ready" class="card__line without-script">{{ T.withoutScript }}</p>
 
-      <fieldset class="keuze">
-        <legend class="keuze__kop">{{ T.onderwerp }}</legend>
-        <div class="keuze__rijen">
-          <label for="contact-onderwerp-vraag" class="keuze__rij">
+      <fieldset class="consent">
+        <legend class="consent__heading">{{ T.onderwerp }}</legend>
+        <div class="consent__rows">
+          <label for="contact-onderwerp-vraag" class="consent__row">
             <input
               id="contact-onderwerp-vraag"
               v-model="onderwerp"
-              class="keuze__invoer"
+              class="consent__input"
               type="radio"
               name="onderwerp"
               value="vraag"
@@ -150,11 +150,11 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
             />
             <span>{{ T.vraag }}</span>
           </label>
-          <label for="contact-onderwerp-boeking" class="keuze__rij">
+          <label for="contact-onderwerp-boeking" class="consent__row">
             <input
               id="contact-onderwerp-boeking"
               v-model="onderwerp"
-              class="keuze__invoer"
+              class="consent__input"
               type="radio"
               name="onderwerp"
               value="boeking"
@@ -165,11 +165,11 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         </div>
       </fieldset>
 
-      <div v-if="onderwerp === 'boeking'" class="groep">
-        <fieldset class="groep__set" aria-describedby="contact-boeking-regel">
-          <legend class="keuze__kop groep__kop">{{ T.bookingHeading }}</legend>
-          <p id="contact-boeking-regel" class="groep__regel">{{ T.bookingLine }}</p>
-          <div v-for="(paar, i) in pairs" :key="i" class="paar">
+      <div v-if="onderwerp === 'boeking'" class="group">
+        <fieldset class="group__set" aria-describedby="contact-boeking-regel">
+          <legend class="consent__heading group__heading">{{ T.bookingHeading }}</legend>
+          <p id="contact-boeking-regel" class="group__line">{{ T.bookingLine }}</p>
+          <div v-for="(paar, i) in pairs" :key="i" class="pair">
             <FormField
               v-for="v in paar"
               :id="`contact-${v.key}`"
@@ -181,7 +181,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
               <input
                 :id="`contact-${v.key}`"
                 v-model="boeking[v.key]"
-                class="veld__invoer"
+                class="field__input"
                 type="text"
                 :name="v.key"
                 autocomplete="off"
@@ -205,7 +205,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           id="contact-naam"
           ref="nameField"
           v-model="naam"
-          class="veld__invoer"
+          class="field__input"
           type="text"
           name="naam"
           autocomplete="name"
@@ -228,7 +228,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           id="contact-email"
           ref="emailField"
           v-model="email"
-          class="veld__invoer"
+          class="field__input"
           type="email"
           name="email"
           autocomplete="email"
@@ -254,7 +254,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           id="contact-bericht"
           ref="messageField"
           v-model="bericht"
-          class="veld__invoer veld__invoer--tekstvak"
+          class="field__input field__input--textarea"
           name="bericht"
           maxlength="5000"
           required
@@ -265,7 +265,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       </FormField>
 
       <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
-      <div class="val" aria-hidden="true">
+      <div class="honeypot" aria-hidden="true">
         <label for="contact-website"
           >Website
           <input
@@ -284,8 +284,8 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
       <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
-      <div role="alert" class="houder">
-        <FormMessage v-if="melding" soort="fout">
+      <div role="alert" class="holder">
+        <FormMessage v-if="melding" soort="error">
           <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
           <p v-else-if="melding === 'druk'">
             {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
@@ -300,17 +300,17 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
       <button
         type="submit"
-        class="knop kaart__knop"
+        class="button card__button"
         :disabled="!ready"
         :aria-disabled="busy ? 'true' : undefined"
       >
         <template v-if="busy">
-          <span class="knop__rondje" aria-hidden="true" />{{ T.buttonBusy }}
+          <span class="button__circle" aria-hidden="true" />{{ T.buttonBusy }}
         </template>
         <template v-else>{{ T.knop }}</template>
       </button>
 
-      <p :id="explanationId" class="kaart__uitleg">
+      <p :id="explanationId" class="card__explanation">
         {{ T.explanationFor }}<NuxtLink to="/privacy/">{{ T.explanationLink }}</NuxtLink
         >{{ T.explanationAfter }}
       </p>
@@ -320,38 +320,38 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
 <style scoped>
 /* De crème kaart: 600 px breed (de tekstkolom), binnenruimte 40 px, op mobiel 24 / 20 */
-.kaart {
+.card {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.5rem 1.25rem;
   border-radius: 1rem;
-  background: var(--kleur-creme);
+  background: var(--color-cream);
 }
 
 @media (min-width: 48rem) {
-  .kaart {
+  .card {
     padding: 2.5rem;
   }
 }
 
-.kaart__regel,
-.kaart__uitleg {
+.card__line,
+.card__explanation {
   margin: 0;
 }
 
-.kaart__uitleg {
-  font-size: var(--tekst-klein);
+.card__explanation {
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 
-.kaart__uitleg a {
+.card__explanation a {
   color: var(--link);
   text-underline-offset: 0.15em;
 }
 
 /* Het verborgen veld tegen spam */
-.val {
+.honeypot {
   position: absolute;
   inset-inline-start: -10000px;
   inline-size: 1px;
@@ -361,91 +361,91 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
 /* De keuze: gewone keuzerondjes in een fieldset. Elke rij is 44 px hoog en aan te tikken, het rondje is 24 px.
    Op de telefoon onder elkaar, vanaf 768 px naast elkaar. */
-.keuze,
-.groep__set {
+.consent,
+.group__set {
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.keuze__kop {
+.consent__heading {
   padding: 0;
   margin-block-end: 0.5rem;
-  font-weight: var(--gewicht-vet);
+  font-weight: var(--weight-bold);
 }
 
-.keuze__rijen {
+.consent__rows {
   display: flex;
   flex-direction: column;
 }
 
 @media (min-width: 48rem) {
-  .keuze__rijen {
+  .consent__rows {
     flex-direction: row;
     gap: 2rem;
   }
 }
 
-.keuze__rij {
+.consent__row {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  min-block-size: var(--doel-min);
+  min-block-size: var(--target-min);
   cursor: pointer;
 }
 
-.keuze__invoer {
+.consent__input {
   flex: none;
   inline-size: 1.5rem;
   block-size: 1.5rem;
   margin: 0;
-  accent-color: var(--kleur-terracotta-diep);
+  accent-color: var(--color-terracotta-deep);
 }
 
 /* De boekingsvelden: een groep tussen twee dunne lijnen. Er is geen beweging van de hoogte: de groep staat er in één
    keer. Zonder 'minder beweging' komt hij zacht in beeld (alleen de doorzichtigheid, 150 ms). */
-.groep {
+.group {
   padding-block: 1rem 1.5rem;
-  border-block: 1px solid var(--kleur-lichtgoud);
+  border-block: 1px solid var(--color-light-gold);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .groep {
-    animation: komt-binnen 150ms ease-out;
+  .group {
+    animation: appear 150ms ease-out;
   }
 }
 
-@keyframes komt-binnen {
+@keyframes appear {
   from {
     opacity: 0;
   }
 }
 
-.groep__kop {
+.group__heading {
   margin-block-end: 0.25rem;
 }
 
-.groep__regel {
+.group__line {
   margin: 0 0 1.25rem;
-  font-size: var(--tekst-klein);
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 
-.paar {
+.pair {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-.paar + .paar {
+.pair + .pair {
   margin-block-start: 1.25rem;
 }
 
 /* Vanaf 768 px twee kolommen (elk 250 px bij een kaart van 600 px); label, hulptekst en veld van een paar staan op
    één lijn, ook als de hulpteksten verschillend lang zijn (subgrid, in FormulierVeld) */
 @media (min-width: 48rem) {
-  .paar {
+  .pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 1.25rem;
@@ -454,15 +454,15 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
 /* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
    pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
-.zonder-script {
+.without-script {
   margin-block-end: -1.25rem;
   block-size: 0;
   overflow: hidden;
   visibility: hidden;
-  animation: toon-uitleg 0.01s 6s forwards;
+  animation: show-explanation 0.01s 6s forwards;
 }
 
-@keyframes toon-uitleg {
+@keyframes show-explanation {
   to {
     margin-block-end: 0;
     block-size: auto;
@@ -472,13 +472,13 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 }
 
 @media (scripting: none) {
-  .zonder-script {
+  .without-script {
     display: none;
   }
 }
 
 /* De melding-houder is er altijd (voor schermlezers) maar neemt geen ruimte als hij leeg is */
-.houder:not(:has(.melding)) {
+.holder:not(:has(.message)) {
   margin-block-end: -1.25rem;
 }
 
@@ -488,7 +488,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 }
 
 /* De knop is op mobiel zo breed als de kaart */
-.kaart__knop {
+.card__button {
   inline-size: 100%;
   padding-inline: 1rem;
   border: 0;
@@ -496,29 +496,29 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   cursor: pointer;
 }
 
-.kaart__knop[aria-disabled='true'] {
+.card__button[aria-disabled='true'] {
   cursor: progress;
 }
 
 @media (min-width: 48rem) {
-  .kaart__knop {
+  .card__button {
     align-self: flex-start;
     inline-size: auto;
     padding-inline: 1.875rem;
   }
 }
 
-.knop__rondje {
+.button__circle {
   inline-size: 1.25rem;
   block-size: 1.25rem;
   margin-inline-end: 0.75rem;
   border: 3px solid rgb(255 255 255 / 0.4);
-  border-block-start-color: var(--kleur-wit);
+  border-block-start-color: var(--color-white);
   border-radius: 50%;
-  animation: draai 0.9s linear infinite;
+  animation: spin 0.9s linear infinite;
 }
 
-@keyframes draai {
+@keyframes spin {
   to {
     transform: rotate(360deg);
   }
@@ -526,7 +526,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
 /* Voor wie minder beweging wil: het rondje staat stil, de tekst zegt genoeg */
 @media (prefers-reduced-motion: reduce) {
-  .knop__rondje {
+  .button__circle {
     animation: none;
   }
 }

@@ -14,21 +14,21 @@ html {
 
 /* Zolang de cookiekaart open is, komt een veld met focus of een anker nooit onder de kaart te liggen (WCAG 2.2, 2.4.11) */
 html.cookie-open {
-  scroll-padding-block-end: calc(var(--cookie-ruimte, 0px) + 1.5rem);
+  scroll-padding-block-end: calc(var(--cookie-space, 0px) + 1.5rem);
 }
 
 body {
   margin: 0;
-  background: var(--achtergrond);
-  color: var(--tekst);
-  font-family: var(--font-tekst);
-  font-size: var(--tekst-basis);
-  font-weight: var(--gewicht-tekst);
-  line-height: var(--regelhoogte-tekst);
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-text);
+  line-height: var(--line-height-text);
 }
 
 /* De bladtekeningen steken buiten het beeld. Zonder dit zou de pagina zijwaarts scrollen. */
-.pagina {
+.page {
   overflow-x: clip;
 }
 
@@ -36,7 +36,7 @@ h1,
 h2,
 h3 {
   margin: 0;
-  color: var(--kop);
+  color: var(--heading);
 }
 
 p {
@@ -51,8 +51,8 @@ a {
 
 /* Focus altijd zichtbaar, 6,63:1 op wit */
 :focus-visible {
-  outline: var(--focus-breedte) solid var(--focus-kleur);
-  outline-offset: var(--focus-afstand);
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-distance);
   border-radius: 2px;
 }
 
@@ -156,57 +156,57 @@ img {
 /* ---------- Indeling ---------- */
 
 .container {
-  inline-size: min(100% - 2 * var(--container-marge), var(--container-breedte));
+  inline-size: min(100% - 2 * var(--container-marge), var(--container-width));
   margin-inline: auto;
 }
 
 /* De smalle tekstkolom van 600 px in het midden */
-.kolom {
-  inline-size: min(100% - 2.5rem, var(--kolom));
+.column {
+  inline-size: min(100% - 2.5rem, var(--column));
   margin-inline: auto;
 }
 
 /* Brede kop, zoals de kop op de homepage (1014 px) */
-.kolom--breed {
+.column--wide {
   inline-size: min(100% - 2.5rem, 63.375rem);
   margin-inline: auto;
 }
 
-.midden {
+.center {
   text-align: center;
 }
 
-.sectie {
+.section {
   padding-block-start: 6.875rem;
 }
 
-.sectie--eind {
+.section--end {
   padding-block-end: 6.25rem;
 }
 
 /* Blokken met een eigen achtergrondkleur: ruimte boven en onder. */
-.sectie--vlak {
+.section--panel {
   padding-block: 6rem;
 }
 
 /* Voor een blok zonder eigen kop erboven */
-.sectie--vlak-krap {
+.section--panel-tight {
   padding-block: 4rem;
 }
 
 @media (max-width: 47.9375rem) {
-  .sectie--vlak {
+  .section--panel {
     padding-block: 4.5rem;
   }
 
-  .sectie--vlak-krap {
+  .section--panel-tight {
     padding-block: 3rem;
   }
 }
 
 /* Op mobiel staat de eerste tekst 150 px onder de kopbalk, zoals op de huidige site */
 @media (max-width: 47.9375rem) {
-  .sectie {
+  .section {
     padding-block-start: 9.375rem;
   }
 }
@@ -223,48 +223,48 @@ img {
   block-size: auto;
   text-wrap: balance;
   font-family: var(--font-accent);
-  font-size: var(--tekst-accent);
+  font-size: var(--text-accent);
   font-weight: 400;
   line-height: 3.125rem;
   text-transform: lowercase;
   /* Goud groot haalt 3,26:1 op wit. Het oorspronkelijke goud haalt 2,40:1 */
-  color: var(--kleur-goud-groot);
+  color: var(--color-gold-large);
 }
 
 .accent--terracotta {
   /* Terracotta haalt 3,77:1 op wit, genoeg voor grote tekst */
-  color: var(--kleur-terracotta);
+  color: var(--color-terracotta);
 }
 
-.accent--diep {
+.accent--deep {
   /* Terracotta diep haalt 3,5:1 op blush, genoeg voor grote tekst. Het gewone terracotta haalt 2,72:1 */
-  color: var(--kleur-terracotta-diep);
+  color: var(--color-terracotta-deep);
 }
 
-.accent--goudtekst {
+.accent--gold-text {
   /* Op crème haalt het grote goud geen 3:1. Dit goud haalt 4,51:1 */
-  color: var(--kleur-goud-tekst);
+  color: var(--color-gold-text);
 }
 
-.kop {
+.heading {
   margin: 1.25rem 0 0;
-  font-size: var(--tekst-kop);
-  font-weight: var(--gewicht-vet);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-bold);
   line-height: 1;
   text-transform: lowercase;
-  color: var(--kop);
+  color: var(--heading);
 }
 
-.kopblok {
+.heading-block {
   margin-block-end: 1.25rem;
 }
 
 /* Korte koppen (de kop in het kopblok, de titel in de paginakop en de tussenkoppen in een tekst): de regels even
    lang verdelen, zodat er geen los woord op de laatste regel staat. Alleen op koppen, niet op lopende tekst:
    het verdelen kost rekentijd en werkt tot ongeveer zes regels. Browsers zonder steun breken zoals voorheen. */
-.kop,
-.banner__titel,
-.tekst h2 {
+.heading,
+.banner__title,
+.text h2 {
   text-wrap: balance;
 }
 
@@ -274,9 +274,9 @@ img {
   position: relative;
   display: grid;
   place-items: center;
-  min-block-size: var(--banner-hoogte);
-  background: var(--banner-achtergrond);
-  color: var(--banner-tekst);
+  min-block-size: var(--banner-height);
+  background: var(--banner-background);
+  color: var(--banner-text);
 }
 
 /* Titel in de kopbalk in de kleuren van de huidige site: wit op salie en lichtgoud, terracotta op blush.
@@ -284,59 +284,59 @@ img {
    wit op salie haalt 2,09:1, wit op lichtgoud 1,48:1 en terracotta op blush 2,72:1. Voor grote tekst is 3:1 nodig.
    Alternatieven met contrastwaarden staan in documenten/inhoud/verschillen-huidige-site.md, hoofdstuk 4. */
 .banner--sage {
-  --banner-achtergrond: var(--kleur-salie);
-  --banner-tekst: var(--kleur-wit);
-  --blad-kleur: var(--kleur-groen);
+  --banner-background: var(--color-sage);
+  --banner-text: var(--color-white);
+  --leaf-color: var(--color-green);
 }
 
 .banner--lichtgoud {
-  --banner-achtergrond: var(--kleur-lichtgoud);
-  --banner-tekst: var(--kleur-wit);
-  --blad-kleur: var(--kleur-terracotta);
+  --banner-background: var(--color-light-gold);
+  --banner-text: var(--color-white);
+  --leaf-color: var(--color-terracotta);
 }
 
 .banner--blush {
-  --banner-achtergrond: var(--kleur-blush);
-  --banner-tekst: var(--kleur-terracotta);
-  --blad-kleur: var(--kleur-terracotta);
+  --banner-background: var(--color-blush);
+  --banner-text: var(--color-terracotta);
+  --leaf-color: var(--color-terracotta);
 }
 
-.banner__titel {
+.banner__title {
   position: relative;
   z-index: 1;
   padding: 0.625rem;
-  color: var(--banner-tekst);
-  font-size: var(--tekst-banner);
-  font-weight: var(--gewicht-banner);
+  color: var(--banner-text);
+  font-size: var(--text-banner);
+  font-weight: var(--weight-banner);
   line-height: 2;
   letter-spacing: -0.02em;
   text-align: center;
 }
 
-.banner__titel b {
+.banner__title b {
   font-weight: 900;
 }
 
-.banner__blad {
+.banner__leaf {
   position: absolute;
   z-index: 0;
   inline-size: 54.375rem;
   aspect-ratio: 515.41 / 158.74;
   /* De tekening is een masker, zo krijgt hij per pagina een eigen kleur */
-  background: var(--blad-kleur);
+  background: var(--leaf-color);
   -webkit-mask: url('/illustraties/blad.svg') center / contain no-repeat;
   mask: url('/illustraties/blad.svg') center / contain no-repeat;
   opacity: 0.5;
   pointer-events: none;
 }
 
-.banner__blad--links {
+.banner__leaf--left {
   inset-inline-start: -40rem;
   inset-block-start: 8.125rem;
   transform: rotate(-9deg);
 }
 
-.banner__blad--rechts {
+.banner__leaf--right {
   inset-inline-end: -33.75rem;
   inset-block-start: -1.125rem;
   transform: rotate(-9deg) scaleX(-1);
@@ -346,17 +346,17 @@ img {
    dezelfde verhouding). Op 1200 px is dat precies de maat van een groot scherm; op 768 px lopen ze zo niet
    meer dwars door de titel. */
 @media (min-width: 48rem) and (max-width: 74.9375rem) {
-  .banner__blad {
+  .banner__leaf {
     inline-size: 72.5vw;
   }
 
-  .banner__blad--links {
+  .banner__leaf--left {
     inset-inline-start: -53.3vw;
     inset-block-start: auto;
     inset-block-end: -14.8vw;
   }
 
-  .banner__blad--rechts {
+  .banner__leaf--right {
     inset-inline-end: -45vw;
   }
 }
@@ -369,22 +369,22 @@ img {
     min-block-size: 7.5rem;
   }
 
-  .banner__titel {
+  .banner__title {
     padding-block: 0.875rem;
     line-height: 1.25;
   }
 
-  .banner__blad {
+  .banner__leaf {
     inline-size: 14rem;
   }
 
-  .banner__blad--links {
+  .banner__leaf--left {
     inset-inline-start: -6.25rem;
     inset-block-start: auto;
     inset-block-end: -2rem;
   }
 
-  .banner__blad--rechts {
+  .banner__leaf--right {
     display: block;
     inset-inline-end: -9rem;
     inset-block-start: -1.5rem;
@@ -393,15 +393,15 @@ img {
 
 /* ---------- Knoppen ---------- */
 
-.knop {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-block-size: 3.875rem;
   padding: 0.9375rem 1.875rem;
   border-radius: 999px;
-  background: var(--knop-achtergrond);
-  color: var(--knop-tekst);
+  background: var(--button-background);
+  color: var(--button-text);
   font-weight: 400;
   text-decoration: none;
   transition:
@@ -411,90 +411,90 @@ img {
     translate 100ms;
 }
 
-.knop:hover {
-  background: var(--knop-achtergrond-hover);
+.button:hover {
+  background: var(--button-background-hover);
 }
 
 /* Lichte knop met pictogram, voor de luisterlinks op een crème achtergrond */
-.knop--licht {
+.button--light {
   gap: 0.625rem;
-  border: 2px solid var(--kleur-terracotta-diep);
-  background: var(--kleur-wit);
-  color: var(--tekst);
+  border: 2px solid var(--color-terracotta-deep);
+  background: var(--color-white);
+  color: var(--text);
 }
 
-.knop.knop--licht .icoon {
+.button.button--light .icon {
   inline-size: 1.5rem;
   block-size: 1.5rem;
-  color: var(--kleur-terracotta-diep);
+  color: var(--color-terracotta-deep);
 }
 
-.knop--licht:hover {
-  border-color: var(--kleur-groen);
-  background: var(--kleur-groen);
-  color: var(--kleur-wit);
+.button--light:hover {
+  border-color: var(--color-green);
+  background: var(--color-green);
+  color: var(--color-white);
 }
 
-.knop.knop--licht:hover .icoon {
-  color: var(--kleur-wit);
+.button.button--light:hover .icon {
+  color: var(--color-white);
 }
 
 /* Ingedrukt: groen diep (8,26:1 met wit); de beweging van 1 px alleen zonder 'minder beweging' */
-.knop:active,
-.knop--licht:active {
-  border-color: var(--kleur-groen-diep);
-  background: var(--kleur-groen-diep);
-  color: var(--kleur-wit);
+.button:active,
+.button--light:active {
+  border-color: var(--color-green-deep);
+  background: var(--color-green-deep);
+  color: var(--color-white);
 }
 
-.knop.knop--licht:active .icoon {
-  color: var(--kleur-wit);
+.button.button--light:active .icon {
+  color: var(--color-white);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .knop:active {
+  .button:active {
     translate: 0 1px;
   }
 }
 
 /* ---------- Lopende tekst ---------- */
 
-.tekst p {
+.text p {
   max-inline-size: none;
 }
 
-.tekst ul,
-.tekst ol {
+.text ul,
+.text ol {
   margin: 0 0 1em;
   padding: 0;
   list-style: none;
 }
 
 /* Opsommingen krijgen een terracotta pijltje, zoals op de huidige site */
-.tekst ul li {
+.text ul li {
   position: relative;
   padding-inline-start: 1.625rem;
   margin-block-end: 0.5rem;
 }
 
-.tekst ul li::before {
+.text ul li::before {
   content: '';
   position: absolute;
   inset-inline-start: 0.25rem;
   inset-block-start: 0.5em;
   inline-size: 0.5rem;
   block-size: 0.8rem;
-  background: var(--kleur-terracotta-diep);
+  background: var(--color-terracotta-deep);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569-9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
 
-.tekst ol {
+.text ol {
   padding-inline-start: 1.5rem;
   list-style: decimal;
 }
 
-.tekst h2 {
+.text h2 {
   margin-block: 2rem 0.75rem;
   font-size: 2rem;
   font-weight: 500;
@@ -502,34 +502,34 @@ img {
 }
 
 /* Citaat in een verhaal, met zijn eigen regelovergangen */
-.citaat {
+.quote {
   margin: 0 0 1em;
   padding-inline-start: 1.25rem;
-  border-inline-start: 4px solid var(--kleur-groen);
+  border-inline-start: 4px solid var(--color-green);
   white-space: pre-line;
 }
 
-.strofen {
+.verses {
   white-space: pre-line;
 }
 
 /* ---------- Hulpklassen ---------- */
 
-.sla-over {
+.skip-link {
   position: absolute;
-  inset-inline-start: var(--ruimte-4);
+  inset-inline-start: var(--space-4);
   inset-block-start: -4rem;
-  padding: var(--ruimte-3) var(--ruimte-5);
-  background: var(--kleur-wit);
-  color: var(--tekst);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-white);
+  color: var(--text);
   z-index: 100;
 }
 
-.sla-over:focus {
-  inset-block-start: var(--ruimte-4);
+.skip-link:focus {
+  inset-block-start: var(--space-4);
 }
 
-.verborgen {
+.visually-hidden {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;

@@ -114,31 +114,31 @@ useSchemaOrg([
   <div v-if="home">
     <HeroVideo :lines="home.heroRegels" />
 
-    <section class="sectie sectie--eind">
-      <div class="midden">
-        <div class="kolom--breed">
+    <section class="section section--end">
+      <div class="center">
+        <div class="column--wide">
           <HeadingBlock :accent="home.kicker" :kop="home.slogan" :level="1" />
         </div>
-        <div class="kolom tekst">
+        <div class="column text">
           <p v-for="paragraph in home.intro" :key="paragraph">{{ paragraph }}</p>
         </div>
         <p>
-          <NuxtLink class="knop" :to="home.introKnop.link">{{ home.introKnop.tekst }}</NuxtLink>
+          <NuxtLink class="button" :to="home.introKnop.link">{{ home.introKnop.tekst }}</NuxtLink>
         </p>
       </div>
     </section>
 
     <section aria-labelledby="luister-kop">
-      <div v-if="current" class="luister__speler sectie--vlak">
-        <div class="container midden">
+      <div v-if="current" class="listen__player section--panel">
+        <div class="container center">
           <HeadingBlock
             :accent="home.videoKicker"
             :kop="home.videoKop"
-            accent-kleur="goudtekst"
+            accent-kleur="gold-text"
             heading-id="luister-kop"
             normal
           />
-          <div class="luister__blok">
+          <div class="listen__block">
             <FeaturedTrack
               ref="playerBlock"
               :nummer="current"
@@ -153,8 +153,8 @@ useSchemaOrg([
           </div>
         </div>
       </div>
-      <div class="sectie--vlak-krap">
-        <div class="container midden">
+      <div class="section--panel-tight">
+        <div class="container center">
           <TrackCards
             :nummers="items"
             :chosen="chosen"
@@ -163,15 +163,17 @@ useSchemaOrg([
             :duur-woord="home.duurWoord"
             @choose="choose"
           />
-          <p class="luister__meer">
-            <NuxtLink class="knop" :to="home.muziekKnop.link">{{ home.muziekKnop.tekst }}</NuxtLink>
+          <p class="listen__more">
+            <NuxtLink class="button" :to="home.muziekKnop.link">{{
+              home.muziekKnop.tekst
+            }}</NuxtLink>
           </p>
         </div>
       </div>
     </section>
 
-    <section v-if="uitgave" class="ep sectie--vlak-krap" aria-labelledby="ep-kop">
-      <div class="ep__binnen">
+    <section v-if="uitgave" class="ep section--panel-tight" aria-labelledby="ep-kop">
+      <div class="ep__inside">
         <NuxtImg
           class="ep__cover"
           :src="uitgave.cover"
@@ -181,31 +183,33 @@ useSchemaOrg([
           densities="x1 x2"
           loading="lazy"
         />
-        <div class="ep__tekst">
+        <div class="ep__text">
           <HeadingBlock
             :accent="home.epAccent"
             :kop="uitgave.title"
-            accent-kleur="diep"
+            accent-kleur="deep"
             heading-id="ep-kop"
             normal
           />
           <p>{{ home.epRegel }}</p>
           <p>{{ epPrijs }}</p>
-          <p class="ep__knop">
-            <NuxtLink class="knop" :to="home.epKnop.link">{{ home.epKnop.tekst }}</NuxtLink>
+          <p class="ep__button">
+            <NuxtLink class="button" :to="home.epKnop.link">{{ home.epKnop.tekst }}</NuxtLink>
           </p>
         </div>
       </div>
     </section>
 
-    <section class="sectie--vlak-krap" aria-labelledby="contact-kop">
-      <div class="midden">
+    <section class="section--panel-tight" aria-labelledby="contact-kop">
+      <div class="center">
         <HeadingBlock :kop="home.contactKop" heading-id="contact-kop" normal />
-        <div class="kolom">
-          <p class="contact__regel">{{ home.contactRegel }}</p>
+        <div class="column">
+          <p class="contact__line">{{ home.contactRegel }}</p>
         </div>
-        <p class="contact__knop">
-          <NuxtLink class="knop" :to="home.contactKnop.link">{{ home.contactKnop.tekst }}</NuxtLink>
+        <p class="contact__button">
+          <NuxtLink class="button" :to="home.contactKnop.link">{{
+            home.contactKnop.tekst
+          }}</NuxtLink>
         </p>
       </div>
     </section>
@@ -213,23 +217,23 @@ useSchemaOrg([
 </template>
 
 <style scoped>
-.luister__speler {
-  background: var(--achtergrond-zacht);
+.listen__player {
+  background: var(--background-soft);
 }
 
-.luister__blok {
+.listen__block {
   margin-block-start: 3.5rem;
 }
 
-.luister__meer {
+.listen__more {
   margin: 3rem 0 0;
 }
 
 .ep {
-  background: var(--kleur-blush);
+  background: var(--color-blush);
 }
 
-.ep__binnen {
+.ep__inside {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -246,34 +250,34 @@ useSchemaOrg([
   object-fit: cover;
 }
 
-.ep__tekst {
+.ep__text {
   text-align: start;
 }
 
-.ep__tekst :deep(.kopblok),
-.contact__regel {
+.ep__text :deep(.heading-block),
+.contact__line {
   margin-block-end: 1rem;
 }
 
-.ep__tekst p {
+.ep__text p {
   margin: 0;
 }
 
-.ep__tekst p + p {
+.ep__text p + p {
   margin-block-start: 0.5rem;
 }
 
-.ep__knop,
-.contact__knop {
+.ep__button,
+.contact__button {
   margin-block-start: 1.5rem;
 }
 
-.contact__regel {
+.contact__line {
   margin-block-start: 0;
 }
 
 @media (max-width: 47.9375rem) {
-  .ep__binnen {
+  .ep__inside {
     flex-direction: column;
     gap: 1.75rem;
   }
@@ -283,7 +287,7 @@ useSchemaOrg([
     block-size: 14rem;
   }
 
-  .ep__tekst {
+  .ep__text {
     text-align: center;
   }
 }

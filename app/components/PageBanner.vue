@@ -13,9 +13,9 @@ const parts = computed(() =>
 
 <template>
   <div :class="['banner', `banner--${kleur}`]">
-    <span class="banner__blad banner__blad--links" aria-hidden="true" />
-    <span class="banner__blad banner__blad--rechts" aria-hidden="true" />
-    <h1 class="banner__titel">
+    <span class="banner__leaf banner__leaf--left" aria-hidden="true" />
+    <span class="banner__leaf banner__leaf--right" aria-hidden="true" />
+    <h1 class="banner__title">
       <template v-for="(part, i) in parts" :key="i">
         <b v-if="part.vet">{{ part.tekst }}</b>
         <template v-else>{{ part.tekst }}</template>
