@@ -1,10 +1,10 @@
-// POST /api/contact: het contactformulier (algemene vragen en boekingen). Stuurt een mail aan Mariëlle (met het
-// adres van de bezoeker als reply_to) en een bevestiging met alleen vaste tekst aan de bezoeker (Resend).
-// Zelfde aanpak als de bladmuziek: Turnstile (actie 'contact'), eigen limieten, niets gelogd, en (als er een database is) 30 dagen bewaard als back-up (opslag.mjs).
+// POST /api/contact: the contact form (general questions and bookings). Sends a mail to Mariëlle (with the
+// address of the visitor as reply_to) and a confirmation with only fixed text to the visitor (Resend).
+// The same approach as the sheet music: Turnstile (action 'contact'), own limits, nothing logged, and (if there is a database) kept for 30 days as a backup (storage.mjs).
 //
-// UIT tot de eigenaar de variabele CONTACT_ENABLED op 'on' zet in wrangler.jsonc ("vars"): zonder die variabele geeft het
-// eindpunt 503. Benodigd: de secrets RESEND_API_KEY en TURNSTILE_SECRET (dezelfde als bij de bladmuziek) en de drie
-// limiet-bindingen voor contact uit wrangler.jsonc. Een andere hostname dan de toegestane: 403.
+// OFF until the owner sets the variable CONTACT_ENABLED to 'on' in wrangler.jsonc ("vars"): without that variable the
+// endpoint gives 503. Needed: the secrets RESEND_API_KEY and TURNSTILE_SECRET (the same as for the sheet music) and the three
+// limit bindings for contact from wrangler.jsonc. A host name other than the allowed ones: 403.
 import { response, checkTurnstile, EMAIL, hostAllowed, readJson, tooOften } from './shared.mjs'
 import {
   ADDRESS_MARIELLE,
@@ -17,10 +17,10 @@ import {
 import { save, sendAndMark } from './storage.mjs'
 
 export const PATH = '/api/contact'
-// 5.000 tekens kunnen tot 20 KB UTF-8 zijn, plus de overige velden en het token
+// 5,000 characters can be up to 20 KB of UTF-8, plus the other fields and the token
 export const MAX_REQUEST = 24 * 1024
 export const MAX_MESSAGE = 5000
-// De actie die het Turnstile-widget in het formulier moet meegeven (data-action); Turnstile geeft hem terug
+// The action that the Turnstile widget in the form must pass (data-action); Turnstile gives it back
 const TURNSTILE_ACTION = 'contact'
 
 export const configured = (env) =>
@@ -33,12 +33,12 @@ export const configured = (env) =>
     env.RATE_LIMIT_CONTACT_GLOBAL,
   )
 
-// Een regel zonder stuurtekens en regeleinden, met een maximum aan tekens (niet bytes)
+// A line without control characters and line breaks, with a maximum number of characters (not bytes)
 const singleLine = (text) => text.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim()
 const countCharacters = (text) => [...text].length
 
-// Controleert de velden. Geeft { fout, veld } bij een fout, anders de schone waarden. De velden voor een boeking
-// zijn allemaal optioneel (gewone tekstvelden) en tellen alleen mee als het onderwerp 'boeking' is.
+// Checks the fields. Gives { error, field } on an error, otherwise the clean values. The fields for a booking
+// are all optional (plain text fields) and only count if the subject is 'booking'.
 export function check(input) {
   const name = typeof input.name === 'string' ? singleLine(input.name) : ''
   if (!name || countCharacters(name) > 100) return { error: 'invalid', field: 'name' }
@@ -47,7 +47,7 @@ export function check(input) {
     return { error: 'invalid', field: 'email' }
   const subject = typeof input.subject === 'string' ? input.subject : ''
   if (!Object.hasOwn(SUBJECTS, subject)) return { error: 'invalid', field: 'subject' }
-  // Regeleinden mogen in het bericht blijven; andere stuurtekens niet
+  // Line breaks may stay in the message; other control characters may not
   const message =
     typeof input.message === 'string'
       ? input.message
@@ -69,7 +69,7 @@ export function check(input) {
       if (typeof text !== 'string') return { error: 'invalid', field }
       const clean = singleLine(text)
       if (!clean) continue
-      // Gewone tekstvelden ('een zondag in maart', 'ongeveer 200', 'nog niet bekend' zijn goede antwoorden)
+      // Plain text fields ('een zondag in maart', 'ongeveer 200', 'nog niet bekend' are good answers)
       const max = field === 'playTimes' ? 200 : 100
       if (countCharacters(clean) > max) return { error: 'invalid', field }
       booking[field] = clean
@@ -78,7 +78,7 @@ export function check(input) {
   return { name, email, subject, message, token, booking }
 }
 
-// Geeft een Response voor een verzoek aan /api/contact (de router stuurt alleen dat pad hierheen).
+// Gives a Response for a request to /api/contact (the router only sends that path here).
 export async function handle(request, env, deps) {
   const url = new URL(request.url)
   if (request.method !== 'POST') return response(405, { error: 'method' }, { allow: 'POST' })
@@ -89,19 +89,19 @@ export async function handle(request, env, deps) {
   if (choiceRead.response) return choiceRead.response
   const input = choiceRead.input
 
-  // Honeypot: een veld dat een mens niet ziet. Is het gevuld, dan doen we alsof het gelukt is en sturen niets.
+  // Honeypot: a field that a human does not see. If it is filled, we act as if it succeeded and send nothing.
   if (typeof input.website === 'string' && input.website !== '') return response(200, { ok: true })
 
   const v = check(input)
   if (v.error) return response(400, { error: v.error, ...(v.field ? { field: v.field } : {}) })
 
-  // Turnstile: het token moet voor onze hostname en voor de actie van dit formulier zijn uitgegeven (een token van
-  // het formulier voor de bladmuziek werkt hier dus niet)
+  // Turnstile: the token must have been issued for our host name and for the action of this form (a token of
+  // the sheet music form therefore does not work here)
   const refused = await checkTurnstile(env, deps, v.token, url, TURNSTILE_ACTION)
   if (refused) return refused
 
-  // Eigen limieten per minuut voor dit eindpunt (los van de bladmuziek), met een vroege stop: per IP-adres (alleen
-  // voor de beveiliging, als HMAC-sleutel, nooit bewaard of gelogd), per e-mailadres, en voor de hele site.
+  // Own limits per minute for this endpoint (separate from the sheet music), with an early stop: per IP address (only
+  // for the security, as an HMAC key, never stored or logged), per e-mail address, and for the whole site.
   const ip = request.headers.get('cf-connecting-ip') ?? 'geen-ip'
   if (
     await tooOften(env, [
@@ -112,7 +112,7 @@ export async function handle(request, env, deps) {
   )
     return response(429, { error: 'too_many_requests' }, { 'retry-after': '60' })
 
-  // Eerst opslaan (als er een database is): staat het bericht daar, dan gaat er niets verloren als de mail niet lukt
+  // Store first (if there is a database): if the message is there, nothing is lost if the mail fails
   const now = deps.now?.() ?? new Date()
   const id = await save(
     env,
@@ -128,7 +128,7 @@ export async function handle(request, env, deps) {
     now,
   )
 
-  // Dan de mail aan Mariëlle: dat is de belangrijke.
+  // Then the mail to Mariëlle: that is the important one.
   const toMarielle = await sendAndMark(
     env,
     deps,
@@ -141,14 +141,14 @@ export async function handle(request, env, deps) {
     now,
   )
   if (toMarielle !== 'ok') {
-    // Een tijdelijke fout met het bericht veilig opgeslagen: de bezoeker hoort dat het is aangekomen, de mail volgt
+    // A temporary error with the message stored safely: the visitor hears that it arrived, the mail follows
     if (id && (toMarielle === 'limit' || toMarielle === 'delayed'))
       return response(200, { ok: true, delayed: true, confirmationSent: false })
     if (toMarielle === 'limit') return response(503, { error: 'unavailable' })
     return response(502, { error: 'send_failed' })
   }
 
-  // Dan de bevestiging, als bijzaak: mislukt die, dan is het bericht toch aangekomen
+  // Then the confirmation, as a side matter: if that fails, the message has arrived anyway
   const confirmationSent =
     (await sendAndMark(
       env,

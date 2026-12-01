@@ -1,8 +1,8 @@
-// Controleert of de deelafbeeldingen in public/afbeeldingen/og nog bij de gegevens passen. Faalt (exit 1) als een
-// afbeelding ontbreekt, niet meer past bij titel, kleur, hoes, logo, blaadje, takken, lettertype of sjabloon, niet
-// 1200 x 630 is, te groot is, handmatig is aangepast, bij niets meer hoort, een hoes gebruikt van een nummer buiten de
-// toegestane lijst, of een titel heeft die op meer dan twee regels staat. Maakt zelf niets: dat doet pnpm og.
-// Draait zonder satori of sharp en zonder netwerk, in de bouw (pnpm generate) en dus ook in Workers Builds.
+// Checks whether the share images in public/afbeeldingen/og still match the data. Fails (exit 1) if an
+// image is missing, no longer matches title, color, cover, logo, leaf, branches, font or template, is not
+// 1200 x 630, is too large, was changed by hand, belongs to nothing any more, uses a cover of a track outside the
+// allowed list, or has a title that is on more than two lines. Makes nothing itself: pnpm og does that.
+// Runs without satori or sharp and without network, in the build (pnpm generate) and so also in Workers Builds.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -51,7 +51,7 @@ for (const item of items) {
       `${naam} is ${Math.round(buffer.length / 1000)} KB, groter dan ${MAX_BYTES / 1000} KB`,
     )
 
-  // Privacy: een hoes mag alleen als het nummer op de toegestane lijst staat (en bij Bestel de EP als de EP-hoes is toegestaan)
+  // Privacy: a cover may only be used if the track is on the allowed list (and at Bestel de EP if the EP cover is allowed)
   const isAllowed =
     item.key === 'bestel-de-ep' ? allowed.ep === true : allowed.tracks.includes(item.key)
   if (line?.cover && !isAllowed)
@@ -60,7 +60,7 @@ for (const item of items) {
     )
   if (line && line.lines > 2)
     errors.push(`${naam}: de titel staat op ${line.lines} regels, hoogstens 2`)
-  // De titel staat in het midden van het paneel en binnen de kolom (en dus binnen de vierkante uitsnede, x 344 tot 856)
+  // The title is in the middle of the panel and within the column (and so within the square crop, x 344 to 856)
   if (line && !(line.titleWidth <= 512))
     errors.push(`${naam}: de titel is ${line.titleWidth} px breed, hoogstens 512`)
   if (line && !(line.titleDeviation <= 2))

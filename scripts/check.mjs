@@ -1,6 +1,6 @@
-// Controleert alle bestanden in content/ op ontbrekende of verkeerde velden.
-// Nuxt Content doet dat zelf niet streng: een fout in het kopblok geeft anders stilletjes een kapotte pagina.
-// Draait bij elke bouw (pnpm generate). Zie documenten/inhoud/contentmodel.md.
+// Checks all files in content/ for missing or wrong fields.
+// Nuxt Content does not do that strictly itself: an error in the header block otherwise silently gives a broken page.
+// Runs on every build (pnpm generate). See documenten/inhoud/contentmodel.md.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -47,7 +47,7 @@ const source = (path, src, veld) => {
   if (!found) fout(path, `${veld}: bronafbeelding ${src} staat niet in app/bronafbeeldingen`)
 }
 
-// Pagina's
+// Pages
 for (const path of filesIn('pages', '.md')) {
   const { data: d } = kopblok(path)
   text(path, d, 'title')
@@ -58,7 +58,7 @@ for (const path of filesIn('pages', '.md')) {
   text(path, d, 'accent')
   text(path, d, 'heading', { required: false })
   text(path, d, 'bannerTitle', { required: false })
-  // Over de muziek: de teksten van het EP-deel en het singles-deel
+  // Over de muziek: the texts of the EP part and the singles part
   if (basename(path, '.md') === 'over-de-muziek') {
     for (const veld of ['epAccent', 'epLine', 'singlesAccent', 'singlesHeading', 'singlesLine'])
       text(path, d, veld)
@@ -66,19 +66,19 @@ for (const path of filesIn('pages', '.md')) {
   }
 }
 
-// De nummers van de EP staan in content/uitgaven; een nummer met uitgave: ep moet daar staan, anders
-// verdwijnt het van Over de muziek
+// The tracks of the EP are in content/releases; a track with release: ep must be there, otherwise
+// it disappears from Over de muziek
 const epTracks = new Set()
 for (const path of filesIn('releases', '.yml')) {
   try {
     for (const slug of parse(readFileSync(join(root, path), 'utf-8'))?.tracks ?? [])
       epTracks.add(slug)
   } catch {
-    // een fout in het bestand zelf meldt de controle van de uitgaven hieronder
+    // an error in the file itself is reported by the check of the releases below
   }
 }
 
-// Nummers
+// Tracks
 const tracks = []
 const releaseOf = {}
 const used = new Set()
@@ -124,7 +124,7 @@ for (const path of filesIn('tracks', '.md')) {
     fout(path, 'de tekst staat in de velden van het kopblok, de body hoort leeg te zijn')
 }
 
-// Homepage
+// Home page
 const homePath = 'content/home.yml'
 let home = {}
 try {
@@ -166,7 +166,7 @@ if (typeof home.epPrice === 'string' && !home.epPrice.includes('{prijs}'))
 for (const veld of ['epButton', 'contactButton'])
   if (!home[veld]?.text || !home[veld]?.link) fout(homePath, `${veld} heeft tekst en link nodig`)
 
-// Toegestane lijst voor de deelafbeeldingen: elk genoemd nummer moet bestaan
+// Allowed list for the share images: every track named must exist
 const partPath = 'scripts/share-images-allowed.json'
 try {
   const part = JSON.parse(readFileSync(join(root, partPath), 'utf-8'))
@@ -178,7 +178,7 @@ try {
   fout(partPath, `ontbreekt of is geen geldige JSON (${e.message.split('\n')[0]})`)
 }
 
-// Uitgaven
+// Releases
 for (const path of filesIn('releases', '.yml')) {
   let d = {}
   try {
@@ -199,9 +199,9 @@ for (const path of filesIn('releases', '.yml')) {
     fout(path, 'cdPrice en shippingCosts moeten getallen zijn')
 }
 
-// Geen lang gedachtestreepje (em dash) in de tekst van de site: niet het teken zelf, niet &mdash;,
-// &#8212; of &#x2014; en niet als \u2014. Gebruik een komma, punt, dubbele punt of haakjes, en
-// ' | ' tussen delen van een titel. Het korte streepje (en dash) en het koppelteken mogen wel.
+// No long dash (em dash) in the text of the site: not the character itself, not &mdash;,
+// &#8212; or &#x2014; and not as —. Use a comma, full stop, colon or parentheses, and
+// ' | ' between parts of a title. The short dash (en dash) and the hyphen are allowed.
 const EM_DASH = /\u2014|&mdash;|&#8212;|&#x2014;|\\u2014/i
 const TEXT_FILE =
   /\.(md|vue|ts|mjs|js|json|ya?ml|svg|txt|html|css|xml)$|(^|\/)_(headers|redirects)$/
@@ -224,9 +224,9 @@ function searchEmDash(map) {
 }
 for (const map of ['app', 'content', 'public']) if (existsSync(join(root, map))) searchEmDash(map)
 
-// Open punten in de content: een tekst die nog 'TE BEVESTIGEN' bevat is nog niet goedgekeurd en mag niet
-// live. Een samenvoeging in main rolt automatisch uit, dus laat de bouw hier falen (hoofdletterongevoelig,
-// alle bestanden in content/).
+// Open points in the content: a text that still contains 'TE BEVESTIGEN' is not yet approved and must not go
+// live. A merge into main rolls out automatically, so let the build fail here (case-insensitive,
+// all files in content/).
 const OPEN_POINT = /te bevestigen/i
 function searchOpenPoints(map) {
   for (const naam of readdirSync(join(root, map))) {

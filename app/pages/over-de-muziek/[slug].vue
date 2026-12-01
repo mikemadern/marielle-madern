@@ -16,8 +16,8 @@ useSeoMeta({
 })
 useTrackShareImage(slug, track.value.title)
 
-// Schema.org: het nummer, met de EP als het daarop staat, en het kruimelpad. Alleen gegevens uit de content:
-// geen uitgavedatum en geen origineel nummer, want die zijn nog niet bevestigd.
+// Schema.org: the track, with the EP if it is on it, and the breadcrumb. Only data from the content:
+// no release date and no original track, because those are not confirmed yet.
 const { data: release } = await useAsyncData('release-ep-schema', () =>
   queryCollection('releases').select('title', 'tracks').first(),
 )
@@ -33,14 +33,14 @@ useSchemaOrg([
   }),
 ])
 
-// Alinea's zijn gescheiden door een lege regel. Een alinea die met “ begint is een citaat.
+// Paragraphs are separated by a blank line. A paragraph that starts with “ is a quote.
 const paragraphs = (text: string | undefined) => (text ?? '').trim().split(/\n\s*\n/)
 const story = computed(() => paragraphs(track.value?.story))
 const special = computed(() => paragraphs(track.value?.special))
 const strofen = computed(() => paragraphs(track.value?.lyrics))
 
-// Vorig en volgend nummer, in dezelfde volgorde als op Over de muziek (zie app/utils/track-order.ts); de EP-volgorde
-// komt uit dezelfde `uitgave` als het schema hierboven
+// Previous and next track, in the same order as on Over de muziek (see app/utils/track-order.ts); the EP order
+// comes from the same `release` as the schema above
 const { data: allTracks } = await useAsyncData('track-order', () =>
   queryCollection('tracks').select('path', 'title', 'release', 'order').all(),
 )
@@ -49,7 +49,7 @@ const spot = computed(() => order.value.findIndex((n) => n.path.endsWith(`/${slu
 const previous = computed(() => (spot.value > 0 ? order.value[spot.value - 1] : undefined))
 const next = computed(() => (spot.value >= 0 ? order.value[spot.value + 1] : undefined))
 
-// Het formulier voor de bladmuziek: alleen bij een nummer met `bladmuziek: true` (en met een Turnstile-sitesleutel)
+// The form for the sheet music: only for a track with `sheetMusic: true` (and with a Turnstile site key)
 const sitekey = useRuntimeConfig().public.turnstileSitekey
 const withSheetMusic = computed(() => Boolean(track.value?.sheetMusic && sitekey))
 const formulier = ref<{ load: () => void } | null>(null)
@@ -138,11 +138,11 @@ const formulier = ref<{ load: () => void } | null>(null)
       </div>
     </div>
 
-    <!-- Na de liedtekst, boven de voet (design/bladmuziek-formulier.md) -->
+    <!-- After the lyrics, above the footer (design/bladmuziek-formulier.md) -->
     <div v-if="withSheetMusic" class="section section--end">
       <div class="column">
         <LazySheetMusicForm ref="formulier" :track="slug" :title="track.title" />
-        <!-- De nummerlinks blijven als laatste vóór de voet: bij een nummer met formulier staan ze eronder -->
+        <!-- The track links stay as the last before the footer: for a track with a form they are below it -->
         <TrackNav :previous="previous" :next="next" />
       </div>
     </div>
@@ -150,7 +150,7 @@ const formulier = ref<{ load: () => void } | null>(null)
 </template>
 
 <style scoped>
-/* De crème balk met het nummer en de links naar Spotify en YouTube, 50 px onder het verhaal */
+/* The cream bar with the track and the links to Spotify and YouTube, 50 px under the story */
 .section--pill {
   padding-block-start: 4.375rem;
 }
@@ -189,7 +189,7 @@ const formulier = ref<{ load: () => void } | null>(null)
   color: var(--color-terracotta-deep);
 }
 
-/* De koppeling naar het formulier onder de luisterbalk: een tikdoel van minstens 44 px */
+/* The link to the form under the listen bar: a touch target of at least 44 px */
 .sheet-link {
   display: inline-flex;
   align-items: center;
@@ -204,7 +204,7 @@ const formulier = ref<{ load: () => void } | null>(null)
   text-underline-offset: 0.15em;
 }
 
-/* De pijl omlaag staat buiten de onderstreping, in de tekstkleur */
+/* The arrow down is outside the underline, in the text color */
 .sheet-link__arrow {
   margin-inline-start: 0.4rem;
   color: var(--text);

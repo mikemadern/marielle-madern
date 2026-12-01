@@ -1,5 +1,5 @@
-// Verdeelt de verzoeken aan /api/ over de eindpunten van de Worker. Geeft null voor al het andere (dat gaat naar de
-// statische bestanden) en 404 voor een onbekend /api-pad (dat laat bladmuziek.mjs doen).
+// Divides the requests to /api/ over the endpoints of the Worker. Gives null for everything else (that goes to the
+// static files) and 404 for an unknown /api path (that is done by sheet-music.mjs).
 import { handle as handleSheetMusic } from './sheet-music.mjs'
 import { handle as handleContact, PATH as CONTACT_PATH } from './contact.mjs'
 import { handle as handleNewsletter, PATH as NEWSLETTER_PATH } from './newsletter.mjs'

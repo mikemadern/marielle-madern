@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// YouTube pas laden na een klik (privacy en snelheid). Het voorbeeldbeeld staat op onze eigen server.
-// `start` is een teller: verhoogt de ouder hem, dan begint de video van het getoonde nummer meteen
-// (een klik op een nummerkaart is de toestemming om YouTube te laden).
+// YouTube only loads after a click (privacy and speed). The preview image is on our own server.
+// `start` is a counter: if the parent raises it, the video of the shown track starts at once
+// (a click on a track card is the permission to load YouTube).
 const props = defineProps<{
   id: string
   title: string
@@ -15,13 +15,13 @@ const iframe = ref<HTMLIFrameElement | null>(null)
 
 async function begin() {
   plays.value = true
-  // De knop verdwijnt zodra de video start: zet de focus op de video, anders raakt het toetsenbord kwijt
+  // The button disappears as soon as the video starts: put the focus on the video, otherwise the keyboard is lost
   await nextTick()
   iframe.value?.focus({ preventScroll: true })
 }
 
-// Een ander nummer zet de speler terug naar het voorbeeldbeeld, tenzij de ouder ook de startteller
-// heeft verhoogd: dan begint dat nummer meteen.
+// Another track puts the player back to the preview image, unless the parent also raised the start counter:
+// then that track starts at once.
 watch(
   () => [props.id, props.start] as const,
   ([, now], [, before]) => {
@@ -71,7 +71,7 @@ const address = computed(
 </template>
 
 <style scoped>
-/* De hoeken zitten op de onderdelen zelf, niet op het kader: zo snijdt het kader de focusring niet af */
+/* The corners are on the parts themselves, not on the frame: this way the frame does not cut off the focus ring */
 .player__frame {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -97,7 +97,7 @@ const address = computed(
   background: var(--color-text);
 }
 
-/* De knop beslaat het hele beeld (groot klikvlak), het rondje staat linksonder */
+/* The button covers the whole image (large click area), the circle is at the bottom left */
 .player__button {
   position: absolute;
   inset: 0;
@@ -128,7 +128,7 @@ const address = computed(
   background: var(--color-green);
 }
 
-/* Ingedrukt: groen diep, en zonder 'minder beweging' 6% kleiner */
+/* Pressed: deep green, and without 'reduced motion' 6% smaller */
 .player__button:active .player__icon {
   background: var(--color-green-deep);
 }

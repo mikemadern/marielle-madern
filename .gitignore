@@ -23,11 +23,11 @@ logs
 .env.*
 !.env.example
 
-# Eigen toevoegingen
-# De WebP-formaten worden bij elke bouw gemaakt; de deelafbeeldingen (og) staan wel in git (pnpm og)
+# Own additions
+# The WebP sizes are made on every build; the share images (og) are in git (pnpm og)
 public/afbeeldingen/*
 !public/afbeeldingen/og/
-# Gemaakt bij elke bouw door scripts/sheet-music-list.mjs
+# Made on every build by scripts/sheet-music-list.mjs
 worker/sheet-music.json
 .wrangler
 .dev.vars

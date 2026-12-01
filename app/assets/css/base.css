@@ -1,5 +1,5 @@
-/* Basisstijl, opgebouwd naar de huidige site (maten gemeten op mariellemadern.nl).
-   Waarden komen uit tokens.css. Afwijkingen voor WCAG AA zijn per regel toegelicht. */
+/* Base style, built after the current site (sizes measured on mariellemadern.nl).
+   Values come from tokens.css. Deviations for WCAG AA are explained per rule. */
 
 *,
 *::before,
@@ -12,22 +12,22 @@ html {
   text-size-adjust: 100%;
 }
 
-/* Vloeiend scrollen naar een anker (zoals 'Bladmuziek van dit nummer'), alleen voor wie geen verminderde beweging vraagt. Het staat pas aan
-   als de pagina is gehydrateerd (app/plugins/scroll.client.ts zet de klasse): een adres met een anker (#sheet-music) springt bij het laden
-   direct, zonder lange scroll vanaf boven. Een routewissel of de terugknop scrollt ook niet vloeiend (zelfde plugin), en de skip-link
-   'Ga naar de inhoud' springt direct. */
+/* Smooth scrolling to an anchor (such as 'Bladmuziek van dit nummer'), only for those who do not ask for reduced motion. It is only on
+   once the page has been hydrated (app/plugins/scroll.client.ts sets the class): an address with an anchor (#sheet-music) jumps directly
+   when loading, without a long scroll from the top. A route change or the back button does not scroll smoothly either (same plugin), and
+   the skip link 'Ga naar de inhoud' jumps directly. */
 @media (prefers-reduced-motion: no-preference) {
   html.smooth-scroll {
     scroll-behavior: smooth;
   }
 
-  /* De skip-link 'Ga naar de inhoud': de sprong naar de inhoud is direct. Het anker is dan het doel (:target) */
+  /* The skip link 'Ga naar de inhoud': the jump to the content is direct. The anchor is then the target (:target) */
   html.smooth-scroll:has(#main-content:target) {
     scroll-behavior: auto;
   }
 }
 
-/* Zolang de cookiekaart open is, komt een veld met focus of een anker nooit onder de kaart te liggen (WCAG 2.2, 2.4.11) */
+/* As long as the cookie card is open, a field with focus or an anchor never ends up under the card (WCAG 2.2, 2.4.11) */
 html.cookie-open {
   scroll-padding-block-end: calc(var(--cookie-space, 0px) + 1.5rem);
 }
@@ -42,7 +42,7 @@ body {
   line-height: var(--line-height-text);
 }
 
-/* De bladtekeningen steken buiten het beeld. Zonder dit zou de pagina zijwaarts scrollen. */
+/* The leaf drawings stick out of the view. Without this the page would scroll sideways. */
 .page {
   overflow-x: clip;
 }
@@ -64,7 +64,7 @@ a {
   text-underline-offset: 0.2em;
 }
 
-/* Focus altijd zichtbaar, 6,63:1 op wit */
+/* Focus always visible, 6.63:1 on white */
 :focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
   outline-offset: var(--focus-distance);
@@ -76,7 +76,7 @@ img {
   height: auto;
 }
 
-/* Handschriftlettertype Atlantis (subset van de gelicentieerde font) */
+/* Handwriting font Atlantis (subset of the licensed font) */
 @font-face {
   font-family: 'Atlantis';
   src: url('../fonts/atlantis.woff2') format('woff2');
@@ -175,13 +175,13 @@ img {
   margin-inline: auto;
 }
 
-/* De smalle tekstkolom van 600 px in het midden */
+/* The narrow text column of 600 px in the middle */
 .column {
   inline-size: min(100% - 2.5rem, var(--column));
   margin-inline: auto;
 }
 
-/* Brede kop, zoals de kop op de homepage (1014 px) */
+/* Wide heading, like the heading on the home page (1014 px) */
 .column--wide {
   inline-size: min(100% - 2.5rem, 63.375rem);
   margin-inline: auto;
@@ -199,12 +199,12 @@ img {
   padding-block-end: 6.25rem;
 }
 
-/* Blokken met een eigen achtergrondkleur: ruimte boven en onder. */
+/* Blocks with their own background color: space above and below. */
 .section--panel {
   padding-block: 6rem;
 }
 
-/* Voor een blok zonder eigen kop erboven */
+/* For a block without its own heading above it */
 .section--panel-tight {
   padding-block: 4rem;
 }
@@ -219,19 +219,19 @@ img {
   }
 }
 
-/* Op mobiel staat de eerste tekst 150 px onder de kopbalk, zoals op de huidige site */
+/* On mobile the first text is 150 px under the header bar, as on the current site */
 @media (max-width: 47.9375rem) {
   .section {
     padding-block-start: 9.375rem;
   }
 }
 
-/* ---------- Handschrift boven een kop ---------- */
+/* ---------- Handwriting above a heading ---------- */
 
-/* Het handschrift valt deels over de kop, zoals op de huidige site. Het heeft zijn eigen hoogte (50 px per regel)
-   en een vaste negatieve marge eronder (31 px min 50 px): de laatste regel handschrift valt zo altijd op dezelfde
-   manier over de kop als bij één regel, en extra regels komen erboven in plaats van dwars door de kop. Bij één
-   regel (vanaf 768 px) is alles pixelgelijk aan het vaste vak van 31 px met de kop 20 px eronder. */
+/* The handwriting partly falls over the heading, as on the current site. It has its own height (50 px per line)
+   and a fixed negative margin below it (31 px minus 50 px): the last line of handwriting always falls over the
+   heading in the same way as with one line, and extra lines come above it instead of straight through the heading. With one
+   line (from 768 px) everything is pixel-equal to the fixed box of 31 px with the heading 20 px below it. */
 .accent {
   margin: 0;
   margin-block-end: -1.1875rem;
@@ -242,22 +242,22 @@ img {
   font-weight: 400;
   line-height: 3.125rem;
   text-transform: lowercase;
-  /* Goud groot haalt 3,26:1 op wit. Het oorspronkelijke goud haalt 2,40:1 */
+  /* Large gold reaches 3.26:1 on white. The original gold reaches 2.40:1 */
   color: var(--color-gold-large);
 }
 
 .accent--terracotta {
-  /* Terracotta haalt 3,77:1 op wit, genoeg voor grote tekst */
+  /* Terracotta reaches 3.77:1 on white, enough for large text */
   color: var(--color-terracotta);
 }
 
 .accent--deep {
-  /* Terracotta diep haalt 3,5:1 op blush, genoeg voor grote tekst. Het gewone terracotta haalt 2,72:1 */
+  /* Deep terracotta reaches 3.5:1 on blush, enough for large text. The normal terracotta reaches 2.72:1 */
   color: var(--color-terracotta-deep);
 }
 
 .accent--gold-text {
-  /* Op crème haalt het grote goud geen 3:1. Dit goud haalt 4,51:1 */
+  /* On cream the large gold does not reach 3:1. This gold reaches 4.51:1 */
   color: var(--color-gold-text);
 }
 
@@ -274,16 +274,16 @@ img {
   margin-block-end: 1.25rem;
 }
 
-/* Korte koppen (de kop in het kopblok, de titel in de paginakop en de tussenkoppen in een tekst): de regels even
-   lang verdelen, zodat er geen los woord op de laatste regel staat. Alleen op koppen, niet op lopende tekst:
-   het verdelen kost rekentijd en werkt tot ongeveer zes regels. Browsers zonder steun breken zoals voorheen. */
+/* Short headings (the heading in the heading block, the title in the page heading and the subheadings in a text): spread the lines
+   evenly, so that no single word is left on the last line. Only on headings, not on running text:
+   balancing costs computing time and works up to about six lines. Browsers without support break as before. */
 .heading,
 .banner__title,
 .text h2 {
   text-wrap: balance;
 }
 
-/* ---------- Kopbalk met bladtekeningen ---------- */
+/* ---------- Header bar with leaf drawings ---------- */
 
 .banner {
   position: relative;
@@ -294,10 +294,10 @@ img {
   color: var(--banner-text);
 }
 
-/* Titel in de kopbalk in de kleuren van de huidige site: wit op salie en lichtgoud, terracotta op blush.
-   LET OP, BEWUSTE AFWIJKING VAN WCAG AA (keuze van de opdrachtgever, hij komt hier later op terug):
-   wit op salie haalt 2,09:1, wit op lichtgoud 1,48:1 en terracotta op blush 2,72:1. Voor grote tekst is 3:1 nodig.
-   Alternatieven met contrastwaarden staan in documenten/inhoud/verschillen-huidige-site.md, hoofdstuk 4. */
+/* Title in the header bar in the colors of the current site: white on sage and light gold, terracotta on blush.
+   NOTE, DELIBERATE DEVIATION FROM WCAG AA (choice of the client, who will come back to this later):
+   white on sage reaches 2.09:1, white on light gold 1.48:1 and terracotta on blush 2.72:1. Large text needs 3:1.
+   Alternatives with contrast values are in documenten/inhoud/verschillen-huidige-site.md, chapter 4. */
 .banner--sage {
   --banner-background: var(--color-sage);
   --banner-text: var(--color-white);
@@ -337,7 +337,7 @@ img {
   z-index: 0;
   inline-size: 54.375rem;
   aspect-ratio: 515.41 / 158.74;
-  /* De tekening is een masker, zo krijgt hij per pagina een eigen kleur */
+  /* The drawing is a mask, so it gets its own color per page */
   background: var(--leaf-color);
   -webkit-mask: url('/illustraties/blad.svg') center / contain no-repeat;
   mask: url('/illustraties/blad.svg') center / contain no-repeat;
@@ -357,9 +357,9 @@ img {
   transform: rotate(-9deg) scaleX(-1);
 }
 
-/* Tablet (768 tot 1200 px): de takken schalen mee met de breedte van het scherm (72,5 procent, de plek in
-   dezelfde verhouding). Op 1200 px is dat precies de maat van een groot scherm; op 768 px lopen ze zo niet
-   meer dwars door de titel. */
+/* Tablet (768 to 1200 px): the branches scale with the width of the screen (72.5 percent, the place in
+   the same proportion). At 1200 px that is exactly the size of a large screen; at 768 px they no longer
+   run straight through the title this way. */
 @media (min-width: 48rem) and (max-width: 74.9375rem) {
   .banner__leaf {
     inline-size: 72.5vw;
@@ -376,9 +376,9 @@ img {
   }
 }
 
-/* Telefoon: beide takken, kleiner (224 px breed). De linker hangt aan de onderrand van de kop (ongeveer 125 px
-   zichtbaar), de rechter zit rechtsboven en wat verder naar buiten (ongeveer 80 px zichtbaar), zodat de titel
-   vrij blijft. Een titel van twee regels staat dichter op elkaar: de kop is dan 125 px in plaats van 176 px. */
+/* Phone: both branches, smaller (224 px wide). The left one hangs from the lower edge of the heading (about 125 px
+   visible), the right one sits at the top right and a bit further out (about 80 px visible), so that the title
+   stays clear. A title of two lines is closer together: the heading is then 125 px instead of 176 px. */
 @media (max-width: 47.9375rem) {
   .banner {
     min-block-size: 7.5rem;
@@ -430,7 +430,7 @@ img {
   background: var(--button-background-hover);
 }
 
-/* Lichte knop met pictogram, voor de luisterlinks op een crème achtergrond */
+/* Light button with an icon, for the listen links on a cream background */
 .button--light {
   gap: 0.625rem;
   border: 2px solid var(--color-terracotta-deep);
@@ -454,7 +454,7 @@ img {
   color: var(--color-white);
 }
 
-/* Ingedrukt: groen diep (8,26:1 met wit); de beweging van 1 px alleen zonder 'minder beweging' */
+/* Pressed: deep green (8.26:1 with white); the movement of 1 px only without 'reduced motion' */
 .button:active,
 .button--light:active {
   border-color: var(--color-green-deep);
@@ -485,7 +485,7 @@ img {
   list-style: none;
 }
 
-/* Opsommingen krijgen een terracotta pijltje, zoals op de huidige site */
+/* Lists get a terracotta arrow, as on the current site */
 .text ul li {
   position: relative;
   padding-inline-start: 1.625rem;
@@ -516,7 +516,7 @@ img {
   line-height: 1.2;
 }
 
-/* Citaat in een verhaal, met zijn eigen regelovergangen */
+/* A quote in a story, with its own line breaks */
 .quote {
   margin: 0 0 1em;
   padding-inline-start: 1.25rem;

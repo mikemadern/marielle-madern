@@ -1,11 +1,11 @@
-// Maakt de deelafbeeldingen (og:image en twitter:image, 1200 x 630) in public/afbeeldingen/og en schrijft
-// manifest.json daar. Sjabloon: Designer (design/deelafbeeldingen.md): kleurvlak per pagina, twee takken, een
-// crème paneel met logo, blaadje en titel (of hoes, titel en logo). Techniek: satori (tekst en vormen) en sharp (jpg).
+// Makes the share images (og:image and twitter:image, 1200 x 630) in public/afbeeldingen/og and writes
+// manifest.json there. Template: Designer (design/deelafbeeldingen.md): color field per page, two branches, a
+// cream panel with logo, leaf and title (or cover, title and logo). Technique: satori (text and shapes) and sharp (jpg).
 //
-// Gebruik:  pnpm og                  alle afbeeldingen opnieuw maken
-//           pnpm og over-mij         alleen de genoemde (naam van de pagina of het nummer)
-// Niets hiervan draait in de bouw: de afbeeldingen staan in git en de bouw controleert ze met pnpm og:check.
-// Lettertype: Mukta 400 (SIL Open Font License 1.1) uit @fontsource/mukta, als woff (satori leest geen woff2).
+// Usage:  pnpm og                  make all images again
+//         pnpm og over-mij         only the ones named (name of the page or the track)
+// None of this runs in the build: the images are in git and the build checks them with pnpm og:check.
+// Font: Mukta 400 (SIL Open Font License 1.1) from @fontsource/mukta, as woff (satori does not read woff2).
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import satori from 'satori'
@@ -32,9 +32,9 @@ const fonts = [
 ]
 const uri = (svg) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
 const logo = uri(readFileSync(FILES.logo, 'utf-8'))
-// Het blaadje tekent met currentColor; als afbeelding is dat zwart
+// The leaf draws with currentColor; as an image that is black
 const sheet = uri(readFileSync(FILES.sheet, 'utf-8').replaceAll('currentColor', '#000000'))
-// De takken: de lijn in een donkere tint (de dekking van 20% staat al in het bestand)
+// The branches: the line in a dark tint (the opacity of 20% is already in the file)
 const branches = uri(readFileSync(FILES.branches, 'utf-8').replaceAll('#52613b', '#2d3520'))
 
 const el = (type, style, props = {}) => ({
@@ -76,9 +76,9 @@ function titleElement(item, size, extra = {}, wrap = 'wrap') {
   )
 }
 
-// De titel meten: satori zonder ingebed lettertype zet elk woord als eigen <text> met x, y en breedte. Daaruit
-// komen het aantal regels, de uiterste randen en hoe ver het midden van de regels van het midden van de kolom
-// ligt. De kolom is 512 breed (600 paneel min 2 x 44) en ligt precies in de vierkante uitsnede (x 344 tot 856).
+// Measuring the title: satori without an embedded font puts every word as its own <text> with x, y and width. From that
+// come the number of lines, the outer edges and how far the middle of the lines is from the middle of the column.
+// The column is 512 wide (600 panel minus 2 x 44) and lies exactly in the square crop (x 344 to 856).
 const COLUMN = 512
 async function measureTitle(item, size, extra, wrap) {
   const tree = el(
@@ -112,7 +112,7 @@ async function coverUri(path) {
   return 'data:image/png;base64,' + buffer.toString('base64')
 }
 
-// Grootte en marges van de titel per variant (Designer, design/deelafbeeldingen.md, punt 3 en 4)
+// Size and margins of the title per variant (Designer, design/deelafbeeldingen.md, points 3 and 4)
 function titleStyle(item) {
   if (item.variant === 'home') return { size: 36, extra: { lineHeight: 1.25, marginTop: 4 } }
   if (item.variant === 'hoes')
@@ -200,9 +200,9 @@ const errors = []
 for (const item of items) {
   if (only.length && !only.includes(item.key)) continue
   const style = titleStyle(item)
-  // Eerst gewoon afbreken. Past de titel niet op één regel, dan evenwichtig afbreken over twee regels
-  // (textWrap: balance); bij één woord op één regel zet satori dat met balance niet in het midden. De regel
-  // van de home breekt altijd gewoon op de breedte ('Oprechte en authentieke' / 'aanbidding').
+  // First simply break. If the title does not fit on one line, then break evenly over two lines
+  // (textWrap: balance); with one word on one line satori does not put that in the middle with balance. The line
+  // of the home always breaks simply on the width ('Oprechte en authentieke' / 'aanbidding').
   let wrap = 'wrap'
   let measurement = await measureTitle(item, style.size, {}, wrap)
   if (measurement.lines > 1 && item.variant !== 'home') {
@@ -249,7 +249,7 @@ for (const item of items) {
   console.log(`${item.key.padEnd(28)} ${Math.round(jpg.length / 1024)} KB`)
 }
 
-// Opruimen: afbeeldingen en regels in het manifest die bij niets meer horen
+// Clean up: images and lines in the manifest that belong to nothing any more
 if (!only.length) {
   const names = new Set(items.map((i) => i.key))
   for (const f of readdirSync(OUT_DIR))

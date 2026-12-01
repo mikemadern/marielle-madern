@@ -1,26 +1,26 @@
-// De nieuwsbrief: een e-mailadres op de lijst van Brevo zetten (POST https://api.brevo.com/v3/contacts). Het adres en
-// het lijstnummer gaan mee, twee eigen attributen als bewijs van de toestemming (SOURCE en SUBSCRIBED_AT; de eigenaar
-// maakt ze in Brevo aan) en, als de bezoeker ze invulde en ze er 'gewoon' uitzien, de standaardattributen FIRSTNAME en
-// LASTNAME. Een naam is altijd optioneel: een ongeldige naam blokkeert de aanmelding nooit, hij wordt weggelaten.
+// The newsletter: putting an e-mail address on the Brevo list (POST https://api.brevo.com/v3/contacts). The address and
+// the list number go along, two attributes of our own as proof of the consent (SOURCE and SUBSCRIBED_AT; the owner
+// makes them in Brevo) and, if the visitor filled them in and they look 'normal', the standard attributes FIRSTNAME and
+// LASTNAME. A name is always optional: an invalid name never blocks the sign-up, it is left out.
 //
-// Benodigd: de secret BREVO_API_KEY (alleen in het Cloudflare-dashboard) en de gewone variabele BREVO_LIST_ID in
-// wrangler.jsonc ("vars"). De sleutel staat nergens in code, tests of antwoorden, en er wordt niets gelogd.
+// Needed: the secret BREVO_API_KEY (only in the Cloudflare dashboard) and the plain variable BREVO_LIST_ID in
+// wrangler.jsonc ("vars"). The key is nowhere in code, tests or answers, and nothing is logged.
 //
-// Een adres dat al bestaat geeft bij Brevo een 400 'duplicate_parameter': dan zetten we het adres alleen op de lijst
-// (PUT met alleen listIds), zodat bron en datum van de eerste aanmelding blijven staan. De bezoeker merkt het verschil
-// nooit: wie hier wordt aangeroepen krijgt in alle gevallen hetzelfde antwoord. `emailBlacklisted` wordt nooit
-// aangeraakt: wie zich heeft uitgeschreven, wordt door een formulier niet stilletjes opnieuw ingeschreven.
+// An address that already exists gives a 400 'duplicate_parameter' at Brevo: then we only put the address on the list
+// (PUT with only listIds), so that source and date of the first sign-up stay. The visitor never notices the
+// difference: whoever is called here gets the same answer in all cases. `emailBlacklisted` is never
+// touched: whoever has unsubscribed is not quietly signed up again by a form.
 import { dayAmsterdam, mark } from './storage.mjs'
 import { safeName } from './texts.mjs'
 
 export const BREVO = 'https://api.brevo.com/v3/contacts'
-// De ene ingevulde naam uit het bladmuziekformulier gaat helemaal in FIRSTNAME (LASTNAME blijft leeg: één vrij veld is niet
-// betrouwbaar te splitsen), met dit maximum aantal tekens; een voor- of achternaam van het losse formulier mag 60 zijn.
+// The one filled-in name from the sheet music form goes entirely into FIRSTNAME (LASTNAME stays empty: one free field cannot be
+// split reliably), with this maximum number of characters; a first or last name from the separate form may be 60.
 export const FULL_NAME_MAX = 80
-// Brevo moet binnen deze tijd antwoorden, anders wacht de bezoeker te lang (de Cron probeert het later opnieuw)
+// Brevo must answer within this time, otherwise the visitor waits too long (the Cron tries again later)
 const PENDING_MS = 5000
 
-// Het lijstnummer uit de variabele BREVO_LIST_ID: een positief geheel getal, anders null (dan is de nieuwsbrief uit)
+// The list number from the variable BREVO_LIST_ID: a positive integer, otherwise null (then the newsletter is off)
 export function listId(env) {
   const text = String(env.BREVO_LIST_ID ?? '').trim()
   if (!/^[1-9]\d{0,9}$/.test(text)) return null
@@ -29,7 +29,7 @@ export function listId(env) {
 
 export const brevoEnabled = (env) => Boolean(env.BREVO_API_KEY && listId(env) !== null)
 
-// Eén aanroep naar Brevo. Geeft { status, code } (code uit het antwoord bij een fout), of null zonder verbinding.
+// One call to Brevo. Gives { status, code } (code from the answer on an error), or null without a connection.
 async function call(env, deps, methode, address, body) {
   try {
     const res = await deps.fetch(address, {
@@ -49,12 +49,12 @@ async function call(env, deps, methode, address, body) {
   }
 }
 
-// Zet het adres op de lijst. Uitkomst, zoals bij een mail: 'ok'; 'later' (geen verbinding, time-out, 429, 5xx, of
-// 401 en 403: een sleutel of instelling die de eigenaar kan herstellen, een nieuwe poging kan dan slagen);
-// 'permanent' (een andere 4xx, bijvoorbeeld een ongeldig adres: opnieuw proberen helpt niet).
-// `bron` is 'formulier' of 'bladmuziek:<nummer>'; `dag` is de dag van de aanmelding (JJJJ-MM-DD, Europe/Amsterdam).
-// `voornaam` en `achternaam` zijn optioneel: wat niet door `veiligeNaam` komt (te lang, een link, cijfers, haakjes,
-// een punt) wordt weggelaten; `voornaamMax` is 60 (voor een volledige naam in FIRSTNAME: 80).
+// Puts the address on the list. Outcome, as with a mail: 'ok'; 'delayed' (no connection, timeout, 429, 5xx, or
+// 401 and 403: a key or setting that the owner can fix, a new attempt can then succeed);
+// 'permanent' (another 4xx, for example an invalid address: trying again does not help).
+// `source` is 'form' or 'sheet-music:<track>'; `day` is the day of the sign-up (YYYY-MM-DD, Europe/Amsterdam).
+// `firstName` and `lastName` are optional: what does not pass `safeName` (too long, a link, digits, parentheses,
+// a full stop) is left out; `firstnameMax` is 60 (for a full name in FIRSTNAME: 80).
 export async function subscribe(
   env,
   deps,
@@ -68,8 +68,8 @@ export async function subscribe(
   if (first) names.FIRSTNAME = first
   if (last) names.LASTNAME = last
   const payload = { email, listIds: [list] }
-  // Een attribuut dat in Brevo nog niet bestaat geeft een 400: dan eerst zonder SOURCE en SUBSCRIBED_AT (de namen blijven),
-  // dan zonder attributen, zodat een ontbrekend attribuut de naam niet kost en nooit een aanmelding tegenhoudt
+  // An attribute that does not exist in Brevo yet gives a 400: then first without SOURCE and SUBSCRIBED_AT (the names stay),
+  // then without attributes, so that a missing attribute does not cost the name and never blocks a sign-up
   const steps = [{ ...names, SOURCE: source, SUBSCRIBED_AT: day }]
   if (Object.keys(names).length) steps.push(names)
   steps.push(null)
@@ -78,7 +78,7 @@ export async function subscribe(
     r = await call(env, deps, 'POST', BREVO, { ...payload, ...(attributes ? { attributes } : {}) })
     if (!(r?.status === 400 && r.code === 'invalid_parameter')) break
   }
-  // Bestaat het adres al: alleen de lijst bijwerken (bron, datum en naam van de eerste keer blijven staan)
+  // If the address already exists: only update the list (source, date and name of the first time stay)
   if (r?.status === 400 && r.code === 'duplicate_parameter')
     r = await call(env, deps, 'PUT', `${BREVO}/${encodeURIComponent(email)}`, {
       listIds: [list],
@@ -89,9 +89,9 @@ export async function subscribe(
   return 'permanent'
 }
 
-// Meldt aan en werkt de status van het bericht in de database bij (zoals verstuurEnMarkeer bij een mail): 'verzonden'
-// bij gelukt, 'mislukt' bij een permanente fout, en `wacht` blijft staan bij een tijdelijke fout: dan volgt een nieuwe
-// poging. Zonder id (niet opgeslagen) is het gewoon `meldAan`.
+// Signs up and updates the status of the message in the database (like sendAndMark for a mail): 'sent'
+// on success, 'failed' on a permanent error, and `pending` stays on a temporary error: then a new
+// attempt follows. Without an id (not stored) it is simply `subscribe`.
 export async function subscribeAndMark(
   env,
   deps,

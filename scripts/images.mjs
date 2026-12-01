@@ -1,7 +1,7 @@
-// Maakt van de bronafbeeldingen in app/bronafbeeldingen vaste, kleine WebP-bestanden in public/afbeeldingen.
-// Waarom niet tijdens het bouwen door Nuxt Image? Op Cloudflare geven bestandsnamen met een & in het pad
-// een extra doorverwijzing (307) per afbeelding. Met gewone bestandsnamen is dat niet nodig.
-// De breedtes moeten kloppen met app/providers/static.ts.
+// Makes fixed, small WebP files in public/afbeeldingen from the source images in app/bronafbeeldingen.
+// Why not by Nuxt Image during the build? On Cloudflare file names with a & in the path
+// give an extra redirect (307) per image. With normal file names that is not needed.
+// The widths must match app/providers/static.ts.
 import { mkdir, readdir, stat } from 'node:fs/promises'
 import { dirname, extname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,7 +39,7 @@ for await (const path of files(source)) {
     console.warn(`Overgeslagen, te klein (${width}px): ${relativePath}`)
     continue
   }
-  // Een bron van 767 px telt als 768: een pixel verschil is geen reden om een formaat over te slaan
+  // A source of 767 px counts as 768: a difference of one pixel is no reason to skip a size
   for (const targetWidth of WIDTHS.filter((b) => b <= width * 1.01)) {
     const off = join(target, `${relativePath}-${targetWidth}.webp`)
     if (!(await newer(path, off))) {

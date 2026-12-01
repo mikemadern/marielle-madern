@@ -6,7 +6,7 @@ const props = defineProps<{ error: NuxtError }>()
 const isNotFound = computed(() => props.error.statusCode === 404)
 const title = computed(() => (isNotFound.value ? 'Pagina niet gevonden' : 'Er is iets misgegaan'))
 
-// De foutpagina vervangt app.vue: het lettertype van Adobe moet hier ook worden geladen (anders blijft de terugletter staan)
+// The error page replaces app.vue: the Adobe font must also be loaded here (otherwise the fallback font stays)
 useAdobeFont()
 
 useHead({ title: () => `${title.value} - Mariëlle Madern` })
@@ -41,7 +41,7 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 </template>
 
 <style scoped>
-/* De losse link is 44 px hoog om aan te raken (was 19 px) */
+/* The loose link is 44 px high to touch (was 19 px) */
 .error__link {
   display: inline-flex;
   align-items: center;

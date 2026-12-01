@@ -1,5 +1,5 @@
-// Tests van de kern van het meten (app/utils/meten-kern.ts): de keuze, de hostcontrole, de locatie die naar GA4 gaat en
-// het wissen van cookies. Draait met `pnpm test:app` en in `pnpm generate`. Alleen verzonnen testgegevens.
+// Tests of the core of measuring (app/analytics/core.ts): the choice, the host check, the location that goes to GA4 and
+// the deleting of cookies. Runs with `pnpm test:app` and in `pnpm generate`. Only made-up test data.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {

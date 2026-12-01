@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Een veld van een formulier: label boven het veld, het veld zelf in de slot, en daaronder de plek voor de foutmelding
-// (altijd aanwezig, voor schermlezers: `role="alert"`). De melding heeft een icoon en tekst, dus de fout is niet
-// alleen aan kleur te zien. Het veld krijgt zelf `aria-invalid` en `aria-describedby` (verwijzend naar `foutId`) en
-// de klasse `veld__invoer` voor de opmaak; dat doet het formulier, want het weet welk soort veld het is.
-// Met `hulp` staat er een hulptekst tussen het label en het veld (id `<id>-hulp`; het formulier koppelt hem met
-// `aria-describedby`). Een invoer met `veld__invoer--tekstvak` (een `textarea`) is 168 px hoog.
-// Met `optioneel` staat er '(optioneel)' in het label, in een rustig grijs en normaal gewicht: het hoort bij de naam van het veld.
+// A field of a form: label above the field, the field itself in the slot, and below it the place for the error message
+// (always present, for screen readers: `role="alert"`). The message has an icon and text, so the error is not
+// visible by color alone. The field itself gets `aria-invalid` and `aria-describedby` (pointing to `errorId`) and
+// the class `field__input` for the style; the form does that, because it knows what kind of field it is.
+// With `help` there is a help text between the label and the field (id `<id>-help`; the form links it with
+// `aria-describedby`). An input with `field__input--textarea` (a `textarea`) is 168 px high.
+// With `optional` there is '(optioneel)' in the label, in a calm grey and normal weight: it belongs to the name of the field.
 defineProps<{
   id: string
   errorId: string
@@ -18,7 +18,7 @@ defineProps<{
 
 <template>
   <div :class="['field', help && 'field--help']">
-    <!-- Het veld zelf staat in de slot (en heeft het `id`), het label hoort er dus bij via `for` -->
+    <!-- The field itself is in the slot (and has the `id`), so the label belongs to it via `for` -->
     <template v-if="help">
       <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -->
       <label :for="id" class="field__label field__label--help">{{ label }}</label>

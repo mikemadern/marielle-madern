@@ -1,6 +1,6 @@
-// Tests van het onderhoud (worker/maintenance.mjs): opnieuw versturen en anonimiseren. De database is echte SQLite
-// (node:sqlite, zoals D1); Resend en de bucket zijn nagebootst. Alle namen en adressen zijn verzonnen.
-// Draaien: pnpm test:worker
+// Tests of the maintenance (worker/maintenance.mjs): sending again and anonymizing. The database is real SQLite
+// (node:sqlite, like D1); Resend and the bucket are simulated. All names and addresses are made up.
+// Run: pnpm test:worker
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, test } from 'node:test'
@@ -39,7 +39,7 @@ function makeD1({ failOn = null } = {}) {
   }
 }
 
-// Zet een rij in de tabel
+// Puts a row in the table
 function set(d1, r) {
   const row = {
     id: crypto.randomUUID(),
@@ -83,7 +83,7 @@ function makeEnv({ d1 = makeD1(), pdf = true } = {}) {
   }
 }
 
-// Nagebootste fetch voor Resend (een uitkomst per mail) en Brevo (een uitkomst per aanroep)
+// Simulated fetch for Resend (one outcome per mail) and Brevo (one outcome per call)
 function makeFetch(resend = [], brevo = []) {
   let n = 0
   let b = 0
@@ -154,7 +154,7 @@ describe('opnieuw versturen', () => {
     assert.equal(m.length, 1)
     assert.deepEqual(m[0].to, ['test@example.org'])
     assert.equal(row(env.MESSAGES, id).status_secondary, 'sent')
-    // een bericht dat klaar is wordt niet aangeraakt
+    // a message that is done is not touched
     calls = []
     set(env.MESSAGES, { status_primary: 'sent', status_secondary: 'sent' })
     await run(env)
@@ -178,7 +178,7 @@ describe('opnieuw versturen', () => {
     assert.equal(m[0].attachments[0].filename, 'bladmuziek-hart-van-glas.pdf')
     assert.equal(Buffer.from(m[0].attachments[0].content, 'base64').toString(), '%PDF-1.4\n')
     assert.equal(m[0].key, `${id}-primary`)
-    // geen mail aan Mariëlle meer; wel één aanmelding bij Brevo, met de dag van de eerste aanvraag
+    // no mail to Mariëlle any more; but one sign-up at Brevo, with the day of the first request
     assert.ok(m.every((x) => !x.to.includes('hallo@mariellemadern.nl')))
     const b = signups()
     assert.equal(b.length, 1)
@@ -228,7 +228,7 @@ describe('opnieuw versturen', () => {
       await run(env, [], NOW, [off])
       assert.equal(row(env.MESSAGES, id).status_secondary, 'pending', String(off))
       assert.equal(row(env.MESSAGES, id).attempts, 2)
-      // de volgende keer lukt het
+      // the next time it succeeds
       calls = []
       await run(env, [], new Date(NOW.getTime() + 300_000), [201])
       assert.equal(row(env.MESSAGES, id).status_secondary, 'sent', String(off))
@@ -324,7 +324,7 @@ describe('opnieuw versturen', () => {
       assert.equal(row(env.MESSAGES, id).status_primary, 'pending', String(off))
       assert.equal(row(env.MESSAGES, id).status_secondary, 'pending')
       assert.equal(row(env.MESSAGES, id).attempts, 2)
-      // de volgende keer lukt het
+      // the next time it succeeds
       calls = []
       await run(env, [200, 200])
       assert.deepEqual(
@@ -430,7 +430,7 @@ describe('anonimiseren na 30 dagen', () => {
       last_attempt_at: null,
       anonymized_at: '2026-12-01',
     })
-    // een tweede keer verandert er niets meer
+    // a second time nothing changes any more
     assert.equal((await run(env)).anonymized, 0)
   })
 
@@ -440,7 +440,7 @@ describe('anonimiseren na 30 dagen', () => {
       day: '2026-11-02',
       status_primary: 'sent',
       status_secondary: 'sent',
-    }) // 29 dagen
+    }) // 29 days
     const limit = set(env.MESSAGES, {
       day: '2026-11-01',
       status_primary: 'sent',
@@ -450,7 +450,7 @@ describe('anonimiseren na 30 dagen', () => {
       day: '2026-10-31',
       status_primary: 'sent',
       status_secondary: 'sent',
-    }) // 31 dagen
+    }) // 31 days
     await run(env)
     assert.equal(row(env.MESSAGES, young).name, 'Proefpersoon Verzonnen')
     assert.equal(row(env.MESSAGES, limit).name, 'Proefpersoon Verzonnen')
@@ -464,7 +464,7 @@ describe('anonimiseren na 30 dagen', () => {
       status_primary: 'failed',
       status_secondary: 'failed',
     })
-    // een oud bericht dat op wacht staat wordt eerst mislukt (na 24 uur), dan geanonimiseerd, in dezelfde keer
+    // an old message that is on pending first becomes failed (after 24 hours), then anonymized, in the same run
     const expired = set(env.MESSAGES, {
       day: '2026-10-01',
       created_at: '2026-10-01T10:00:00.000Z',
@@ -683,7 +683,7 @@ describe('aanmeldingen voor de nieuwsbrief via het losse formulier', () => {
     assert.equal(result.deleted, 1)
     assert.equal(calls.length, 0)
     assert.deepEqual(empty(env.MESSAGES, id), [null, null, null, null])
-    // en een volgende keer is er niets meer te doen
+    // and the next time there is nothing left to do
     assert.equal((await run(env)).deleted, 0)
   })
 

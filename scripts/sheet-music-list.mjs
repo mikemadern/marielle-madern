@@ -1,6 +1,6 @@
-// Maakt worker/sheet-music.json: de nummers waar in de content `bladmuziek: true` bij staat, met hun titel.
-// De Worker leest dat om te weten voor welke nummers hij bladmuziek mag sturen en welke titel in de mail komt
-// (de titel komt dus nooit van de bezoeker). Het bestand staat niet in git; het ontstaat bij elke bouw.
+// Makes worker/sheet-music.json: the tracks that have `sheetMusic: true` in the content, with their title.
+// The Worker reads that to know for which tracks it may send sheet music and which title goes in the mail
+// (so the title never comes from the visitor). The file is not in git; it is made on every build.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'

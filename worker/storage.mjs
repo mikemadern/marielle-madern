@@ -1,14 +1,14 @@
-// Opslag van de ingevulde formulieren in Cloudflare D1 (binding MESSAGES), als back-up voor als Resend even niet
-// bereikbaar is: een bericht staat dan in de database en wordt later opnieuw verstuurd (die herhaling komt in een
-// volgende stap). Na 30 dagen wordt het geanonimiseerd: naam, e-mailadres, bericht en extra gegevens verdwijnen, dag,
-// soort, onderwerp (of nummer) en de status blijven (dat zijn de statistieken).
+// Storage of the filled-in forms in Cloudflare D1 (binding MESSAGES), as a backup for when Resend is briefly not
+// reachable: a message is then in the database and is sent again later (that repeat comes in a
+// next step). After 30 days it is anonymized: name, e-mail address, message and extra data disappear, day,
+// kind, subject (or track) and the status stay (those are the statistics).
 //
-// Zonder binding doet alles in dit bestand niets en gaat de Worker te werk alsof er geen opslag is. Een fout in de
-// database mag het versturen nooit laten mislukken en wordt niet gelogd (er zijn geen gegevens die we in een log
-// willen hebben). Alle SQL gebruikt gebonden parameters.
+// Without the binding everything in this file does nothing and the Worker proceeds as if there is no storage. An error in the
+// database must never make sending fail and is not logged (there is no data that we
+// want in a log). All SQL uses bound parameters.
 import { sendMail } from './shared.mjs'
 
-// De tabel; de eigenaar voert deze opdracht één keer uit in de D1-console (zie de README)
+// The table; the owner runs this command once in the D1 console (see the README)
 export const SCHEMA = `CREATE TABLE messages (
   id TEXT PRIMARY KEY,
   kind TEXT NOT NULL,
@@ -28,8 +28,8 @@ export const SCHEMA = `CREATE TABLE messages (
 CREATE INDEX messages_day ON messages (day);
 CREATE INDEX messages_open ON messages (status_primary, status_secondary);`
 
-// De dag in Europe/Amsterdam (JJJJ-MM-DD), niet in UTC: de eigenaar leest 'per dag' naar zijn eigen klok, en een
-// aanvraag om 23:30 hoort niet bij de volgende dag.
+// The day in Europe/Amsterdam (YYYY-MM-DD), not in UTC: the owner reads 'per day' by their own clock, and a
+// request at 23:30 does not belong to the next day.
 const DAYS = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Amsterdam',
   year: 'numeric',
@@ -38,8 +38,8 @@ const DAYS = new Intl.DateTimeFormat('sv-SE', {
 })
 export const dayAmsterdam = (now = new Date()) => DAYS.format(now)
 
-// Slaat een bericht op (status `wacht`). Geeft het id, of null als er geen binding is of het opslaan mislukt:
-// dan gaat het versturen gewoon door.
+// Stores a message (status `pending`). Gives the id, or null if there is no binding or the storing fails:
+// then the sending simply continues.
 export async function save(env, b, now = new Date()) {
   try {
     if (!env.MESSAGES) return null
@@ -70,19 +70,19 @@ export async function save(env, b, now = new Date()) {
 const COLUMNS = { primary: 'status_primary', secondary: 'status_secondary' }
 const STATUS = { ok: 'sent', permanent: 'failed' }
 
-// Verstuurt een mail en werkt de status in de database bij: 'verzonden' bij gelukt, 'mislukt' bij een permanente fout,
-// en `wacht` blijft staan bij een tijdelijke fout (limiet, 5xx, geen verbinding): dan volgt een nieuwe poging. Elke
-// aanroep krijgt een Idempotency-Key (`<id>-hoofd` of `<id>-tweede`), zodat een herhaling nooit een dubbele mail geeft.
-// Zonder id (niet opgeslagen) is het gewoon `stuurMail`. Geeft de uitkomst van Resend.
+// Sends a mail and updates the status in the database: 'sent' on success, 'failed' on a permanent error,
+// and `pending` stays on a temporary error (limit, 5xx, no connection): then a new attempt follows. Every
+// call gets an Idempotency-Key (`<id>-primary` or `<id>-secondary`), so that a repeat never gives a double mail.
+// Without an id (not stored) it is simply `sendMail`. Gives the outcome of Resend.
 export async function sendAndMark(env, deps, { id, which, mail, sender }, now = new Date()) {
   const result = await sendMail(env, deps, mail, sender, id ? `${id}-${which}` : undefined)
   await mark(env, id, which, result, now)
   return result
 }
 
-// Werkt de status van één stap van een bericht bij (hoofd of tweede) volgens de uitslag van het versturen of
-// aanmelden: 'verzonden', 'mislukt', of ongewijzigd (`wacht`) bij een tijdelijke fout. Zonder id (niet opgeslagen)
-// gebeurt er niets. Een fout in de database verandert niets aan het versturen.
+// Updates the status of one step of a message (primary or secondary) according to the result of the sending or
+// sign-up: 'sent', 'failed', or unchanged (`pending`) on a temporary error. Without an id (not stored)
+// nothing happens. An error in the database changes nothing about the sending.
 export async function mark(env, id, which, result, now = new Date()) {
   if (!id) return
   try {
@@ -93,14 +93,14 @@ export async function mark(env, id, which, result, now = new Date()) {
       .bind(STATUS[result] ?? null, now.toISOString(), id)
       .run()
   } catch {
-    // een fout in de database verandert niets aan het versturen
+    // an error in the database changes nothing about the sending
   }
 }
 
-// Maakt de persoonsgegevens van één bericht meteen leeg (naam, e-mailadres, extra gegevens), zonder de rij te
-// verwijderen: dag, soort, onderwerp en status blijven (de statistiek). Voor de aanmelding voor de nieuwsbrief via het
-// losse formulier: het adres staat alleen in de database voor een nieuwe poging bij Brevo en moet weg zodra die
-// afgelopen is (gelukt, afgekeurd of na 24 uur). Een fout in de database verandert niets aan de aanmelding.
+// Empties the personal data of one message at once (name, e-mail address, extra data), without deleting the
+// row: day, kind, subject and status stay (the statistics). For the sign-up for the newsletter via the
+// separate form: the address is only in the database for a new attempt at Brevo and must go as soon as that
+// is over (succeeded, rejected or after 24 hours). An error in the database changes nothing about the sign-up.
 export async function erase(env, id) {
   if (!id) return
   try {
@@ -110,6 +110,6 @@ export async function erase(env, id) {
       .bind(id)
       .run()
   } catch {
-    // de Cron wist het bij de volgende keer (wisAfgehandeld)
+    // the Cron erases it the next time (deleteHandled)
   }
 }

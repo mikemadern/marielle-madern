@@ -1,8 +1,8 @@
 import { isoDuration } from './iso-duration'
 
-// Eén plek voor de schema.org-gegevens van een nummer, voor de nummerpagina en voor het uitgelichte nummer
-// op de homepage. Alleen gegevens uit de content: geen uitgavedatum, geen origineel nummer en geen liedtekst,
-// want die zijn nog niet bevestigd. De EP staat erin als het nummer in content/uitgaven staat.
+// One place for the schema.org data of a track, for the track page and for the featured track
+// on the home page. Only data from the content: no release date, no original track and no lyrics,
+// because those are not confirmed yet. The EP is in it if the track is in content/releases.
 interface TrackForSchema {
   path: string
   title: string

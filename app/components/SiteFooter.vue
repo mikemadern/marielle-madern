@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { channels } from '~/data/channels'
 
-// De kop en de regel van de strook 'Nieuwsbrief' (design/teksten-nieuwsbrief.md, sectie 1). Ze staan hier en niet in
-// nieuwsbrief-teksten.ts: de voet staat op elke pagina en mag geen code van het formulier meetrekken (de teksten van het
-// formulier laden pas mee als het formulier in beeld komt).
+// The heading and the line of the strip 'Nieuwsbrief' (design/teksten-nieuwsbrief.md, section 1). They are here and not in
+// newsletter-texts.ts: the footer is on every page and must not pull in code of the form (the texts of the
+// form only load along when the form comes into view).
 const NEWSLETTER_HEADING = 'Nieuwsbrief'
 const NEWSLETTER_LINE =
   'Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.'
@@ -14,7 +14,7 @@ const { data: tracks } = await useAsyncData('footer-tracks', () =>
   queryCollection('tracks').select('path', 'title').all(),
 )
 
-// Volgorde van de nummers staat in content/home.yml
+// The order of the tracks is in content/home.yml
 const list = computed(() =>
   (home.value?.footerList ?? []).flatMap((slug) => {
     const n = (tracks.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
@@ -22,17 +22,17 @@ const list = computed(() =>
   }),
 )
 
-// Het jaartal in de voet. De pagina's worden bij het bouwen gemaakt, dus 'nu' is dan de dag van de bouw: zonder
-// nieuwe uitrol in januari bleef het oude jaar staan. Server en browser beginnen allebei met het bouwjaar (het
-// tijdstip van de bouw staat in de gegevens van de pagina, dus geen verschil bij het laden); na het laden springt
-// het naar het huidige jaar.
+// The year in the footer. The pages are made at build time, so 'now' is then the day of the build: without a
+// new deploy in January the old year stayed. Server and browser both start with the year of the build (the
+// time of the build is in the data of the page, so no difference on loading); after loading it jumps
+// to the current year.
 const buildYear = new Date(useNuxtApp().payload.prerenderedAt ?? Date.now()).getFullYear()
 const year = ref(buildYear)
 onMounted(() => {
   year.value = new Date().getFullYear()
 })
 
-// De knop 'Cookie-instellingen' (alleen als het meten aan staat): verborgen tot de pagina in de browser is geladen
+// The button 'Cookie-instellingen' (only when measuring is on): hidden until the page has loaded in the browser
 const analyticsEnabled = useRuntimeConfig().public.analyticsEnabled === true
 const done = ref(false)
 const { open: openCookies } = useCookieCard()
@@ -43,8 +43,8 @@ onMounted(() => {
 
 <template>
   <footer class="footer">
-    <!-- De strook 'Nieuwsbrief' bovenin de voet, op elke pagina (design/nieuwsbrief-aanmelden.md). Het formulier ontwaakt pas
-         als de strook in beeld komt (hydrate-on-visible) en wordt niet vooraf geladen. -->
+    <!-- The strip 'Nieuwsbrief' at the top of the footer, on every page (design/nieuwsbrief-aanmelden.md). The form only wakes up
+         when the strip comes into view (hydrate-on-visible) and is not loaded beforehand. -->
     <section class="footer__newsletter" aria-labelledby="footer-newsletter">
       <div class="footer__newsletter-text">
         <h2 id="footer-newsletter" class="footer__heading">{{ NEWSLETTER_HEADING }}</h2>
@@ -100,8 +100,8 @@ onMounted(() => {
       <nav aria-label="Privacy en contact">
         <NuxtLink to="/privacy/">Privacy</NuxtLink>
         <span aria-hidden="true"> • </span>
-        <!-- Cookie-instellingen: een knop (hij opent iets op de pagina). Zonder JavaScript is er geen banner en geen meting, dus
-             dan is er ook geen knop: hij staat verborgen tot de pagina in de browser is geladen. -->
+        <!-- Cookie-instellingen: a button (it opens something on the page). Without JavaScript there is no banner and no measuring, so
+             then there is no button either: it is hidden until the page has loaded in the browser. -->
         <template v-if="analyticsEnabled">
           <button
             id="cookie-settings-button"
@@ -123,8 +123,8 @@ onMounted(() => {
 <style scoped>
 .footer {
   background: var(--background-soft);
-  /* Zolang de cookiekaart open is (--cookie-ruimte), krijgt de voet onderaan extra ruimte ter hoogte van de kaart: de onderste
-     regel blijft bereikbaar en er schuift niets op wat je ziet */
+  /* As long as the cookie card is open (--cookie-space), the footer gets extra space at the bottom equal to the height of the card: the bottom
+     line stays reachable and nothing that you see shifts */
   padding-block: 5rem calc(3rem + var(--cookie-space, 0px));
 }
 
@@ -135,8 +135,8 @@ onMounted(() => {
   margin-inline: auto;
 }
 
-/* De strook 'Nieuwsbrief': 32 px ruimte en een lijn van 1 px lichtgoud eronder, even breed als de voetkolommen. Vanaf
-   1024 px links de kop en de regel en rechts het formulier (gelijk met de vier voetkolommen), eronder onder elkaar. */
+/* The strip 'Nieuwsbrief': 32 px of space and a line of 1 px light gold below it, as wide as the footer columns. From
+   1024 px the heading and the line on the left and the form on the right (aligned with the four footer columns), below it below each other. */
 .footer__newsletter {
   display: grid;
   gap: 1rem;
@@ -149,7 +149,7 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Op een tablet is het formulier niet breder dan de tekstkolom (600 px), zoals in het ontwerp */
+/* On a tablet the form is not wider than the text column (600 px), as in the design */
 .footer__newsletter-form {
   max-inline-size: 37.5rem;
 }
@@ -215,13 +215,13 @@ onMounted(() => {
   text-decoration: underline;
 }
 
-/* Ingedrukt: de links terracotta diep (4,51:1 op crème), het e-mailadres groen (6,11:1) */
+/* Pressed: the links deep terracotta (4.51:1 on cream), the e-mail address green (6.11:1) */
 .footer__list a:active {
   color: var(--color-terracotta-deep);
   text-decoration: underline;
 }
 
-/* E-mailadres in terracotta diep: het oorspronkelijke terracotta haalt 3,48:1 op crème */
+/* E-mail address in deep terracotta: the original terracotta reaches 3.48:1 on cream */
 .footer__mail {
   color: var(--color-terracotta-deep);
   text-decoration: underline;
@@ -275,14 +275,14 @@ onMounted(() => {
 
 .footer__under a,
 .footer__cookie {
-  /* Klikvlak minstens 1,5rem hoog (24 px), anders is de link te klein om te raken */
+  /* Click area at least 1.5rem high (24 px), otherwise the link is too small to touch */
   display: inline-flex;
   align-items: center;
   min-block-size: 1.5rem;
   color: var(--color-terracotta-deep);
 }
 
-/* 'Cookie-instellingen' is een knop maar ziet eruit als de links ernaast (Privacy, Contact): terracotta diep, onderstreept */
+/* 'Cookie-instellingen' is a button but looks like the links next to it (Privacy, Contact): deep terracotta, underlined */
 .footer__cookie {
   padding: 0;
   border: 0;

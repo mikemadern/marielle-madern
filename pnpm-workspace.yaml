@@ -2,20 +2,20 @@ allowBuilds:
   esbuild: true
   workerd: true
 
-# Beveiligingsfixes voor indirecte afhankelijkheden die hun afnemers (nog) niet zelf meenemen.
-# Elke regel raakt alleen de kwetsbare versies uit de melding. Weghalen zodra de afnemers zelf
-# een veilige versie vragen (controleer met `pnpm why <pakket>`).
+# Security fixes for indirect dependencies whose consumers do not (yet) include them themselves.
+# Every line only touches the vulnerable versions from the report. Remove as soon as the consumers themselves
+# ask for a safe version (check with `pnpm why <package>`).
 minimumReleaseAgeExclude:
   - minimatch@11.0.9
 
 overrides:
-  # GHSA-mrhx-c7xc-m3w5 (hoog), via @nuxt/content, dat nog zod 3 vraagt. @nuxt/content kan met
-  # zod 4 overweg: het herkent zod 4 en gebruikt dan zijn eigen zod 4-route.
+  # GHSA-mrhx-c7xc-m3w5 (high), via @nuxt/content, which still asks for zod 3. @nuxt/content can handle
+  # zod 4: it recognizes zod 4 and then uses its own zod 4 route.
   'zod@<4.6.6': ^4.6.7
-  # GHSA-3g3m-2fjr-6pw4 (gemiddeld), via @vercel/nft (nitropack)
+  # GHSA-3g3m-2fjr-6pw4 (medium), via @vercel/nft (nitropack)
   'glob@>=9.0.0 <14.0.2': ^14.0.6
-  # GHSA-g3hv-75wg-m249 (gemiddeld), via eslint, @nuxt/content en glob
+  # GHSA-g3hv-75wg-m249 (medium), via eslint, @nuxt/content and glob
   'minimatch@>=7.0.0 <11.0.1': ^11.0.9
-  # GHSA-px8p-9vwx-vf98 (gemiddeld), via @shuding/opentype.js (satori, nuxt-og-image), dat fflate ^0.7.3 vraagt. 0.7.5 is
-  # de veilige versie binnen dezelfde reeks (0.8.3 zou buiten wat opentype.js vraagt vallen).
+  # GHSA-px8p-9vwx-vf98 (medium), via @shuding/opentype.js (satori, nuxt-og-image), which asks for fflate ^0.7.3. 0.7.5 is
+  # the safe version within the same series (0.8.3 would fall outside what opentype.js asks for).
   'fflate@>=0.7.0 <0.7.5': ^0.7.5

@@ -1,6 +1,6 @@
-// Tests van het eindpunt /api/contact. Alles is nagebootst: Resend, Turnstile en de limieten. Er gaat geen echte mail
-// weg en er is geen sleutel nodig. Alle namen en adressen zijn verzonnen.
-// Draaien: pnpm test:worker
+// Tests of the endpoint /api/contact. Everything is simulated: Resend, Turnstile and the limits. No real mail goes
+// out and no key is needed. All names and addresses are made up.
+// Run: pnpm test:worker
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { handle as handleApi } from './api.mjs'
@@ -43,7 +43,7 @@ function makeEnvironment({
     RATE_LIMIT_CONTACT_IP: limiter(ipRateLimit),
     RATE_LIMIT_CONTACT_ADDRESS: limiter(rateLimit),
     RATE_LIMIT_CONTACT_GLOBAL: limiter(general),
-    // de limieten en de bucket van de bladmuziek, om te laten zien dat ze los staan
+    // the limits and the bucket of the sheet music, to show that they are separate
     SHEET_MUSIC: { get: async () => null },
     RATE_LIMIT_IP: limiter(true),
     RATE_LIMIT_ADDRESS: limiter(true),
@@ -101,7 +101,7 @@ describe('router en uitgeschakeld', () => {
     const unrecognized = await run(new Request(`${SITE}/api/iets`, { method: 'POST' }))
     assert.equal(unrecognized.status, 404)
     assert.equal(await run(new Request(`${SITE}/over-mij/`)), null)
-    // dezelfde uitkomst als rechtstreeks bij bladmuziek
+    // the same outcome as directly with the sheet music
     const direct = await handleSheetMusic(
       new Request(`${SITE}/api/iets`, { method: 'POST' }),
       makeEnvironment(),
@@ -172,7 +172,7 @@ describe('router en uitgeschakeld', () => {
       },
     )
     assert.equal(res.status, 200)
-    // ... en contact blijft dan uit (geen CONTACT_ENABLED, geen eigen limieten)
+    // ... and contact then stays off (no CONTACT_ENABLED, no own limits)
     assert.equal((await run(request(GOOD), env)).status, 503)
   })
 
@@ -201,7 +201,7 @@ describe('verzoek controleren', () => {
   test('te groot: 413 (24 KB), een bericht van 5000 tekens met speciale tekens past wel', async () => {
     const large = await run(request({ ...GOOD, message: 'x'.repeat(30_000) }))
     assert.equal(large.status, 413)
-    const full = await run(request({ ...GOOD, message: 'é€😀'.repeat(1666) + 'ab' })) // 5000 tekens, ruim 4 KB aan bytes
+    const full = await run(request({ ...GOOD, message: 'é€😀'.repeat(1666) + 'ab' })) // 5000 characters, well over 4 KB of bytes
     assert.equal(full.status, 200)
   })
 
@@ -246,14 +246,14 @@ describe('verzoek controleren', () => {
       'budget',
     ])
     assert.equal(everything.booking.audience, 'ongeveer 200')
-    // Een getal mag ook als getal binnenkomen, en lege velden vallen weg
+    // A number may also arrive as a number, and empty fields drop out
     assert.equal(check({ ...booking, audience: 80, place: '  ' }).booking.audience, '80')
     assert.deepEqual(check({ ...booking, place: '  ', dateTime: '' }).booking, {})
-    // Boekingsvelden bij een ander onderwerp doen niet mee
+    // Booking fields with another subject do not count
     assert.deepEqual(check({ ...GOOD, dateTime: 'x', place: 'x' }).booking, {})
-    // Onbekende velden (de oude 'datum' en 'tijd') doen niet mee
+    // Unknown fields (the old 'datum' and 'tijd') do not count
     assert.deepEqual(check({ ...booking, date: '2027-01-01', time: '20:00' }).booking, {})
-    // Te lang of geen tekst
+    // Too long or no text
     for (const [field, value] of [
       ['dateTime', 'x'.repeat(101)],
       ['place', 'x'.repeat(101)],
@@ -265,7 +265,7 @@ describe('verzoek controleren', () => {
     ]) {
       assert.equal(check({ ...booking, [field]: value }).field, field, field)
     }
-    // precies op de grens mag
+    // exactly at the limit is allowed
     assert.equal(
       check({ ...booking, playTimes: 'x'.repeat(200), place: 'x'.repeat(100) }).error,
       undefined,
@@ -344,11 +344,11 @@ describe('misbruik', () => {
       assert.equal(res.headers.get('retry-after'), '60')
       assert.equal(resend().length, 0)
     }
-    // een geblokkeerd verzoek telt niet mee voor de volgende limiet (vroege stop)
+    // a blocked request does not count for the next limit (early stop)
     const env = makeEnvironment({ ipRateLimit: false })
     await run(request(GOOD), env)
     assert.equal(env.RATE_LIMIT_CONTACT_ADDRESS.keys.length, 0)
-    // de limieten van de bladmuziek worden niet aangeraakt en andersom
+    // the limits of the sheet music are not touched and the other way round
     const env2 = makeEnvironment()
     await run(request(GOOD), env2)
     assert.equal(
@@ -443,7 +443,7 @@ describe('versturen', () => {
         GOOD.message,
       ].join('\n'),
     )
-    // Lege velden blijven als regel staan (het veld, een dubbele punt en niets)
+    // Empty fields stay as a line (the field, a colon and nothing)
     const without = mailContactMarielle({
       name: 'Jan',
       email: 'a@b.nl',
@@ -453,7 +453,7 @@ describe('versturen', () => {
     })
     assert.equal(without.subject, 'Contactformulier: Boeking (Jan)')
     assert.match(without.text, /Datum en tijd: maart\nPlaats:\nSoort gelegenheid:\n/)
-    // Bij een algemene vraag staan geen boekingsvelden in de mail
+    // With a general question there are no booking fields in the mail
     const question = mailContactMarielle({
       name: 'Jan',
       email: 'a@b.nl',
@@ -491,16 +491,16 @@ describe('versturen', () => {
       assert.ok(!everything.includes(verboden), verboden)
     }
     assert.doesNotMatch(bevestiging.text, /https?:\/\//)
-    // Precies de vaste tekst van de Tekstschrijver, zonder samenvatting en zonder naam
+    // Exactly the fixed text of the Tekstschrijver, without a summary and without a name
     assert.equal(
       bevestiging.text,
       'Dag,\n\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\n\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\n\nLiefs,\n\nMariëlle Madern',
     )
     assert.doesNotMatch(bevestiging.text, /Onderwerp|Boeking|termijn|binnen \d/)
-    // Mariëlle sluit haar mails af met 'Liefs,' (platte tekst en HTML)
+    // Mariëlle ends her mails with 'Liefs,' (plain text and HTML)
     assert.match(bevestiging.html, /<p>Liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
     assert.doesNotMatch(bevestiging.text + bevestiging.html, /Hartelijke groet/)
-    // De vaste regel voor wie niets heeft verstuurd staat vóór de groet, in platte tekst en HTML
+    // The fixed line for those who sent nothing is before the greeting, in plain text and HTML
     assert.match(
       bevestiging.html,
       /<p>Heb jij dit bericht niet verstuurd\? Dan hoef je niets te doen\.<\/p>\n<p>Liefs,<\/p>/,
@@ -585,7 +585,7 @@ describe('privacy', () => {
       assert.ok(![name, email, message, ip].some((x) => text.includes(x)), text)
     }
     assert.deepEqual(logLines, [])
-    // De gegevens gaan in de body, niet in de URL
+    // The data go in the body, not in the URL
     for (const g of calls)
       assert.ok(!g.url.includes(email) && !g.url.includes('Proefpersoon'), g.url)
   })

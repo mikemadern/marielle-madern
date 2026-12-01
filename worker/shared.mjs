@@ -1,16 +1,16 @@
-// Gedeelde stappen van de eindpunten van de Worker (bladmuziek en contact): antwoorden, hostcontrole, het verzoek
-// lezen en controleren, Turnstile, limieten en Resend. Geen logging van gegevens van bezoekers (de opslag staat in opslag.mjs).
+// Shared steps of the endpoints of the Worker (sheet music and contact): answers, host check, reading and
+// checking the request, Turnstile, limits and Resend. No logging of data of visitors (the storage is in storage.mjs).
 
 export const RESEND = 'https://api.resend.com/emails'
 export const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 export const EMAIL = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/
 
-// Alleen op deze adressen doet de Worker iets. Een preview-adres en het gewone workers.dev-adres krijgen 403,
-// ook als de Turnstile-widget ze toestaat (dat hangt dus niet af van een instelling van de eigenaar). Een
-// code-constante: het echte domein en www kunnen niet per ongeluk uit een instelling verdwijnen. Bewust uitbreiden
-// kan met de optionele, niet-geheime variabele ALLOWED_HOSTS (komma-gescheiden hostnamen, exact, geen wildcard):
-// die staat in wrangler.jsonc ("vars"), want de Worker wordt vanuit dat bestand beheerd en Cloudflare staat
-// variabelen in het dashboard dan niet toe; zie de README.
+// The Worker only does something on these addresses. A preview address and the plain workers.dev address get 403,
+// even if the Turnstile widget allows them (so that does not depend on a setting of the owner). A
+// code constant: the real domain and www cannot disappear from a setting by accident. Extending on purpose
+// is possible with the optional, non-secret variable ALLOWED_HOSTS (comma-separated host names, exact, no wildcard):
+// that is in wrangler.jsonc ("vars"), because the Worker is managed from that file and Cloudflare then does not allow
+// variables in the dashboard; see the README.
 export const ALLOWED_HOSTS = ['mariellemadern.nl', 'www.mariellemadern.nl']
 
 export const hostAllowed = (env, hostname) =>
@@ -34,9 +34,9 @@ export const response = (status, body = {}, extra = {}) =>
     },
   })
 
-// Sleutel voor een limiet: een HMAC (met het Turnstile-geheim als sleutel) van het adres of het IP-adres, in hex.
-// Zo staat het adres zelf nergens en is de sleutel niet terug te rekenen door iemand zonder het geheim.
-// De limiet-binding houdt alleen een teller in het geheugen bij; er wordt niets bewaard of gelogd.
+// Key for a limit: an HMAC (with the Turnstile secret as key) of the address or the IP address, in hex.
+// This way the address itself is nowhere and the key cannot be computed back by someone without the secret.
+// The limit binding only keeps a counter in memory; nothing is stored or logged.
 export async function rateLimitKey(env, text) {
   const key = await crypto.subtle.importKey(
     'raw',
@@ -49,7 +49,7 @@ export async function rateLimitKey(env, text) {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-// Leest de body gestreamd en stopt zodra hij groter is dan het maximum (geeft dan null)
+// Reads the body streamed and stops as soon as it is larger than the maximum (then gives null)
 export async function readLimited(request, max) {
   if (!request.body) return ''
   const reader = request.body.getReader()
@@ -68,9 +68,9 @@ export async function readLimited(request, max) {
   return new TextDecoder().decode(await new Blob(pieces).arrayBuffer())
 }
 
-// Controleert herkomst, inhoudstype en grootte en leest de JSON. Geeft { antwoord } bij een fout, anders { invoer }.
+// Checks origin, content type and size and reads the JSON. Gives { response } on an error, otherwise { input }.
 export async function readJson(request, url, max) {
-  // Eenvoudig filter tegen gebruik vanaf andere pagina's in een browser (geen verificatie, zie boven)
+  // A simple filter against use from other pages in a browser (no verification, see above)
   if (request.headers.get('origin') !== url.origin)
     return { response: response(403, { error: 'forbidden' }) }
   if (!(request.headers.get('content-type') ?? '').startsWith('application/json'))
@@ -79,7 +79,7 @@ export async function readJson(request, url, max) {
     return { response: response(413, { error: 'too_large' }) }
   let input
   try {
-    // Gestreamd en met een maximum, ook als er geen content-length is
+    // Streamed and with a maximum, also if there is no content-length
     const text = await readLimited(request, max)
     if (text === null) return { response: response(413, { error: 'too_large' }) }
     input = JSON.parse(text)
@@ -91,10 +91,10 @@ export async function readJson(request, url, max) {
   return { input }
 }
 
-// Turnstile (zonder het adres van de bezoeker door te geven). Geeft null als het klopt, anders een antwoord.
-// Het token moet voor onze eigen hostname en voor deze actie zijn uitgegeven (anders kan een token van een
-// andere site, met een eigen widget, of van het andere formulier hier worden gebruikt). Ontbreekt een van de
-// twee in het antwoord van Turnstile: weigeren.
+// Turnstile (without passing on the address of the visitor). Gives null if it is right, otherwise an answer.
+// The token must have been issued for our own host name and for this action (otherwise a token of
+// another site, with a widget of its own, or of the other form could be used here). If one of the
+// two is missing in the answer of Turnstile: refuse.
 export async function checkTurnstile(env, deps, token, url, action) {
   let check
   try {
@@ -111,9 +111,9 @@ export async function checkTurnstile(env, deps, token, url, action) {
   return null
 }
 
-// Limieten per minuut, in de gegeven volgorde en met een vroege stop (een geblokkeerd verzoek telt niet mee voor de
-// volgende limiet). Elke regel is [limiet-binding, tekst]; tekst null is de limiet voor de hele site. Geeft true als
-// een limiet is bereikt.
+// Limits per minute, in the given order and with an early stop (a blocked request does not count for the
+// next limit). Every line is [limit binding, text]; text null is the limit for the whole site. Gives true if
+// a limit has been reached.
 export async function tooOften(env, lines) {
   for (const [rateLimit, text] of lines) {
     const key = text === null ? 'algemeen' : await rateLimitKey(env, text)
@@ -122,10 +122,10 @@ export async function tooOften(env, lines) {
   return false
 }
 
-// Stuurt een mail via Resend. Uitkomst: 'ok'; 'limiet' (de daglimiet of maandlimiet van Resend: 429); 'later' (een
-// tijdelijke fout: 5xx of geen verbinding, een nieuwe poging kan slagen); 'permanent' (een andere 4xx, bijvoorbeeld
-// een ongeldig adres: opnieuw proberen helpt niet). Met een `sleutel` krijgt het verzoek een Idempotency-Key: Resend
-// verstuurt dezelfde sleutel binnen 24 uur maar één keer, dus een herhaling kan geen dubbele mail geven.
+// Sends a mail via Resend. Outcome: 'ok'; 'limit' (the daily or monthly limit of Resend: 429); 'delayed' (a
+// temporary error: 5xx or no connection, a new attempt can succeed); 'permanent' (another 4xx, for example
+// an invalid address: trying again does not help). With a `key` the request gets an Idempotency-Key: Resend
+// sends the same key only once within 24 hours, so a repeat cannot give a double mail.
 export async function sendMail(env, deps, mail, sender, key) {
   let res
   try {

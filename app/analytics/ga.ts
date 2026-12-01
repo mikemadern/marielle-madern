@@ -1,6 +1,6 @@
-// Het laden van Google Analytics 4 (GA4) en het sturen van paginaweergaven. Dit bestand wordt pas opgehaald (een aparte
-// chunk) als de bezoeker 'Accepteren' heeft gekozen, via app/plugins/analytics.client.ts; de bouw controleert dat de naam van
-// de Google-host alleen hier voorkomt en niet in de HTML of het hoofdbestand (scripts/check-output.mjs).
+// Loading Google Analytics 4 (GA4) and sending page views. This file is only fetched (a separate
+// chunk) when the visitor has chosen 'Accepteren', via app/plugins/analytics.client.ts; the build checks that the name of
+// the Google host appears only here and not in the HTML or the main file (scripts/check-output.mjs).
 import { nextTick } from 'vue'
 import { ANALYTICS_ID, pathOf, pageLocation, cleanReferrer } from './core'
 
@@ -17,7 +17,7 @@ export function makeGa() {
   let previousLocation = ''
   let previousTitle: string | null = null
 
-  // GA4 verwacht het Arguments-object in de dataLayer, geen gewone lijst
+  // GA4 expects the Arguments object in the dataLayer, not a normal list
   function gtag(..._args: unknown[]) {
     // eslint-disable-next-line prefer-rest-params
     w.dataLayer?.push(arguments)
@@ -28,8 +28,8 @@ export function makeGa() {
     loaded = true
     w.dataLayer = w.dataLayer ?? []
     w.gtag = gtag
-    // 'Basic consent mode': het script wordt pas hier toegevoegd, dus er is vooraf geen verkeer naar Google. Advertentieopslag
-    // en -gegevens blijven altijd uit; alleen analytics is toegestaan (de bezoeker koos 'Accepteren').
+    // 'Basic consent mode': the script is only added here, so there is no traffic to Google beforehand. Advertising storage
+    // and data stay off at all times; only analytics is allowed (the visitor chose 'Accepteren').
     gtag('consent', 'default', {
       ad_storage: 'denied',
       ad_user_data: 'denied',
@@ -42,7 +42,7 @@ export function makeGa() {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_flags: 'SameSite=Lax;Secure',
-      // De cookie leeft niet langer dan de keuze (12 maanden)
+      // The cookie does not live longer than the choice (12 months)
       cookie_expires: 31536000,
     })
     const addTo = () => {
@@ -56,8 +56,8 @@ export function makeGa() {
     else setTimeout(addTo, 1)
   }
 
-  // Eén paginaweergave per pad. Een gelijk pad (ook een hash of een andere utm) telt niet opnieuw: zo is het niet dubbel,
-  // ook als de eerste weergave en de hook `page:finish` dezelfde pagina melden.
+  // One page view per path. The same path (also with a hash or another utm) does not count again: that way it is not double,
+  // even if the first view and the hook `page:finish` report the same page.
   async function sendPageView() {
     if (!loaded || off) return
     const pageUrl = pageLocation(location.href)
@@ -66,9 +66,9 @@ export function makeGa() {
     lastPath = path
     const referrer = previousLocation || cleanReferrer(document.referrer)
     previousLocation = pageUrl
-    // De kop van de pagina wordt pas na de navigatie aangepast (Nuxt werkt de titel iets later bij): wacht tot de titel
-    // veranderd is (hoogstens ongeveer 0,6 s), anders krijgt de nieuwe pagina de titel van de vorige. Bij de eerste
-    // weergave is er geen vorige titel en wacht er niets.
+    // The head of the page is only changed after the navigation (Nuxt updates the title a little later): wait until the title
+    // has changed (at most about 0.6 s), otherwise the new page gets the title of the previous one. At the first
+    // view there is no previous title and nothing waits.
     await nextTick()
     for (let i = 0; previousTitle !== null && document.title === previousTitle && i < 24; i++)
       await new Promise((r) => setTimeout(r, 25))
@@ -81,7 +81,7 @@ export function makeGa() {
     })
   }
 
-  // Start of hervat het meten (de bezoeker koos 'Accepteren', nu of eerder) en stuurt de huidige pagina
+  // Starts or resumes measuring (the visitor chose 'Accepteren', now or earlier) and sends the current page
   function start() {
     off = false
     w[`ga-disable-${ANALYTICS_ID}`] = false
@@ -92,7 +92,7 @@ export function makeGa() {
     void sendPageView()
   }
 
-  // Intrekken of weigeren na een eerdere toestemming: niets meer sturen (het script blijft in het geheugen tot de pagina sluit)
+  // Withdrawing or refusing after an earlier consent: send nothing any more (the script stays in memory until the page closes)
   function stop() {
     off = true
     w[`ga-disable-${ANALYTICS_ID}`] = true

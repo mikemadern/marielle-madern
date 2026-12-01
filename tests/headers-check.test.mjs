@@ -54,7 +54,7 @@ test('a missing rule or another value fails', () => {
     'https://:version.:subdomain.workers.dev/*\n  X-Robots-Tag: none',
   )
   assert.match(headerProblems(other)[0], /must have exactly/)
-  // De afgesproken waarde is 'noindex, nofollow': alleen 'noindex' is niet genoeg
+  // The agreed value is 'noindex, nofollow': only 'noindex' is not enough
   const alleenNoindex = GOOD.replace(
     'https://new.mariellemadern.nl/*\n  X-Robots-Tag: noindex, nofollow',
     'https://new.mariellemadern.nl/*\n  X-Robots-Tag: noindex',

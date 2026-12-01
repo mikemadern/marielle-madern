@@ -1,7 +1,7 @@
-// Tests van het losse aanmeldformulier voor de nieuwsbrief (worker/newsletter.mjs). De database is echte SQLite
-// (node:sqlite, zoals D1); Brevo, Turnstile en de limieten zijn nagebootst: er gaat geen echte aanroep weg en er is geen
-// echte sleutel nodig. Alle namen, adressen en sleutels zijn verzonnen.
-// Draaien: pnpm test:worker
+// Tests of the separate sign-up form for the newsletter (worker/newsletter.mjs). The database is real SQLite
+// (node:sqlite, like D1); Brevo, Turnstile and the limits are simulated: no real call goes out and no real
+// key is needed. All names, addresses and keys are made up.
+// Run: pnpm test:worker
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
@@ -60,7 +60,7 @@ function makeEnvironment({ d1 = makeD1(), enabled = true, without = [] } = {}) {
     RATE_LIMIT_NEWSLETTER_IP: limiter(),
     RATE_LIMIT_NEWSLETTER_ADDRESS: limiter(),
     RATE_LIMIT_NEWSLETTER_GLOBAL: limiter(),
-    // de limieten van de andere formulieren: die mogen hier niet worden gebruikt
+    // the limits of the other forms: those must not be used here
     RATE_LIMIT_IP: limiter(),
     RATE_LIMIT_ADDRESS: limiter(),
     RATE_LIMIT_GLOBAL: limiter(),
@@ -70,7 +70,7 @@ function makeEnvironment({ d1 = makeD1(), enabled = true, without = [] } = {}) {
   return env
 }
 
-// Nagebootste fetch: Turnstile (met de actie van het eindpunt) en Brevo (een uitkomst per aanroep)
+// Simulated fetch: Turnstile (with the action of the endpoint) and Brevo (one outcome per call)
 function makeFetch({ action = ACTION, turnstile, brevo = [201] } = {}) {
   let n = 0
   return async (url, init) => {
@@ -238,7 +238,7 @@ describe('invoer en misbruik', () => {
     assert.equal(env.RATE_LIMIT_NEWSLETTER_GLOBAL.keys.length, 2)
     for (const other of ['RATE_LIMIT_IP', 'RATE_LIMIT_ADDRESS', 'RATE_LIMIT_GLOBAL'])
       assert.deepEqual(env[other].keys, [])
-    // het IP-adres en het e-mailadres staan niet leesbaar in een sleutel
+    // the IP address and the e-mail address are not readable in a key
     for (const k of [
       ...env.RATE_LIMIT_NEWSLETTER_IP.keys,
       ...env.RATE_LIMIT_NEWSLETTER_ADDRESS.keys,
@@ -278,7 +278,7 @@ describe('aanmelden bij Brevo', () => {
       listIds: [4],
       attributes: { SOURCE: 'form', SUBSCRIBED_AT: '2026-11-24' },
     })
-    // geen mail via Resend (geen bevestiging, geen mail aan Mariëlle)
+    // no mail via Resend (no confirmation, no mail to Mariëlle)
     assert.equal(calls.filter((g) => g.url.includes('resend')).length, 0)
   })
   test('met voornaam en achternaam: FIRSTNAME en LASTNAME gaan mee, zoals getypt (hoofdletters blijven)', async () => {

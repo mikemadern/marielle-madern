@@ -1,8 +1,8 @@
-/* De opmaak van de formulieren die op elke pagina kunnen staan: de gedeelde onderdelen (meldingen en velden, voor het
-   bladmuziekformulier, het contactformulier en het aanmeldformulier voor de nieuwsbrief) en de opmaak van het
-   aanmeldformulier in de voet. Globaal (in het stijlbestand van de pagina) in plaats van per onderdeel: de voet staat op
-   elke pagina, dus deze opmaak is op elke pagina nodig en wordt zo één keer gecachet in plaats van als apart
-   stijlbestand of per pagina inline. De klassen beginnen met melding, veld of nb. */
+/* The style of the forms that can be on every page: the shared parts (messages and fields, for the
+   sheet music form, the contact form and the sign-up form for the newsletter) and the style of the
+   sign-up form in the footer. Global (in the style file of the page) instead of per component: the footer is on
+   every page, so this style is needed on every page and is cached once this way instead of as a separate
+   style file or inline per page. The classes start with melding, veld or nb. */
 
 /* ---------- Meldingen (FormulierMelding.vue) ---------- */
 .message {
@@ -75,8 +75,8 @@
   flex-direction: column;
 }
 
-/* Met een hulptekst: velden naast elkaar (in een raster van de ouder) staan met label, hulptekst en veld op één
-   lijn, ook als de hulpteksten verschillend lang zijn (subgrid). Zonder raster bij de ouder: gewoon onder elkaar. */
+/* With a help text: fields next to each other (in a grid of the parent) have label, help text and field on one
+   line, even if the help texts differ in length (subgrid). Without a grid at the parent: simply below each other. */
 .field--help {
   display: grid;
   grid-template-rows: subgrid;
@@ -89,20 +89,20 @@
   line-height: 1.5;
 }
 
-/* 10 px tussen label en veld, zodat de focusring het label niet raakt */
+/* 10 px between label and field, so that the focus ring does not touch the label */
 .field__label {
   margin-block-end: 0.625rem;
   font-weight: var(--weight-bold);
 }
 
-/* '(optioneel)': normaal gewicht, 15 px, rustig grijs (6,2:1 op crème) */
+/* '(optioneel)': normal weight, 15 px, calm grey (6.2:1 on cream) */
 .field__optional {
   color: var(--text-soft);
   font-size: 0.9375rem;
   font-weight: var(--weight-normal);
 }
 
-/* Met een hulptekst: 4 px tussen label en hulptekst, 10 px tussen hulptekst en veld */
+/* With a help text: 4 px between label and help text, 10 px between help text and field */
 .field__label--help {
   margin-block-end: 0.25rem;
 }
@@ -120,7 +120,7 @@
   font-size: 1.1875rem;
 }
 
-/* Het berichtveld: vijf regels (168 px), alleen in de hoogte te vergroten */
+/* The message field: five lines (168 px), can only be made taller */
 .field textarea.field__input {
   padding-block: 0.75rem;
   min-block-size: 10.5rem;
@@ -144,8 +144,8 @@
   line-height: 1.4;
 }
 
-/* ---------- Het aanmeldformulier voor de nieuwsbrief in de voet (NieuwsbriefFormulier.vue) ---------- */
-/* Ruimte zoals in het ontwerp (versie 3): 16 px tussen de onderdelen, 8 px tussen label en veld */
+/* ---------- The sign-up form for the newsletter in the footer (NewsletterForm.vue) ---------- */
+/* Space as in the design (version 3): 16 px between the parts, 8 px between label and field */
 .newsletter {
   display: flex;
   flex-direction: column;
@@ -171,11 +171,11 @@
   text-underline-offset: 0.15em;
 }
 
-/* Voornaam en achternaam staan onder elkaar, en pas naast elkaar als het formulier breed genoeg is (28 rem, bij een gewoon
-   tekstformaat 448 px: dan is elk veld minstens 220 px en past 'Achternaam (optioneel)' met ruimte op één regel). Het gaat
-   om de breedte van het formulier zelf (een container-query in rem) en niet om die van het scherm: bij een groter
-   tekstformaat of een breder terugvallettertype komt het omslagpunt vanzelf later. Op een telefoon (tot ongeveer 480 px)
-   staan ze dus altijd onder elkaar; op een tablet en een computer naast elkaar. */
+/* First name and last name are below each other, and only next to each other when the form is wide enough (28 rem, at a normal
+   text size 448 px: then each field is at least 220 px and 'Achternaam (optioneel)' fits on one line with room to spare). It is about
+   the width of the form itself (a container query in rem) and not that of the screen: with a larger
+   text size or a wider fallback font the breakpoint comes later by itself. On a phone (up to about 480 px)
+   they are therefore always below each other; on a tablet and a computer next to each other. */
 .newsletter {
   container-type: inline-size;
 }
@@ -183,7 +183,7 @@
 .newsletter__names {
   display: grid;
   grid-template-columns: 1fr;
-  /* 16 px tussen de rijen (gelijk aan de ruimte tussen de onderdelen van het formulier), 8 px tussen de kolommen */
+  /* 16 px between the rows (equal to the space between the parts of the form), 8 px between the columns */
   gap: 1rem 0.5rem;
 }
 
@@ -193,7 +193,7 @@
   }
 }
 
-/* Het verborgen veld tegen spam */
+/* The hidden field against spam */
 .newsletter .honeypot {
   position: absolute;
   inset-inline-start: -10000px;
@@ -202,8 +202,8 @@
   overflow: hidden;
 }
 
-/* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
-   pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
+/* The explanation for a form that does not load: invisible and without space, and visible after 6 seconds (only if the
+   page has not loaded by then). Without JavaScript the noscript line is already there; then this line stays away. */
 .newsletter .without-script {
   margin-block-end: -1rem;
   block-size: 0;
@@ -227,17 +227,17 @@
   }
 }
 
-/* De melding-houder is er altijd (voor schermlezers) maar neemt geen ruimte als hij leeg is */
+/* The message holder is always there (for screen readers) but takes no space when it is empty */
 .newsletter .holder:not(:has(.message)) {
   margin-block-end: -1rem;
 }
 
-/* Alleen ruimte als Cloudflare een controlevak neerzet */
+/* Only space when Cloudflare puts a check box there */
 .newsletter .widget:not(.widget--open) {
   margin-block-end: -1rem;
 }
 
-/* De knop is op mobiel zo breed als het formulier */
+/* On mobile the button is as wide as the form */
 .newsletter__button {
   inline-size: 100%;
   padding-inline: 1rem;
@@ -274,7 +274,7 @@
   }
 }
 
-/* Voor wie minder beweging wil: het rondje staat stil, de tekst zegt genoeg */
+/* For those who want less motion: the circle stands still, the text says enough */
 @media (prefers-reduced-motion: reduce) {
   .newsletter .button__circle {
     animation: none;

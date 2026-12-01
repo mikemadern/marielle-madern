@@ -1,6 +1,6 @@
-// Cloudflare Turnstile voor een formulier: het script en het controlevak laden pas als het formulier wordt gebruikt
-// (focus in het formulier of een klik op de koppeling erheen), zoals de YouTube-speler pas na een klik laadt. De
-// `actie` (data-action) hoort bij de controle in de Worker: elk formulier heeft zijn eigen actie.
+// Cloudflare Turnstile for a form: the script and the check box only load when the form is used
+// (focus in the form or a click on the link to it), just as the YouTube player only loads after a click. The
+// `action` (data-action) belongs to the check in the Worker: every form has its own action.
 import type { Ref } from 'vue'
 
 interface TurnstileApi {
@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-// Het script wordt één keer geladen, ook als er meer dan één formulier is
+// The script is loaded once, even when there is more than one form
 let scriptPromise: Promise<TurnstileApi> | null = null
 
 function loadScript(): Promise<TurnstileApi> {
@@ -25,7 +25,7 @@ function loadScript(): Promise<TurnstileApi> {
     s.async = true
     s.onload = () => (window.turnstile ? ok(window.turnstile) : error(new Error('geen turnstile')))
     s.onerror = () => {
-      scriptPromise = null // een volgende poging mag het opnieuw proberen
+      scriptPromise = null // a next attempt may try again
       error(new Error('script'))
     }
     document.head.append(s)
@@ -35,7 +35,7 @@ function loadScript(): Promise<TurnstileApi> {
 
 export function useTurnstile({ action, spot }: { action: string; spot: Ref<HTMLElement | null> }) {
   const sitekey = useRuntimeConfig().public.turnstileSitekey
-  // True zolang Cloudflare een zichtbaar controlevak toont (dan telt de ruimte ervan mee)
+  // True as long as Cloudflare shows a visible check box (then its space counts)
   const checkOpen = ref(false)
   let widgetId: string | undefined
   let token = ''
@@ -55,18 +55,18 @@ export function useTurnstile({ action, spot }: { action: string; spot: Ref<HTMLE
     list.forEach((w) => w.error())
   }
 
-  // Zet het widget neer (één keer). `interaction-only`: het is alleen zichtbaar als Cloudflare een controle vraagt.
+  // Puts the widget in place (once). `interaction-only`: it is only visible when Cloudflare asks for a check.
   async function load() {
     if (!sitekey || widgetId !== undefined || !spot.value) return
-    widgetId = '' // meteen bezet, zodat een tweede aanroep niet nog een widget maakt
+    widgetId = '' // taken at once, so that a second call does not make another widget
     try {
       const turnstile = await loadScript()
       widgetId = turnstile.render(spot.value!, {
         sitekey,
         action: action,
         appearance: 'interaction-only',
-        // Het zichtbare controlevak is 300 px breed; past dat niet in de kaart (smalle telefoon), dan het compacte
-        // formaat (150 px) in plaats van het te vervormen of te laten uitsteken
+        // The visible check box is 300 px wide; if that does not fit in the card (narrow phone), then the compact
+        // size (150 px) instead of distorting it or letting it stick out
         size: spot.value.clientWidth < 300 ? 'compact' : 'normal',
         language: 'nl',
         'before-interactive-callback': () => (checkOpen.value = true),
@@ -85,7 +85,7 @@ export function useTurnstile({ action, spot }: { action: string; spot: Ref<HTMLE
     }
   }
 
-  // Geeft het token, of wacht erop (maximaal 20 seconden)
+  // Gives the token, or waits for it (at most 20 seconds)
   function getToken(): Promise<string> {
     if (token) return Promise.resolve(token)
     void load()
@@ -101,13 +101,13 @@ export function useTurnstile({ action, spot }: { action: string; spot: Ref<HTMLE
     })
   }
 
-  // Een token werkt één keer: na elk verzoek een nieuwe vragen
+  // A token works once: ask for a new one after every request
   function newToken() {
     token = ''
     if (widgetId && window.turnstile) window.turnstile.reset(widgetId)
   }
 
-  // Het formulier verdwijnt (gelukt): ook het controlevak van Cloudflare opruimen
+  // The form disappears (success): also clean up the check box of Cloudflare
   function cleanUp() {
     if (widgetId && window.turnstile) window.turnstile.remove(widgetId)
     widgetId = undefined

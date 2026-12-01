@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// De negen nummers van de homepage als kaarten. Een klik op het beeld zet het nummer in de grote speler
-// (de ouder regelt dat); de link gaat naar de pagina met het verhaal.
+// The nine tracks of the home page as cards. A click on the image puts the track in the large player
+// (the parent arranges that); the link goes to the page with the story.
 export interface TrackItem {
   slug: string
   title: string
@@ -81,7 +81,7 @@ defineEmits<{ choose: [slug: string] }>()
   }
 }
 
-/* De knop is het hele beeld */
+/* The button is the whole image */
 .card__image-button {
   position: relative;
   display: block;
@@ -94,8 +94,8 @@ defineEmits<{ choose: [slug: string] }>()
   cursor: pointer;
 }
 
-/* Het nummer in de speler: een ring van 2 px met 2 px wit ertussen, ook zichtbaar op een donker beeld.
-   Een schaduw in plaats van een rand: de focusring (outline) blijft zo ongemoeid. */
+/* The track in the player: a ring of 2 px with 2 px of white between, also visible on a dark image.
+   A shadow instead of a border: the focus ring (outline) is left alone this way. */
 .card__image-button[aria-current='true'] {
   box-shadow:
     0 0 0 2px var(--background),
@@ -135,7 +135,7 @@ defineEmits<{ choose: [slug: string] }>()
   background: var(--color-green);
 }
 
-/* Ingedrukt: het rondje groen diep (en zonder 'minder beweging' 6% kleiner), de hoes 6% donkerder */
+/* Pressed: the circle deep green (and without 'reduced motion' 6% smaller), the cover 6% darker */
 .card__image-button:active .card__circle {
   background: var(--color-green-deep);
 }
@@ -167,8 +167,8 @@ defineEmits<{ choose: [slug: string] }>()
   font-size: var(--text-base);
   font-weight: var(--weight-bold);
   line-height: 1.3;
-  /* Een korte titel in twee regels: de regels even lang, zodat er geen los woord blijft staan ('Voor nu en voor
-     altijd' op 320 px). Zelfde aanpak als de koppen (.kop in basis.css). */
+  /* A short title in two lines: the lines of equal length, so that no single word is left ('Voor nu en voor
+     altijd' at 320 px). The same approach as the headings (.heading in base.css). */
   text-wrap: balance;
 }
 
@@ -209,7 +209,7 @@ defineEmits<{ choose: [slug: string] }>()
     font-size: 1.0625rem;
   }
 
-  /* Op de kleine beelden raakt een rondje van 44 px de getekende titel: 36 px, het hele beeld blijft klikbaar */
+  /* On the small images a circle of 44 px touches the drawn title: 36 px, the whole image stays clickable */
   .card__circle {
     inset-block-end: 0.5rem;
     inset-inline-start: 0.5rem;

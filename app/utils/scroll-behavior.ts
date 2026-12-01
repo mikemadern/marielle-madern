@@ -1,6 +1,6 @@
-// Wanneer scrollt de pagina vloeiend? Alleen bij een sprong naar een anker op dezelfde pagina (een klik op 'Bladmuziek van dit nummer').
-// Een routewissel, de terugknop en de skip-link 'Ga naar de inhoud' springen direct (de skip-link: alleen de browser scrolt), ook als `html` `scroll-behavior: smooth` heeft
-// (app/assets/css/base.css): anders zou elke nieuwe pagina vanaf de oude plek naar boven glijden.
+// When does the page scroll smoothly? Only at a jump to an anchor on the same page (a click on 'Bladmuziek van dit nummer').
+// A route change, the back button and the skip link 'Ga naar de inhoud' jump directly (the skip link: only the browser scrolls), even if `html` has `scroll-behavior: smooth`
+// (app/assets/css/base.css): otherwise every new page would glide up from the old place.
 export interface ScrollPosition {
   el?: string | Element
   top?: number

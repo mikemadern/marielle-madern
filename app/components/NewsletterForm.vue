@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Het aanmeldformulier voor de nieuwsbrief in de strook bovenin de voet, op elke pagina (design/nieuwsbrief-aanmelden.md).
-// Het verstuurt naar POST /api/newsletter (worker/newsletter.mjs): alleen het e-mailadres is verplicht, voornaam en
-// achternaam zijn optioneel. Er wordt niets in de browser bewaard.
+// The sign-up form for the newsletter in the strip at the top of the footer, on every page (design/nieuwsbrief-aanmelden.md).
+// It sends to POST /api/newsletter (worker/newsletter.mjs): only the e-mail address is required, first name and
+// last name are optional. Nothing is stored in the browser.
 //
-// De voet laadt dit onderdeel pas als het in beeld komt (`hydrate-on-visible`) en zonder preload; Turnstile laadt pas als
-// het formulier wordt gebruikt (focus in het formulier), met de actie `nieuwsbrief`. Dezelfde bouwstenen als de andere
-// formulieren: `useTurnstile`, `useFormulierVerzending`, `FormulierVeld` en `FormulierMelding`.
+// The footer only loads this component when it comes into view (`hydrate-on-visible`) and without preload; Turnstile only loads when
+// the form is used (focus in the form), with the action `newsletter`. The same building blocks as the other
+// forms: `useTurnstile`, `useFormSubmission`, `FormField` and `FormMessage`.
 import { MAIL, TEXTS } from '~/newsletter-texts'
 
 defineProps<{ labelledby?: string }>()
@@ -18,8 +18,8 @@ type FormError = 'emailEmpty' | 'emailInvalid'
 const firstName = ref('')
 const lastName = ref('')
 const email = ref('')
-const website = ref('') // verborgen veld tegen spam: een mens vult het niet in
-// Pas na het laden (hydratatie) kan het formulier worden gebruikt; tot dan staan de velden uit.
+const website = ref('') // hidden field against spam: a human does not fill it in
+// Only after loading (hydration) can the form be used; until then the fields are off.
 const ready = ref(false)
 const emailError = ref<FormError | null>(null)
 
@@ -39,12 +39,12 @@ onMounted(() => {
 
 const EMAIL_LINE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// De melding bij het adres verdwijnt zodra het adres klopt (niet bij elke toetsaanslag een nieuwe fout tonen)
+// The message at the address disappears as soon as the address is right (do not show a new error on every key press)
 watch(email, (v) => {
   if (emailError.value && EMAIL_LINE.test(v.trim())) emailError.value = null
 })
 
-// Alleen het e-mailadres kan een fout geven: lege naamvelden nooit, ingevulde namen blijven staan
+// Only the e-mail address can give an error: empty name fields never, filled-in names stay
 function check(): boolean {
   const e = email.value.trim()
   emailError.value = !e ? 'emailEmpty' : EMAIL_LINE.test(e) ? null : 'emailInvalid'
@@ -71,7 +71,7 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     token,
     website: val,
   }),
-  // De server keurde het adres af (bijvoorbeeld door Brevo): de fout staat dan bij het adres. Namen worden nooit afgekeurd.
+  // The server rejected the address (for example because of Brevo): the error is then shown at the address. Names are never rejected.
   serverFieldError: (field) => {
     if (field !== 'email') return false
     emailError.value = 'emailInvalid'
@@ -100,10 +100,10 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     @submit.prevent="send"
     @focusin="load"
   >
-    <!-- Alleen tekst in noscript (geen elementen): anders klopt de hydratatie niet met wat de browser ziet -->
+    <!-- Only text in noscript (no elements): otherwise hydration does not match what the browser sees -->
     <noscript class="newsletter__line">{{ T.withoutScript }}</noscript>
-    <!-- Laadt het script niet, dan staat er een formulier dat niets doet: na een paar seconden verschijnt dan dezelfde
-         uitleg (alleen CSS, dus geen hydratatieverschil). Is de pagina geladen, dan verdwijnt deze regel. -->
+    <!-- If the script does not load, there is a form that does nothing: after a few seconds the same
+         explanation appears (CSS only, so no hydration difference). If the page has loaded, this line disappears. -->
     <p v-if="!ready" class="newsletter__line without-script">{{ T.withoutScript }}</p>
 
     <div class="newsletter__names">
@@ -173,7 +173,7 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
       />
     </FormField>
 
-    <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
+    <!-- Hidden field against spam: not visible, not in the tab order, not read aloud -->
     <div class="honeypot" aria-hidden="true">
       <label for="newsletter-website"
         >Website
@@ -190,7 +190,7 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
       </label>
     </div>
 
-    <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
+    <!-- Cloudflare puts the check box here, only when it asks for a check -->
     <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
     <div role="alert" class="holder">

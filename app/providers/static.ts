@@ -1,8 +1,8 @@
 import { defineProvider } from '@nuxt/image/runtime'
 
-// Verwijst naar de bestanden die scripts/images.mjs maakt, met gewone bestandsnamen:
-// /covers/hart-van-glas.webp, breedte 384 wordt /afbeeldingen/covers/hart-van-glas-384.webp.
-// De breedtes moeten kloppen met scripts/images.mjs.
+// Points to the files that scripts/images.mjs makes, with normal file names:
+// /covers/hart-van-glas.webp, width 384 becomes /afbeeldingen/covers/hart-van-glas-384.webp.
+// The widths must match scripts/images.mjs.
 const WIDTHS = [300, 384, 600, 768, 1280]
 
 export default defineProvider({

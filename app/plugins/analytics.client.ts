@@ -1,16 +1,16 @@
-// Meten met Google Analytics 4 (GA4), alleen na toestemming (variant A in analytics-techniek.md).
+// Measuring with Google Analytics 4 (GA4), only after consent (variant A in analytics-techniek.md).
 //
-// - Zonder keuze of na 'Weigeren' laadt er niets van Google en zet de site geen cookie. In de voorgebouwde HTML staat geen
-//   Google-verzoek en geen Google-host: het script wordt pas in de browser toegevoegd, na 'Accepteren' (app/analytics/ga.ts, een
-//   aparte chunk die dan pas wordt opgehaald). Geen preconnect of preload vooraf. (Het meetid is een publiek id en staat wel
-//   in de code.)
-// - De schakelaar `runtimeConfig.public.metenAan` staat aan samen met de banner (CookieKaart), de knop 'Cookie-instellingen' in
-//   de voet en de privacytekst. Staat hij uit, dan doet deze plugin niets: geen script, geen opslag lezen, geen cookie
-//   lezen of wissen.
-// - GA4 laadt alleen op de hostnamen in `metenHosts` (het echte domein), nooit op previews en workers.dev. Op een preview
-//   werkt de banner wel (de keuze wordt bewaard), zodat hij te beoordelen is; er wordt dan niets gemeten.
-// - De banner en 'Cookie-instellingen' gebruiken `useNuxtApp().$meten`: `gelezen` (de opgeslagen keuze is gelezen), `keuze`
-//   (`{ ga, t }` of null) en `kies('ja' | 'nee')`.
+// - Without a choice or after 'Weigeren' nothing loads from Google and the site sets no cookie. In the prebuilt HTML there is no
+//   Google request and no Google host: the script is only added in the browser, after 'Accepteren' (app/analytics/ga.ts, a
+//   separate chunk that is only fetched then). No preconnect or preload beforehand. (The measurement id is a public id and is in
+//   the code.)
+// - The switch `runtimeConfig.public.analyticsEnabled` is on together with the banner (CookieCard), the button 'Cookie-instellingen' in
+//   the footer and the privacy text. If it is off, this plugin does nothing: no script, no reading of storage, no reading
+//   or deleting of cookies.
+// - GA4 only loads on the host names in `analyticsHosts` (the real domain), never on previews and workers.dev. On a preview
+//   the banner does work (the choice is stored), so that it can be reviewed; nothing is measured then.
+// - The banner and 'Cookie-instellingen' use `useNuxtApp().$analytics`: `enabled`, `choiceRead` (the stored choice has been read), `keuze`
+//   (`{ ga, t }` or null) and `choose('ja' | 'nee')`.
 import {
   CONSENT_KEY,
   domainCandidates,
@@ -29,11 +29,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig().public
   const enabled = config.analyticsEnabled === true
   const keuze = shallowRef<Consent | null>(null)
-  // Pas na het lezen van de opgeslagen keuze weet de banner of er een keuze is (anders zou hij even flitsen voor wie al koos)
+  // Only after reading the stored choice does the banner know whether there is a choice (otherwise it would flash briefly for those who already chose)
   const choiceRead = ref(false)
   let ga: Ga | null = null
   let gaPromise: Promise<Ga> | null = null
-  // Als local storage niet bruikbaar is (privémodus, geblokkeerd), onthouden we de keuze voor deze sessie in het geheugen
+  // If local storage is not usable (private mode, blocked), we remember the choice for this session in memory
   let memory: string | null = null
 
   function read(): Consent | null {
@@ -41,7 +41,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     try {
       text = localStorage.getItem(CONSENT_KEY) ?? memory
     } catch {
-      // niet beschikbaar: geheugen
+      // not available: memory
     }
     return readConsent(text, Date.now())
   }
@@ -52,11 +52,11 @@ export default defineNuxtPlugin((nuxtApp) => {
     try {
       localStorage.setItem(CONSENT_KEY, text)
     } catch {
-      // niet beschikbaar: alleen het geheugen
+      // not available: memory only
     }
   }
 
-  // Wist de cookies van GA4 (`_ga`, `_ga_*`) op de host en op de bovenliggende domeinen
+  // Deletes the cookies of GA4 (`_ga`, `_ga_*`) on the host and on the parent domains
   function cleanUpCookies() {
     for (const naam of gaCookieNames(document.cookie)) {
       document.cookie = deleteText(naam)
@@ -69,7 +69,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     return hostAllowed(location.hostname, String(config.analyticsHosts ?? ''))
   }
 
-  // Haalt de chunk met GA4 op (één keer). Alleen aanroepen na 'Accepteren'.
+  // Fetches the chunk with GA4 (once). Only call after 'Accepteren'.
   function getGa(): Promise<Ga> {
     gaPromise ??= import('~/analytics/ga').then((m) => (ga = m.makeGa()))
     return gaPromise
@@ -77,11 +77,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   async function begin() {
     const g = await getGa()
-    // Is de keuze intussen veranderd (bijvoorbeeld 'Weigeren' tijdens het laden), dan niets starten
+    // If the choice has changed in the meantime (for example 'Weigeren' while loading), start nothing
     if (keuze.value?.ga === 'ja') g.start()
   }
 
-  // De bezoeker kiest (banner of 'Cookie-instellingen'). Zonder deze aanroep of een eerdere keuze wordt er niets geladen.
+  // The visitor chooses (banner or 'Cookie-instellingen'). Without this call or an earlier choice nothing is loaded.
   function choose(value: GaConsent) {
     if (!enabled) return
     save(value)
@@ -101,12 +101,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (keuze.value?.ga === 'ja') {
         if (isAllowed()) void begin()
       } else {
-        // Geen keuze, geweigerd of verlopen: restanten van de oude site of van een eerdere keuze opruimen
+        // No choice, refused or expired: clean up leftovers of the old site or of an earlier choice
         cleanUpCookies()
       }
     })
     nuxtApp.hook('page:finish', () => void ga?.sendPageView())
-    // Een onbekend adres toont de foutpagina zonder dat `page:finish` komt: ook dat is een paginaweergave
+    // An unknown address shows the error page without `page:finish` coming: that is a page view too
     watch(useError(), () => void ga?.sendPageView())
   }
 

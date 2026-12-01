@@ -1,5 +1,5 @@
-// De volgorde van de nummers zoals op Over de muziek: eerst de EP in de volgorde van de cd (content/uitgaven),
-// daarna de singles, de nieuwste (hoogste volgorde) eerst.
+// The order of the tracks as on Over de muziek: first the EP in the order of the CD (content/releases),
+// then the singles, the newest (highest order) first.
 interface TrackOrder {
   path: string
   release: string

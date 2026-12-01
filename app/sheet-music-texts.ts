@@ -1,5 +1,5 @@
-// De teksten van het bladmuziekformulier (design/teksten-bladmuziek.md, Tekstschrijver; 'Bezig met versturen' van
-// de Designer). Alle vaste tekst staat hier, zodat een wijziging op één plek kan.
+// The texts of the sheet music form (design/teksten-bladmuziek.md, Tekstschrijver; 'Bezig met versturen' from
+// the Designer). All fixed text is here, so that a change can be made in one place.
 export const MAIL = 'hallo@mariellemadern.nl'
 
 export const TEXTS = {
@@ -10,12 +10,12 @@ export const TEXTS = {
   email: 'E-mailadres',
   newsletter: 'Ik wil de nieuwsbrief ontvangen.',
   newsletterAria: 'Ik wil de nieuwsbrief ontvangen (optioneel)',
-  // TE BEVESTIGEN door Mariëlle (hoe vaak de nieuwsbrief verschijnt en wat erin staat): alleen de eerste zin van
-  // de Tekstschrijver staat hier, de rest van de uitleg ontbreekt tot het besluit er is.
+  // TO BE CONFIRMED by Mariëlle (how often the newsletter appears and what is in it): only the first sentence of
+  // the Tekstschrijver is here, the rest of the explanation is missing until the decision is made.
   newsletterExplanation:
     'Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.',
-  // Zichtbaar zonder JavaScript of als het script niet laadt. Voorstel van de Developer, niet van de Tekstschrijver: die moet de tekst nog
-  // goedkeuren voordat de feature aan gaat.
+  // Visible without JavaScript or when the script does not load. Proposal of the Developer, not of the Tekstschrijver: that person still has to
+  // approve the text before the feature goes on.
   withoutScript: 'Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar ',
   withoutScriptAfter: ' en het nummer noemen waar je de bladmuziek voor wilt.',
   button: 'Stuur mij de bladmuziek',

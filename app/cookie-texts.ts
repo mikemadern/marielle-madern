@@ -1,5 +1,5 @@
-// De teksten van de cookiebanner en 'Cookie-instellingen', letterlijk uit design/teksten-cookiebanner.md (Tekstschrijver,
-// 2026-11-29, variant A). Ze staan hier en niet in het onderdeel zelf: de tekst hoort bij het ontwerp, niet bij de code.
+// The texts of the cookie banner and 'Cookie-instellingen', literally from design/teksten-cookiebanner.md (Tekstschrijver,
+// 2026-11-29, variant A). They are here and not in the component itself: the text belongs to the design, not to the code.
 export const COOKIE_TEXTS = {
   heading: 'Mag ik meten hoe de site wordt bekeken?',
   explanation:

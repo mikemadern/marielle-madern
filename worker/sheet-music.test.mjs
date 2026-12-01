@@ -1,6 +1,6 @@
-// Tests van de Worker voor bladmuziek. Alles is nagebootst: Resend, Brevo, Turnstile, de R2-bucket en de limieten.
-// Er gaat geen echte mail weg en er is geen sleutel nodig. Alle namen en adressen zijn verzonnen.
-// Draaien: pnpm test:worker
+// Tests of the Worker for sheet music. Everything is simulated: Resend, Brevo, Turnstile, the R2 bucket and the limits.
+// No real mail goes out and no key is needed. All names and addresses are made up.
+// Run: pnpm test:worker
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, test } from 'node:test'
@@ -24,7 +24,7 @@ let calls
 let logLines
 let original
 
-// Een stukje nagebouwde omgeving met alles aan; een test zet er iets van uit
+// A bit of simulated environment with everything on; a test turns something of it off
 function makeEnvironment({ file = true, rateLimit = true, ipRateLimit = true } = {}) {
   const limiter = (set) => ({
     keys: [],
@@ -54,7 +54,7 @@ function makeEnvironment({ file = true, rateLimit = true, ipRateLimit = true } =
   }
 }
 
-// Nagebootste fetch: Turnstile, Resend en Brevo, met instelbare uitkomsten (Brevo: een status per aanroep)
+// Simulated fetch: Turnstile, Resend and Brevo, with adjustable outcomes (Brevo: one status per call)
 function makeFetch({
   turnstile = { success: true, hostname: HOSTNAME, action: ACTION },
   resend = [200, 200],
@@ -327,7 +327,7 @@ describe('misbruik', () => {
     assert.equal(hostAllowed(env, 'andere.example'), true)
     assert.equal(hostAllowed(env, 'mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'derde.example'), false)
-    // Met de variabele gezet werkt een bewust toegevoegd adres wel (voor zichzelf: Origin en Turnstile-hostname)
+    // With the variable set, an address that was added on purpose does work (for itself: Origin and Turnstile host name)
     const address = 'https://test.example'
     const request = new Request(address + '/api/sheet-music', {
       method: 'POST',
@@ -343,7 +343,7 @@ describe('misbruik', () => {
   })
   test('ALLOWED_HOSTS is een exacte vergelijking: geen wildcard en geen suffixmatch (preview blijft geweigerd)', async () => {
     const env = { ALLOWED_HOSTS: 'mariellemadern.mmadern.workers.dev' }
-    // Het hoofdadres van de Worker staat er bewust in (besluit eigenaar), de preview-adressen niet
+    // The main address of the Worker is in there on purpose (decision of the owner), the preview addresses are not
     assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), true)
     assert.equal(hostAllowed(env, 'preview-pr-35-mariellemadern.mmadern.workers.dev'), false)
     assert.equal(hostAllowed(env, 'x.mariellemadern.mmadern.workers.dev'), false)
@@ -374,7 +374,7 @@ describe('misbruik', () => {
     )
     assert.equal(blocked.status, 403)
     assert.equal(calls.length, 0)
-    // En het hoofdadres zelf werkt wel
+    // And the main address itself does work
     const primary = 'https://mariellemadern.mmadern.workers.dev'
     const good = await run(
       new Request(primary + '/api/sheet-music', {
@@ -394,7 +394,7 @@ describe('misbruik', () => {
     assert.equal(good.status, 200)
   })
   test('wrangler.jsonc: de variabele ALLOWED_HOSTS staat daar (niet in het dashboard) en is precies het hoofdadres', () => {
-    // wrangler.jsonc heeft commentaarregels; haal ze weg en lees de rest als JSON
+    // wrangler.jsonc has comment lines; remove them and read the rest as JSON
     const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
       text
@@ -414,9 +414,9 @@ describe('misbruik', () => {
     assert.equal(hostAllowed(env, 'newx.mariellemadern.nl'), false)
     assert.equal(hostAllowed(env, 'new.mariellemadern.nl.aanvaller.example'), false)
     assert.equal(hostAllowed(env, 'preview-pr-35-mariellemadern.mmadern.workers.dev'), false)
-    // Geen wildcard en geen geheimen in het bestand
+    // No wildcard and no secrets in the file
     assert.ok(!String(config.vars.ALLOWED_HOSTS).includes('*'))
-    // Alleen gewone variabelen, geen geheimen (het contactformulier en het aanmeldformulier staan aan: precies ''on')
+    // Only plain variables, no secrets (the contact form and the sign-up form are on: exactly 'on')
     assert.deepEqual(Object.keys(config.vars), [
       'ALLOWED_HOSTS',
       'CONTACT_ENABLED',
@@ -425,7 +425,7 @@ describe('misbruik', () => {
     ])
     assert.equal(config.vars.CONTACT_ENABLED, 'on')
     assert.equal(config.vars.NEWSLETTER_ENABLED, 'on')
-    // Het lijstnummer van de nieuwsbrief (lijst 'Nieuwsbrief' in Brevo); de sleutel is een secret en staat hier niet
+    // The list number of the newsletter (list 'Nieuwsbrief' in Brevo); the key is a secret and is not here
     assert.equal(config.vars.BREVO_LIST_ID, '4')
     assert.ok(!JSON.stringify(config).includes('BREVO_API_KEY'))
   })
@@ -482,7 +482,7 @@ describe('misbruik', () => {
     const key = env.RATE_LIMIT_ADDRESS.keys[0]
     assert.match(key, /^[0-9a-f]{64}$/)
     assert.ok(!key.includes('@'))
-    // hoofdletters tellen niet mee: hetzelfde adres geeft dezelfde sleutel
+    // capital letters do not count: the same address gives the same key
     await run(request({ ...GOOD, email: 'test@example.org' }), env)
     assert.equal(env.RATE_LIMIT_ADDRESS.keys[0], env.RATE_LIMIT_ADDRESS.keys[1])
   })
@@ -531,7 +531,7 @@ describe('versturen', () => {
     assert.equal(body.attachments[0].filename, 'bladmuziek-hart-van-glas.pdf')
     assert.equal(Buffer.from(body.attachments[0].content, 'base64').toString(), '%PDF-1.4\n')
     assert.match(body.text, /^Dag Proefpersoon Verzonnen,/)
-    // Mariëlle sluit haar mails af met 'Liefs,' (platte tekst en HTML)
+    // Mariëlle ends her mails with 'Liefs,' (plain text and HTML)
     assert.match(body.text, /\n\nLiefs,\n\nMariëlle Madern$/)
     assert.match(body.html, /<p>Liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
     assert.doesNotMatch(body.text + body.html, /Hartelijke groet/)
@@ -545,12 +545,12 @@ describe('versturen', () => {
   test('met nieuwsbrief: het adres en de naam gaan naar Brevo; er is geen tweede mail en geen mail aan Mariëlle meer', async () => {
     const res = await run(request({ ...GOOD, newsletter: true }), makeEnvironment(), makeFetch())
     assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
-    // precies één mail (de bladmuziek aan de bezoeker), niets aan hallo@
+    // exactly one mail (the sheet music to the visitor), nothing to hallo@
     const mails = resendCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(mails.length, 1)
     assert.deepEqual(mails[0].to, ['test@example.org'])
     assert.ok(mails.every((m) => !m.to.includes('hallo@mariellemadern.nl')))
-    // en één aanroep naar Brevo: het adres, lijst 4, de bron en de hele naam in FIRSTNAME (LASTNAME blijft leeg)
+    // and one call to Brevo: the address, list 4, the source and the whole name in FIRSTNAME (LASTNAME stays empty)
     const b = brevoCalls()
     assert.equal(b.length, 1)
     assert.equal(b[0].url, 'https://api.brevo.com/v3/contacts')
@@ -757,7 +757,7 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
     assert.ok(mail.text.indexOf('Ik hoop dat het nummer') < mail.text.indexOf(PARAGRAPH))
     assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Liefs,'))
     assert.ok(mail.html.indexOf(PARAGRAPH) < mail.html.indexOf('<p>Liefs,</p>'))
-    // de onderwerpregel blijft gelijk
+    // the subject line stays the same
     assert.equal(mail.subject, 'De bladmuziek van Spiegel')
   })
   test('geen dubbele lege regels, geen lege alinea, geen em dash, geen persoonsgegevens in de alinea', () => {
@@ -768,9 +768,9 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
       assert.ok(!mail.text.includes('\u2014') && !mail.html.includes('\u2014'), name)
       assert.ok(mail.text.includes(PARAGRAPH) && mail.html.includes(`<p>${PARAGRAPH}</p>`), name)
     }
-    // de alinea zelf is vaste tekst: geen naam, adres, titel of link
+    // the paragraph itself is fixed text: no name, address, title or link
     assert.ok(!/[@:/]|http|www/.test(PARAGRAPH))
-    // en hij verandert niet met de gegevens van de bezoeker
+    // and it does not change with the data of the visitor
     const a = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: true }).text
     const two = mailVisitor({
       name: 'Jan de Vries',
@@ -853,7 +853,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
         name,
       )
     }
-    // een naam met een los accent (e + combinerend teken) telt ook als letters
+    // a name with a loose accent (e + combining mark) also counts as letters
     assert.equal(safeName('Zoe\u0308'), 'Zoe\u0308')
   })
 
@@ -899,8 +899,8 @@ describe('aanhef van de mail met de bladmuziek', () => {
     assert.equal(
       safeName('x'.repeat(19) + '     ' + 'x'.repeat(20)),
       'x'.repeat(19) + ' ' + 'x'.repeat(20),
-    ) // 40 na samenvoegen
-    // tekens tellen, geen bytes: 40 letters met accenten en 40 emoji-letters
+    ) // 40 after merging
+    // characters count, not bytes: 40 letters with accents and 40 emoji letters
     assert.equal(safeName('é'.repeat(40)), 'é'.repeat(40))
     assert.equal(safeName('😀'.repeat(3)), null)
   })

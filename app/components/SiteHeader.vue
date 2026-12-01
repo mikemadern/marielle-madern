@@ -2,7 +2,7 @@
 const open = ref(false)
 const route = useRoute()
 
-// Het menu klapt weer dicht na het kiezen van een pagina
+// The menu closes again after choosing a page
 watch(
   () => route.path,
   () => {
@@ -10,7 +10,7 @@ watch(
   },
 )
 
-// Escape sluit het menu en zet de focus terug op de menuknop
+// Escape closes the menu and puts the focus back on the menu button
 const menuButton = ref<HTMLButtonElement | null>(null)
 function atKey(e: KeyboardEvent) {
   if (e.key !== 'Escape' || !open.value) return
@@ -18,8 +18,8 @@ function atKey(e: KeyboardEvent) {
   menuButton.value?.focus()
 }
 
-// Een tik buiten het menu sluit het ook. composedPath en niet event.target: Vue wisselt het icoon in de knop bij een
-// klik, waarna het aangeklikte element al uit de pagina is en het menu meteen weer zou sluiten.
+// A tap outside the menu closes it too. composedPath and not event.target: Vue swaps the icon in the button on a
+// click, after which the clicked element is already out of the page and the menu would close again at once.
 const menu = ref<HTMLElement | null>(null)
 function atClick(e: MouseEvent) {
   if (!open.value) return
@@ -41,9 +41,9 @@ const links = [
   { to: '/contact/', text: 'Contact' },
 ]
 
-// Een nummerpagina (/over-de-muziek/<nummer>/) hoort bij 'Over de muziek': de router ziet de overzichtspagina en een
-// nummerpagina als losse pagina's en zet daar geen router-link-active, dus bepalen we het zelf op het pad. 'page'
-// op de pagina zelf, 'true' op het onderdeel waar de pagina bij hoort. Andere pagina's (ook de 404) geven niets.
+// A track page (/over-de-muziek/<track>/) belongs to 'Over de muziek': the router sees the overview page and a
+// track page as separate pages and sets no router-link-active there, so we decide it ourselves on the path. 'page'
+// on the page itself, 'true' on the item that the page belongs to. Other pages (also the 404) give nothing.
 function current(to: string): 'page' | 'true' | undefined {
   const path = route.path.endsWith('/') ? route.path : `${route.path}/`
   if (path === to) return 'page'
@@ -108,7 +108,7 @@ function current(to: string): 'page' | 'true' | undefined {
   position: relative;
   z-index: 2;
   block-size: var(--heading-height);
-  /* Effen wit, zodat de bladtekening achter het menu nooit het contrast van de menutekst beinvloedt */
+  /* Plain white, so that the leaf drawing behind the menu never affects the contrast of the menu text */
   background: var(--background);
 }
 
@@ -141,7 +141,7 @@ function current(to: string): 'page' | 'true' | undefined {
   cursor: pointer;
 }
 
-/* Ingedrukt: een crème vlak over het hele tikvlak */
+/* Pressed: a cream fill over the whole touch area */
 .site-header__button {
   transition: background-color 100ms;
 }
@@ -178,9 +178,9 @@ function current(to: string): 'page' | 'true' | undefined {
   text-underline-offset: 0.3em;
 }
 
-/* De huidige pagina in goud, met een dunne gouden streep eronder (voorstel van de Designer): niet alleen de kleur
-   maar ook de streep laat zien waar je bent. Goud tekst haalt 4,89:1 op wit, het oorspronkelijke goud 2,40:1.
-   aria-current="true" staat op het onderdeel waar een nummerpagina bij hoort. */
+/* The current page in gold, with a thin gold line below it (proposal of the Designer): not only the color
+   but also the line shows where you are. Gold text reaches 4.89:1 on white, the original gold 2.40:1.
+   aria-current="true" is on the item that a track page belongs to. */
 .site-header__menu a[aria-current] {
   color: var(--color-gold-text);
   text-decoration: underline;
@@ -198,8 +198,8 @@ function current(to: string): 'page' | 'true' | undefined {
     display: inline-flex;
   }
 
-  /* Het menu is altijd aanwezig en wordt zichtbaar met visibility en opacity (in plaats van display), zodat het kan
-     overgaan. visibility: hidden houdt de links onbereikbaar met Tab en schermlezer zolang het menu dicht is. */
+  /* The menu is always present and becomes visible with visibility and opacity (instead of display), so that it can
+     transition. visibility: hidden keeps the links unreachable with Tab and screen reader as long as the menu is closed. */
   .site-header__menu {
     display: block;
     visibility: hidden;
@@ -217,8 +217,8 @@ function current(to: string): 'page' | 'true' | undefined {
     opacity: 1;
   }
 
-  /* Openen 150 ms (ease-out): doorzichtigheid 0 naar 1, 8 px omlaag naar zijn plek. Sluiten 100 ms (ease-in): omgekeerd.
-     Wie 'minder beweging' heeft ingesteld, krijgt geen overgang: het menu verschijnt en verdwijnt direct, zoals voorheen. */
+  /* Opening 150 ms (ease-out): opacity 0 to 1, 8 px down to its place. Closing 100 ms (ease-in): the other way round.
+     Whoever has set 'reduced motion' gets no transition: the menu appears and disappears at once, as before. */
   @media (prefers-reduced-motion: no-preference) {
     .site-header__menu {
       translate: 0 -0.5rem;
@@ -243,7 +243,7 @@ function current(to: string): 'page' | 'true' | undefined {
   }
 }
 
-/* Ingedrukt: terracotta diep (4,89:1 op wit) en onderstreept */
+/* Pressed: deep terracotta (4.89:1 on white) and underlined */
 .site-header__menu a:active {
   color: var(--color-terracotta-deep);
   text-decoration: underline;

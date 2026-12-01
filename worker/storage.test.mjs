@@ -1,7 +1,7 @@
-// Tests van de opslag in D1 (worker/storage.mjs) en het gebruik ervan door beide eindpunten. De database is echte SQLite
-// (node:sqlite, zoals D1) met het schema uit opslag.mjs; Resend, Turnstile en de limieten zijn nagebootst. Alle namen
-// en adressen zijn verzonnen.
-// Draaien: pnpm test:worker
+// Tests of the storage in D1 (worker/storage.mjs) and its use by both endpoints. The database is real SQLite
+// (node:sqlite, like D1) with the schema from storage.mjs; Resend, Turnstile and the limits are simulated. All names
+// and addresses are made up.
+// Run: pnpm test:worker
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
@@ -32,7 +32,7 @@ let logLines
 let original
 let sqls
 
-// Een D1-achtige binding op echte SQLite. `fout`: 'prepare' of 'run' laat de database kapot gaan.
+// A D1-like binding on real SQLite. `error`: 'prepare' or 'run' makes the database break.
 function makeD1({ error = null } = {}) {
   const db = new DatabaseSync(':memory:')
   db.exec(SCHEMA)
@@ -87,7 +87,7 @@ function makeEnvironment({ d1 = makeD1() } = {}) {
   }
 }
 
-// Nagebootste fetch: Turnstile (met de actie van het eindpunt) en Resend (een uitkomst per mail; 'netwerk' gooit)
+// Simulated fetch: Turnstile (with the action of the endpoint) and Resend (one outcome per mail; 'netwerk' throws)
 function makeFetch({ action, resend = [200, 200], turnstile, brevo = [201] } = {}) {
   let track = 0
   let brevoTrack = 0
@@ -142,7 +142,7 @@ afterEach(() => Object.assign(console, original))
 describe('opslaan bij gelukt versturen', () => {
   test('contact: het bericht staat in de database, beide mails zijn verzonden', async () => {
     const env = makeEnvironment()
-    const now = new Date('2026-07-01T21:30:00Z') // 23:30 zomertijd: de dag is nog 1 juli in Amsterdam
+    const now = new Date('2026-07-01T21:30:00Z') // 23:30 summer time: the day is still 1 July in Amsterdam
     const res = await contact(
       { ...CONTACT, subject: 'booking', place: 'Verzonnen-stad', budget: 'nog niet bekend' },
       env,
@@ -214,10 +214,10 @@ describe('opslaan bij gelukt versturen', () => {
     const [r] = rows(env.MESSAGES)
     assert.deepEqual(JSON.parse(r.extra), { newsletter: true })
     assert.deepEqual([r.status_primary, r.status_secondary, r.attempts], ['sent', 'sent', 2])
-    // één mail (de pdf), één aanroep naar Brevo, geen mail aan Mariëlle
+    // one mail (the pdf), one call to Brevo, no mail to Mariëlle
     assert.equal(resend().length, 1)
     assert.equal(brevoCalls().length, 1)
-    // Brevo mislukt tijdelijk: de bezoeker heeft de pdf, de tweede status blijft op wacht (voor een nieuwe poging)
+    // Brevo fails temporarily: the visitor has the pdf, the second status stays on pending (for a new attempt)
     for (const brevo of [[500], [401], ['netwerk']]) {
       const env2 = makeEnvironment()
       const res2 = await sheetMusic({ ...SHEET_MUSIC, newsletter: true }, env2, { brevo })
@@ -226,13 +226,13 @@ describe('opslaan bij gelukt versturen', () => {
       assert.deepEqual([r2.status_primary, r2.status_secondary], ['sent', 'pending'], String(brevo))
       assert.equal(r2.email, 'test@example.org')
     }
-    // De naam van de aanvraag gaat mee naar Brevo (de hele naam in FIRSTNAME), en de rij houdt hem 30 dagen
+    // The name of the request goes along to Brevo (the whole name in FIRSTNAME), and the row keeps it for 30 days
     const env4 = makeEnvironment()
     await sheetMusic({ ...SHEET_MUSIC, newsletter: true }, env4)
     const b = brevoCalls().pop()
     assert.equal(JSON.parse(b.init.body).attributes.FIRSTNAME, 'Proefpersoon Verzonnen')
     assert.equal(rows(env4.MESSAGES)[0].name, 'Proefpersoon Verzonnen')
-    // Brevo keurt het adres voorgoed af (een andere 400): mislukt, geen nieuwe poging
+    // Brevo rejects the address for good (another 400): failed, no new attempt
     const env3 = makeEnvironment()
     await sheetMusic({ ...SHEET_MUSIC, newsletter: true }, env3, { brevo: [400, 400] })
     assert.equal(rows(env3.MESSAGES)[0].status_secondary, 'failed')
@@ -312,7 +312,7 @@ describe('de mail mislukt', () => {
         assert.equal(r.status_primary, 'pending', `${off} ${call.name}`)
         assert.equal(r.attempts, 1)
         assert.ok(r.last_attempt_at)
-        // het adres en het bericht staan er nog (voor de nieuwe poging)
+        // the address and the message are still there (for the new attempt)
         assert.equal(r.email, 'test@example.org')
       }
     }
@@ -398,7 +398,7 @@ describe('privacy', () => {
       assert.ok(!/Robert|DROP|geheim-message|test@example|Proefpersoon/.test(sql), sql)
       assert.match(sql, /^\s*(INSERT INTO messages|UPDATE messages)/)
     }
-    // de tabel bestaat nog, met beide rijen
+    // the table still exists, with both rows
     assert.equal(rows(env.MESSAGES).length, 2)
     assert.equal(rows(env.MESSAGES)[0].name, "Robert'); DROP TABLE messages;--")
   })
@@ -464,7 +464,7 @@ describe('privacy', () => {
         database_id: '74756d1e-94a8-4909-9165-14e6190d95d4',
       },
     ])
-    // de SQL-voorbeelden in de README werken op het schema
+    // the SQL examples in the README work on the schema
     const d1 = makeD1()
     const examples = [...readme.matchAll(/```sql\n([\s\S]*?)```/g)]
       .map((m) => m[1])

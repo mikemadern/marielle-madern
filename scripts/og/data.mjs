@@ -1,7 +1,7 @@
-// Gegevens voor de deelafbeeldingen (og:image en twitter:image, 1200 x 630): welke afbeeldingen er zijn,
-// wat erop staat en waar de invoer van de hash uit bestaat. Eén bron voor scripts/og/make.mjs (maakt de
-// afbeeldingen) en scripts/og/check.mjs (controleert ze in de bouw, zonder satori of sharp).
-// Opmaak: Designer, design/deelafbeeldingen.md (sjabloon met kleurvlak, crème paneel, logo, blaadje en titel).
+// Data for the share images (og:image and twitter:image, 1200 x 630): which images there are,
+// what is on them and what the input of the hash consists of. One source for scripts/og/make.mjs (makes the
+// images) and scripts/og/check.mjs (checks them in the build, without satori or sharp).
+// Layout: Designer, design/deelafbeeldingen.md (template with color field, cream panel, logo, leaf and title).
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,8 +15,8 @@ export const WIDTH = 1200
 export const HEIGHT = 630
 export const MAX_BYTES = 150_000
 
-// Verander je iets aan de opmaak in maak.mjs, verhoog dit getal: dan klopt geen enkele hash meer en maakt
-// pnpm og alles opnieuw.
+// If you change something in the layout in make.mjs, raise this number: then no hash matches any more and
+// pnpm og makes everything again.
 export const TEMPLATE_VERSION = 2
 
 export const COLORS = { sage: '#acb897', 'light-gold': '#e3d49b', blush: '#f2d5cd' }
@@ -47,7 +47,7 @@ export const FILES = {
 
 export const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex')
 
-// Grootte van de titel, volgens het aantal tekens (spaties tellen mee) en de variant
+// Size of the title, by the number of characters (spaces count) and the variant
 export function titleSize(characters, variant) {
   if (variant === 'pagina') return characters <= 16 ? 68 : characters <= 19 ? 58 : 50
   return characters <= 19 ? 58 : 50
@@ -69,9 +69,9 @@ const searchSource = (src) => {
   throw new Error(`Bronafbeelding ${src} staat niet in app/bronafbeeldingen`)
 }
 
-// Alle afbeeldingen: de home, elke pagina in content/paginas en elk nummer in content/nummers.
-// Een nieuwe pagina of een nieuw nummer komt dus vanzelf mee (een nummer krijgt zijn hoes pas als het op de
-// toegestane lijst staat, anders het logo).
+// All images: the home, every page in content/pages and every track in content/tracks.
+// A new page or a new track therefore comes along by itself (a track only gets its cover once it is on the
+// allowed list, otherwise the logo).
 export function loadItems() {
   const allowed = JSON.parse(
     readFileSync(join(ROOT, 'scripts', 'share-images-allowed.json'), 'utf-8'),
@@ -96,7 +96,7 @@ export function loadItems() {
     .sort()) {
     const d = kopblok(join(ROOT, 'content', 'pages', f))
     const key = f.replace(/\.md$/, '')
-    // Bestel de EP toont de hoes van de EP, als de eigenaar dat heeft toegestaan
+    // Bestel de EP shows the cover of the EP, if the owner has allowed that
     const withEpCover = key === 'bestel-de-ep' && allowed.ep === true
     items.push({
       key,
@@ -124,8 +124,8 @@ export function loadItems() {
   return items
 }
 
-// De hash van alles wat de afbeelding bepaalt: de gegevens van het item, de bestanden waar hij uit is gemaakt
-// (logo, blaadje, takken, lettertype, hoes) en de versie van het sjabloon.
+// The hash of everything that determines the image: the data of the item, the files it is made from
+// (logo, leaf, branches, font, cover) and the version of the template.
 export function hashOf(item) {
   const input = {
     version: TEMPLATE_VERSION,
@@ -143,7 +143,7 @@ export function readManifest() {
   return existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf-8')) : {}
 }
 
-// Breedte en hoogte uit een JPEG, zonder pakket (voor de controle in de bouw)
+// Width and height from a JPEG, without a package (for the check in the build)
 export function jpegSize(buffer) {
   if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return null
   let i = 2
