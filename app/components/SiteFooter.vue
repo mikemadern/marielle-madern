@@ -4,6 +4,8 @@ import { channels } from '~/data/channels'
 // The heading and the line of the strip 'Nieuwsbrief' (design/teksten-nieuwsbrief.md, section 1). They are here and not in
 // newsletter-texts.ts: the footer is on every page and must not pull in code of the form (the texts of the
 // form only load along when the form comes into view).
+// The strip is not shown on the thank-you page after signing up (page meta hideNewsletterStrip, app/pages/nieuwsbrief-aangemeld.vue)
+const route = useRoute()
 const NEWSLETTER_HEADING = 'Nieuwsbrief'
 const NEWSLETTER_LINE =
   'Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.'
@@ -45,7 +47,11 @@ onMounted(() => {
   <footer class="footer">
     <!-- The strip 'Nieuwsbrief' at the top of the footer, on every page (design/nieuwsbrief-aanmelden.md). The form only wakes up
          when the strip comes into view (hydrate-on-visible) and is not loaded beforehand. -->
-    <section class="footer__newsletter" aria-labelledby="footer-newsletter">
+    <section
+      v-if="!route.meta.hideNewsletterStrip"
+      class="footer__newsletter"
+      aria-labelledby="footer-newsletter"
+    >
       <div class="footer__newsletter-text">
         <h2 id="footer-newsletter" class="footer__heading">{{ NEWSLETTER_HEADING }}</h2>
         <p>{{ NEWSLETTER_LINE }}</p>
