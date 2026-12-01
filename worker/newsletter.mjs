@@ -15,7 +15,7 @@
 // working (kind 'newsletter': name = first name, extra = last name). As soon as the sign-up is done (succeeded, rejected or
 // after 24 hours) address and names are erased at once; the row only keeps day, kind, source and status.
 import { response, checkTurnstile, EMAIL, hostAllowed, readJson, tooOften } from './shared.mjs'
-import { brevoEnabled, subscribe } from './brevo.mjs'
+import { brevoEnabled, subscribe, FULL_NAME_MAX } from './brevo.mjs'
 import { save, dayAmsterdam, mark, erase } from './storage.mjs'
 import { safeName } from './texts.mjs'
 
@@ -25,6 +25,8 @@ export const MAX_REQUEST = 2048
 // The action that the Turnstile widget in the form must pass (data-action); Turnstile gives it back
 const TURNSTILE_ACTION = 'newsletter'
 export const SOURCE = 'form'
+// The source of a sign-up with the box at the contact form (the value of SOURCE at Brevo and of `subject` in the row)
+export const SOURCE_CONTACT = 'contact'
 
 export const configured = (env) =>
   Boolean(
@@ -122,4 +124,32 @@ export async function handle(request, env, deps) {
   if (result === 'permanent') return response(400, { error: 'invalid', field: 'email' })
   if (id) return response(200, { ok: true, delayed: true })
   return response(503, { error: 'unavailable' })
+}
+
+// The sign-up with the box for the newsletter at the contact form: the same steps as the separate form, as a step of a request that
+// has already passed Turnstile and the limits of the contact form (no second check is needed). The whole name goes in
+// FIRSTNAME (LASTNAME stays empty, as at the sheet music), only if it passes safeName. Gives true only if Brevo has accepted
+// the address now. Without a configured newsletter nothing is stored and nothing happens; if Brevo is briefly away, the row
+// (kind newsletter, subject contact) stays on `pending` for the Cron, which erases name and address as soon as it is done.
+export async function signUpFromContact(env, deps, { name, email }, now = new Date()) {
+  if (!brevoEnabled(env)) return false
+  const id = await save(
+    env,
+    { kind: 'newsletter', subject: SOURCE_CONTACT, name: name ?? null, email },
+    now,
+  )
+  const result = await subscribe(env, deps, {
+    email,
+    source: SOURCE_CONTACT,
+    day: dayAmsterdam(now),
+    firstName: name,
+    firstnameMax: FULL_NAME_MAX,
+  })
+  if (result === 'ok' || result === 'permanent') {
+    await mark(env, id, 'primary', result, now)
+    await erase(env, id)
+  } else if (id) {
+    await mark(env, id, 'primary', result, now)
+  }
+  return result === 'ok'
 }

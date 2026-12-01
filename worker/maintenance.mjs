@@ -58,6 +58,8 @@ async function repeatRow(env, deps, r, now) {
         day: r.day,
         firstName: r.name ?? undefined,
         lastName: extra.lastName,
+        // the whole name of the box at the contact form may be 80 characters (it is one name in FIRSTNAME)
+        ...(r.subject === 'contact' ? { firstnameMax: FULL_NAME_MAX } : {}),
       },
       now,
     )
@@ -77,6 +79,7 @@ async function repeatRow(env, deps, r, now) {
           subject: r.subject,
           message: r.message,
           booking: extra,
+          newsletter: extra.newsletter === true,
         }),
       }
     } else {
