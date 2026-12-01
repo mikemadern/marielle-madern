@@ -28,7 +28,7 @@ Only the current code on the `main` branch, and the website that is published fr
 
 **In scope:** the code in this repository (the Nuxt website and the small Worker in `worker/`) and their dependencies.
 
-The pages of the site are static and made in advance, without a login and without payment processing. The three forms (sheet music by e-mail, contact form, newsletter sign-up) go through the Worker, which sends mail via Resend, signs up to the newsletter list in Brevo and keeps messages for 30 days in a Cloudflare D1 database as a backup (see the README). The secrets (API keys) are only in Cloudflare, never in the repository.
+The pages of the site are static and made in advance, without a login and without payment processing. The three forms (sheet music by e-mail, contact form, newsletter sign-up) go through the Worker, which sends mail via Resend, signs up to the newsletter list in Brevo and keeps messages in a Cloudflare D1 database as a backup (after 30 days the content is anonymized and only the statistics stay in the row, see the README). The secrets (API keys) are only in Cloudflare, never in the repository.
 
 **Out of scope:**
 
