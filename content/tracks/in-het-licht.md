@@ -1,21 +1,21 @@
 ---
 title: "In het licht"
 description: "Een uitnodiging van de Vader om uit de schaduw te stappen en in Zijn licht te leven. Lees het verhaal en de liedtekst van 'In het licht'."
-uitgave: ep
-volgorde: 1
-duur: "4:21"
-kaartregel: "Een uitnodiging van de Vader om in Zijn licht te stappen."
-bladmuziek: true
+release: ep
+order: 1
+duration: "4:21"
+cardLine: "Een uitnodiging van de Vader om in Zijn licht te stappen."
+sheetMusic: true
 cover:
   src: /covers/in-het-licht.webp
   alt: "In het licht"
-videoBeeld: /videos/in-het-licht.webp
+videoStill: /videos/in-het-licht.webp
 youtube: dVy6i9a-mbU
 spotify: 6NKagpqHwaBr8Y74I1EwMP
-origineel:
-  titel: "Out of hiding (Father’s song)"
-  artiest: "Steffany Gretzinger"
-verhaal: |
+original:
+  title: "Out of hiding (Father’s song)"
+  artist: "Steffany Gretzinger"
+story: |
   In het licht is een uitnodiging van de Vader om in het licht te stappen, in Zijn licht. Hij kent je, Hij weet dat je dingen spannend vindt maar Hij roept je uit de schaduw en moedigt je aan om te gaan doen waar je voor geroepen bent, waar Hij je voor gemaakt heeft.
 
   Hij roept je, zoals de geliefde in het Bijbelboek Hooglied wordt geroepen:
@@ -28,9 +28,9 @@ verhaal: |
   je gezicht zo bekoorlijk.”
 
   Laat je zien, laat je horen, stap in het licht!
-bijzonder: |
+special: |
   In het licht is een bewerking van de originele track Out of hiding (Father’s song) van Steffany Gretzinger. Hij kwam uit op Vaderdag, 18 juni 2023. De timing was niet op voorhand door mij gepland maar wonderlijk toevallig. God de Vader laat iedere dag van zich horen als wij daar voor open staan, maar deze vaderdag werd er een met hoofdletter V.
-liedtekst: |
+lyrics: |
   Kom maar tevoorschijn
   En stap in het licht
   Houd je handen niet langer

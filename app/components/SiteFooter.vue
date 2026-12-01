@@ -8,16 +8,16 @@ const NEWSLETTER_HEADING = 'Nieuwsbrief'
 const NEWSLETTER_LINE =
   'Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.'
 const { data: home } = await useAsyncData('voet-home', () =>
-  queryCollection('home').select('voetlijst').first(),
+  queryCollection('home').select('footerList').first(),
 )
-const { data: nummers } = await useAsyncData('voet-nummers', () =>
-  queryCollection('nummers').select('path', 'title').all(),
+const { data: tracks } = await useAsyncData('voet-nummers', () =>
+  queryCollection('tracks').select('path', 'title').all(),
 )
 
 // Volgorde van de nummers staat in content/home.yml
 const list = computed(() =>
-  (home.value?.voetlijst ?? []).flatMap((slug) => {
-    const n = (nummers.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
+  (home.value?.footerList ?? []).flatMap((slug) => {
+    const n = (tracks.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
     return n ? [n] : []
   }),
 )

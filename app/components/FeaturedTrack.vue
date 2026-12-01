@@ -7,37 +7,37 @@ const props = defineProps<{
   nummer: TrackItem
   line: string
   start: number
-  spelerNoot: string
-  verhaalKnop: string
-  luisterSpotify: string
-  luisterAppleMusic: string
-  luisterYoutube: string
+  playerNote: string
+  storyButton: string
+  listenSpotify: string
+  listenAppleMusic: string
+  listenYoutube: string
 }>()
 
 // Is er (nog) geen Apple Music-link naar het nummer zelf, dan gaat de knop naar de artiestpagina
 const APPLE_MUSIC_ARTIST = 'https://music.apple.com/nl/artist/mari%C3%ABlle-madern/1692097525'
 
 const listenLinks = computed(() => {
-  const { titel, spotify, youtube, appleMusic } = props.nummer
+  const { title, spotify, youtube, appleMusic } = props.nummer
   return [
     {
       icoon: 'spotify',
-      tekst: props.luisterSpotify,
+      text: props.listenSpotify,
       href: `https://open.spotify.com/track/${spotify}`,
-      naam: `${props.luisterSpotify}: ${titel}`,
+      naam: `${props.listenSpotify}: ${title}`,
     },
     {
       icoon: 'apple',
-      tekst: props.luisterAppleMusic,
+      text: props.listenAppleMusic,
       href: appleMusic ?? APPLE_MUSIC_ARTIST,
       // De link naar de artiestpagina gaat niet naar dit nummer: dan geen titel in de naam
-      naam: appleMusic ? `${props.luisterAppleMusic}: ${titel}` : props.luisterAppleMusic,
+      naam: appleMusic ? `${props.listenAppleMusic}: ${title}` : props.listenAppleMusic,
     },
     {
       icoon: 'youtube',
-      tekst: props.luisterYoutube,
+      text: props.listenYoutube,
       href: `https://www.youtube.com/watch?v=${youtube}`,
-      naam: `${props.luisterYoutube}: ${titel}`,
+      naam: `${props.listenYoutube}: ${title}`,
     },
   ] as const
 })
@@ -48,23 +48,23 @@ const listenLinks = computed(() => {
     <VideoPlayer
       :id="nummer.youtube"
       class="featured__player"
-      :titel="nummer.titel"
+      :title="nummer.title"
       :image="nummer.image"
-      :note="spelerNoot"
+      :note="playerNote"
       :start="start"
     />
     <div class="featured__row">
       <div class="featured__text">
-        <h3 class="featured__title">{{ nummer.titel }}</h3>
+        <h3 class="featured__title">{{ nummer.title }}</h3>
         <p class="featured__line">{{ line }}</p>
       </div>
-      <NuxtLink class="button" :to="nummer.path">{{ verhaalKnop }}</NuxtLink>
+      <NuxtLink class="button" :to="nummer.path">{{ storyButton }}</NuxtLink>
     </div>
     <ul class="featured__links">
       <li v-for="link in listenLinks" :key="link.icoon">
         <a class="button button--light" :href="link.href" :aria-label="link.naam">
           <Icon :naam="link.icoon" />
-          <span class="featured__link-text">{{ link.tekst }}</span>
+          <span class="featured__link-text">{{ link.text }}</span>
         </a>
       </li>
     </ul>

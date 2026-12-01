@@ -8,7 +8,7 @@ import { parse } from 'yaml'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const errors = []
-const fout = (file, tekst) => errors.push(`${file}: ${tekst}`)
+const fout = (file, text) => errors.push(`${file}: ${text}`)
 
 const filesIn = (map, ext) =>
   readdirSync(join(root, 'content', map))
@@ -16,21 +16,21 @@ const filesIn = (map, ext) =>
     .map((f) => join('content', map, f))
 
 function kopblok(path) {
-  const tekst = readFileSync(join(root, path), 'utf-8')
-  const m = tekst.match(/^---\n([\s\S]*?)\n---\n/)
+  const text = readFileSync(join(root, path), 'utf-8')
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/)
   if (!m) {
     fout(path, 'geen kopblok tussen --- regels')
-    return { data: {}, body: tekst }
+    return { data: {}, body: text }
   }
   try {
-    return { data: parse(m[1]) ?? {}, body: tekst.slice(m[0].length) }
+    return { data: parse(m[1]) ?? {}, body: text.slice(m[0].length) }
   } catch (e) {
     fout(path, `kopblok is geen geldige YAML (${e.message.split('\n')[0]})`)
     return { data: {}, body: '' }
   }
 }
 
-const tekst = (path, d, veld, { min, max, required = true } = {}) => {
+const text = (path, d, veld, { min, max, required = true } = {}) => {
   const v = d[veld]
   if (v === undefined || v === null) return required && fout(path, `${veld} ontbreekt`)
   if (typeof v !== 'string')
@@ -48,30 +48,30 @@ const source = (path, src, veld) => {
 }
 
 // Pagina's
-for (const path of filesIn('paginas', '.md')) {
+for (const path of filesIn('pages', '.md')) {
   const { data: d } = kopblok(path)
-  tekst(path, d, 'title')
-  tekst(path, d, 'description', { min: 70, max: 160 })
-  tekst(path, d, 'seoTitel', { max: 60, required: false })
-  if (!['sage', 'lichtgoud', 'blush'].includes(d.kleur))
-    fout(path, 'kleur moet sage, lichtgoud of blush zijn')
-  tekst(path, d, 'accent')
-  tekst(path, d, 'kop', { required: false })
-  tekst(path, d, 'bannerTitel', { required: false })
+  text(path, d, 'title')
+  text(path, d, 'description', { min: 70, max: 160 })
+  text(path, d, 'seoTitle', { max: 60, required: false })
+  if (!['sage', 'light-gold', 'blush'].includes(d.color))
+    fout(path, 'color moet sage, light-gold of blush zijn')
+  text(path, d, 'accent')
+  text(path, d, 'heading', { required: false })
+  text(path, d, 'bannerTitle', { required: false })
   // Over de muziek: de teksten van het EP-deel en het singles-deel
   if (basename(path, '.md') === 'over-de-muziek') {
-    for (const veld of ['epAccent', 'epRegel', 'singlesAccent', 'singlesKop', 'singlesRegel'])
-      tekst(path, d, veld)
-    if (!d.epKnop?.tekst || !d.epKnop?.link) fout(path, 'epKnop heeft tekst en link nodig')
+    for (const veld of ['epAccent', 'epLine', 'singlesAccent', 'singlesHeading', 'singlesLine'])
+      text(path, d, veld)
+    if (!d.epButton?.text || !d.epButton?.link) fout(path, 'epButton heeft text en link nodig')
   }
 }
 
 // De nummers van de EP staan in content/uitgaven; een nummer met uitgave: ep moet daar staan, anders
 // verdwijnt het van Over de muziek
 const epTracks = new Set()
-for (const path of filesIn('uitgaven', '.yml')) {
+for (const path of filesIn('releases', '.yml')) {
   try {
-    for (const slug of parse(readFileSync(join(root, path), 'utf-8'))?.nummers ?? [])
+    for (const slug of parse(readFileSync(join(root, path), 'utf-8'))?.tracks ?? [])
       epTracks.add(slug)
   } catch {
     // een fout in het bestand zelf meldt de controle van de uitgaven hieronder
@@ -79,47 +79,47 @@ for (const path of filesIn('uitgaven', '.yml')) {
 }
 
 // Nummers
-const nummers = []
+const tracks = []
 const releaseOf = {}
 const used = new Set()
-for (const path of filesIn('nummers', '.md')) {
+for (const path of filesIn('tracks', '.md')) {
   const { data: d, body } = kopblok(path)
   const slug = basename(path, '.md')
-  nummers.push(slug)
-  releaseOf[slug] = d.uitgave
-  if (d.uitgave === 'ep' && !epTracks.has(slug))
-    fout(path, 'uitgave is ep, maar het nummer staat niet in content/uitgaven')
-  tekst(path, d, 'title')
-  tekst(path, d, 'description', { min: 70, max: 160 })
-  if (!['ep', 'single'].includes(d.uitgave)) fout(path, 'uitgave moet ep of single zijn')
-  if (!Number.isInteger(d.volgorde) || d.volgorde < 1)
-    fout(path, 'volgorde moet een heel getal vanaf 1 zijn')
-  const key = `${d.uitgave}-${d.volgorde}`
-  if (used.has(key)) fout(path, `volgorde ${d.volgorde} is al in gebruik bij ${d.uitgave}`)
+  tracks.push(slug)
+  releaseOf[slug] = d.release
+  if (d.release === 'ep' && !epTracks.has(slug))
+    fout(path, 'release is ep, maar het nummer staat niet in content/releases')
+  text(path, d, 'title')
+  text(path, d, 'description', { min: 70, max: 160 })
+  if (!['ep', 'single'].includes(d.release)) fout(path, 'release moet ep of single zijn')
+  if (!Number.isInteger(d.order) || d.order < 1)
+    fout(path, 'order moet een heel getal vanaf 1 zijn')
+  const key = `${d.release}-${d.order}`
+  if (used.has(key)) fout(path, `order ${d.order} is al in gebruik bij ${d.release}`)
   used.add(key)
-  if (!/^\d{1,2}:\d{2}$/.test(String(d.duur ?? '')))
-    fout(path, 'duur moet m:ss zijn, bijvoorbeeld "3:47" (tussen aanhalingstekens)')
-  tekst(path, d, 'kaartregel', { min: 10, max: 90 })
-  if (d.bladmuziek !== undefined && d.bladmuziek !== true)
-    fout(path, 'bladmuziek moet true zijn, of het veld moet ontbreken')
+  if (!/^\d{1,2}:\d{2}$/.test(String(d.duration ?? '')))
+    fout(path, 'duration moet m:ss zijn, bijvoorbeeld "3:47" (tussen aanhalingstekens)')
+  text(path, d, 'cardLine', { min: 10, max: 90 })
+  if (d.sheetMusic !== undefined && d.sheetMusic !== true)
+    fout(path, 'sheetMusic moet true zijn, of het veld moet ontbreken')
   if (d.appleMusic !== undefined && !String(d.appleMusic).startsWith('https://music.apple.com/'))
     fout(path, 'appleMusic moet een volledige link zijn die met https://music.apple.com/ begint')
   if (!d.cover?.src || !d.cover?.alt) fout(path, 'cover heeft src en alt nodig')
   else source(path, d.cover.src, 'cover')
-  if (!d.videoBeeld) fout(path, 'videoBeeld ontbreekt')
-  else source(path, d.videoBeeld, 'videoBeeld')
+  if (!d.videoStill) fout(path, 'videoStill ontbreekt')
+  else source(path, d.videoStill, 'videoStill')
   if (!/^[\w-]{11}$/.test(String(d.youtube ?? '')))
     fout(path, 'youtube moet de video-ID van 11 tekens zijn')
   if (!/^[A-Za-z0-9]{22}$/.test(String(d.spotify ?? '')))
     fout(path, 'spotify moet de track-ID van 22 tekens zijn')
-  if (d.origineel && (!d.origineel.titel || !d.origineel.artiest))
-    fout(path, 'origineel heeft titel en artiest nodig')
-  if (typeof d.liedtekst !== 'string' || d.liedtekst.trim().length < 20)
-    fout(path, 'liedtekst ontbreekt of is erg kort')
-  if (typeof d.verhaal !== 'string' || d.verhaal.trim().length < 20)
-    fout(path, 'verhaal ontbreekt of is erg kort')
-  if (typeof d.bijzonder !== 'string' || d.bijzonder.trim().length < 20)
-    fout(path, 'bijzonder (wat dit nummer zo bijzonder maakt) ontbreekt')
+  if (d.original && (!d.original.title || !d.original.artist))
+    fout(path, 'original heeft title en artist nodig')
+  if (typeof d.lyrics !== 'string' || d.lyrics.trim().length < 20)
+    fout(path, 'lyrics ontbreekt of is erg kort')
+  if (typeof d.story !== 'string' || d.story.trim().length < 20)
+    fout(path, 'story ontbreekt of is erg kort')
+  if (typeof d.special !== 'string' || d.special.trim().length < 20)
+    fout(path, 'special (wat dit nummer zo bijzonder maakt) ontbreekt')
   if (body.trim())
     fout(path, 'de tekst staat in de velden van het kopblok, de body hoort leeg te zijn')
 }
@@ -132,55 +132,54 @@ try {
 } catch (e) {
   fout(homePath, `geen geldige YAML (${e.message.split('\n')[0]})`)
 }
-tekst(homePath, home, 'seoTitel', { max: 60 })
-tekst(homePath, home, 'description', { min: 70, max: 160 })
-tekst(homePath, home, 'deelafbeeldingRegel', { max: 60 })
-if (!Array.isArray(home.heroRegels) || !home.heroRegels.length)
-  fout(homePath, 'heroRegels ontbreekt')
-for (const slug of home.voetlijst ?? [])
-  if (!nummers.includes(slug)) fout(homePath, `voetlijst: nummer ${slug} bestaat niet`)
-for (const slug of home.videolijst ?? [])
-  if (!nummers.includes(slug)) fout(homePath, `videolijst: nummer ${slug} bestaat niet`)
-if (!nummers.includes(home.uitgelicht))
-  fout(homePath, `uitgelicht: nummer ${home.uitgelicht} bestaat niet`)
-else if (!(home.videolijst ?? []).includes(home.uitgelicht))
-  fout(homePath, `uitgelicht: nummer ${home.uitgelicht} staat niet in de videolijst`)
+text(homePath, home, 'seoTitle', { max: 60 })
+text(homePath, home, 'description', { min: 70, max: 160 })
+text(homePath, home, 'shareImageLine', { max: 60 })
+if (!Array.isArray(home.heroLines) || !home.heroLines.length) fout(homePath, 'heroLines ontbreekt')
+for (const slug of home.footerList ?? [])
+  if (!tracks.includes(slug)) fout(homePath, `footerList: nummer ${slug} bestaat niet`)
+for (const slug of home.videoList ?? [])
+  if (!tracks.includes(slug)) fout(homePath, `videoList: nummer ${slug} bestaat niet`)
+if (!tracks.includes(home.featured))
+  fout(homePath, `featured: nummer ${home.featured} bestaat niet`)
+else if (!(home.videoList ?? []).includes(home.featured))
+  fout(homePath, `featured: nummer ${home.featured} staat niet in de videolijst`)
 for (const veld of [
-  'uitgelichtRegel',
-  'spelerNoot',
-  'luisterSpotify',
-  'luisterAppleMusic',
-  'luisterYoutube',
-  'verhaalKnop',
-  'afspeelKnop',
-  'duurWoord',
+  'featuredLine',
+  'playerNote',
+  'listenSpotify',
+  'listenAppleMusic',
+  'listenYoutube',
+  'storyButton',
+  'playButton',
+  'durationWord',
   'epAccent',
-  'epRegel',
-  'epPrijs',
+  'epLine',
+  'epPrice',
   'epCoverAlt',
-  'contactKop',
-  'contactRegel',
+  'contactHeading',
+  'contactLine',
 ])
-  tekst(homePath, home, veld)
-if (typeof home.epPrijs === 'string' && !home.epPrijs.includes('{prijs}'))
-  fout(homePath, 'epPrijs moet {prijs} bevatten (daar komt het bedrag uit de uitgave)')
-for (const veld of ['epKnop', 'contactKnop'])
-  if (!home[veld]?.tekst || !home[veld]?.link) fout(homePath, `${veld} heeft tekst en link nodig`)
+  text(homePath, home, veld)
+if (typeof home.epPrice === 'string' && !home.epPrice.includes('{prijs}'))
+  fout(homePath, 'epPrice moet {prijs} bevatten (daar komt het bedrag uit de uitgave)')
+for (const veld of ['epButton', 'contactButton'])
+  if (!home[veld]?.text || !home[veld]?.link) fout(homePath, `${veld} heeft tekst en link nodig`)
 
 // Toegestane lijst voor de deelafbeeldingen: elk genoemd nummer moet bestaan
 const partPath = 'scripts/share-images-allowed.json'
 try {
   const part = JSON.parse(readFileSync(join(root, partPath), 'utf-8'))
-  if (!Array.isArray(part.nummers)) fout(partPath, 'nummers moet een lijst zijn')
-  for (const slug of part.nummers ?? [])
-    if (!nummers.includes(slug)) fout(partPath, `nummers: nummer ${slug} bestaat niet`)
+  if (!Array.isArray(part.tracks)) fout(partPath, 'tracks moet een lijst zijn')
+  for (const slug of part.tracks ?? [])
+    if (!tracks.includes(slug)) fout(partPath, `tracks: nummer ${slug} bestaat niet`)
   if (typeof part.ep !== 'boolean') fout(partPath, 'ep moet true of false zijn')
 } catch (e) {
   fout(partPath, `ontbreekt of is geen geldige JSON (${e.message.split('\n')[0]})`)
 }
 
 // Uitgaven
-for (const path of filesIn('uitgaven', '.yml')) {
+for (const path of filesIn('releases', '.yml')) {
   let d = {}
   try {
     d = parse(readFileSync(join(root, path), 'utf-8')) ?? {}
@@ -188,16 +187,16 @@ for (const path of filesIn('uitgaven', '.yml')) {
     fout(path, `geen geldige YAML (${e.message.split('\n')[0]})`)
   }
   source(path, d.cover, 'cover')
-  for (const slug of d.nummers ?? []) {
-    if (!nummers.includes(slug)) fout(path, `nummer ${slug} bestaat niet`)
+  for (const slug of d.tracks ?? []) {
+    if (!tracks.includes(slug)) fout(path, `nummer ${slug} bestaat niet`)
     else if (releaseOf[slug] !== 'ep')
       fout(
         path,
-        `nummer ${slug} staat bij de EP, maar heeft in zijn eigen bestand uitgave: ${releaseOf[slug]}`,
+        `nummer ${slug} staat bij de EP, maar heeft in zijn eigen bestand release: ${releaseOf[slug]}`,
       )
   }
-  if (typeof d.cdPrijs !== 'number' || typeof d.verzendkosten !== 'number')
-    fout(path, 'cdPrijs en verzendkosten moeten getallen zijn')
+  if (typeof d.cdPrice !== 'number' || typeof d.shippingCosts !== 'number')
+    fout(path, 'cdPrice en shippingCosts moeten getallen zijn')
 }
 
 // Geen lang gedachtestreepje (em dash) in de tekst van de site: niet het teken zelf, niet &mdash;,
@@ -252,4 +251,4 @@ if (errors.length) {
   console.error(`Content: ${errors.length} fout(en)\n` + errors.map((f) => `  - ${f}`).join('\n'))
   process.exit(1)
 }
-console.log(`Content: alles in orde (${nummers.length} nummers).`)
+console.log(`Content: alles in orde (${tracks.length} nummers).`)

@@ -91,7 +91,7 @@ const N = NAMES
 }
 const NOW = new Date('2026-11-24T10:00:00Z')
 const HOST = 'mariellemadern.nl'
-const LIST = { [N.slug]: { titel: 'Hart van glas' } }
+const LIST = { [N.slug]: { title: 'Hart van glas' } }
 const PDF = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10])
 
 const GOOD = {

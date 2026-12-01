@@ -34,8 +34,8 @@ export const configured = (env) =>
   )
 
 // Een regel zonder stuurtekens en regeleinden, met een maximum aan tekens (niet bytes)
-const singleLine = (tekst) => tekst.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim()
-const countCharacters = (tekst) => [...tekst].length
+const singleLine = (text) => text.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim()
+const countCharacters = (text) => [...text].length
 
 // Controleert de velden. Geeft { fout, veld } bij een fout, anders de schone waarden. De velden voor een boeking
 // zijn allemaal optioneel (gewone tekstvelden) en tellen alleen mee als het onderwerp 'boeking' is.
@@ -64,9 +64,9 @@ export function check(input) {
     for (const veld of Object.keys(BOOKING_FIELDS)) {
       const value = input[veld]
       if (value === undefined || value === null || value === '') continue
-      const tekst = typeof value === 'number' ? String(value) : value
-      if (typeof tekst !== 'string') return { fout: 'ongeldig', veld }
-      const clean = singleLine(tekst)
+      const text = typeof value === 'number' ? String(value) : value
+      if (typeof text !== 'string') return { fout: 'ongeldig', veld }
+      const clean = singleLine(text)
       if (!clean) continue
       // Gewone tekstvelden ('een zondag in maart', 'ongeveer 200', 'nog niet bekend' zijn goede antwoorden)
       const max = veld === 'speeltijden' ? 200 : 100

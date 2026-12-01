@@ -43,10 +43,10 @@ export const configured = (env) =>
 
 function toBase64(buffer) {
   const bytes = new Uint8Array(buffer)
-  let tekst = ''
+  let text = ''
   for (let i = 0; i < bytes.length; i += 0x8000)
-    tekst += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(tekst)
+    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(text)
 }
 
 // Leest de pdf van een nummer uit de privé-bucket; de sleutel volgt uit de naam van het nummer, nooit uit de invoer
@@ -60,9 +60,9 @@ export async function readPdf(env, nummer) {
 }
 
 // De mail met de pdf aan de bezoeker
-export const sheetMusicMail = ({ naam, email, nummer, titel, nieuwsbrief, content }) => ({
+export const sheetMusicMail = ({ naam, email, nummer, title, nieuwsbrief, content }) => ({
   to: [email],
-  ...mailVisitor({ naam, titel, nieuwsbrief }),
+  ...mailVisitor({ naam, title, nieuwsbrief }),
   attachments: [{ filename: `bladmuziek-${nummer}.pdf`, content: content }],
 })
 
@@ -128,7 +128,7 @@ export async function handle(request, env, deps) {
   if (pdf.fout === 'geen_bestand') return response(404, { fout: 'geen_bestand' })
   if (pdf.fout) return response(500, { fout: 'verzenden_mislukt' })
 
-  const titel = deps.list[v.nummer].titel
+  const title = deps.list[v.nummer].title
   const now = deps.now?.() ?? new Date()
   // Eerst opslaan (als er een database is): staat het bericht daar, dan gaat er niets verloren als de mail niet lukt
   const id = await save(
@@ -150,7 +150,7 @@ export async function handle(request, env, deps) {
       id,
       which: 'hoofd',
       sender: SENDER,
-      mail: sheetMusicMail({ ...v, titel, content: pdf.content }),
+      mail: sheetMusicMail({ ...v, title, content: pdf.content }),
     },
     now,
   )

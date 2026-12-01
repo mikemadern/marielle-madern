@@ -3,7 +3,7 @@ const route = useRoute()
 const slug = String(route.params.slug)
 
 const { data: nummer } = await useAsyncData(`nummer-${slug}`, () =>
-  queryCollection('nummers').path(`/over-de-muziek/${slug}`).first(),
+  queryCollection('tracks').path(`/over-de-muziek/${slug}`).first(),
 )
 
 if (!nummer.value) {
@@ -18,12 +18,12 @@ useTrackShareImage(slug, nummer.value.title)
 
 // Schema.org: het nummer, met de EP als het daarop staat, en het kruimelpad. Alleen gegevens uit de content:
 // geen uitgavedatum en geen origineel nummer, want die zijn nog niet bevestigd.
-const { data: uitgave } = await useAsyncData('uitgave-ep-schema', () =>
-  queryCollection('uitgaven').select('title', 'nummers').first(),
+const { data: release } = await useAsyncData('uitgave-ep-schema', () =>
+  queryCollection('releases').select('title', 'tracks').first(),
 )
 const site = useSiteConfig().url
 useSchemaOrg([
-  defineMusicRecording(trackSchema(site, nummer.value, uitgave.value)),
+  defineMusicRecording(trackSchema(site, nummer.value, release.value)),
   defineBreadcrumb({
     itemListElement: [
       { name: 'Home', item: `${site}/` },
@@ -34,39 +34,39 @@ useSchemaOrg([
 ])
 
 // Alinea's zijn gescheiden door een lege regel. Een alinea die met “ begint is een citaat.
-const paragraphs = (tekst: string | undefined) => (tekst ?? '').trim().split(/\n\s*\n/)
-const verhaal = computed(() => paragraphs(nummer.value?.verhaal))
-const bijzonder = computed(() => paragraphs(nummer.value?.bijzonder))
-const strofen = computed(() => paragraphs(nummer.value?.liedtekst))
+const paragraphs = (text: string | undefined) => (text ?? '').trim().split(/\n\s*\n/)
+const story = computed(() => paragraphs(nummer.value?.story))
+const special = computed(() => paragraphs(nummer.value?.special))
+const strofen = computed(() => paragraphs(nummer.value?.lyrics))
 
 // Vorig en volgend nummer, in dezelfde volgorde als op Over de muziek (zie app/utils/track-order.ts); de EP-volgorde
 // komt uit dezelfde `uitgave` als het schema hierboven
 const { data: allTracks } = await useAsyncData('nummer-volgorde', () =>
-  queryCollection('nummers').select('path', 'title', 'uitgave', 'volgorde').all(),
+  queryCollection('tracks').select('path', 'title', 'release', 'order').all(),
 )
-const volgorde = computed(() => trackOrder(allTracks.value ?? [], uitgave.value?.nummers ?? []))
-const spot = computed(() => volgorde.value.findIndex((n) => n.path.endsWith(`/${slug}`)))
-const previous = computed(() => (spot.value > 0 ? volgorde.value[spot.value - 1] : undefined))
-const next = computed(() => (spot.value >= 0 ? volgorde.value[spot.value + 1] : undefined))
+const order = computed(() => trackOrder(allTracks.value ?? [], release.value?.tracks ?? []))
+const spot = computed(() => order.value.findIndex((n) => n.path.endsWith(`/${slug}`)))
+const previous = computed(() => (spot.value > 0 ? order.value[spot.value - 1] : undefined))
+const next = computed(() => (spot.value >= 0 ? order.value[spot.value + 1] : undefined))
 
 // Het formulier voor de bladmuziek: alleen bij een nummer met `bladmuziek: true` (en met een Turnstile-sitesleutel)
 const sitekey = useRuntimeConfig().public.turnstileSitekey
-const withSheetMusic = computed(() => Boolean(nummer.value?.bladmuziek && sitekey))
+const withSheetMusic = computed(() => Boolean(nummer.value?.sheetMusic && sitekey))
 const formulier = ref<{ load: () => void } | null>(null)
 </script>
 
 <template>
   <article v-if="nummer">
-    <PageBanner :titel="nummer.title" kleur="lichtgoud" />
+    <PageBanner :title="nummer.title" color="light-gold" />
 
     <div class="section">
       <div class="column">
         <HeadingBlock
           :accent="`Waar gaat ${nummer.title} over`"
-          kop="Het verhaal achter het lied"
+          heading="Het verhaal achter het lied"
         />
         <div class="text">
-          <template v-for="(paragraph, i) in verhaal" :key="i">
+          <template v-for="(paragraph, i) in story" :key="i">
             <blockquote v-if="paragraph.startsWith('“')" class="quote">{{ paragraph }}</blockquote>
             <p v-else>{{ paragraph }}</p>
           </template>
@@ -105,7 +105,7 @@ const formulier = ref<{ load: () => void } | null>(null)
       <div class="column">
         <HeadingBlock
           :accent="nummer.title"
-          :kop="nummer.bijzonderKop ?? 'Wat dit nummer zo bijzonder maakt'"
+          :heading="nummer.specialTitle ?? 'Wat dit nummer zo bijzonder maakt'"
         />
         <div class="special">
           <NuxtImg
@@ -117,7 +117,7 @@ const formulier = ref<{ load: () => void } | null>(null)
             densities="x1 x2"
           />
           <div class="text">
-            <template v-for="(paragraph, i) in bijzonder" :key="i">
+            <template v-for="(paragraph, i) in special" :key="i">
               <blockquote v-if="paragraph.startsWith('“')" class="quote">
                 {{ paragraph }}
               </blockquote>
@@ -130,7 +130,7 @@ const formulier = ref<{ load: () => void } | null>(null)
 
     <div :class="['section', !withSheetMusic && 'section--end']">
       <div class="column">
-        <HeadingBlock :accent="nummer.title" kop="Liedtekst" />
+        <HeadingBlock :accent="nummer.title" heading="Liedtekst" />
         <div class="text">
           <p v-for="(verse, i) in strofen" :key="i" class="verses">{{ verse }}</p>
         </div>
@@ -141,7 +141,7 @@ const formulier = ref<{ load: () => void } | null>(null)
     <!-- Na de liedtekst, boven de voet (design/bladmuziek-formulier.md) -->
     <div v-if="withSheetMusic" class="section section--end">
       <div class="column">
-        <LazySheetMusicForm ref="formulier" :nummer="slug" :titel="nummer.title" />
+        <LazySheetMusicForm ref="formulier" :nummer="slug" :title="nummer.title" />
         <!-- De nummerlinks blijven als laatste vóór de voet: bij een nummer met formulier staan ze eronder -->
         <TrackNav :previous="previous" :next="next" />
       </div>

@@ -7,14 +7,14 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import { maintenance } from './maintenance.mjs'
 import { SCHEMA } from './storage.mjs'
 
-const LIST = { 'hart-van-glas': { titel: 'Hart van glas' } }
+const LIST = { 'hart-van-glas': { title: 'Hart van glas' } }
 const PDF = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10])
 const NOW = new Date('2026-12-01T12:00:00Z')
 const hourAgo = (u) => new Date(NOW.getTime() - u * 3_600_000).toISOString()
 
 let calls
 let logLines
-let origineel
+let original
 let sqls
 
 function makeD1({ failOn = null } = {}) {
@@ -119,10 +119,10 @@ beforeEach(() => {
   calls = []
   logLines = []
   sqls = []
-  origineel = { log: console.log, error: console.error, warn: console.warn }
+  original = { log: console.log, error: console.error, warn: console.warn }
   for (const k of ['log', 'error', 'warn']) console[k] = (...a) => logLines.push(a.join(' '))
 })
-afterEach(() => Object.assign(console, origineel))
+afterEach(() => Object.assign(console, original))
 
 describe('opnieuw versturen', () => {
   test('contact: de mail aan Mariëlle en daarna de bevestiging, met de Idempotency-Key van het bericht', async () => {

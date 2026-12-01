@@ -19,25 +19,25 @@ export function useShareImage(naam: string, alt: string) {
 
 // Een nummer: titel en hoes als het nummer op de toegestane lijst staat (scripts/share-images-allowed.json),
 // anders titel en logo. De bestandsnaam is de naam van het nummer. De alt bevat de tekst op de afbeelding.
-export function useTrackShareImage(slug: string, titel: string) {
-  const withCover = allowed.nummers.includes(slug)
+export function useTrackShareImage(slug: string, title: string) {
+  const withCover = allowed.tracks.includes(slug)
   useShareImage(
     slug,
     withCover
-      ? `Hoes van ${titel}, nummer van Mariëlle Madern`
-      : `${titel}, nummer van Mariëlle Madern`,
+      ? `Hoes van ${title}, nummer van Mariëlle Madern`
+      : `${title}, nummer van Mariëlle Madern`,
   )
 }
 
 // Een pagina uit content/paginas: de bestandsnaam is de naam van de pagina (over-mij, contact, bestel-de-ep).
 // Bestel de EP toont de hoes van de EP, als de eigenaar dat heeft toegestaan.
-export function usePageShareImage(path: string, titel: string) {
+export function usePageShareImage(path: string, title: string) {
   const naam = path.replace(/^\/|\/$/g, '')
   const withEpCover = naam === 'bestel-de-ep' && allowed.ep
   useShareImage(
     naam,
     withEpCover
-      ? `${titel}: U ziet mij van Mariëlle Madern, met de hoes van de EP`
-      : `Mariëlle Madern: ${titel}`,
+      ? `${title}: U ziet mij van Mariëlle Madern, met de hoes van de EP`
+      : `Mariëlle Madern: ${title}`,
   )
 }

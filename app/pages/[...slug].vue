@@ -4,7 +4,7 @@ const route = useRoute()
 const path = route.path.replace(/\/$/, '') || '/'
 
 const { data: pagina } = await useAsyncData(`pagina-${path}`, () =>
-  queryCollection('paginas').path(path).first(),
+  queryCollection('pages').path(path).first(),
 )
 
 if (!pagina.value) {
@@ -12,7 +12,7 @@ if (!pagina.value) {
 }
 
 useSeoMeta({
-  title: pagina.value.seoTitel ?? pagina.value.title,
+  title: pagina.value.seoTitle ?? pagina.value.title,
   description: pagina.value.description,
 })
 // Elke pagina heeft zijn eigen deelafbeelding (scripts/og), met de titel van de pagina
@@ -28,19 +28,19 @@ usePageShareImage(path, pagina.value.title)
 
 <template>
   <article v-if="pagina">
-    <PageBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
+    <PageBanner :title="pagina.bannerTitle ?? pagina.title" :color="pagina.color" />
     <div class="section section--end">
-      <div :class="['column', pagina.midden && 'center']">
+      <div :class="['column', pagina.center && 'center']">
         <HeadingBlock
           :accent="pagina.accent"
-          :kop="pagina.kop"
-          :accent-kleur="pagina.accentKleur"
+          :heading="pagina.heading"
+          :accent-color="pagina.accentColor"
         />
         <div class="text">
           <ContentRenderer :value="pagina" />
         </div>
-        <p v-if="pagina.knop">
-          <a class="button" :href="pagina.knop.link">{{ pagina.knop.tekst }}</a>
+        <p v-if="pagina.button">
+          <a class="button" :href="pagina.button.link">{{ pagina.button.text }}</a>
         </p>
         <!-- Het contactformulier staat onder de inleiding (design/contactformulier.md) -->
         <LazyContactForm v-if="path === '/contact'" class="form" />

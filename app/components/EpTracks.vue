@@ -1,33 +1,33 @@
 <script setup lang="ts">
 // "Nummers op de EP" onder de bestelinformatie, zoals op de huidige site: elk nummer in een crème balk.
-const { data: uitgave } = await useAsyncData('uitgave-ep', () =>
-  queryCollection('uitgaven').first(),
+const { data: release } = await useAsyncData('uitgave-ep', () =>
+  queryCollection('releases').first(),
 )
-const { data: nummers } = await useAsyncData('ep-nummers', () =>
-  queryCollection('nummers').select('path', 'title').all(),
+const { data: tracks } = await useAsyncData('ep-nummers', () =>
+  queryCollection('tracks').select('path', 'title').all(),
 )
 
-const tracks = computed(() =>
-  (uitgave.value?.nummers ?? []).flatMap((slug) => {
-    const n = (nummers.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
+const listedTracks = computed(() =>
+  (release.value?.tracks ?? []).flatMap((slug) => {
+    const n = (tracks.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
     return n ? [n] : []
   }),
 )
 
 // Schema.org: de EP met de nummers die op deze pagina staan. Geen Product of Offer: het is geen webshop.
 const site = useSiteConfig().url
-if (uitgave.value) {
+if (release.value) {
   useSchemaOrg([
     defineMusicAlbum({
       '@id': `${site}/bestel-de-ep/#ep`,
-      name: uitgave.value.title,
+      name: release.value.title,
       url: `${site}/bestel-de-ep/`,
       inLanguage: 'nl',
       albumProductionType: 'https://schema.org/EPRelease',
-      image: `${site}/afbeeldingen/${uitgave.value.cover.replace(/^\//, '').replace(/\.[^./]+$/, '')}-600.webp`,
+      image: `${site}/afbeeldingen/${release.value.cover.replace(/^\//, '').replace(/\.[^./]+$/, '')}-600.webp`,
       byArtist: { '@id': `${site}/#identity` },
-      numTracks: tracks.value.length,
-      track: tracks.value.map((t, i) => ({
+      numTracks: listedTracks.value.length,
+      track: listedTracks.value.map((t, i) => ({
         '@type': 'MusicRecording',
         position: i + 1,
         name: t.title,
@@ -39,18 +39,18 @@ if (uitgave.value) {
 </script>
 
 <template>
-  <section v-if="uitgave" class="section">
+  <section v-if="release" class="section">
     <div class="column">
       <div class="center">
-        <HeadingBlock accent="Nummers op de EP" kop="met instrumentale versies" />
-        <p>{{ uitgave.extraTekst }}</p>
+        <HeadingBlock accent="Nummers op de EP" heading="met instrumentale versies" />
+        <p>{{ release.extraText }}</p>
       </div>
       <ul class="ep">
-        <li v-for="nummer in tracks" :key="nummer.path" class="ep__row">
+        <li v-for="nummer in listedTracks" :key="nummer.path" class="ep__row">
           <Icon naam="apple" class="ep__note" />
           <NuxtLink :to="`${nummer.path}/`" class="ep__title">{{ nummer.title }}</NuxtLink>
         </li>
-        <li v-for="extra in uitgave.extra" :key="extra" class="ep__row">
+        <li v-for="extra in release.extra" :key="extra" class="ep__row">
           <Icon naam="apple" class="ep__note" />
           <span class="ep__title">{{ extra }}</span>
         </li>

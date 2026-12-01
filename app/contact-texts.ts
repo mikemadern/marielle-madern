@@ -52,7 +52,7 @@ export const TEXTS = {
   bericht: 'Bericht',
   // Zichtbaar zonder JavaScript of als het script niet laadt
   withoutScript: `Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar ${MAIL}.`,
-  knop: 'Verstuur mijn bericht',
+  button: 'Verstuur mijn bericht',
   buttonBusy: 'Bezig met versturen',
   explanationFor:
     'Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de ',

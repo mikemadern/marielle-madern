@@ -10,7 +10,7 @@ import { mailVisitor, safeName } from './texts.mjs'
 const SITE = 'https://mariellemadern.nl'
 const HOSTNAME = 'mariellemadern.nl'
 const ACTION = 'bladmuziek'
-const LIST = { 'hart-van-glas': { titel: 'Hart van glas' } }
+const LIST = { 'hart-van-glas': { title: 'Hart van glas' } }
 const PDF = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10]) // "%PDF-1.4"
 const GOOD = {
   naam: 'Proefpersoon Verzonnen',
@@ -22,7 +22,7 @@ const GOOD = {
 
 let calls
 let logLines
-let origineel
+let original
 
 // Een stukje nagebouwde omgeving met alles aan; een test zet er iets van uit
 function makeEnvironment({ file = true, rateLimit = true, ipRateLimit = true } = {}) {
@@ -95,10 +95,10 @@ const json = async (res) => res.json()
 beforeEach(() => {
   calls = []
   logLines = []
-  origineel = { log: console.log, error: console.error, warn: console.warn }
+  original = { log: console.log, error: console.error, warn: console.warn }
   for (const k of ['log', 'error', 'warn']) console[k] = (...a) => logLines.push(a.join(' '))
 })
-afterEach(() => Object.assign(console, origineel))
+afterEach(() => Object.assign(console, original))
 
 describe('routes en uitgeschakeld', () => {
   test('geen /api-verzoek: null (gaat naar de statische bestanden)', async () => {
@@ -394,9 +394,9 @@ describe('misbruik', () => {
   })
   test('wrangler.jsonc: de variabele TOEGESTANE_HOSTS staat daar (niet in het dashboard) en is precies het hoofdadres', () => {
     // wrangler.jsonc heeft commentaarregels; haal ze weg en lees de rest als JSON
-    const tekst = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
+    const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
-      tekst
+      text
         .split('\n')
         .filter((line) => !/^\s*\/\//.test(line))
         .join('\n'),
@@ -621,10 +621,10 @@ describe('versturen', () => {
   })
   test('de aanmelding komt ná de mail met de pdf', async () => {
     await run(request({ ...GOOD, nieuwsbrief: true }))
-    const volgorde = calls
+    const order = calls
       .filter((g) => !g.url.includes('turnstile'))
       .map((g) => (g.url.includes('resend') ? 'mail' : 'brevo'))
-    assert.deepEqual(volgorde, ['mail', 'brevo'])
+    assert.deepEqual(order, ['mail', 'brevo'])
   })
   test('de mail met de pdf mislukt: geen aanmelding bij Brevo (de bezoeker krijgt een foutmelding en probeert het opnieuw)', async () => {
     const res = await run(
@@ -699,8 +699,8 @@ describe('privacy', () => {
       await (await run(request(GOOD), makeEnvironment(), makeFetch({ resend: [500] }))).text(),
     )
     responses.push(await (await run(request(GOOD), makeEnvironment({ rateLimit: false }))).text())
-    for (const tekst of [...responses, ...logLines]) {
-      assert.ok(!tekst.includes(naam) && !tekst.includes(email) && !tekst.includes(ip), tekst)
+    for (const text of [...responses, ...logLines]) {
+      assert.ok(!text.includes(naam) && !text.includes(email) && !text.includes(ip), text)
     }
     assert.deepEqual(logLines, [])
   })
@@ -725,13 +725,13 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
   const WITH = [...WITHOUT.slice(0, 3), PARAGRAPH, ...WITHOUT.slice(3)]
 
   test('zonder het vakje is de mail ongewijzigd (precies de bestaande tekst, platte tekst en HTML)', () => {
-    const mail = mailVisitor({ naam: 'Anna', titel: 'Spiegel', nieuwsbrief: false })
+    const mail = mailVisitor({ naam: 'Anna', title: 'Spiegel', nieuwsbrief: false })
     assert.equal(mail.text, WITHOUT.join('\n\n'))
     assert.equal(mail.html, WITHOUT.map((a) => `<p>${a}</p>`).join('\n'))
     assert.ok(!mail.text.includes('nieuwsbrief') && !mail.html.includes('nieuwsbrief'))
   })
   test('met het vakje staat de alinea na "Ik hoop dat het nummer..." en vóór "Liefs," en "Mariëlle Madern", in platte tekst en HTML', () => {
-    const mail = mailVisitor({ naam: 'Anna', titel: 'Spiegel', nieuwsbrief: true })
+    const mail = mailVisitor({ naam: 'Anna', title: 'Spiegel', nieuwsbrief: true })
     assert.equal(mail.text, WITH.join('\n\n'))
     assert.equal(mail.html, WITH.map((a) => `<p>${a}</p>`).join('\n'))
     assert.ok(mail.text.indexOf('Ik hoop dat het nummer') < mail.text.indexOf(PARAGRAPH))
@@ -742,7 +742,7 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
   })
   test('geen dubbele lege regels, geen lege alinea, geen em dash, geen persoonsgegevens in de alinea', () => {
     for (const naam of ['Anna', '<b>Anna</b>', 'anna@voorbeeld.nl', '']) {
-      const mail = mailVisitor({ naam, titel: 'Spiegel', nieuwsbrief: true })
+      const mail = mailVisitor({ naam, title: 'Spiegel', nieuwsbrief: true })
       assert.ok(!/\n{3,}/.test(mail.text), naam)
       assert.ok(!mail.html.includes('<p></p>') && !/\n{2,}/.test(mail.html), naam)
       assert.ok(!mail.text.includes('\u2014') && !mail.html.includes('\u2014'), naam)
@@ -751,16 +751,16 @@ describe('de alinea over de nieuwsbrief in de mail met de bladmuziek', () => {
     // de alinea zelf is vaste tekst: geen naam, adres, titel of link
     assert.ok(!/[@:/]|http|www/.test(PARAGRAPH))
     // en hij verandert niet met de gegevens van de bezoeker
-    const a = mailVisitor({ naam: 'Anna', titel: 'Spiegel', nieuwsbrief: true }).text
+    const a = mailVisitor({ naam: 'Anna', title: 'Spiegel', nieuwsbrief: true }).text
     const two = mailVisitor({
       naam: 'Jan de Vries',
-      titel: 'Hart van glas',
+      title: 'Hart van glas',
       nieuwsbrief: true,
     }).text
     assert.ok(a.includes(PARAGRAPH) && two.includes(PARAGRAPH))
   })
   test('bij een naam die niet gewoon is, staat er "Dag," en de alinea blijft op dezelfde plek', () => {
-    const mail = mailVisitor({ naam: 'http://kwaad.example', titel: 'Spiegel', nieuwsbrief: true })
+    const mail = mailVisitor({ naam: 'http://kwaad.example', title: 'Spiegel', nieuwsbrief: true })
     assert.match(mail.text, /^Dag,\n\n/)
     assert.equal(mail.text, ['Dag,', ...WITH.slice(1)].join('\n\n'))
   })
@@ -826,7 +826,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
     ]) {
       const expected = naam.trim().replace(/ {2,}/g, ' ')
       assert.equal(safeName(naam), expected, naam)
-      const mail = mailVisitor({ naam, titel: 'Spiegel', nieuwsbrief: false })
+      const mail = mailVisitor({ naam, title: 'Spiegel', nieuwsbrief: false })
       assert.match(
         mail.text,
         new RegExp(`^Dag ${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},\n\n`),
@@ -866,7 +866,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
       undefined,
     ]) {
       assert.equal(safeName(naam), null, JSON.stringify(naam))
-      const mail = mailVisitor({ naam, titel: 'Spiegel', nieuwsbrief: false })
+      const mail = mailVisitor({ naam, title: 'Spiegel', nieuwsbrief: false })
       assert.match(mail.text, /^Dag,\n\n/, JSON.stringify(naam))
       assert.match(mail.html, /^<p>Dag,<\/p>/, JSON.stringify(naam))
     }
@@ -886,7 +886,7 @@ describe('aanhef van de mail met de bladmuziek', () => {
   })
 
   test('platte tekst en HTML hebben dezelfde aanhef; een apostrof wordt in de HTML veilig gemaakt', () => {
-    const mail = mailVisitor({ naam: "O'Neil", titel: 'Spiegel', nieuwsbrief: false })
+    const mail = mailVisitor({ naam: "O'Neil", title: 'Spiegel', nieuwsbrief: false })
     assert.match(mail.text, /^Dag O'Neil,\n\n/)
     assert.match(mail.html, /^<p>Dag O&#39;Neil,<\/p>/)
   })

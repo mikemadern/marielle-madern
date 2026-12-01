@@ -1,13 +1,13 @@
 ---
 title: "Bestel de EP"
-seoTitel: "Bestel de EP \"U ziet mij\" van Mariëlle Madern"
+seoTitle: "Bestel de EP \"U ziet mij\" van Mariëlle Madern"
 description: "De EP 'U ziet mij' van Mariëlle Madern met zes nummers en twee instrumentale versies. Bestel de CD voor € 11,95 per e-mail."
-kleur: blush
+color: blush
 accent: "U ziet mij"
-kop: "nu beschikbaar"
-midden: true
-knop:
-  tekst: "Bestel per e-mail"
+heading: "nu beschikbaar"
+center: true
+button:
+  text: "Bestel per e-mail"
   link: "mailto:hallo@mariellemadern.nl?subject=Bestelling%20EP%20U%20ziet%20mij&body=Naam%3A%0AStraat%20en%20huisnummer%3A%0APostcode%20en%20plaats%3A%0AAantal%20CD%27s%3A"
 ---
 

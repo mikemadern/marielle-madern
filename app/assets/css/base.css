@@ -289,7 +289,7 @@ img {
   --leaf-color: var(--color-green);
 }
 
-.banner--lichtgoud {
+.banner--light-gold {
   --banner-background: var(--color-light-gold);
   --banner-text: var(--color-white);
   --leaf-color: var(--color-terracotta);

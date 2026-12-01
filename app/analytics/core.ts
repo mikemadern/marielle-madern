@@ -24,11 +24,11 @@ export interface Consent {
 
 // Leest de opgeslagen tekst. Alles wat niet klopt (geen JSON, andere versie, onbekende waarde, verlopen, uit de
 // toekomst) geeft null: dan is er geen keuze en vraagt de banner opnieuw. Er wordt nooit 'ja' aangenomen.
-export function readConsent(tekst: string | null | undefined, now: number): Consent | null {
-  if (!tekst) return null
+export function readConsent(text: string | null | undefined, now: number): Consent | null {
+  if (!text) return null
   let o: unknown
   try {
-    o = JSON.parse(tekst)
+    o = JSON.parse(text)
   } catch {
     return null
   }

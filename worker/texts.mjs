@@ -10,15 +10,15 @@ export const ADDRESS_MARIELLE = 'hallo@mariellemadern.nl'
 export const NEWSLETTER_PARAGRAPH =
   'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
 
-const html = (tekst) =>
-  String(tekst).replace(
+const html = (text) =>
+  String(text).replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
 
 // Een regel zonder regeleinden, voor onderwerpen en voor de platte tekst
-const line = (tekst) =>
-  String(tekst)
+const line = (text) =>
+  String(text)
     .replace(/[\p{Zl}\p{Zp}\r\n]+/gu, ' ')
     .trim()
 
@@ -39,18 +39,18 @@ export function safeName(naam, max = 40) {
   return clean
 }
 
-export function mailVisitor({ naam, titel, nieuwsbrief }) {
+export function mailVisitor({ naam, title, nieuwsbrief }) {
   const extra = nieuwsbrief && NEWSLETTER_PARAGRAPH ? NEWSLETTER_PARAGRAPH : null
   const paragraphs = [
     safeName(naam) ? `Dag ${safeName(naam)},` : 'Dag,',
-    `Fijn dat je de bladmuziek van ${titel} wilt hebben. Je vindt hem in de bijlage.`,
+    `Fijn dat je de bladmuziek van ${title} wilt hebben. Je vindt hem in de bijlage.`,
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
     ...(extra ? [extra] : []),
     'Liefs,',
     'Mariëlle Madern',
   ]
   return {
-    subject: `De bladmuziek van ${titel}`,
+    subject: `De bladmuziek van ${title}`,
     text: paragraphs.join('\n\n'),
     html: paragraphs.map((a) => `<p>${html(a)}</p>`).join('\n'),
   }
@@ -75,7 +75,7 @@ export const BOOKING_FIELDS = {
 }
 
 // Een stukje van de bezoeker voor in een onderwerpregel: zonder regeleinden en stuurtekens, afgekapt
-const short = (tekst, max) => [...line(tekst)].slice(0, max).join('')
+const short = (text, max) => [...line(text)].slice(0, max).join('')
 
 // De mail aan Mariëlle. Alles wat de bezoeker intikt komt hier terecht (platte tekst en veilig gemaakte HTML); het
 // antwoord gaat via reply_to naar de bezoeker. Onderwerp: een vast voorvoegsel, het onderwerp uit de vaste lijst en

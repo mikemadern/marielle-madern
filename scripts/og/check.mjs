@@ -53,7 +53,7 @@ for (const item of items) {
 
   // Privacy: een hoes mag alleen als het nummer op de toegestane lijst staat (en bij Bestel de EP als de EP-hoes is toegestaan)
   const isAllowed =
-    item.key === 'bestel-de-ep' ? allowed.ep === true : allowed.nummers.includes(item.key)
+    item.key === 'bestel-de-ep' ? allowed.ep === true : allowed.tracks.includes(item.key)
   if (line?.cover && !isAllowed)
     errors.push(
       `${naam} gebruikt een hoes die niet op de toegestane lijst staat (scripts/share-images-allowed.json)`,

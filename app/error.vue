@@ -4,12 +4,12 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 
 const isNotFound = computed(() => props.error.statusCode === 404)
-const titel = computed(() => (isNotFound.value ? 'Pagina niet gevonden' : 'Er is iets misgegaan'))
+const title = computed(() => (isNotFound.value ? 'Pagina niet gevonden' : 'Er is iets misgegaan'))
 
 // De foutpagina vervangt app.vue: het lettertype van Adobe moet hier ook worden geladen (anders blijft de terugletter staan)
 useAdobeFont()
 
-useHead({ title: () => `${titel.value} - Mariëlle Madern` })
+useHead({ title: () => `${title.value} - Mariëlle Madern` })
 useSeoMeta({ robots: 'noindex, nofollow' })
 </script>
 
@@ -19,7 +19,7 @@ useSeoMeta({ robots: 'noindex, nofollow' })
     <CookieManager />
     <SiteHeader />
     <main id="main-content" tabindex="-1">
-      <PageBanner :titel="titel" kleur="sage" />
+      <PageBanner :title="title" color="sage" />
       <section class="section section--end">
         <div class="column">
           <p v-if="isNotFound">

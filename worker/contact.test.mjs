@@ -10,7 +10,7 @@ import { mailContactMarielle } from './texts.mjs'
 
 const SITE = 'https://mariellemadern.nl'
 const HOSTNAME = 'mariellemadern.nl'
-const LIST = { 'hart-van-glas': { titel: 'Hart van glas' } }
+const LIST = { 'hart-van-glas': { title: 'Hart van glas' } }
 const GOOD = {
   naam: 'Proefpersoon Verzonnen',
   email: 'test@example.org',
@@ -21,7 +21,7 @@ const GOOD = {
 
 let calls
 let logLines
-let origineel
+let original
 
 function makeEnvironment({
   enabled = true,
@@ -83,10 +83,10 @@ const json = async (res) => res.json()
 beforeEach(() => {
   calls = []
   logLines = []
-  origineel = { log: console.log, error: console.error, warn: console.warn }
+  original = { log: console.log, error: console.error, warn: console.warn }
   for (const k of ['log', 'error', 'warn']) console[k] = (...a) => logLines.push(a.join(' '))
 })
-afterEach(() => Object.assign(console, origineel))
+afterEach(() => Object.assign(console, original))
 
 describe('router en uitgeschakeld', () => {
   test('het contactpad gaat naar contact, het bladmuziekpad naar bladmuziek, een ander /api-pad geeft 404', async () => {
@@ -572,8 +572,8 @@ describe('privacy', () => {
     ]) {
       responses.push(await (await run(request(body), env, fetchFn)).text())
     }
-    for (const tekst of [...responses, ...logLines]) {
-      assert.ok(![naam, email, bericht, ip].some((x) => tekst.includes(x)), tekst)
+    for (const text of [...responses, ...logLines]) {
+      assert.ok(![naam, email, bericht, ip].some((x) => text.includes(x)), text)
     }
     assert.deepEqual(logLines, [])
     // De gegevens gaan in de body, niet in de URL

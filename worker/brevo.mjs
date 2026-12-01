@@ -22,9 +22,9 @@ const PENDING_MS = 5000
 
 // Het lijstnummer uit de variabele BREVO_LIJST_ID: een positief geheel getal, anders null (dan is de nieuwsbrief uit)
 export function listId(env) {
-  const tekst = String(env.BREVO_LIJST_ID ?? '').trim()
-  if (!/^[1-9]\d{0,9}$/.test(tekst)) return null
-  return Number(tekst)
+  const text = String(env.BREVO_LIJST_ID ?? '').trim()
+  if (!/^[1-9]\d{0,9}$/.test(text)) return null
+  return Number(text)
 }
 
 export const brevoEnabled = (env) => Boolean(env.BREVO_API_KEY && listId(env) !== null)

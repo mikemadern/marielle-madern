@@ -10,7 +10,7 @@ export const TEXTS = {
   achternaam: 'Achternaam',
   optional: 'optioneel',
   email: 'E-mailadres',
-  knop: 'Meld me aan',
+  button: 'Meld me aan',
   buttonBusy: 'Bezig met aanmelden',
   explanationFor:
     'Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de ',

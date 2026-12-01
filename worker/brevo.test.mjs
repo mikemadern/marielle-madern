@@ -11,7 +11,7 @@ const DAY = '2026-11-24'
 
 let calls
 let logLines
-let origineel
+let original
 
 // Nagebootste Brevo: een uitkomst per aanroep, [status, body] of 'netwerk' (gooit) of 'timeout'
 function makeFetch(results) {
@@ -35,10 +35,10 @@ const signUp = (results, env = ENV, source = 'formulier') =>
 beforeEach(() => {
   calls = []
   logLines = []
-  origineel = { log: console.log, error: console.error, warn: console.warn }
+  original = { log: console.log, error: console.error, warn: console.warn }
   for (const k of ['log', 'error', 'warn']) console[k] = (...a) => logLines.push(a.join(' '))
 })
-afterEach(() => Object.assign(console, origineel))
+afterEach(() => Object.assign(console, original))
 
 describe('het lijstnummer en of de nieuwsbrief aan staat', () => {
   test('BREVO_LIJST_ID: een positief geheel getal, anders null', () => {

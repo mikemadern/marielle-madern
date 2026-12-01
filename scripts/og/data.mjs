@@ -19,7 +19,7 @@ export const MAX_BYTES = 150_000
 // pnpm og alles opnieuw.
 export const TEMPLATE_VERSION = 2
 
-export const COLORS = { sage: '#acb897', lichtgoud: '#e3d49b', blush: '#f2d5cd' }
+export const COLORS = { sage: '#acb897', 'light-gold': '#e3d49b', blush: '#f2d5cd' }
 export const TEXT = '#41423c'
 export const CREME = '#faf5ef'
 
@@ -77,47 +77,47 @@ export function loadItems() {
     readFileSync(join(ROOT, 'scripts', 'share-images-allowed.json'), 'utf-8'),
   )
   const home = parse(readFileSync(join(ROOT, 'content', 'home.yml'), 'utf-8')) ?? {}
-  const uitgave = readdirSync(join(ROOT, 'content', 'uitgaven'))
+  const release = readdirSync(join(ROOT, 'content', 'releases'))
     .filter((f) => f.endsWith('.yml'))
-    .map((f) => parse(readFileSync(join(ROOT, 'content', 'uitgaven', f), 'utf-8')) ?? {})[0]
+    .map((f) => parse(readFileSync(join(ROOT, 'content', 'releases', f), 'utf-8')) ?? {})[0]
   const items = []
 
-  if (!home.deelafbeeldingRegel) throw new Error('content/home.yml: deelafbeeldingRegel ontbreekt')
+  if (!home.shareImageLine) throw new Error('content/home.yml: shareImageLine ontbreekt')
   items.push({
     key: 'home',
     variant: 'home',
-    kleur: 'sage',
-    titel: home.deelafbeeldingRegel,
+    color: 'sage',
+    title: home.shareImageLine,
     cover: null,
   })
 
-  for (const f of readdirSync(join(ROOT, 'content', 'paginas'))
+  for (const f of readdirSync(join(ROOT, 'content', 'pages'))
     .filter((f) => f.endsWith('.md'))
     .sort()) {
-    const d = kopblok(join(ROOT, 'content', 'paginas', f))
+    const d = kopblok(join(ROOT, 'content', 'pages', f))
     const key = f.replace(/\.md$/, '')
     // Bestel de EP toont de hoes van de EP, als de eigenaar dat heeft toegestaan
     const withEpCover = key === 'bestel-de-ep' && allowed.ep === true
     items.push({
       key,
       variant: withEpCover ? 'hoes' : 'pagina',
-      kleur: d.kleur ?? 'sage',
-      titel: d.title,
-      cover: withEpCover ? searchSource(uitgave.cover) : null,
+      color: d.color ?? 'sage',
+      title: d.title,
+      cover: withEpCover ? searchSource(release.cover) : null,
     })
   }
 
-  for (const f of readdirSync(join(ROOT, 'content', 'nummers'))
+  for (const f of readdirSync(join(ROOT, 'content', 'tracks'))
     .filter((f) => f.endsWith('.md'))
     .sort()) {
-    const d = kopblok(join(ROOT, 'content', 'nummers', f))
+    const d = kopblok(join(ROOT, 'content', 'tracks', f))
     const key = f.replace(/\.md$/, '')
-    const withCover = allowed.nummers.includes(key)
+    const withCover = allowed.tracks.includes(key)
     items.push({
       key,
       variant: withCover ? 'hoes' : 'pagina',
-      kleur: 'lichtgoud',
-      titel: d.title,
+      color: 'light-gold',
+      title: d.title,
       cover: withCover ? searchSource(d.cover?.src) : null,
     })
   }
@@ -130,7 +130,7 @@ export function hashOf(item) {
   const input = {
     version: TEMPLATE_VERSION,
     item: { ...item, cover: item.cover ? item.cover.replace(ROOT, '') : null },
-    kleur: COLORS[item.kleur],
+    color: COLORS[item.color],
     files: Object.fromEntries(
       Object.entries(FILES).map(([naam, path]) => [naam, sha256(readFileSync(path))]),
     ),

@@ -6,7 +6,7 @@ import { isoDuration } from './iso-duration'
 interface TrackForSchema {
   path: string
   title: string
-  duur: string
+  duration: string
   cover: { src: string }
   spotify: string
   youtube: string
@@ -15,7 +15,7 @@ interface TrackForSchema {
 export function trackSchema(
   site: string,
   nummer: TrackForSchema,
-  uitgave?: { title: string; nummers: string[] } | null,
+  release?: { title: string; tracks: string[] } | null,
 ) {
   const url = `${site}${nummer.path}/`
   const slug = nummer.path.split('/').pop() ?? ''
@@ -25,15 +25,15 @@ export function trackSchema(
     name: nummer.title,
     url,
     inLanguage: 'nl',
-    duration: isoDuration(nummer.duur),
+    duration: isoDuration(nummer.duration),
     image: `${site}/afbeeldingen/${cover}-600.webp`,
     byArtist: { '@id': `${site}/#identity` },
     sameAs: [
       `https://open.spotify.com/track/${nummer.spotify}`,
       `https://www.youtube.com/watch?v=${nummer.youtube}`,
     ],
-    ...(uitgave?.nummers.includes(slug)
-      ? { inAlbum: { '@type': 'MusicAlbum', name: uitgave.title, url: `${site}/bestel-de-ep/` } }
+    ...(release?.tracks.includes(slug)
+      ? { inAlbum: { '@type': 'MusicAlbum', name: release.title, url: `${site}/bestel-de-ep/` } }
       : {}),
   }
 }
