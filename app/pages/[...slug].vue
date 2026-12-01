@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Vaste pagina's uit content/paginas: over-mij, contact (met het contactformulier), bestel-de-ep, privacy
 const route = useRoute()
-const pad = route.path.replace(/\/$/, '') || '/'
+const path = route.path.replace(/\/$/, '') || '/'
 
-const { data: pagina } = await useAsyncData(`pagina-${pad}`, () =>
-  queryCollection('paginas').path(pad).first(),
+const { data: pagina } = await useAsyncData(`pagina-${path}`, () =>
+  queryCollection('paginas').path(path).first(),
 )
 
 if (!pagina.value) {
@@ -17,21 +17,25 @@ useSeoMeta({
 })
 // Elke pagina heeft zijn eigen deelafbeelding (scripts/og), met de titel van de pagina
 // Schema.org: Over mij is een AboutPage over Mariëlle, Contact een ContactPage
-if (pad === '/over-mij')
+if (path === '/over-mij')
   useSchemaOrg([
     defineWebPage({ '@type': 'AboutPage', about: { '@id': `${useSiteConfig().url}/#identity` } }),
   ])
-if (pad === '/contact') useSchemaOrg([defineWebPage({ '@type': 'ContactPage' })])
+if (path === '/contact') useSchemaOrg([defineWebPage({ '@type': 'ContactPage' })])
 
-usePaginaDeelafbeelding(pad, pagina.value.title)
+usePageShareImage(path, pagina.value.title)
 </script>
 
 <template>
   <article v-if="pagina">
-    <PaginaBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
+    <PageBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
     <div class="sectie sectie--eind">
       <div :class="['kolom', pagina.midden && 'midden']">
-        <KopBlok :accent="pagina.accent" :kop="pagina.kop" :accent-kleur="pagina.accentKleur" />
+        <HeadingBlock
+          :accent="pagina.accent"
+          :kop="pagina.kop"
+          :accent-kleur="pagina.accentKleur"
+        />
         <div class="tekst">
           <ContentRenderer :value="pagina" />
         </div>
@@ -39,9 +43,9 @@ usePaginaDeelafbeelding(pad, pagina.value.title)
           <a class="knop" :href="pagina.knop.link">{{ pagina.knop.tekst }}</a>
         </p>
         <!-- Het contactformulier staat onder de inleiding (design/contactformulier.md) -->
-        <LazyContactFormulier v-if="pad === '/contact'" class="formulier" />
+        <LazyContactForm v-if="path === '/contact'" class="formulier" />
       </div>
-      <EpNummers v-if="pagina.path === '/bestel-de-ep'" />
+      <EpTracks v-if="pagina.path === '/bestel-de-ep'" />
     </div>
   </article>
 </template>

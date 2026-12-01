@@ -70,12 +70,12 @@ export const NAMES = {
   statusSecondary: 'status_tweede',
   // module files and exports of the Worker
   fileApi: 'api.mjs',
-  fileStorage: 'opslag.mjs',
-  fileMaintenance: 'onderhoud.mjs',
-  exportHandle: 'behandel',
-  exportMaintenance: 'onderhoud',
+  fileStorage: 'storage.mjs',
+  fileMaintenance: 'maintenance.mjs',
+  exportHandle: 'handle',
+  exportMaintenance: 'maintenance',
   exportSchema: 'SCHEMA',
-  depsList: 'lijst',
+  depsList: 'list',
 }
 
 const N = NAMES

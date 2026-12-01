@@ -2,8 +2,8 @@ import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 
 // Zie documenten/inhoud/contentmodel.md. De velden title en description zijn standaard aanwezig in
 // een pagina-collectie. Nuxt Content controleert deze velden zelf niet streng: gebruik daarom
-// `pnpm controle`, dat bij elke bouw draait.
-const afbeelding = z.object({
+// `pnpm check`, dat bij elke bouw draait.
+const image = z.object({
   src: z.string(),
   alt: z.string(),
 })
@@ -55,7 +55,7 @@ export default defineContentConfig({
         // staat privé in R2 (bladmuziek/<bestandsnaam van het nummer>.pdf), nooit in deze repo.
         bladmuziek: z.literal(true).optional(),
         uitgebracht: z.date().optional(),
-        cover: afbeelding,
+        cover: image,
         videoBeeld: z.string(),
         youtube: z.string().regex(/^[\w-]{11}$/, 'Alleen de video-ID van 11 tekens'),
         spotify: z.string().regex(/^[A-Za-z0-9]{22}$/, 'Alleen de track-ID van 22 tekens'),

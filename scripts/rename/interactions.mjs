@@ -69,7 +69,8 @@ export async function recordInteractions(dir) {
   const attr = (page, selector, name) =>
     page.$eval(selector, (el, n) => el.getAttribute(n), name).catch(() => null)
   const type = async (page, selector, text) => {
-    // the fields are disabled until the page has been hydrated
+    // the fields are disabled until the page has been hydrated (a form in the footer: until it is scrolled into view)
+    await page.$eval(selector, (el) => el.scrollIntoView({ block: 'center' })).catch(() => {})
     await page.waitForFunction(
       (q) => document.querySelector(q) && !document.querySelector(q).disabled,
       { timeout: 8000 },

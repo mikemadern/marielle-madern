@@ -15,7 +15,7 @@ if (!pagina.value) {
 }
 
 // De covers van de EP, in de volgorde van de cd
-const epNummers = computed(() =>
+const epTracks = computed(() =>
   (uitgave.value?.nummers ?? []).flatMap((slug) => {
     const n = (nummers.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
     return n ? [n] : []
@@ -33,7 +33,7 @@ useSeoMeta({
   title: pagina.value.seoTitel ?? pagina.value.title,
   description: pagina.value.description,
 })
-useDeelafbeelding('over-de-muziek', 'Over de muziek van Mariëlle Madern')
+useShareImage('over-de-muziek', 'Over de muziek van Mariëlle Madern')
 
 // Schema.org: de pagina is een overzicht en de lijst met nummers staat erin, in dezelfde volgorde als de covers
 // (eerst de EP in de volgorde van de cd, daarna de singles, de nieuwste eerst)
@@ -46,7 +46,7 @@ useSchemaOrg([
   defineItemList({
     '@id': `${site}/over-de-muziek/#nummers`,
     name: 'Nummers van Mariëlle Madern',
-    itemListElement: [...epNummers.value, ...singles.value].map((n, i) => ({
+    itemListElement: [...epTracks.value, ...singles.value].map((n, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       name: n.title,
@@ -58,11 +58,11 @@ useSchemaOrg([
 
 <template>
   <article v-if="pagina">
-    <PaginaBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
+    <PageBanner :titel="pagina.bannerTitel ?? pagina.title" :kleur="pagina.kleur" />
 
     <div class="sectie">
       <div class="kolom">
-        <KopBlok :accent="pagina.accent" :kop="pagina.kop" />
+        <HeadingBlock :accent="pagina.accent" :kop="pagina.kop" />
         <div class="tekst">
           <ContentRenderer :value="pagina" />
         </div>
@@ -71,10 +71,15 @@ useSchemaOrg([
 
     <section class="sectie" aria-labelledby="ep-kop">
       <div class="kolom">
-        <KopBlok :accent="pagina.epAccent ?? ''" :kop="uitgave?.title" kop-id="ep-kop" normaal />
+        <HeadingBlock
+          :accent="pagina.epAccent ?? ''"
+          :kop="uitgave?.title"
+          heading-id="ep-kop"
+          normal
+        />
         <p v-if="pagina.epRegel">{{ pagina.epRegel }}</p>
         <ul class="covers">
-          <li v-for="nummer in epNummers" :key="nummer.path">
+          <li v-for="nummer in epTracks" :key="nummer.path">
             <NuxtLink :to="`${nummer.path}/`" :aria-label="nummer.title">
               <NuxtImg
                 :src="nummer.cover.src"
@@ -95,10 +100,10 @@ useSchemaOrg([
 
     <section class="sectie sectie--eind" aria-labelledby="singles-kop">
       <div class="kolom">
-        <KopBlok
+        <HeadingBlock
           :accent="pagina.singlesAccent ?? ''"
           :kop="pagina.singlesKop"
-          kop-id="singles-kop"
+          heading-id="singles-kop"
         />
         <p v-if="pagina.singlesRegel">{{ pagina.singlesRegel }}</p>
         <ul class="covers">

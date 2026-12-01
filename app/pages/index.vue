@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { NummerItem } from '~/components/NummerKaarten.vue'
+import type { TrackItem } from '~/components/TrackCards.vue'
 
 const { data: home } = await useAsyncData('home', () => queryCollection('home').first())
 const { data: nummers } = await useAsyncData('home-nummers', () =>
@@ -23,22 +23,22 @@ if (!home.value) {
 }
 
 // Volgorde van de kaarten staat in content/home.yml
-const items = computed<NummerItem[]>(() => {
-  const lijst = nummers.value ?? []
+const items = computed<TrackItem[]>(() => {
+  const list = nummers.value ?? []
   return (home.value?.videolijst ?? []).flatMap((slug) => {
-    const n = lijst.find((x) => x.path.endsWith(`/${slug}`))
+    const n = list.find((x) => x.path.endsWith(`/${slug}`))
     return n
       ? [
           {
             slug,
             titel: n.title,
             duur: n.duur,
-            beeld: n.videoBeeld,
+            image: n.videoBeeld,
             youtube: n.youtube,
             spotify: n.spotify,
             appleMusic: n.appleMusic || undefined,
-            regel: n.kaartregel,
-            pad: `${n.path}/`,
+            line: n.kaartregel,
+            path: `${n.path}/`,
           },
         ]
       : []
@@ -51,30 +51,30 @@ const { data: uitgave } = await useAsyncData('home-uitgave', () =>
 )
 const epPrijs = computed(() => {
   if (!home.value || !uitgave.value) return ''
-  const bedrag = (uitgave.value.cdPrijs + uitgave.value.verzendkosten).toFixed(2).replace('.', ',')
-  return home.value.epPrijs.replace('{prijs}', `€ ${bedrag}`)
+  const amount = (uitgave.value.cdPrijs + uitgave.value.verzendkosten).toFixed(2).replace('.', ',')
+  return home.value.epPrijs.replace('{prijs}', `€ ${amount}`)
 })
 
 // Het nummer in de grote speler: bij het laden het uitgelichte nummer, daarna wat de bezoeker kiest
-const gekozen = ref(home.value.uitgelicht)
-const huidig = computed(() => items.value.find((n) => n.slug === gekozen.value) ?? items.value[0])
+const chosen = ref(home.value.uitgelicht)
+const current = computed(() => items.value.find((n) => n.slug === chosen.value) ?? items.value[0])
 // Bij het uitgelichte nummer staat zijn eigen regel, bij een ander nummer de regel van zijn kaart
-const regel = computed(() =>
-  gekozen.value === home.value?.uitgelicht ? home.value.uitgelichtRegel : huidig.value?.regel,
+const line = computed(() =>
+  chosen.value === home.value?.uitgelicht ? home.value.uitgelichtRegel : current.value?.line,
 )
 
 // Elke klik op een kaart verhoogt de teller: de speler begint dan meteen met dat nummer
 const start = ref(0)
-const spelerBlok = useTemplateRef<{ $el: HTMLElement }>('spelerBlok')
+const playerBlock = useTemplateRef<{ $el: HTMLElement }>('playerBlock')
 
-async function kies(slug: string) {
-  gekozen.value = slug
+async function choose(slug: string) {
+  chosen.value = slug
   start.value++
   await nextTick()
-  const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  spelerBlok.value?.$el.scrollIntoView({
+  const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  playerBlock.value?.$el.scrollIntoView({
     block: 'center',
-    behavior: minderBeweging ? 'auto' : 'smooth',
+    behavior: lessMotion ? 'auto' : 'smooth',
   })
 }
 
@@ -82,21 +82,21 @@ useHead({ title: home.value.seoTitel })
 useSeoMeta({ description: home.value.description })
 
 // De deelafbeelding van de homepage: het logo en de regel uit content/home.yml (scripts/og)
-useDeelafbeelding('home', `Mariëlle Madern: ${home.value.deelafbeeldingRegel}`)
+useShareImage('home', `Mariëlle Madern: ${home.value.deelafbeeldingRegel}`)
 
 // Schema.org: het uitgelichte nummer en de lijst met de negen nummers, zoals ze op de pagina staan
 const site = useSiteConfig().url
-const uitgelichtSlug = home.value.uitgelicht
-const uitgelichtNummer = (nummers.value ?? []).find((n) => n.path.endsWith(`/${uitgelichtSlug}`))
-if (!uitgelichtNummer) {
+const featuredSlug = home.value.uitgelicht
+const featuredTrack = (nummers.value ?? []).find((n) => n.path.endsWith(`/${featuredSlug}`))
+if (!featuredTrack) {
   throw createError({
     statusCode: 500,
-    statusMessage: `Het uitgelichte nummer ${uitgelichtSlug} bestaat niet`,
+    statusMessage: `Het uitgelichte nummer ${featuredSlug} bestaat niet`,
     fatal: true,
   })
 }
 useSchemaOrg([
-  defineMusicRecording(nummerSchema(site, uitgelichtNummer, uitgave.value)),
+  defineMusicRecording(trackSchema(site, featuredTrack, uitgave.value)),
   defineItemList({
     '@id': `${site}/#nummers`,
     name: 'Nummers van Mariëlle Madern',
@@ -104,7 +104,7 @@ useSchemaOrg([
       '@type': 'ListItem',
       position: i + 1,
       name: n.titel,
-      url: `${site}${n.pad}`,
+      url: `${site}${n.path}`,
     })),
   }),
 ])
@@ -112,15 +112,15 @@ useSchemaOrg([
 
 <template>
   <div v-if="home">
-    <HeroVideo :regels="home.heroRegels" />
+    <HeroVideo :lines="home.heroRegels" />
 
     <section class="sectie sectie--eind">
       <div class="midden">
         <div class="kolom--breed">
-          <KopBlok :accent="home.kicker" :kop="home.slogan" :niveau="1" />
+          <HeadingBlock :accent="home.kicker" :kop="home.slogan" :level="1" />
         </div>
         <div class="kolom tekst">
-          <p v-for="alinea in home.intro" :key="alinea">{{ alinea }}</p>
+          <p v-for="paragraph in home.intro" :key="paragraph">{{ paragraph }}</p>
         </div>
         <p>
           <NuxtLink class="knop" :to="home.introKnop.link">{{ home.introKnop.tekst }}</NuxtLink>
@@ -129,20 +129,20 @@ useSchemaOrg([
     </section>
 
     <section aria-labelledby="luister-kop">
-      <div v-if="huidig" class="luister__speler sectie--vlak">
+      <div v-if="current" class="luister__speler sectie--vlak">
         <div class="container midden">
-          <KopBlok
+          <HeadingBlock
             :accent="home.videoKicker"
             :kop="home.videoKop"
             accent-kleur="goudtekst"
-            kop-id="luister-kop"
-            normaal
+            heading-id="luister-kop"
+            normal
           />
           <div class="luister__blok">
-            <UitgelichtNummer
-              ref="spelerBlok"
-              :nummer="huidig"
-              :regel="regel ?? ''"
+            <FeaturedTrack
+              ref="playerBlock"
+              :nummer="current"
+              :line="line ?? ''"
               :start="start"
               :speler-noot="home.spelerNoot"
               :verhaal-knop="home.verhaalKnop"
@@ -155,13 +155,13 @@ useSchemaOrg([
       </div>
       <div class="sectie--vlak-krap">
         <div class="container midden">
-          <NummerKaarten
+          <TrackCards
             :nummers="items"
-            :gekozen="gekozen"
+            :chosen="chosen"
             :afspeel-knop="home.afspeelKnop"
             :verhaal-knop="home.verhaalKnop"
             :duur-woord="home.duurWoord"
-            @kies="kies"
+            @choose="choose"
           />
           <p class="luister__meer">
             <NuxtLink class="knop" :to="home.muziekKnop.link">{{ home.muziekKnop.tekst }}</NuxtLink>
@@ -182,12 +182,12 @@ useSchemaOrg([
           loading="lazy"
         />
         <div class="ep__tekst">
-          <KopBlok
+          <HeadingBlock
             :accent="home.epAccent"
             :kop="uitgave.title"
             accent-kleur="diep"
-            kop-id="ep-kop"
-            normaal
+            heading-id="ep-kop"
+            normal
           />
           <p>{{ home.epRegel }}</p>
           <p>{{ epPrijs }}</p>
@@ -200,7 +200,7 @@ useSchemaOrg([
 
     <section class="sectie--vlak-krap" aria-labelledby="contact-kop">
       <div class="midden">
-        <KopBlok :kop="home.contactKop" kop-id="contact-kop" normaal />
+        <HeadingBlock :kop="home.contactKop" heading-id="contact-kop" normal />
         <div class="kolom">
           <p class="contact__regel">{{ home.contactRegel }}</p>
         </div>

@@ -10,29 +10,29 @@
 // (PUT met alleen listIds), zodat bron en datum van de eerste aanmelding blijven staan. De bezoeker merkt het verschil
 // nooit: wie hier wordt aangeroepen krijgt in alle gevallen hetzelfde antwoord. `emailBlacklisted` wordt nooit
 // aangeraakt: wie zich heeft uitgeschreven, wordt door een formulier niet stilletjes opnieuw ingeschreven.
-import { dagAmsterdam, markeer } from './opslag.mjs'
-import { veiligeNaam } from './teksten.mjs'
+import { dayAmsterdam, mark } from './storage.mjs'
+import { safeName } from './texts.mjs'
 
 export const BREVO = 'https://api.brevo.com/v3/contacts'
 // De ene ingevulde naam uit het bladmuziekformulier gaat helemaal in FIRSTNAME (LASTNAME blijft leeg: één vrij veld is niet
 // betrouwbaar te splitsen), met dit maximum aantal tekens; een voor- of achternaam van het losse formulier mag 60 zijn.
-export const VOLLEDIGE_NAAM_MAX = 80
+export const FULL_NAME_MAX = 80
 // Brevo moet binnen deze tijd antwoorden, anders wacht de bezoeker te lang (de Cron probeert het later opnieuw)
-const WACHT_MS = 5000
+const PENDING_MS = 5000
 
 // Het lijstnummer uit de variabele BREVO_LIJST_ID: een positief geheel getal, anders null (dan is de nieuwsbrief uit)
-export function lijstId(env) {
+export function listId(env) {
   const tekst = String(env.BREVO_LIJST_ID ?? '').trim()
   if (!/^[1-9]\d{0,9}$/.test(tekst)) return null
   return Number(tekst)
 }
 
-export const brevoAan = (env) => Boolean(env.BREVO_API_KEY && lijstId(env) !== null)
+export const brevoEnabled = (env) => Boolean(env.BREVO_API_KEY && listId(env) !== null)
 
 // Eén aanroep naar Brevo. Geeft { status, code } (code uit het antwoord bij een fout), of null zonder verbinding.
-async function aanroep(env, deps, methode, adres, body) {
+async function call(env, deps, methode, address, body) {
   try {
-    const res = await deps.fetch(adres, {
+    const res = await deps.fetch(address, {
       method: methode,
       headers: {
         'api-key': env.BREVO_API_KEY,
@@ -40,7 +40,7 @@ async function aanroep(env, deps, methode, adres, body) {
         accept: 'application/json',
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(WACHT_MS),
+      signal: AbortSignal.timeout(PENDING_MS),
     })
     const code = res.ok ? '' : String((await res.json().catch(() => null))?.code ?? '')
     return { status: res.status, code }
@@ -55,33 +55,33 @@ async function aanroep(env, deps, methode, adres, body) {
 // `bron` is 'formulier' of 'bladmuziek:<nummer>'; `dag` is de dag van de aanmelding (JJJJ-MM-DD, Europe/Amsterdam).
 // `voornaam` en `achternaam` zijn optioneel: wat niet door `veiligeNaam` komt (te lang, een link, cijfers, haakjes,
 // een punt) wordt weggelaten; `voornaamMax` is 60 (voor een volledige naam in FIRSTNAME: 80).
-export async function meldAan(
+export async function subscribe(
   env,
   deps,
-  { email, bron, dag = dagAmsterdam(), voornaam, achternaam, voornaamMax = 60 },
+  { email, source, dag = dayAmsterdam(), voornaam, achternaam, firstnameMax = 60 },
 ) {
-  const lijst = lijstId(env)
-  if (!env.BREVO_API_KEY || lijst === null) return 'later'
-  const namen = {}
-  const eerste = veiligeNaam(voornaam, voornaamMax)
-  const laatste = veiligeNaam(achternaam, 60)
-  if (eerste) namen.FIRSTNAME = eerste
-  if (laatste) namen.LASTNAME = laatste
-  const nieuw = { email, listIds: [lijst] }
+  const list = listId(env)
+  if (!env.BREVO_API_KEY || list === null) return 'later'
+  const names = {}
+  const first = safeName(voornaam, firstnameMax)
+  const last = safeName(achternaam, 60)
+  if (first) names.FIRSTNAME = first
+  if (last) names.LASTNAME = last
+  const payload = { email, listIds: [list] }
   // Een attribuut dat in Brevo nog niet bestaat geeft een 400: dan eerst zonder BRON en AANGEMELD_OP (de namen blijven),
   // dan zonder attributen, zodat een ontbrekend attribuut de naam niet kost en nooit een aanmelding tegenhoudt
-  const stappen = [{ ...namen, BRON: bron, AANGEMELD_OP: dag }]
-  if (Object.keys(namen).length) stappen.push(namen)
-  stappen.push(null)
+  const steps = [{ ...names, BRON: source, AANGEMELD_OP: dag }]
+  if (Object.keys(names).length) steps.push(names)
+  steps.push(null)
   let r
-  for (const attributes of stappen) {
-    r = await aanroep(env, deps, 'POST', BREVO, { ...nieuw, ...(attributes ? { attributes } : {}) })
+  for (const attributes of steps) {
+    r = await call(env, deps, 'POST', BREVO, { ...payload, ...(attributes ? { attributes } : {}) })
     if (!(r?.status === 400 && r.code === 'invalid_parameter')) break
   }
   // Bestaat het adres al: alleen de lijst bijwerken (bron, datum en naam van de eerste keer blijven staan)
   if (r?.status === 400 && r.code === 'duplicate_parameter')
-    r = await aanroep(env, deps, 'PUT', `${BREVO}/${encodeURIComponent(email)}`, {
-      listIds: [lijst],
+    r = await call(env, deps, 'PUT', `${BREVO}/${encodeURIComponent(email)}`, {
+      listIds: [list],
     })
   if (!r) return 'later'
   if (r.status >= 200 && r.status < 300) return 'ok'
@@ -92,20 +92,20 @@ export async function meldAan(
 // Meldt aan en werkt de status van het bericht in de database bij (zoals verstuurEnMarkeer bij een mail): 'verzonden'
 // bij gelukt, 'mislukt' bij een permanente fout, en `wacht` blijft staan bij een tijdelijke fout: dan volgt een nieuwe
 // poging. Zonder id (niet opgeslagen) is het gewoon `meldAan`.
-export async function meldAanEnMarkeer(
+export async function subscribeAndMark(
   env,
   deps,
-  { id, email, bron, dag, voornaam, achternaam, voornaamMax, welke = 'tweede' },
-  nu = new Date(),
+  { id, email, source, dag, voornaam, achternaam, firstnameMax, which = 'tweede' },
+  now = new Date(),
 ) {
-  const uitslag = await meldAan(env, deps, {
+  const result = await subscribe(env, deps, {
     email,
-    bron,
-    dag: dag ?? dagAmsterdam(nu),
+    source,
+    dag: dag ?? dayAmsterdam(now),
     voornaam,
     achternaam,
-    voornaamMax,
+    firstnameMax,
   })
-  await markeer(env, id, welke, uitslag, nu)
-  return uitslag
+  await mark(env, id, which, result, now)
+  return result
 }

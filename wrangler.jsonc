@@ -40,7 +40,7 @@
     }
   ],
   // Hostnamen waarop de Worker bladmuziek mag versturen, naast mariellemadern.nl en www.mariellemadern.nl (die staan als
-  // code-constante in worker/bladmuziek.mjs). Besluit van de eigenaar, 2026-11-19: het formulier moet ook werken op het
+  // code-constante in worker/sheet-music.mjs). Besluit van de eigenaar, 2026-11-19: het formulier moet ook werken op het
   // hoofdadres https://mariellemadern.mmadern.workers.dev. Eén exacte hostnaam: geen wildcard en geen achtervoegsel, dus
   // de preview-adressen (die een andere hostnaam hebben, bijvoorbeeld preview-pr-35-mariellemadern.mmadern.workers.dev)
   // blijven 403. Dit is een gewone, niet-geheime variabele. De secrets (RESEND_API_KEY, TURNSTILE_SECRET) staan niet in
@@ -59,7 +59,7 @@
     "BREVO_LIJST_ID": "4",
     "NIEUWSBRIEF_AAN": "aan"
   },
-  // Elke 5 minuten draait `scheduled` in worker/index.mjs (worker/onderhoud.mjs): berichten waarvan een mail niet is
+  // Elke 5 minuten draait `scheduled` in worker/index.mjs (worker/maintenance.mjs): berichten waarvan een mail niet is
   // gelukt opnieuw versturen (tot 24 uur) en berichten van 30 dagen of ouder anonimiseren. Zonder de database
   // (binding BERICHTEN) doet het niets. Het gratis plan kent 5 Cron Triggers per account; dit is er één.
   "triggers": { "crons": ["*/5 * * * *"] },
