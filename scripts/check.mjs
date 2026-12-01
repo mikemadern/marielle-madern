@@ -200,7 +200,7 @@ for (const path of filesIn('releases', '.yml')) {
 }
 
 // No long dash (em dash) in the text of the site: not the character itself, not &mdash;,
-// &#8212; or &#x2014; and not as —. Use a comma, full stop, colon or parentheses, and
+// &#8212; or &#x2014; and not as the escape sequence u+2014. Use a comma, full stop, colon or parentheses, and
 // ' | ' between parts of a title. The short dash (en dash) and the hyphen are allowed.
 const EM_DASH = /\u2014|&mdash;|&#8212;|&#x2014;|\\u2014/i
 const TEXT_FILE =
