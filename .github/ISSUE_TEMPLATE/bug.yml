@@ -1,0 +1,22 @@
+name: Report a bug
+description: Something on the website does not work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong?
+      description: On which page, and on which device or screen width?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What do you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra information
+      description: 'Screenshot, link or browser: anything that helps to reproduce it.'

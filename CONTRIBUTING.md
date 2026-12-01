@@ -1,59 +1,63 @@
-# Meewerken aan deze repository
+# Contributing to this repository
 
-Korte afspraken, zodat `main` altijd werkend en overzichtelijk blijft.
+Short agreements, so that `main` always stays working and easy to follow.
 
-## Werkwijze
+## How we work
 
-1. **Issue**: begin met een [issue](https://github.com/mikemadern/marielle-madern/issues/new/choose) (fout of wijziging) en geef het een **milestone**.
-2. **Branch**: maak een branch vanaf `main`, bijvoorbeeld `fix/korte-omschrijving` of `feature/korte-omschrijving`. Direct pushen naar `main` kan niet.
-3. **Pull request**: open een PR naar `main` en zet `Closes #<nummer>` in de beschrijving. Volg de checklist in het PR-template.
-4. **Merge**: zodra de checks groen zijn en de PR is goedgekeurd. Alleen *rebase-merge* is ingesteld, en de branch wordt daarna automatisch verwijderd.
+1. **Issue**: start with an [issue](https://github.com/mikemadern/marielle-madern/issues/new/choose) (bug or change) and give it a **milestone**.
+2. **Branch**: make a branch from `main`, for example `fix/short-description` or `feature/short-description`. Pushing directly to `main` is not possible.
+3. **Pull request**: open a PR to `main` and put `Closes #<number>` in the description. Follow the checklist in the PR template.
+4. **Merge**: as soon as the checks are green and the PR is approved. Only _rebase merge_ is set up, and the branch is deleted automatically afterwards.
 
-Een merge in `main` rolt de site automatisch uit naar de proefsite, via Workers Builds in Cloudflare (na de livegang naar mariellemadern.nl). Een PR vanaf een branch in deze repo krijgt van Cloudflare een eigen preview-adres. Een PR vanaf de fork van het bot-account krijgt die via de workflow *Preview bot-PR*: het adres staat in een reactie op de PR. Handmatig uitrollen kan met `pnpm run deploy` (zonder `run` start pnpm zijn eigen, ingebouwde commando), zie het [`README.md`](README.md).
+A merge into `main` rolls out the site automatically to the test site, via Workers Builds in Cloudflare (after the go-live to mariellemadern.nl). A PR from a branch in this repo gets its own preview address from Cloudflare. A PR from the fork of the bot account gets it via the workflow _Preview bot-PR_: the address is in a comment on the PR. Deploying by hand is possible with `pnpm run deploy` (without `run`, pnpm starts its own built-in command), see the [`README.md`](README.md).
+
+## Language
+
+Everything for developers is English: code, comments, commit messages, issues, pull requests and documentation. The visible texts of the site (pages, forms, mails) are Dutch and stay Dutch, also when they are quoted in a comment or a test.
 
 ## Milestones
 
-Werk wordt per milestone gevolgd, zodat je per onderwerp de voortgang ziet.
+Work is followed per milestone, so that you see the progress per subject.
 
-- Geef het **issue** een milestone. De PR die het issue sluit neemt die **automatisch over** (taak `milestone`).
-- Is er geen milestone, dan toont de PR een waarschuwing. Dat blokkeert het mergen niet; kies er dan zelf een in de zijbalk van de PR.
-- Dependabot-PR's krijgen geen milestone.
+- Give the **issue** a milestone. The PR that closes the issue takes it over **automatically** (job `milestone`).
+- If there is no milestone, the PR shows a warning. That does not block merging; then choose one yourself in the sidebar of the PR.
+- Dependabot PRs get no milestone.
 
-## Een issue bij elke PR
+## An issue for every PR
 
-Elke PR hoort **in principe** bij een issue. De check `linked-issue` controleert dit.
+In principle every PR belongs to an issue. The check `linked-issue` verifies this.
 
-- Kleine klus zonder issue (typefout, onderhoud)? Zet dan het label **`geen-issue`** op de PR.
-- Dependabot-PR's zijn vrijgesteld.
+- A small job without an issue (typo, maintenance)? Then put the label **`geen-issue`** on the PR (the name of the label is Dutch because the check looks for exactly that name).
+- Dependabot PRs are exempt.
 
-## Geen `Co-authored-by` in commits
+## No `Co-authored-by` in commits
 
-Commits mogen geen `Co-authored-by`-regel bevatten. De check `no-coauthor` kijkt naar alle commits in de PR en kent geen uitzonderingen.
+Commits must not contain a `Co-authored-by` line. The check `no-coauthor` looks at all commits in the PR and has no exceptions.
 
-Bestaande commits die er al een hebben, blijven zoals ze zijn: `main` is beschermd en de geschiedenis wordt niet herschreven.
+Existing commits that already have one stay as they are: `main` is protected and the history is not rewritten.
 
 ## Checks
 
-Voordat een PR gemerged kan worden, moeten deze checks groen zijn:
+Before a PR can be merged, these checks must be green:
 
-| Check | Wat |
-|---|---|
-| `build` | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck` en `pnpm build` |
-| `linked-issue` | de PR is gekoppeld aan een issue (of heeft het label `geen-issue`) |
-| `no-coauthor` | geen `Co-authored-by` in de commits |
+| Check          | What                                                                             |
+| -------------- | -------------------------------------------------------------------------------- |
+| `build`        | `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck` and `pnpm build` |
+| `linked-issue` | the PR is linked to an issue (or has the label `geen-issue`)                     |
+| `no-coauthor`  | no `Co-authored-by` in the commits                                               |
 
-De taak `milestone` hoort er niet bij: die waarschuwt alleen en is niet verplicht.
+The job `milestone` is not part of it: it only warns and is not required.
 
-## Lokaal draaien
+## Running locally
 
-De Node-versie staat in `.node-version`. Deze repository gebruikt **pnpm**, niet npm.
+The Node version is in `.node-version`. This repository uses **pnpm**, not npm.
 
 ```bash
 pnpm install
-pnpm dev         # ontwikkelserver op http://localhost:3000
-pnpm lint        # controleert de code, inclusief toegankelijkheidsregels
-pnpm typecheck   # controleert de types
-pnpm build       # controleert de inhoud en bouwt de site, hetzelfde als de CI
+pnpm dev         # development server on http://localhost:3000
+pnpm lint        # checks the code, including accessibility rules
+pnpm typecheck   # checks the types
+pnpm build       # checks the content and builds the site, the same as the CI
 ```
 
-Het plan, de besluiten en de huisstijl staan niet in deze repository, maar in de aparte documentenmap. Beveiligingsproblemen: zie [`SECURITY.md`](SECURITY.md).
+The plan, the decisions and the house style are not in this repository, but in the separate documents folder. Security problems: see [`SECURITY.md`](SECURITY.md).

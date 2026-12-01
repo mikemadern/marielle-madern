@@ -1,0 +1,23 @@
+name: Change or idea
+description: Something new, an improvement, or changed content
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to change or add?
+      description: Which pages or parts, and what should be different?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What is the reason or the question behind this change?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: When is it done?
+      description: 'Optional: a short list of what has to be finished.'
