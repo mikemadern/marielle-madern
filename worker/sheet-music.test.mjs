@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, test } from 'node:test'
-import { handle, configured, hostAllowed, ALLOWED_HOSTS } from './sheet-music.mjs'
+import { handle, configured, hostAllowed, readPdf, ALLOWED_HOSTS } from './sheet-music.mjs'
 import { mailVisitor, safeName } from './texts.mjs'
 
 const SITE = 'https://mariellemadern.nl'
@@ -42,8 +42,9 @@ function makeEnvironment({ file = true, rateLimit = true, ipRateLimit = true } =
       keys: [],
       async get(key) {
         this.keys.push(key)
-        // file: true is the new place, 'old' the place before the rename (bladmuziek/)
-        return file && key === `${file === 'old' ? 'bladmuziek' : 'sheet-music'}/hart-van-glas.pdf`
+        // file: true is the right place (sheet-music/); a string is the folder where the pdf is instead (a test for a wrong place)
+        const folder = file === true ? 'sheet-music' : file
+        return file && key === `${folder}/hart-van-glas.pdf`
           ? { size: PDF.length, arrayBuffer: async () => PDF.buffer }
           : null
       },
@@ -494,22 +495,43 @@ describe('misbruik', () => {
   })
 })
 
-describe('de bucket: de pdf staat nog op de oude plek', () => {
-  test('niets op sheet-music/: de pdf wordt gelezen van bladmuziek/ (tot de eigenaar hem heeft verplaatst)', async () => {
-    const env = makeEnvironment({ file: 'old' })
-    const res = await run(request(GOOD), env)
-    assert.equal(res.status, 200)
-    assert.deepEqual(env.SHEET_MUSIC.keys, [
-      'sheet-music/hart-van-glas.pdf',
-      'bladmuziek/hart-van-glas.pdf',
-    ])
-    assert.equal(resendCalls().length, 1)
+describe('de bucket: precies sheet-music/<nummer>.pdf', () => {
+  test('de sleutel is exact sheet-music/<nummer>.pdf, voor elk van de acht nummers, en alleen die sleutel wordt gelezen', async () => {
+    const slugs = [
+      'in-het-licht',
+      'kijk-eens-waar-je-nu-staat',
+      'noem-mijn-naam',
+      'spiegel',
+      'u-geeft-leven',
+      'u-ziet-mij',
+      'voor-nu-en-voor-altijd',
+      'wat-een-liefde',
+    ]
+    for (const slug of slugs) {
+      const keys = []
+      const env = { SHEET_MUSIC: { get: async (key) => (keys.push(key), null) } }
+      assert.deepEqual(await readPdf(env, slug), { error: 'no_file' })
+      assert.deepEqual(keys, [`sheet-music/${slug}.pdf`])
+    }
   })
 
-  test('de nieuwe plek gaat voor: de oude wordt dan niet gelezen', async () => {
+  test('een pdf op een andere plek (bladmuziek/, een map met een spatie, hoofdletters) wordt niet gevonden: 404, geen mail, en het antwoord noemt geen pad', async () => {
+    for (const folder of ['bladmuziek', 'sheet music', 'Sheet-Music', 'sheet_music']) {
+      const env = makeEnvironment({ file: folder })
+      const res = await run(request(GOOD), env)
+      assert.equal(res.status, 404, folder)
+      assert.equal(await res.clone().text(), '{"error":"no_file"}', folder)
+      assert.deepEqual(env.SHEET_MUSIC.keys, ['sheet-music/hart-van-glas.pdf'], folder)
+      assert.equal(resendCalls().length, 0, folder)
+    }
+  })
+
+  test('op de goede plek: 200 en één mail met de pdf', async () => {
     const env = makeEnvironment()
-    await run(request(GOOD), env)
+    const res = await run(request(GOOD), env)
+    assert.equal(res.status, 200)
     assert.deepEqual(env.SHEET_MUSIC.keys, ['sheet-music/hart-van-glas.pdf'])
+    assert.equal(resendCalls().length, 1)
   })
 })
 

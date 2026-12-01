@@ -25,7 +25,7 @@
     // /over-mij is redirected to /over-mij/ (the slash stays the canonical form)
     "html_handling": "auto-trailing-slash"
   },
-  // The private bucket with the sheet music (pdfs as sheet-music/<file name of the track>.pdf). The Worker only
+  // The private bucket with the sheet music (pdfs as sheet-music/<file name of the track>.pdf, only that place is read). The Worker only
   // reads (get) and never writes. A preview build binds the same bucket (previews inherits these settings).
   "r2_buckets": [{ "binding": "SHEET_MUSIC", "bucket_name": "marielle-madern" }],
   // The database with the filled-in forms (D1, EU jurisdiction), as a backup for when Resend is briefly not reachable:
