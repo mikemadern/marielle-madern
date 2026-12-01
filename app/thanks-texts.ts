@@ -57,7 +57,7 @@ export const THANKS: Record<ThanksForm, ThanksTexts> = {
     nextStep: 'Naar Over de muziek',
     delayed: 'Je aanmelding is binnen. In elke nieuwsbrief staat een link om je af te melden.',
     directHeading: 'Niet aangemeld.',
-    directText: 'Meld je aan voor de nieuwsbrief onderaan elke pagina.',
+    directText: 'Je kunt je aanmelden voor de nieuwsbrief via de strook onderaan de startpagina.',
     directButton: 'Terug naar de startpagina',
   },
 }
