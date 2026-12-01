@@ -1,48 +1,42 @@
-# Beveiligingsbeleid
+# Security policy
 
-## Een kwetsbaarheid melden
+## Reporting a vulnerability
 
-Heb je een beveiligingsprobleem gevonden in deze website of in de code? Meld het dan **vertrouwelijk** via GitHub:
+Did you find a security problem in this website or in the code? Then report it **confidentially** via GitHub:
 
-**[Een kwetsbaarheid melden](https://github.com/mikemadern/marielle-madern/security/advisories/new)**
-(op de repository: tabblad *Security* → *Report a vulnerability*)
+**[Report a vulnerability](https://github.com/mikemadern/marielle-madern/security/advisories/new)**
+(on the repository: tab _Security_ → _Report a vulnerability_)
 
-Je melding blijft zo privé totdat er een oplossing is. Maak voor een beveiligingsprobleem **geen** openbaar issue of pull request aan.
+Your report stays private until there is a fix. Do **not** create a public issue or pull request for a security problem.
 
-Beschrijf zo goed mogelijk wat je hebt gevonden, waar (pagina of bestand), hoe wij het kunnen nabootsen en wat volgens jou de impact is.
+Describe as well as you can what you found, where (page or file), how we can reproduce it and what you think the impact is.
 
-## Wat je kunt verwachten
+## What you can expect
 
-Deze website wordt in vrije tijd onderhouden. Daarom:
+This website is maintained in spare time. Therefore:
 
-- We streven ernaar binnen **7 dagen** te reageren.
-- We houden je op de hoogte van de voortgang en laten het weten zodra het is opgelost.
-- We vragen je het probleem niet openbaar te maken voordat er een oplossing is. We stemmen dat samen met je af.
-- Wil je in de oplossing genoemd worden? Laat het weten. Er is geen bugbounty of andere beloning.
+- We aim to respond within **7 days**.
+- We keep you informed about the progress and let you know as soon as it is fixed.
+- We ask you not to make the problem public before there is a fix. We agree on that together with you.
+- Do you want to be named in the fix? Let us know. There is no bug bounty or other reward.
 
-## Welke versie
+## Which version
 
-Alleen de actuele code op de `main`-branch, en de website die daaruit wordt gepubliceerd, wordt bijgewerkt. Er zijn geen aparte releases of oudere versies met ondersteuning.
+Only the current code on the `main` branch, and the website that is published from it, is updated. There are no separate releases or older supported versions.
 
 ## Scope
 
-**Binnen scope:** de code in deze repository (de Nuxt-website) en de afhankelijkheden daarvan.
+**In scope:** the code in this repository (the Nuxt website and the small Worker in `worker/`) and their dependencies.
 
-De site bestaat uit vooraf gegenereerde, statische pagina's: zonder inlog, zonder eigen backend en zonder betalingsverwerking. Contact opnemen en bestellen gaat via een link die het e-mailprogramma van de bezoeker opent.
+The pages of the site are static and made in advance, without a login and without payment processing. The three forms (sheet music by e-mail, contact form, newsletter sign-up) go through the Worker, which sends mail via Resend, signs up to the newsletter list in Brevo and keeps messages for 30 days in a Cloudflare D1 database as a backup (see the README). The secrets (API keys) are only in Cloudflare, never in the repository.
 
-**Buiten scope:**
+**Out of scope:**
 
-- Websites en diensten die niet uit deze repository komen (bijvoorbeeld Spotify, YouTube, Adobe Fonts, GitHub en de hostingdienst). Meld problemen daar bij de betreffende partij.
-- Denial-of-service- of andere volume-aanvallen, spam, phishing of social engineering.
-- Geautomatiseerde scanrapporten zonder aantoonbare impact.
+- Websites and services that do not come from this repository (for example Spotify, YouTube, Adobe Fonts, Resend, Brevo, GitHub and the hosting service). Report problems there to the party concerned.
+- Denial-of-service or other volume attacks, spam, phishing or social engineering.
+- Automated scan reports without demonstrable impact.
 
-## Geen beveiligingsprobleem?
+## Not a security problem?
 
-- **Vraag over je gegevens?** Zie de pagina *Privacy* op de website.
-- **Andere vragen?** Gebruik de pagina *Contact* op de website.
-
----
-
-## English summary
-
-If you found a security issue, please report it privately via GitHub (*Security* tab → *Report a vulnerability*) and do not open a public issue or pull request. This site is maintained in spare time: we aim to respond within 7 days, and there is no bug bounty. Only the current `main` branch is supported.
+- **A question about your data?** See the page _Privacy_ on the website.
+- **Other questions?** Use the page _Contact_ on the website.

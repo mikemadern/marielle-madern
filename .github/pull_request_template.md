@@ -1,33 +1,33 @@
-## Gekoppeld issue
+## Linked issue
 
-Closes #<nummer>
+Closes #<number>
 
-<!-- Elke PR hoort in principe bij een issue (de check `linked-issue` bewaakt dit).
-Kleine klus zonder issue, zoals een typefout of onderhoud? Verwijder dan de regel hierboven
-en zet het label `geen-issue` op de PR.
-De milestone neemt de PR automatisch over van het issue; heeft het issue er geen, geef het er dan een. -->
+<!-- In principle every PR belongs to an issue (the check `linked-issue` watches this).
+A small job without an issue, such as a typo or maintenance? Then remove the line above
+and put the label `geen-issue` on the PR.
+The PR takes the milestone over automatically from the issue; if the issue has none, give it one. -->
 
-## Wat verandert er?
+## What changes?
 
-<!-- Korte omschrijving: welke pagina's/onderdelen en wat is het effect voor bezoekers. -->
+<!-- Short description: which pages or parts and what the effect is for visitors. -->
 
-## Waarom?
+## Why?
 
-<!-- Wat is de aanleiding of vraag? -->
+<!-- What is the reason or the question? -->
 
-## Gecontroleerd
+## Checked
 
-- [ ] `pnpm lint`, `pnpm typecheck` en `pnpm build` slagen (de CI-check `build` doet dit ook)
-- [ ] Bekeken op desktop **en** mobiel
-- [ ] Geen fouten in de browserconsole
-- [ ] Documenten bijgewerkt, indien van toepassing (besluiten / open vragen)
-- [ ] Geen `Co-authored-by`-regels in de commits (de check `no-coauthor` bewaakt dit)
+- [ ] `pnpm lint`, `pnpm typecheck` and `pnpm build` pass (the CI check `build` does this too)
+- [ ] Viewed on desktop **and** mobile
+- [ ] No errors in the browser console
+- [ ] Documents updated, if applicable (decisions / open questions)
+- [ ] No `Co-authored-by` lines in the commits (the check `no-coauthor` watches this)
 
-### Alleen bij afbeeldingen, video of lettertypen
+### Only for images, video or fonts
 
-- [ ] Bronafbeeldingen staan in `app/bronafbeeldingen/`, geen ruwe originelen toegevoegd
-- [ ] De rechten of licentie zijn bekend (eigen materiaal, of de licentie staat het gebruik toe)
+- [ ] Source images are in `app/bronafbeeldingen/`, no raw originals added
+- [ ] The rights or license are known (own material, or the license allows the use)
 
-## Let op voor de reviewer
+## Note for the reviewer
 
-<!-- Bijzonderheden, bewuste keuzes, of dingen die je liever nog even laat nakijken. Verwijder dit blok als het niet van toepassing is. -->
+<!-- Special points, deliberate choices, or things you would like to have checked again. Remove this block if it does not apply. -->

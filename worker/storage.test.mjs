@@ -468,7 +468,7 @@ describe('privacy', () => {
     const d1 = makeD1()
     const examples = [...readme.matchAll(/```sql\n([\s\S]*?)```/g)]
       .map((m) => m[1])
-      .filter((t) => t.includes('-- De laatste 20'))[0]
+      .filter((t) => t.includes('-- The last 20'))[0]
     assert.ok(examples)
     const commands = examples
       .split('\n')
