@@ -26,6 +26,9 @@ interface Options {
   // The server rejected a field (400 'invalid' with the field): put the error at that field and give true when the
   // field is known; false (or an unknown field) gives the general message
   serverFieldError: (field: string) => boolean | Promise<boolean>
+  // After a successful sending: the form goes to its thank-you page (app/thanks-texts.ts) and gives true when it moved. If this gives
+  // false (or throws), the inline confirmation of the form is shown as before (the fallback).
+  afterSuccess?: (result: { delayed: boolean }) => Promise<boolean> | boolean
 }
 
 export function useFormSubmission(o: Options) {
@@ -64,6 +67,12 @@ export function useFormSubmission(o: Options) {
           .json()
           .then((b) => b?.delayed === true)
           .catch(() => false)
+        if (o.afterSuccess) {
+          const moved = await (async () => o.afterSuccess?.({ delayed: delayed.value }))().catch(
+            () => false,
+          )
+          if (moved) return
+        }
         done.value = true
         await nextTick()
         const b = o.bevestiging.value
