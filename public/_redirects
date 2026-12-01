@@ -1,7 +1,5 @@
 # Redirects van de oude WordPress-site (zie documenten/inhoud/sitemap.md, hoofdstuk 5)
 # Bevestigingspagina's van de formulieren die niet meer bestaan
-/bericht-verzonden/ / 301
-/bericht-verzonden / 301
 /bedankt/ / 301
 /bedankt / 301
 /je-ep-is-onderweg/ / 301
@@ -52,3 +50,7 @@
 /wp-content/uploads/2024/09/Spiegel-300x300.webp /afbeeldingen/covers/spiegel-300.webp 301
 /wp-content/uploads/2024/08/favicon-150x150.webp /favicon.webp 301
 /wp-content/uploads/2024/08/favicon-300x300.webp /favicon.webp 301
+# The thank-you pages after a form (app/pages): without a slash to the slash form, otherwise Cloudflare gives a temporary 307
+/bladmuziek-aangevraagd /bladmuziek-aangevraagd/ 301
+/bericht-verzonden /bericht-verzonden/ 301
+/nieuwsbrief-aangemeld /nieuwsbrief-aangemeld/ 301
