@@ -65,6 +65,10 @@ test('hostToegestaan: exact, kleine letters, geen deel van een naam, nooit worke
   assert.ok(hostAllowed('mariellemadern.nl', list))
   assert.ok(hostAllowed('WWW.MarielleMadern.nl', list))
   assert.ok(!hostAllowed('preview-pr-1-mariellemadern.account.workers.dev', list))
+  assert.ok(
+    !hostAllowed('new.mariellemadern.nl', list),
+    'nothing is measured on the test address new.',
+  )
   assert.ok(!hostAllowed('mariellemadern.account.workers.dev', list))
   assert.ok(!hostAllowed('evilmariellemadern.nl', list))
   assert.ok(!hostAllowed('mariellemadern.nl.evil.com', list))
