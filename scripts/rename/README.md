@@ -15,6 +15,7 @@ nothing in the site by themselves. They live here until the last step of the ren
 | `apply-content.mjs` | Applies the content step: the keys of the front matter and of the YAML files, the collections and their folders, the colour values, and everything in the code that reads them (it runs `apply.mjs --only-names` and `apply-css.mjs`) |
 | `apply-ids.mjs`     | Applies the id step: the values of `id` and every reference (`for`, `aria-*`, `href="#x"`, `getElementById`, `#x` in CSS, props that carry an id, the fixed ends of ids made with `${}`)                                              |
 | `map-ids.mjs`       | Translates the ids in a recording of `interactions.mjs`, so a recording of the old site can be compared with one of the new site                                                                                                      |
+| `class-names.mjs`   | Guard: compares the class names that two builds use, from the files as they are (nothing translated), and fails on any difference that is not an allowed rename; run it after every step                                              |
 | `og-manifest.mjs`   | Lets `public/afbeeldingen/og/manifest.json` follow a rename in `scripts/og` (keys and hash; the images stay)                                                                                                                          |
 | `interactions.mjs`  | Drives the forms, the cookie banner, the menu and the player in Chrome and records what a visitor sees and what is sent to the Worker                                                                                                 |
 | `normalise.mjs`     | Makes two builds comparable: build id, timestamps, sitemap time, hashed file names and `data-v-` ids                                                                                                                                  |
@@ -68,6 +69,16 @@ Compare with `compare.mjs ... --css-map scripts/rename/plan/applied-css-map.json
 names: class attributes, selectors, strings with class names) and record the driven states as pictures with
 `interactions.mjs <dir> <file> <picture dir>`; compare two sets of pictures with `shots.mjs diff` (a spell-check underline in a text
 field can flicker: run it again before believing a difference of a few pixels).
+
+## Guard: no class may change except the allowed ones
+
+```sh
+node scripts/rename/class-names.mjs <old output> <new output> [--allow banner--lichtgoud=banner--light-gold]
+```
+
+Run it after every step. It reads the class names of both builds as they are and fails on any difference that is not in
+`--allow` (the CSS step has no list: it is the step that renames classes; every other step has none, or only the class that follows a
+value). Do not use the `--css-map` of the step to prove that classes did not change: that map is made by the codemod itself.
 
 ## Apply the content step (step 3)
 

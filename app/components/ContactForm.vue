@@ -133,7 +133,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <noscript class="card__line">{{ T.withoutScript }}</noscript>
       <!-- Laadt het script niet, dan staat er een formulier dat niets doet: na een paar seconden verschijnt dan
            dezelfde uitleg (alleen CSS, dus geen hydratatieverschil). Is de pagina geladen, dan verdwijnt deze regel. -->
-      <p v-if="!ready" class="card__line with-out-script">{{ T.withoutScript }}</p>
+      <p v-if="!ready" class="card__line without-script">{{ T.withoutScript }}</p>
 
       <fieldset class="consent">
         <legend class="consent__heading">{{ T.onderwerp }}</legend>
@@ -254,7 +254,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           id="contact-message"
           ref="messageField"
           v-model="bericht"
-          class="field__input field__input--text-area"
+          class="field__input field__input--textarea"
           name="bericht"
           maxlength="5000"
           required
@@ -454,7 +454,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
 /* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
    pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
-.with-out-script {
+.without-script {
   margin-block-end: -1.25rem;
   block-size: 0;
   overflow: hidden;
@@ -472,7 +472,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 }
 
 @media (scripting: none) {
-  .with-out-script {
+  .without-script {
     display: none;
   }
 }

@@ -127,7 +127,7 @@ const { busy, done, melding, send } = useFormSubmission({
       <!-- Laadt het script niet (storing, geblokkeerd bestand), dan staat er een formulier dat niets doet: na een
            paar seconden verschijnt dan dezelfde uitleg (alleen CSS, zonder script, dus geen hydratatieverschil).
            Is de pagina geladen, dan verdwijnt deze regel. -->
-      <p v-if="!ready" class="card__line with-out-script">
+      <p v-if="!ready" class="card__line without-script">
         {{ T.withoutScript }}{{ MAIL }}{{ T.withoutScriptAfter }}
       </p>
 
@@ -199,12 +199,12 @@ const { busy, done, melding, send } = useFormSubmission({
         </label>
       </div>
 
-      <div class="check-box">
-        <label for="sheet-music-newsletter" class="check-box__row">
+      <div class="checkbox">
+        <label for="sheet-music-newsletter" class="checkbox__row">
           <input
             id="sheet-music-newsletter"
             v-model="nieuwsbrief"
-            class="check-box__input"
+            class="checkbox__input"
             type="checkbox"
             name="nieuwsbrief"
             :disabled="!ready"
@@ -212,7 +212,7 @@ const { busy, done, melding, send } = useFormSubmission({
           />
           <span>{{ T.nieuwsbrief }}</span>
         </label>
-        <p class="check-box__explanation">{{ T.newsletterExplanation }}</p>
+        <p class="checkbox__explanation">{{ T.newsletterExplanation }}</p>
       </div>
 
       <!-- Hier zet Cloudflare het controlevak neer, alleen als het een controle vraagt -->
@@ -299,7 +299,7 @@ const { busy, done, melding, send } = useFormSubmission({
 }
 
 /* Het vakje: de hele rij is aan te tikken (44 px hoog), het vakje zelf is 24 px */
-.check-box__row {
+.checkbox__row {
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -307,7 +307,7 @@ const { busy, done, melding, send } = useFormSubmission({
   cursor: pointer;
 }
 
-.check-box__input {
+.checkbox__input {
   flex: none;
   inline-size: 1.5rem;
   block-size: 1.5rem;
@@ -315,7 +315,7 @@ const { busy, done, melding, send } = useFormSubmission({
   accent-color: var(--color-terracotta-deep);
 }
 
-.check-box__explanation {
+.checkbox__explanation {
   margin: 0.25rem 0 0;
   padding-inline-start: 2.25rem;
   font-size: var(--text-small);
@@ -324,7 +324,7 @@ const { busy, done, melding, send } = useFormSubmission({
 
 /* De uitleg bij een formulier dat niet laadt: onzichtbaar en zonder ruimte, en na 6 seconden zichtbaar (alleen als de
    pagina dan nog niet is geladen). Zonder JavaScript staat de noscript-regel er al; dan blijft deze regel weg. */
-.with-out-script {
+.without-script {
   margin-block-end: -1.25rem;
   block-size: 0;
   overflow: hidden;
@@ -342,7 +342,7 @@ const { busy, done, melding, send } = useFormSubmission({
 }
 
 @media (scripting: none) {
-  .with-out-script {
+  .without-script {
     display: none;
   }
 }
