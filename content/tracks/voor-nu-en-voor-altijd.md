@@ -3,6 +3,7 @@ title: "Voor nu en voor altijd"
 description: "Een lied over blijven geloven in Gods liefde. Lees het verhaal en de liedtekst van 'Voor nu en voor altijd', een bewerking van 'Testify to love'."
 release: single
 order: 1
+released: 2025-06-18
 duration: "4:00"
 cardLine: "Over blijven geloven in Gods liefde."
 sheetMusic: true

@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
+import { releaseTime } from '../app/utils/release-order.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const errors = []
@@ -81,6 +82,7 @@ for (const path of filesIn('releases', '.yml')) {
 // Tracks
 const tracks = []
 const releaseOf = {}
+const releasedOf = {}
 const used = new Set()
 for (const path of filesIn('tracks', '.md')) {
   const { data: d, body } = kopblok(path)
@@ -94,6 +96,12 @@ for (const path of filesIn('tracks', '.md')) {
   if (!['ep', 'single'].includes(d.release)) fout(path, 'release moet ep of single zijn')
   if (!Number.isInteger(d.order) || d.order < 1)
     fout(path, 'order moet een heel getal vanaf 1 zijn')
+  // The day the track came out on Spotify: the home page and the footer list the tracks by it (app/utils/release-order.ts)
+  releasedOf[slug] = d.released
+  if (d.released !== undefined && Number.isNaN(releaseTime(d.released)))
+    fout(path, 'released must be a date as YYYY-MM-DD, for example 2026-03-18')
+  else if (d.released !== undefined && releaseTime(d.released) > Date.now() + 86400000)
+    fout(path, 'released is in the future')
   const key = `${d.release}-${d.order}`
   if (used.has(key)) fout(path, `order ${d.order} is al in gebruik bij ${d.release}`)
   used.add(key)
@@ -136,10 +144,17 @@ text(homePath, home, 'seoTitle', { max: 60 })
 text(homePath, home, 'description', { min: 70, max: 160 })
 text(homePath, home, 'shareImageLine', { max: 60 })
 if (!Array.isArray(home.heroLines) || !home.heroLines.length) fout(homePath, 'heroLines ontbreekt')
-for (const slug of home.footerList ?? [])
-  if (!tracks.includes(slug)) fout(homePath, `footerList: nummer ${slug} bestaat niet`)
-for (const slug of home.videoList ?? [])
-  if (!tracks.includes(slug)) fout(homePath, `videoList: nummer ${slug} bestaat niet`)
+// A track in one of the two lists is placed by its day of release: without a valid `released` it cannot be placed
+for (const [list, name] of [
+  [home.footerList, 'footerList'],
+  [home.videoList, 'videoList'],
+]) {
+  for (const slug of list ?? []) {
+    if (!tracks.includes(slug)) fout(homePath, `${name}: nummer ${slug} bestaat niet`)
+    else if (Number.isNaN(releaseTime(releasedOf[slug])))
+      fout(`content/tracks/${slug}.md`, `released is missing (needed for the order in ${name})`)
+  }
+}
 if (!tracks.includes(home.featured))
   fout(homePath, `featured: nummer ${home.featured} bestaat niet`)
 else if (!(home.videoList ?? []).includes(home.featured))

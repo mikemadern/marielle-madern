@@ -48,13 +48,14 @@ export default defineContentConfig({
       schema: z.object({
         release: z.enum(['ep', 'single']),
         order: z.number().int().positive(),
+        // The day the track came out on Spotify. The home page and the footer list the tracks by this day, the newest first
+        released: z.date(),
         duration: z.string().regex(/^\d{1,2}:\d{2}$/, 'Gebruik m:ss, bijvoorbeeld 3:47'),
         // One short line for the card on the home page
         cardLine: z.string(),
         // If `sheetMusic: true` is set, the track gets a form for sheet music by e-mail. The file
         // is private in R2 (sheet-music/<file name of the track>.pdf), never in this repo.
         sheetMusic: z.literal(true).optional(),
-        released: z.date().optional(),
         cover: image,
         videoStill: z.string(),
         youtube: z.string().regex(/^[\w-]{11}$/, 'Alleen de video-ID van 11 tekens'),

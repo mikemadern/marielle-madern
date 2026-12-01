@@ -14,6 +14,8 @@ const { data: tracks } = await useAsyncData('home-tracks', () =>
       'spotify',
       'appleMusic',
       'cardLine',
+      'order',
+      'released',
     )
     .all(),
 )
@@ -22,28 +24,20 @@ if (!home.value) {
   throw createError({ statusCode: 500, statusMessage: 'Homepage-inhoud ontbreekt', fatal: true })
 }
 
-// The order of the cards is in content/home.yml
-const items = computed<TrackItem[]>(() => {
-  const list = tracks.value ?? []
-  return (home.value?.videoList ?? []).flatMap((slug) => {
-    const n = list.find((x) => x.path.endsWith(`/${slug}`))
-    return n
-      ? [
-          {
-            slug,
-            title: n.title,
-            duration: n.duration,
-            image: n.videoStill,
-            youtube: n.youtube,
-            spotify: n.spotify,
-            appleMusic: n.appleMusic || undefined,
-            line: n.cardLine,
-            path: `${n.path}/`,
-          },
-        ]
-      : []
-  })
-})
+// Which tracks are shown is in content/home.yml; the order is by the release day of the track, the newest first
+const items = computed<TrackItem[]>(() =>
+  listByRelease(home.value?.videoList ?? [], tracks.value ?? []).map((n) => ({
+    slug: n.path.split('/').pop() ?? '',
+    title: n.title,
+    duration: n.duration,
+    image: n.videoStill,
+    youtube: n.youtube,
+    spotify: n.spotify,
+    appleMusic: n.appleMusic || undefined,
+    line: n.cardLine,
+    path: `${n.path}/`,
+  })),
+)
 
 // The EP block: title, cover and price come from the data of the EP (content/releases)
 const { data: release } = await useAsyncData('home-release', () =>

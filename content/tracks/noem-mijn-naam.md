@@ -3,6 +3,7 @@ title: "Noem mijn naam"
 description: "Een lied over het verlangen naar een diepere relatie met God, die je kent bij je diepste naam. Lees het verhaal en de liedtekst van 'Noem mijn naam'."
 release: ep
 order: 3
+released: 2023-11-18
 duration: "4:19"
 cardLine: "Over het verlangen naar een diepere relatie met God."
 sheetMusic: true

@@ -17,16 +17,17 @@ introButton:
   link: /over-mij/
 videoKicker: hoor en ervaar
 videoHeading: Hoe Hij spreekt door muziek heen
+# The order of the cards is by the release day of the track (`released` in its file), not the order in this list: see app/utils/release-order.ts
 videoList:
   - kijk-eens-waar-je-nu-staat
   - hart-van-glas
   - voor-nu-en-voor-altijd
   - u-ziet-mij
   - spiegel
-  - in-het-licht
-  - noem-mijn-naam
-  - u-geeft-leven
   - wat-een-liefde
+  - u-geeft-leven
+  - noem-mijn-naam
+  - in-het-licht
 featured: voor-nu-en-voor-altijd
 featuredLine: Een lied over blijven geloven in Gods liefde.
 listenSpotify: Luister op Spotify
@@ -50,14 +51,15 @@ contactButton:
 musicButton:
   text: Over mijn muziek
   link: /over-de-muziek/
+# Same for the footer
 footerList:
   - kijk-eens-waar-je-nu-staat
   - hart-van-glas
   - voor-nu-en-voor-altijd
-  - wat-een-liefde
   - u-ziet-mij
+  - spiegel
+  - wat-een-liefde
   - u-geeft-leven
   - noem-mijn-naam
   - in-het-licht
-  - spiegel
 shareImageLine: Oprechte en authentieke aanbidding

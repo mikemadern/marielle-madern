@@ -3,6 +3,7 @@ title: "Hart van glas"
 description: "Een lied over echtscheiding, vanuit het kind dat het meemaakte: geen verwijt, maar hoop en troost. Lees het verhaal en de liedtekst van 'Hart van glas'."
 release: single
 order: 2
+released: 2025-09-12
 duration: "2:44"
 cardLine: "Over echtscheiding: geen verwijt, maar hoop."
 cover:

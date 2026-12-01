@@ -3,6 +3,7 @@ title: "U geeft leven"
 description: "Een aanmoediging om stil te staan bij de Schepper en je aan Hem over te geven. Lees het verhaal en de liedtekst van 'U geeft leven'."
 release: ep
 order: 5
+released: 2024-01-18
 duration: "4:26"
 cardLine: "Een aanmoediging om stil te staan bij de Schepper."
 sheetMusic: true

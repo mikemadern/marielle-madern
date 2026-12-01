@@ -3,6 +3,7 @@ title: "Kijk eens waar je nu staat"
 description: "Een lied over de strijd met jezelf en kijken naar waar je vandaan komt. Lees het verhaal en de liedtekst van 'Kijk eens waar je nu staat'."
 release: single
 order: 3
+released: 2026-03-18
 duration: "3:47"
 cardLine: "Over de strijd met jezelf en waar je vandaan komt."
 sheetMusic: true

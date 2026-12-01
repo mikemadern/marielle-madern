@@ -13,16 +13,11 @@ const { data: home } = await useAsyncData('footer-home', () =>
   queryCollection('home').select('footerList').first(),
 )
 const { data: tracks } = await useAsyncData('footer-tracks', () =>
-  queryCollection('tracks').select('path', 'title').all(),
+  queryCollection('tracks').select('path', 'title', 'order', 'released').all(),
 )
 
-// The order of the tracks is in content/home.yml
-const list = computed(() =>
-  (home.value?.footerList ?? []).flatMap((slug) => {
-    const n = (tracks.value ?? []).find((x) => x.path.endsWith(`/${slug}`))
-    return n ? [n] : []
-  }),
-)
+// Which tracks are in the footer is in content/home.yml; the order is by the release day, the newest first (as on the home page)
+const list = computed(() => listByRelease(home.value?.footerList ?? [], tracks.value ?? []))
 
 // The year in the footer. The pages are made at build time, so 'now' is then the day of the build: without a
 // new deploy in January the old year stayed. Server and browser both start with the year of the build (the

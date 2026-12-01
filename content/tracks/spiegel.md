@@ -3,6 +3,7 @@ title: "Spiegel"
 description: "Een lied over identiteit en zelfbeeld: wie zie ik in de spiegel en wie ziet God? Lees het verhaal en de liedtekst van 'Spiegel', een bewerking van 'Mirror'."
 release: ep
 order: 2
+released: 2024-07-18
 duration: "4:09"
 cardLine: "Over identiteit en zelfbeeld."
 sheetMusic: true
