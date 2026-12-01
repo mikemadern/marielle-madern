@@ -122,7 +122,16 @@ function segment(w, glossary) {
 const JOIN = {
   camel: ['identifier', 'contentKey', 'requestField', 'runtimeConfig'],
   snake: ['dbColumn', 'dbTable', 'dbIndex', 'errorCode'],
-  kebab: ['class', 'file', 'cssVar', 'apiPath', 'turnstileAction', 'storageKey', 'contentValue'],
+  kebab: [
+    'class',
+    'id',
+    'file',
+    'cssVar',
+    'apiPath',
+    'turnstileAction',
+    'storageKey',
+    'contentValue',
+  ],
 }
 const joinStyleOf = (layer) =>
   Object.entries(JOIN).find(([, layers]) => layers.includes(layer))?.[0] ?? 'camel'

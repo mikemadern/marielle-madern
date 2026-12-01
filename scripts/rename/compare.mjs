@@ -2,6 +2,7 @@
 // Usage: node scripts/rename/compare.mjs <old dir> <new dir> [--map scripts/rename/plan/rename-plan.json] [--layers class,cssVar,...] [--layers-js identifier,...] [--ignore path,path]
 // --layers-js sets extra layers for .js files, which are translated outside the strings only (the --layers are translated everywhere).
 // --css-map takes plan/applied-css-map.json (apply-css.mjs): the class, custom property and keyframe names of a CSS step, translated only where they are names.
+// --id-map takes plan/applied-id-map.json (apply-ids.mjs): the ids of the id step, translated in the old output only where they are ids.
 // --loose-js also replaces the one- and two-letter names that a minifier gives, in the code outside the strings.
 // --map also takes plan/applied-map.json (written by apply.mjs: exactly the names that a step renamed); --ignore leaves out files by their path.
 // With --map, the names of the old site are first translated with the plan (the layers that show up in the output:
@@ -90,6 +91,70 @@ function looseCode(text) {
     last = m.index + m[0].length
   }
   return out + text.slice(last).replace(SHORT, '$')
+}
+
+// Calls a function for every string literal of a JavaScript text (and, with `piece`, for every fixed piece of a template literal:
+// `head` is the text up to the first ${, `middle` between two, `tail` after the last). JavaScript is read with the TypeScript
+// scanner, so strings, template literals and regular expressions are told apart.
+export function mapLiterals(text, { literal, piece = null }) {
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text)
+  const K = ts.SyntaxKind
+  const afterValue = new Set([
+    K.Identifier,
+    K.NumericLiteral,
+    K.StringLiteral,
+    K.CloseParenToken,
+    K.CloseBracketToken,
+    K.CloseBraceToken,
+    K.PlusPlusToken,
+    K.MinusMinusToken,
+    K.ThisKeyword,
+    K.NoSubstitutionTemplateLiteral,
+    K.TemplateTail,
+    K.TrueKeyword,
+    K.FalseKeyword,
+    K.NullKeyword,
+  ])
+  const braces = [] // for each open template: the depth of braces inside its ${ }
+  let out = ''
+  let last = 0
+  let previous = null
+  for (let token = scanner.scan(); token !== K.EndOfFileToken; token = scanner.scan()) {
+    if ((token === K.SlashToken || token === K.SlashEqualsToken) && !afterValue.has(previous))
+      token = scanner.reScanSlashToken()
+    if (token === K.OpenBraceToken && braces.length) braces[braces.length - 1]++
+    if (token === K.CloseBraceToken && braces.length) {
+      if (braces[braces.length - 1] === 0) {
+        braces.pop()
+        token = scanner.reScanTemplateToken(false)
+        if (token === K.TemplateMiddle) braces.push(0)
+      } else braces[braces.length - 1]--
+    }
+    if (token === K.TemplateHead) braces.push(0)
+    const start = scanner.getTokenStart()
+    const end = scanner.getTokenEnd()
+    if (token === K.StringLiteral || token === K.NoSubstitutionTemplateLiteral) {
+      out += text.slice(last, start) + literal(text.slice(start, end))
+      last = end
+    } else if (
+      piece &&
+      (token === K.TemplateHead || token === K.TemplateMiddle || token === K.TemplateTail)
+    ) {
+      // the first and the last character are the delimiters (` or } at the start, ${ or ` at the end)
+      const startLen = 1
+      const endLen = token === K.TemplateTail ? 1 : 2
+      const inner = text.slice(start + startLen, end - endLen)
+      out +=
+        text.slice(last, start + startLen) +
+        piece(
+          inner,
+          token === K.TemplateHead ? 'head' : token === K.TemplateTail ? 'tail' : 'middle',
+        )
+      last = end - endLen
+    }
+    previous = token
+  }
+  return out + text.slice(last)
 }
 
 // Translates the CSS names of a step (classes, custom properties, keyframes) in the old output, only where they are names:
@@ -189,62 +254,65 @@ export function makeCssTranslators(map) {
     return quote + varNames(out) + quote
   }
   // JavaScript is read with the TypeScript scanner, so strings, template literals and regular expressions are told apart
-  const jsStrings = (text) => {
-    const scanner = ts.createScanner(
-      ts.ScriptTarget.Latest,
-      false,
-      ts.LanguageVariant.Standard,
-      text,
+  const jsStrings = (text) => mapLiterals(text, { literal: translateLiteral })
+  return { html, css, js }
+}
+
+// Translates the ids of the id step in the old output: the values of id, for, aria-* and href="#x" in HTML, #x in CSS, and in JavaScript
+// the strings that are exactly an id or '#id' and the fixed ends of ids made with ${...} (`-kop`). Visible texts are not touched.
+// The id 'bladmuziek' (also the name of a Turnstile action, a content flag and a path) is only translated as '#bladmuziek'.
+export function makeIdTranslators(map) {
+  const ids = new Map(map.ids.map((e) => [e.old, e.new]))
+  const ends = new Map((map.suffixes ?? []).map((e) => [e.old, e.new]))
+  const AMBIGUOUS = new Set(['bladmuziek'])
+  const tokens = (text) => text.replace(/[^\s]+/g, (t) => ids.get(t) ?? t)
+  const hashes = (text) => text.replace(/#([\w-]+)/g, (m, n) => (ids.has(n) ? `#${ids.get(n)}` : m))
+  const html = (text) =>
+    text
+      .replace(
+        /(\s(?:id|for|aria-(?:labelledby|describedby|controls|owns))=)(?:"([^"]*)"|'([^']*)')/g,
+        (m, pre, a, b) => (a !== undefined ? `${pre}"${tokens(a)}"` : `${pre}'${tokens(b)}'`),
+      )
+      .replace(/(\shref=")(#[^"]*)"/g, (m, pre, v) => `${pre}${hashes(v)}"`)
+  const css = (text) => hashes(text)
+  const translateEnds = (text) => {
+    let out = text
+    for (const [from, to] of ends)
+      if (out === from || out.startsWith(`${from} `)) out = to + out.slice(from.length)
+    // whole ids in a piece (`bladmuziek-email-fout `): all of them when the piece is only ids, otherwise (a text) only compound ones
+    const words = out.split(/\s+/).filter(Boolean)
+    const onlyIds = words.length > 0 && words.every((t) => ids.has(t))
+    return out.replace(
+      /(^|\s)([\w-]+)(?=\s|$)/g,
+      (m, sp, t) =>
+        sp + (ids.has(t) && !AMBIGUOUS.has(t) && (onlyIds || t.includes('-')) ? ids.get(t) : t),
     )
-    const K = ts.SyntaxKind
-    const afterValue = new Set([
-      K.Identifier,
-      K.NumericLiteral,
-      K.StringLiteral,
-      K.CloseParenToken,
-      K.CloseBracketToken,
-      K.CloseBraceToken,
-      K.PlusPlusToken,
-      K.MinusMinusToken,
-      K.ThisKeyword,
-      K.NoSubstitutionTemplateLiteral,
-      K.TemplateTail,
-      K.TrueKeyword,
-      K.FalseKeyword,
-      K.NullKeyword,
-    ])
-    const braces = [] // for each open template: the depth of braces inside its ${ }
-    let out = ''
-    let last = 0
-    let previous = null
-    for (let token = scanner.scan(); token !== K.EndOfFileToken; token = scanner.scan()) {
-      if ((token === K.SlashToken || token === K.SlashEqualsToken) && !afterValue.has(previous))
-        token = scanner.reScanSlashToken()
-      if (token === K.OpenBraceToken && braces.length) braces[braces.length - 1]++
-      if (token === K.CloseBraceToken && braces.length) {
-        if (braces[braces.length - 1] === 0) {
-          braces.pop()
-          token = scanner.reScanTemplateToken(false)
-        } else braces[braces.length - 1]--
-      }
-      if (token === K.TemplateHead) braces.push(0)
-      if (token === K.StringLiteral || token === K.NoSubstitutionTemplateLiteral) {
-        const start = scanner.getTokenStart()
-        const end = scanner.getTokenEnd()
-        out += text.slice(last, start) + translateLiteral(text.slice(start, end))
-        last = end
-      }
-      previous = token
-    }
-    return out + text.slice(last)
   }
+  const js = (text) =>
+    mapLiterals(text, {
+      literal: (lit) => {
+        const quote = lit[0]
+        const inner = lit.slice(1, -1)
+        if (/^#[\w-]+$/.test(inner) && ids.has(inner.slice(1)))
+          return `${quote}#${ids.get(inner.slice(1))}${quote}`
+        if (ids.has(inner) && !AMBIGUOUS.has(inner)) return quote + ids.get(inner) + quote
+        return quote + (/\$\{/.test(inner) ? inner : translateEnds(inner)) + quote
+      },
+      // the fixed pieces of an id made with ${...}: `-kop` after a ${...}, whole ids inside a piece
+      piece: (inner, where) => {
+        if (where !== 'head') return translateEnds(inner)
+        // the last word of the first piece touches the ${...}: it is only the start of an id
+        const cut = inner.search(/\S*$/)
+        return translateEnds(inner.slice(0, cut)) + inner.slice(cut)
+      },
+    })
   return { html, css, js }
 }
 
 export function compareBuilds(
   oldDir,
   newDir,
-  { plan = null, layers, jsLayers, loose = false, ignore = [], cssMap = null } = {},
+  { plan = null, layers, jsLayers, loose = false, ignore = [], cssMap = null, idMap = null } = {},
 ) {
   const translate = plan ? makeTranslator(plan, layers) : (t) => t
   const inJs = plan
@@ -253,20 +321,20 @@ export function compareBuilds(
   const translateJs = (t) => inJs(translate(t))
   const finishJs = loose ? looseCode : (t) => t
   const css = cssMap ? makeCssTranslators(cssMap) : null
+  const idT = idMap ? makeIdTranslators(idMap) : null
   const toMap = (dir, tr, trJs) =>
     new Map(
       readBuild(dir).map((f) => {
         const isJs = f.path.endsWith('.js')
-        const pre =
-          !css || f.text === null
-            ? (t) => t
-            : f.path.endsWith('.html')
-              ? css.html
-              : f.path.endsWith('.css')
-                ? css.css
-                : isJs
-                  ? css.js
-                  : (t) => t
+        const kind = f.path.endsWith('.html')
+          ? 'html'
+          : f.path.endsWith('.css')
+            ? 'css'
+            : isJs
+              ? 'js'
+              : null
+        const pre = (t) =>
+          f.text === null || !kind ? t : [css, idT].reduce((x, tr) => (tr ? tr[kind](x) : x), t)
         const translated =
           f.text === null ? null : isJs ? finishJs(trJs(pre(f.text))) : tr(pre(f.text))
         // the order of a group of selectors is the minifier's: sorted again after the names changed
@@ -346,6 +414,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     : false
   const ignore = (flag('--ignore') ?? '').split(',').filter(Boolean)
   const cssMapFile = flag('--css-map')
+  const idMapFile = flag('--id-map')
   const [oldDir, newDir] = args
   if (!oldDir || !newDir) {
     console.error(
@@ -360,6 +429,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     loose,
     ignore,
     cssMap: cssMapFile ? JSON.parse(readFileSync(cssMapFile, 'utf8')) : null,
+    idMap: idMapFile ? JSON.parse(readFileSync(idMapFile, 'utf8')) : null,
   })
   console.log(
     `equal: ${report.equal}, different: ${report.different.length}, only in old: ${report.onlyOld.length}, only in new: ${report.onlyNew.length}`,
