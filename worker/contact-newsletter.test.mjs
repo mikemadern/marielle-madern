@@ -175,6 +175,7 @@ describe('with the box', () => {
   test('the mail to Mariëlle has the extra line; the confirmation to the visitor is unchanged', async () => {
     await post(WITH_BOX)
     const text = mailBody(0).text
+    assert.equal(NEWSLETTER_LINE_MARIELLE, 'Nieuwsbrief aangevinkt: ja')
     assert.ok(text.includes(NEWSLETTER_LINE_MARIELLE))
     assert.ok(mailBody(0).html.includes(`<p>${NEWSLETTER_LINE_MARIELLE}</p>`))
     assert.equal(text.split('\n')[2], 'E-mailadres: test@example.org')
