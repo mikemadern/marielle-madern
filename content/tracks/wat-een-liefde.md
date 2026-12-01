@@ -3,6 +3,7 @@ title: "Wat een liefde"
 description: "Een lied over Gods liefde die je terughaalt en angst verdrijft. Lees het verhaal en de liedtekst van 'Wat een liefde', een bewerking van 'Love like this'."
 release: ep
 order: 6
+released: 2024-04-18
 duration: "4:27"
 cardLine: "Over de kracht van Gods liefde."
 sheetMusic: true

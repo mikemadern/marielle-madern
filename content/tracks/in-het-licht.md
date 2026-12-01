@@ -3,6 +3,7 @@ title: "In het licht"
 description: "Een uitnodiging van de Vader om uit de schaduw te stappen en in Zijn licht te leven. Lees het verhaal en de liedtekst van 'In het licht'."
 release: ep
 order: 1
+released: 2023-06-18
 duration: "4:21"
 cardLine: "Een uitnodiging van de Vader om in Zijn licht te stappen."
 sheetMusic: true

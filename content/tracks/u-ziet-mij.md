@@ -3,6 +3,7 @@ title: "U ziet mij"
 description: "Een lied over het leven achter een masker en de overgave aan God. Lees het verhaal en de liedtekst van 'U ziet mij', een bewerking van 'The real me'."
 release: ep
 order: 4
+released: 2024-09-18
 duration: "4:31"
 cardLine: "Over het leven achter een masker."
 sheetMusic: true

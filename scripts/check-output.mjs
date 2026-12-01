@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
+import { listByRelease } from '../app/utils/release-order.ts'
 
 const SITE = 'https://mariellemadern.nl'
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -20,6 +21,14 @@ const countChannels = [
 const kopblok = (path) =>
   parse(readFileSync(join(root, path), 'utf-8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '') ?? {}
 const home = parse(readFileSync(join(root, 'content', 'home.yml'), 'utf-8')) ?? {}
+// The tracks as the page sees them (path, order, released), for the order checks
+const trackFiles = () =>
+  readdirSync(join(root, 'content', 'tracks'))
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => {
+      const d = kopblok(`content/tracks/${f}`)
+      return { path: `/over-de-muziek/${f.replace(/\.md$/, '')}`, order: d.order, released: d.released }
+    })
 const ep = parse(readFileSync(join(root, 'content', 'releases', 'u-ziet-mij.yml'), 'utf-8'))
 // Over de muziek shows the tracks of the EP and all singles
 const countSingles = readdirSync(join(root, 'content', 'tracks'))
@@ -136,6 +145,7 @@ for (const path of list) {
   // On the thank-you page after signing up the strip is not there on purpose (the visitor has just signed up)
   if (route === '/nieuwsbrief-aangemeld/') checkNoNewsletterStrip(html, fout)
   else checkNewsletterStrip(html, fout)
+  checkFooterOrder(html, fout)
   checkGoLivePage(route, html, tags, fout)
 }
 
@@ -213,6 +223,18 @@ function checkNoNewsletterStrip(html, fout) {
   if (footer.includes('id="footer-newsletter"') || footer.includes('action="/api/newsletter"'))
     fout('the sign-up strip for the newsletter must not be in the footer of this page')
   if (!footer.includes('id="footer-quick"')) fout('the columns of the footer are missing')
+}
+
+// The track links in the footer ('De muziek die ik maak') are in the order of release, the newest first, on every page
+function checkFooterOrder(html, fout) {
+  const nav = html.match(/<nav[^>]*aria-labelledby="footer-music"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? ''
+  const slugs = [...nav.matchAll(/href="\/over-de-muziek\/([^/"]+)\/"/g)].map((m) => m[1])
+  const expected = listByRelease(home.footerList ?? [], trackFiles()).map((t) => t.path.split('/').pop())
+  if (!slugs.length) return fout('the footer has no track links')
+  if (JSON.stringify(slugs) !== JSON.stringify(expected))
+    fout(
+      `the track links in the footer are not in the order of release (expected ${expected.join(', ')}, got ${slugs.join(', ')})`,
+    )
 }
 
 // The strip 'Nieuwsbrief' at the top of the footer is on every page: an h2 as the name of the form, first name and last name
@@ -322,6 +344,15 @@ function checkJsonLd(route, html, fout) {
     if (list?.itemListElement?.length !== expected)
       fout(
         `ItemList heeft ${list?.itemListElement?.length} nummers, de videolijst in content/home.yml heeft er ${expected}`,
+      )
+    // The order of the list is the order of the cards: by the day of release, the newest first (the same function as the page)
+    const expectedUrls = listByRelease(home.videoList ?? [], trackFiles()).map(
+      (t) => `${SITE}${t.path}/`,
+    )
+    const urls = (list?.itemListElement ?? []).map((i) => i.url)
+    if (JSON.stringify(urls) !== JSON.stringify(expectedUrls))
+      fout(
+        `the order of the ItemList is not the order of release (expected ${expectedUrls.map((u) => u.split('/').at(-2)).join(', ')}, got ${urls.map((u) => String(u).split('/').at(-2)).join(', ')})`,
       )
     if (
       home.featured &&
