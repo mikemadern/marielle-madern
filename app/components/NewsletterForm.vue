@@ -7,6 +7,7 @@
 // the form is used (focus in the form), with the action `newsletter`. The same building blocks as the other
 // forms: `useTurnstile`, `useFormSubmission`, `FormField` and `FormMessage`.
 import { MAIL, TEXTS } from '~/newsletter-texts'
+import { THANKS_PATHS } from '~/thanks-texts'
 
 defineProps<{ labelledby?: string }>()
 
@@ -28,10 +29,21 @@ const bevestiging = ref<HTMLElement | null>(null)
 const widgetSpot = ref<HTMLElement | null>(null)
 const valField = ref<HTMLInputElement | null>(null)
 
-const { checkOpen, load, getToken, newToken, cleanUp } = useTurnstile({
+const {
+  checkOpen,
+  load: loadTurnstile,
+  getToken,
+  newToken,
+  cleanUp,
+} = useTurnstile({
   action: 'newsletter',
   spot: widgetSpot,
 })
+// The form is being used: fetch the thank-you page already (a few kilobytes), so that the transition after sending is almost direct
+const load = () => {
+  void preloadRouteComponents(THANKS_PATHS['newsletter'])
+  return loadTurnstile()
+}
 
 onMounted(() => {
   ready.value = true
@@ -71,6 +83,15 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     token,
     website: val,
   }),
+  // After a successful sign-up the visitor goes to the thank-you page (only the kind of form and whether the sign-up comes later go
+  // along, in history.state: no name or address). If that fails, the inline confirmation is the fallback.
+  afterSuccess: async ({ delayed }) => {
+    const failure = await navigateTo({
+      path: THANKS_PATHS.newsletter,
+      state: { v: 1, form: 'newsletter', delayed },
+    })
+    return failure === undefined
+  },
   // The server rejected the address (for example because of Brevo): the error is then shown at the address. Names are never rejected.
   serverFieldError: (field) => {
     if (field !== 'email') return false
