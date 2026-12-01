@@ -93,6 +93,7 @@
   --space-8: 4rem;
   --space-9: 6rem;
   --space-element: 1.25rem; /* 20px, as the distance between elements now */
+  --section-space-mobile: 4.5rem; /* 72px, the one unit of space between the parts of a page on a phone */
 
   /* Vorm */
   --radius-button: 25px; /* the current buttons and fields are rounded with 25px */
