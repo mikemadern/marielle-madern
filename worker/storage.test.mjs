@@ -99,11 +99,11 @@ function makeFetch({ action, resend = [200, 200], turnstile, brevo = [201] } = {
       )
     if (String(url).includes('brevo')) {
       const off = brevo[brevoTrack++] ?? 201
-      if (off === 'netwerk') throw new Error('geen verbinding')
+      if (off === 'netwerk') throw new Error('no connection')
       return new Response(JSON.stringify({ id: 1 }), { status: off })
     }
     const off = resend[track++] ?? 200
-    if (off === 'netwerk') throw new Error('geen verbinding')
+    if (off === 'netwerk') throw new Error('no connection')
     return new Response(JSON.stringify({ id: 'proef' }), { status: off })
   }
 }
@@ -139,8 +139,8 @@ beforeEach(() => {
 })
 afterEach(() => Object.assign(console, original))
 
-describe('opslaan bij gelukt versturen', () => {
-  test('contact: het bericht staat in de database, beide mails zijn verzonden', async () => {
+describe('storing on a successful sending', () => {
+  test('contact: the message is in the database, both mails are sent', async () => {
     const env = makeEnvironment()
     const now = new Date('2026-07-01T21:30:00Z') // 23:30 summer time: the day is still 1 July in Amsterdam
     const res = await contact(
@@ -178,13 +178,13 @@ describe('opslaan bij gelukt versturen', () => {
     assert.equal(r.anonymized_at, null)
   })
 
-  test('contact zonder boekingsvelden: extra is leeg', async () => {
+  test('contact without booking fields: extra is empty', async () => {
     const env = makeEnvironment()
     await contact(CONTACT, env)
     assert.equal(rows(env.MESSAGES)[0].extra, null)
   })
 
-  test('sheet-music: soort, nummer en nieuwsbriefvlag; geen bericht; zonder nieuwsbrief geen tweede mail', async () => {
+  test('sheet-music: kind, track and newsletter flag; no message; without newsletter no second mail', async () => {
     const env = makeEnvironment()
     const res = await sheetMusic(SHEET_MUSIC, env)
     assert.equal(res.status, 200)
@@ -207,7 +207,7 @@ describe('opslaan bij gelukt versturen', () => {
     assert.equal(resend().length, 1)
   })
 
-  test('bladmuziek met nieuwsbrief: de aanmelding bij Brevo heeft zijn eigen status (tweede)', async () => {
+  test('sheet music with newsletter: the sign-up at Brevo has its own status (secondary)', async () => {
     const env = makeEnvironment()
     const res = await sheetMusic({ ...SHEET_MUSIC, newsletter: true }, env)
     assert.deepEqual(await json(res), { ok: true, newsletterSubscribed: true })
@@ -238,7 +238,7 @@ describe('opslaan bij gelukt versturen', () => {
     assert.equal(rows(env3.MESSAGES)[0].status_secondary, 'failed')
   })
 
-  test('elke mail krijgt een Idempotency-Key met het id van het bericht', async () => {
+  test('every mail gets an Idempotency-Key with the id of the message', async () => {
     const env = makeEnvironment()
     await contact(CONTACT, env)
     const [r] = rows(env.MESSAGES)
@@ -246,7 +246,7 @@ describe('opslaan bij gelukt versturen', () => {
     assert.deepEqual(keys, [`${r.id}-primary`, `${r.id}-secondary`])
   })
 
-  test('de dag volgt Europe/Amsterdam, niet UTC', () => {
+  test('the day follows Europe/Amsterdam, not UTC', () => {
     assert.equal(dayAmsterdam(new Date('2026-07-01T21:30:00Z')), '2026-07-01')
     assert.equal(dayAmsterdam(new Date('2026-07-01T22:30:00Z')), '2026-07-02')
     assert.equal(dayAmsterdam(new Date('2026-12-31T22:30:00Z')), '2026-12-31')
@@ -254,8 +254,8 @@ describe('opslaan bij gelukt versturen', () => {
   })
 })
 
-describe('zonder binding of met een kapotte database: het versturen gaat gewoon door', () => {
-  test('zonder binding: dezelfde uitkomst en geen Idempotency-Key', async () => {
+describe('without binding or with a broken database: the sending simply continues', () => {
+  test('without binding: the same outcome and no Idempotency-Key', async () => {
     for (const call of [contact, sheetMusic]) {
       calls = []
       const res = await call(
@@ -268,7 +268,7 @@ describe('zonder binding of met een kapotte database: het versturen gaat gewoon 
     }
   })
 
-  test('de database geeft een fout (bij voorbereiden of uitvoeren): 200 en de mails zijn verzonden, niets gelogd', async () => {
+  test('the database gives an error (at prepare or run): 200 and the mails are sent, nothing logged', async () => {
     for (const error of ['prepare', 'run']) {
       for (const call of [contact, sheetMusic]) {
         calls = []
@@ -281,14 +281,14 @@ describe('zonder binding of met een kapotte database: het versturen gaat gewoon 
           assert.equal(
             g.init.headers['idempotency-key'],
             undefined,
-            'niet opgeslagen: geen sleutel',
+            'not stored: no key',
           )
       }
     }
     assert.deepEqual(logLines, [])
   })
 
-  test('de database geeft een fout en de mail mislukt ook: de fout van de mail (zoals zonder opslag)', async () => {
+  test('the database gives an error and the mail fails too: the error of the mail (as without storage)', async () => {
     const env = makeEnvironment({ d1: makeD1({ error: 'run' }) })
     assert.equal((await contact(CONTACT, env, { resend: [500] })).status, 502)
     assert.equal((await contact(CONTACT, env, { resend: [429] })).status, 503)
@@ -297,8 +297,8 @@ describe('zonder binding of met een kapotte database: het versturen gaat gewoon 
   })
 })
 
-describe('de mail mislukt', () => {
-  test('tijdelijk (500, 429, geen verbinding) met opgeslagen bericht: 200 met later, status blijft wacht', async () => {
+describe('the mail fails', () => {
+  test('temporary (500, 429, no connection) with a stored message: 200 with delayed, status stays pending', async () => {
     for (const off of [500, 503, 429, 'netwerk']) {
       for (const [call, body, extra] of [
         [contact, CONTACT, { confirmationSent: false }],
@@ -318,7 +318,7 @@ describe('de mail mislukt', () => {
     }
   })
 
-  test('de bevestiging mislukt tijdelijk: het bericht is aangekomen, die status blijft wacht', async () => {
+  test('the confirmation fails temporarily: the message has arrived, that status stays pending', async () => {
     const env = makeEnvironment()
     const res = await contact(CONTACT, env, { resend: [200, 500] })
     assert.deepEqual(await json(res), { ok: true, confirmationSent: false })
@@ -326,7 +326,7 @@ describe('de mail mislukt', () => {
     assert.deepEqual([r.status_primary, r.status_secondary], ['sent', 'pending'])
   })
 
-  test('permanent (een andere 4xx): status mislukt en 502', async () => {
+  test('permanent (another 4xx): status failed and 502', async () => {
     const env = makeEnvironment()
     const res = await sheetMusic(SHEET_MUSIC, env, { resend: [422] })
     assert.equal(res.status, 502)
@@ -338,8 +338,8 @@ describe('de mail mislukt', () => {
   })
 })
 
-describe('wat niet wordt opgeslagen', () => {
-  test('geen opslag bij een ongeldig verzoek, honeypot, mislukte Turnstile, limiet, geen pdf, ander adres of uitgeschakeld', async () => {
+describe('what is not stored', () => {
+  test('no storing on an invalid request, honeypot, failed Turnstile, limit, no pdf, another address or switched off', async () => {
     const rateLimit = {
       async limit() {
         return { success: false }
@@ -386,7 +386,7 @@ describe('wat niet wordt opgeslagen', () => {
 })
 
 describe('privacy', () => {
-  test('alle opdrachten aan de database zijn vast: niets van de bezoeker staat in de SQL, alleen in de parameters', async () => {
+  test('all commands to the database are fixed: nothing of the visitor is in the SQL, only in the parameters', async () => {
     const env = makeEnvironment()
     await contact(
       { ...CONTACT, name: "Robert'); DROP TABLE messages;--", message: 'geheim-bericht-xyz' },
@@ -403,7 +403,7 @@ describe('privacy', () => {
     assert.equal(rows(env.MESSAGES)[0].name, "Robert'); DROP TABLE messages;--")
   })
 
-  test('geen naam, adres of bericht in de antwoorden of de logs; niets bewaard of gelogd bij een fout', async () => {
+  test('no name, address or message in the answers or the logs; nothing stored or logged on an error', async () => {
     const responses = []
     for (const [call, body] of [
       [contact, CONTACT],
@@ -422,7 +422,7 @@ describe('privacy', () => {
     assert.deepEqual(logLines, [])
   })
 
-  test('het schema heeft precies de afgesproken kolommen', () => {
+  test('the schema has exactly the agreed columns', () => {
     const d1 = makeD1()
     assert.deepEqual(
       d1.db
@@ -448,9 +448,9 @@ describe('privacy', () => {
     )
   })
 
-  test('de README bevat precies de CREATE TABLE-opdracht uit de code, en wrangler.jsonc de binding met de database van de eigenaar', () => {
+  test('the README contains exactly the CREATE TABLE command from the code, and wrangler.jsonc the binding with the database of the owner', () => {
     const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf-8')
-    assert.ok(readme.includes(SCHEMA), 'het schema in de README wijkt af van worker/storage.mjs')
+    assert.ok(readme.includes(SCHEMA), 'the schema in the README differs from worker/storage.mjs')
     const config = JSON.parse(
       readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
         .split('\n')

@@ -66,7 +66,7 @@ const searchSource = (src) => {
     const path = join(ROOT, 'app', 'bronafbeeldingen', `${bare}.${ext}`)
     if (existsSync(path)) return path
   }
-  throw new Error(`Bronafbeelding ${src} staat niet in app/bronafbeeldingen`)
+  throw new Error(`Source image ${src} is not in app/bronafbeeldingen`)
 }
 
 // All images: the home, every page in content/pages and every track in content/tracks.
@@ -82,7 +82,7 @@ export function loadItems() {
     .map((f) => parse(readFileSync(join(ROOT, 'content', 'releases', f), 'utf-8')) ?? {})[0]
   const items = []
 
-  if (!home.shareImageLine) throw new Error('content/home.yml: shareImageLine ontbreekt')
+  if (!home.shareImageLine) throw new Error('content/home.yml: shareImageLine is missing')
   items.push({
     key: 'home',
     variant: 'home',

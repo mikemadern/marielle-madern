@@ -5,7 +5,7 @@ import subsetFont from 'subset-font'
 
 const source = process.argv[2]
 if (!source) {
-  console.error('Geef het pad naar atlantis-Regular.ttf op.')
+  console.error('Give the path to atlantis-Regular.ttf.')
   process.exit(1)
 }
 

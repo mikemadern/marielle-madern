@@ -81,7 +81,7 @@ function makeFetch({ action = ACTION, turnstile, brevo = [201] } = {}) {
       )
     if (String(url).includes('brevo')) {
       const off = brevo[n++] ?? 201
-      if (off === 'netwerk') throw new Error('geen verbinding')
+      if (off === 'netwerk') throw new Error('no connection')
       const [status, body] = Array.isArray(off) ? off : [off, {}]
       return new Response(status === 204 ? null : JSON.stringify(body), { status })
     }
@@ -116,23 +116,23 @@ beforeEach(() => {
 })
 afterEach(() => Object.assign(console, original))
 
-describe('routes, uit en de hostcontrole', () => {
+describe('routes, off and the host check', () => {
   test('GET: 405', async () => {
     assert.equal((await run(null, makeEnvironment(), {}, {}, { methode: 'GET' })).status, 405)
   })
-  test('staat standaard UIT: zonder NEWSLETTER_ENABLED geeft het eindpunt 503 en doet niets', async () => {
+  test('is OFF by default: without NEWSLETTER_ENABLED the endpoint gives 503 and does nothing', async () => {
     const res = await run(GOOD, makeEnvironment({ enabled: false }))
     assert.equal(res.status, 503)
     assert.equal((await json(res)).error, 'disabled')
     assert.equal(calls.length, 0)
   })
-  test('NEWSLETTER_ENABLED moet precies "on" zijn', async () => {
+  test('NEWSLETTER_ENABLED must be exactly "on"', async () => {
     for (const value of ['ja', '', 'AAN', 'true']) {
       const env = { ...makeEnvironment(), NEWSLETTER_ENABLED: value }
       assert.equal((await run(GOOD, env)).status, 503, value)
     }
   })
-  test('zonder sleutel, lijstnummer, secret of limieten: 503 en niets verzonden', async () => {
+  test('without key, list number, secret or limits: 503 and nothing sent', async () => {
     for (const away of [
       'BREVO_API_KEY',
       'BREVO_LIST_ID',
@@ -148,7 +148,7 @@ describe('routes, uit en de hostcontrole', () => {
     }
     assert.equal((await run(GOOD, { ...makeEnvironment(), BREVO_LIST_ID: 'vier' })).status, 503)
   })
-  test('een andere hostname: 403, vóór de 503 (ook als het eindpunt uit staat)', async () => {
+  test('another host name: 403, before the 503 (also if the endpoint is off)', async () => {
     assert.equal(
       (
         await run(
@@ -167,7 +167,7 @@ describe('routes, uit en de hostcontrole', () => {
       403,
     )
   })
-  test('te groot of geen JSON: geweigerd, en niets verzonden', async () => {
+  test('too large or no JSON: refused, and nothing sent', async () => {
     const large = await run({ ...GOOD, firstName: 'x'.repeat(3000) })
     assert.equal(large.status, 413)
     const noJson = await run('<b>', makeEnvironment(), {}, {}, { type: 'text/plain' })
@@ -176,8 +176,8 @@ describe('routes, uit en de hostcontrole', () => {
   })
 })
 
-describe('invoer en misbruik', () => {
-  test('geen of ongeldig adres: 400 bij het veld email, niets verzonden', async () => {
+describe('input and abuse', () => {
+  test('no or invalid address: 400 at the field email, nothing sent', async () => {
     for (const email of [
       undefined,
       '',
@@ -195,19 +195,19 @@ describe('invoer en misbruik', () => {
       assert.equal(calls.length, 0)
     }
   })
-  test('zonder token: 400 controle_mislukt', async () => {
+  test('without token: 400 verification_failed', async () => {
     const res = await run({ email: GOOD.email })
     assert.equal(res.status, 400)
     assert.equal((await json(res)).error, 'verification_failed')
   })
-  test('honeypot gevuld: 200 en niets gedaan (ook niet opgeslagen)', async () => {
+  test('honeypot filled: 200 and nothing done (not stored either)', async () => {
     const env = makeEnvironment()
     const res = await run({ ...GOOD, website: 'http://spam.example' }, env)
     assert.deepEqual(await json(res), { ok: true })
     assert.equal(calls.length, 0)
     assert.equal(rows(env.MESSAGES).length, 0)
   })
-  test('Turnstile: een token voor een andere actie of hostname wordt geweigerd', async () => {
+  test('Turnstile: a token for another action or host name is refused', async () => {
     for (const turnstile of [
       { success: true, hostname: HOSTNAME, action: 'sheet-music' },
       { success: true, hostname: HOSTNAME, action: 'contact' },
@@ -221,12 +221,12 @@ describe('invoer en misbruik', () => {
       assert.equal(brevoCalls().length, 0)
     }
   })
-  test('Turnstile krijgt alleen het geheim en het token, niet het adres', async () => {
+  test('Turnstile gets only the secret and the token, not the address', async () => {
     await run(GOOD)
     const t = calls.find((g) => g.url.includes('turnstile'))
     assert.deepEqual(Object.keys(Object.fromEntries(t.init.body)).sort(), ['response', 'secret'])
   })
-  test('limieten: eigen bindingen (de andere formulieren tellen niet mee), 429 met retry-after, adres in kleine letters', async () => {
+  test('limits: own bindings (the other forms do not count), 429 with retry-after, address in lower case', async () => {
     const env = makeEnvironment()
     await run({ ...GOOD, email: 'Test@Example.org' }, env)
     await run({ ...GOOD, email: 'test@example.org' }, env)
@@ -264,8 +264,8 @@ describe('invoer en misbruik', () => {
   })
 })
 
-describe('aanmelden bij Brevo', () => {
-  test('alleen het adres: één aanroep met adres, lijst 4, bron en dag; geen mail aan iemand', async () => {
+describe('signing up at Brevo', () => {
+  test('only the address: one call with address, list 4, source and day; no mail to anyone', async () => {
     const res = await run()
     assert.equal(res.status, 200)
     assert.deepEqual(await json(res), { ok: true })
@@ -281,7 +281,7 @@ describe('aanmelden bij Brevo', () => {
     // no mail via Resend (no confirmation, no mail to Mariëlle)
     assert.equal(calls.filter((g) => g.url.includes('resend')).length, 0)
   })
-  test('met voornaam en achternaam: FIRSTNAME en LASTNAME gaan mee, zoals getypt (hoofdletters blijven)', async () => {
+  test('with first name and last name: FIRSTNAME and LASTNAME go along, as typed (capitals stay)', async () => {
     await run({ ...GOOD, firstName: 'Marie-Louise', lastName: "D'Hondt" })
     assert.deepEqual(JSON.parse(brevoCalls()[0].init.body).attributes, {
       FIRSTNAME: 'Marie-Louise',
@@ -290,7 +290,7 @@ describe('aanmelden bij Brevo', () => {
       SUBSCRIBED_AT: '2026-11-24',
     })
   })
-  test('gewone namen blijven: accenten, tussenvoegsels, een typografische apostrof, dubbele spaties en spaties eromheen', async () => {
+  test('normal names stay: accents, particles, a typographic apostrophe, double spaces and spaces around them', async () => {
     const cases = [
       ['Zoë', 'van der Berg', 'Zoë', 'van der Berg'],
       ['Şebnem', 'Çelik', 'Şebnem', 'Çelik'],
@@ -305,7 +305,7 @@ describe('aanmelden bij Brevo', () => {
       assert.equal(a.LASTNAME, l)
     }
   })
-  test('ongeldige namen worden weggelaten en blokkeren de aanmelding nooit (zelfde antwoord, geen hint)', async () => {
+  test('invalid names are left out and never block the sign-up (same answer, no hint)', async () => {
     const bad = [
       'anna@voorbeeld.nl',
       'http://kwaad.example',
@@ -336,7 +336,7 @@ describe('aanmelden bij Brevo', () => {
       assert.equal(a.SOURCE, 'form')
     }
   })
-  test('de grens: precies 60 tekens mag, 61 niet; alleen de achternaam of alleen de voornaam kan ook', async () => {
+  test('the limit: exactly 60 characters is allowed, 61 is not; only the last name or only the first name is possible too', async () => {
     await run({ ...GOOD, firstName: 'a'.repeat(60) })
     assert.equal(JSON.parse(brevoCalls()[0].init.body).attributes.FIRSTNAME.length, 60)
     calls = []
@@ -348,7 +348,7 @@ describe('aanmelden bij Brevo', () => {
     assert.equal(a.FIRSTNAME, undefined)
     assert.equal(a.LASTNAME, 'Jansen')
   })
-  test('een bestaand adres geeft hetzelfde antwoord; de PUT zet alleen de lijst (de eerste naam blijft)', async () => {
+  test('an existing address gives the same answer; the PUT only sets the list (the first name stays)', async () => {
     const next = await json(await run({ ...GOOD, firstName: 'Anna' }))
     calls = []
     const res = await run({ ...GOOD, firstName: 'Iemand' }, makeEnvironment(), {
@@ -362,7 +362,7 @@ describe('aanmelden bij Brevo', () => {
     assert.deepEqual(JSON.parse(put.init.body), { listIds: [4] })
     assert.ok(post)
   })
-  test('een attribuut dat in Brevo ontbreekt: eerst zonder SOURCE en SUBSCRIBED_AT (de namen blijven), dan zonder attributen', async () => {
+  test('an attribute that is missing in Brevo: first without SOURCE and SUBSCRIBED_AT (the names stay), then without attributes', async () => {
     const res = await run({ ...GOOD, firstName: 'Anna', lastName: 'Jansen' }, makeEnvironment(), {
       brevo: [[400, { code: 'invalid_parameter' }], [400, { code: 'invalid_parameter' }], 201],
     })
@@ -373,7 +373,7 @@ describe('aanmelden bij Brevo', () => {
     assert.deepEqual(body[1].attributes, { FIRSTNAME: 'Anna', LASTNAME: 'Jansen' })
     assert.equal(body[2].attributes, undefined)
   })
-  test('Brevo keurt het adres voorgoed af: 400 bij het veld email', async () => {
+  test('Brevo rejects the address for good: 400 at the field email', async () => {
     const res = await run(GOOD, makeEnvironment(), {
       brevo: [[400, { code: 'missing_parameter' }]],
     })
@@ -382,8 +382,8 @@ describe('aanmelden bij Brevo', () => {
   })
 })
 
-describe('opslag in D1 (alleen voor een nieuwe poging)', () => {
-  test('gelukt: de rij bestaat (soort nieuwsbrief, bron formulier, verzonden) maar adres en namen zijn meteen gewist', async () => {
+describe('storage in D1 (only for a new attempt)', () => {
+  test('success: the row exists (kind newsletter, source form, sent) but address and names are erased at once', async () => {
     const env = makeEnvironment()
     const res = await run({ ...GOOD, firstName: 'Anna', lastName: 'Jansen' }, env)
     assert.deepEqual(await json(res), { ok: true })
@@ -408,7 +408,7 @@ describe('opslag in D1 (alleen voor een nieuwe poging)', () => {
     assert.deepEqual([r.name, r.email, r.message, r.extra], [null, null, null, null])
     assert.equal(r.attempts, 1)
   })
-  test('afgekeurd: mislukt en meteen gewist', async () => {
+  test('rejected: failed and erased at once', async () => {
     const env = makeEnvironment()
     await run({ ...GOOD, firstName: 'Anna' }, env, {
       brevo: [[400, { code: 'missing_parameter' }]],
@@ -417,7 +417,7 @@ describe('opslag in D1 (alleen voor een nieuwe poging)', () => {
     assert.equal(r.status_primary, 'failed')
     assert.deepEqual([r.name, r.email, r.extra], [null, null, null])
   })
-  test('Brevo tijdelijk weg (500, 429, 401, geen verbinding): 200 met later, de rij wacht met adres, voornaam (naam) en achternaam (extra)', async () => {
+  test('Brevo away temporarily (500, 429, 401, no connection): 200 with delayed, the row waits with address, first name (name) and last name (extra)', async () => {
     for (const off of [500, 503, 429, 401, 403, 'netwerk']) {
       const env = makeEnvironment()
       const res = await run({ ...GOOD, firstName: 'Anna', lastName: 'Jansen' }, env, {
@@ -433,18 +433,18 @@ describe('opslag in D1 (alleen voor een nieuwe poging)', () => {
       assert.equal(r.attempts, 1)
     }
   })
-  test('alleen het adres en tijdelijk weg: de namen zijn leeg, extra ook', async () => {
+  test('only the address and away temporarily: the names are empty, extra too', async () => {
     const env = makeEnvironment()
     await run(GOOD, env, { brevo: [500] })
     const [r] = rows(env.MESSAGES)
     assert.deepEqual([r.name, r.extra], [null, null])
   })
-  test('zonder database en Brevo tijdelijk weg: 503 (er is niets om later te herhalen)', async () => {
+  test('without database and Brevo away temporarily: 503 (there is nothing to repeat later)', async () => {
     const res = await run(GOOD, makeEnvironment({ d1: null }), { brevo: [500] })
     assert.equal(res.status, 503)
     assert.equal((await json(res)).error, 'unavailable')
   })
-  test('zonder database of met een kapotte database gaat de aanmelding gewoon door', async () => {
+  test('without a database or with a broken database the sign-up simply continues', async () => {
     for (const d1 of [null, makeD1({ error: 'prepare' }), makeD1({ error: 'run' })]) {
       calls = []
       const res = await run({ ...GOOD, firstName: 'Anna' }, makeEnvironment({ d1 }))
@@ -454,14 +454,14 @@ describe('opslag in D1 (alleen voor een nieuwe poging)', () => {
     }
     assert.deepEqual(logLines, [])
   })
-  test('een kapotte database en Brevo tijdelijk weg: 503', async () => {
+  test('a broken database and Brevo away temporarily: 503', async () => {
     const res = await run(GOOD, makeEnvironment({ d1: makeD1({ error: 'run' }) }), { brevo: [500] })
     assert.equal(res.status, 503)
   })
 })
 
-describe('privacy en de configuratie', () => {
-  test('geen adres, naam, IP-adres, token of sleutel in een antwoord of in wat de Worker logt', async () => {
+describe('privacy and the configuration', () => {
+  test('no address, name, IP address, token or key in an answer or in what the Worker logs', async () => {
     const secrets = [
       'test@example.org',
       'Proefnaam',
@@ -493,12 +493,12 @@ describe('privacy en de configuratie', () => {
       for (const g of secrets) assert.ok(!text.includes(g), `${g} in ${text}`)
     assert.deepEqual(logLines, [])
   })
-  test('antwoorden zijn niet te bewaren en niet te indexeren', async () => {
+  test('answers cannot be stored and cannot be indexed', async () => {
     const res = await run()
     assert.equal(res.headers.get('cache-control'), 'no-store')
     assert.equal(res.headers.get('x-robots-tag'), 'noindex')
   })
-  test('wrangler.jsonc: drie eigen limieten met eigen namespace_id; het eindpunt staat aan (NEWSLETTER_ENABLED is aan, in het bestand); het lijstnummer is 4', () => {
+  test('wrangler.jsonc: three own limits with their own namespace_id; the endpoint is on (NEWSLETTER_ENABLED is on, in the file); the list number is 4', () => {
     const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
       text
@@ -513,7 +513,7 @@ describe('privacy en de configuratie', () => {
       'RATE_LIMIT_NEWSLETTER_IP',
     ])
     const ids = config.ratelimits.map((r) => r.namespace_id)
-    assert.equal(new Set(ids).size, ids.length, 'namespace_id moet uniek zijn')
+    assert.equal(new Set(ids).size, ids.length, 'namespace_id must be unique')
     const per = Object.fromEntries(next.map((r) => [r.name, [r.simple.limit, r.simple.period]]))
     assert.deepEqual(per, {
       RATE_LIMIT_NEWSLETTER_IP: [3, 60],

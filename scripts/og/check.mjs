@@ -30,21 +30,21 @@ for (const item of items) {
   const file = join(OUT_DIR, naam)
   const line = manifest[item.key]
   if (!existsSync(file)) {
-    errors.push(`${naam} ontbreekt`)
+    errors.push(`${naam} is missing`)
     continue
   }
   const buffer = readFileSync(file)
-  if (!line) errors.push(`${naam} staat niet in manifest.json`)
+  if (!line) errors.push(`${naam} is not in manifest.json`)
   else if (line.hash !== hashOf(item))
     errors.push(
-      `${naam} past niet meer bij de gegevens (titel, kleur, hoes, logo, blaadje, takken, lettertype of sjabloon is gewijzigd)`,
+      `${naam} no longer matches the data (title, color, cover, logo, leaf, branches, font or template has changed)`,
     )
   else if (line.file !== sha256(buffer))
-    errors.push(`${naam} is gewijzigd na het maken (niet door pnpm og)`)
+    errors.push(`${naam} was changed after it was made (not by pnpm og)`)
   const size = jpegSize(buffer)
   if (!size || size.width !== WIDTH || size.height !== HEIGHT)
     errors.push(
-      `${naam} is ${size ? `${size.width} x ${size.height}` : 'geen geldige jpg'}, moet ${WIDTH} x ${HEIGHT} zijn`,
+      `${naam} is ${size ? `${size.width} x ${size.height}` : 'not a valid jpg'}, must be ${WIDTH} x ${HEIGHT}`,
     )
   if (buffer.length > MAX_BYTES)
     errors.push(
@@ -56,33 +56,33 @@ for (const item of items) {
     item.key === 'bestel-de-ep' ? allowed.ep === true : allowed.tracks.includes(item.key)
   if (line?.cover && !isAllowed)
     errors.push(
-      `${naam} gebruikt een hoes die niet op de toegestane lijst staat (scripts/share-images-allowed.json)`,
+      `${naam} uses a cover that is not on the allowed list (scripts/share-images-allowed.json)`,
     )
   if (line && line.lines > 2)
-    errors.push(`${naam}: de titel staat op ${line.lines} regels, hoogstens 2`)
+    errors.push(`${naam}: the title is on ${line.lines} lines, at most 2`)
   // The title is in the middle of the panel and within the column (and so within the square crop, x 344 to 856)
   if (line && !(line.titleWidth <= 512))
-    errors.push(`${naam}: de titel is ${line.titleWidth} px breed, hoogstens 512`)
+    errors.push(`${naam}: the title is ${line.titleWidth} px wide, at most 512`)
   if (line && !(line.titleDeviation <= 2))
-    errors.push(`${naam}: de titel staat ${line.titleDeviation} px naast het midden, hoogstens 2`)
+    errors.push(`${naam}: the title is ${line.titleDeviation} px off the middle, at most 2`)
 }
 
 const names = new Set(items.map((item) => item.key))
 for (const f of readdirSync(OUT_DIR))
   if (f.endsWith('.jpg') && !names.has(f.slice(0, -4)))
-    errors.push(`${f} hoort bij geen pagina of nummer meer`)
+    errors.push(`${f} belongs to no page or track any more`)
 for (const key of Object.keys(manifest))
   if (!names.has(key))
-    errors.push(`manifest.json noemt ${key}, maar dat is geen pagina of nummer meer`)
+    errors.push(`manifest.json names ${key}, but that is no longer a page or track`)
 
 if (errors.length) {
-  console.error('Deelafbeeldingen kloppen niet meer met de gegevens:')
+  console.error('Share images no longer match the data:')
   for (const fout of errors) console.error(`  - ${fout}`)
   console.error(
-    'Maak ze opnieuw met: pnpm og   (uitleg: README.md, "Deelafbeeldingen"), en commit public/afbeeldingen/og/.',
+    'Make them again with: pnpm og   (explanation: README.md, "Share images"), and commit public/afbeeldingen/og/.',
   )
   process.exit(1)
 }
 console.log(
-  `Deelafbeeldingen in orde: ${items.length} van ${items.length} (public/afbeeldingen/og/).`,
+  `Share images in order: ${items.length} of ${items.length} (public/afbeeldingen/og/).`,
 )

@@ -27,6 +27,7 @@ import {
 import { mapInteractions, mapScenario } from '../scripts/rename/map-worker.mjs'
 import {
   applyTo as applyStrings,
+  looksDutchStrict,
   sameCode as sameStrings,
   targetsOf,
 } from '../scripts/rename/strings.mjs'
@@ -992,5 +993,27 @@ function check(fout) {
     // a text inside an expression of a template may change (it is masked)
     const withFallback = "test('t', () => assert.ok(a, `x ${a ? b : 'een woord'}`))"
     assert.ok(sameStrings('b.test.mjs', withFallback, withFallback.replace('een woord', 'a word')))
+  })
+
+  test('the check for Dutch catches short sentences with one function word, and not English or quoted Dutch', () => {
+    for (const dutch of [
+      'de grens ligt op 30 dagen (dag in Europe/Amsterdam): jonger blijft leesbaar',
+      'gewone namen staan in de aanhef',
+      'Resend: daglimiet of maandlimiet geeft 503, een andere fout 502',
+      'afgekeurd: mislukt en meteen gewist',
+      'de PUT mislukt tijdelijk of voorgoed',
+      'lang gedachtestreepje, gebruik een komma, punt of haakjes',
+      '`${naam} ontbreekt`',
+    ])
+      assert.ok(looksDutchStrict(dutch), dutch)
+    for (const fine of [
+      'the limit is at 30 days (day in Europe/Amsterdam): younger stays readable',
+      'a pdf in another place is not found: 404, no mail',
+      "normal names are in the greeting: 'Dag <name>,'",
+      'no link to Over de muziek in the content',
+      'the heading above the lyrics must be "Liedtekst"',
+      'failed temporarily or permanent: delayed or permanent',
+    ])
+      assert.ok(!looksDutchStrict(fine), fine)
   })
 })
