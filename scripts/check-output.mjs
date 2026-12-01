@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { headerProblems } from './headers-check.mjs'
 import { parse } from 'yaml'
 
 const SITE = 'https://mariellemadern.nl'
@@ -150,23 +151,10 @@ function checkGoLivePage(route, html, tags, fout) {
     fout('de homepage mist de verificatie van Google Search Console (google-site-verification)')
 }
 
-// Het bestand public/_headers: 'noindex' hoort alleen bij de regel voor workers.dev (testadres en previews), nooit bij een
-// regel die ook het echte domein raakt (zoals '/*').
+// The file public/_headers: 'noindex' belongs only to the rules for workers.dev (test address and previews) and for
+// new.mariellemadern.nl (test address of the new site), never to a rule that also matches the real domain (like '/*').
 function checkHeaders(fout) {
-  const tekst = readFileSync(join(output, '_headers'), 'utf-8').split('\n')
-  let line = null
-  for (const l of tekst) {
-    if (!l.trim() || l.trim().startsWith('#')) continue
-    if (!/^\s/.test(l)) line = l.trim()
-    else if (/x-robots-tag\s*:/i.test(l)) {
-      if (!line?.match(/^https:\/\/[^/]*workers\.dev\//))
-        fout(`_headers: X-Robots-Tag bij de regel '${line}': dit hoort alleen bij workers.dev`)
-      else if (!/noindex/i.test(l))
-        fout(`_headers: de regel voor workers.dev moet noindex zijn: '${l.trim()}'`)
-    }
-  }
-  if (!tekst.some((l) => /^https:\/\/:version\.:subdomain\.workers\.dev\/\*$/.test(l.trim())))
-    fout('_headers: de regel met noindex voor workers.dev ontbreekt')
+  for (const problem of headerProblems(readFileSync(join(output, '_headers'), 'utf-8'))) fout(problem)
 }
 
 // Het bestand public/_redirects: alleen paden (geen hostnaam, geen querystring), 301 of 308, elk doel bestaat in de bouw,
@@ -481,6 +469,16 @@ function checkAnalytics(fout) {
   const ANALYTICS_ID = 'G-BGT61CLPN3'
   const htmlFiles = [...pages(output), join(output, '404.html')]
   const htmlPerFile = htmlFiles.map((f) => [relative(output, f), readFileSync(f, 'utf-8')])
+  // The host names where measuring is allowed are exactly the real domain and www: never the test address new.mariellemadern.nl,
+  // workers.dev or a preview (the banner works there, but nothing is measured)
+  const HOSTS = 'mariellemadern.nl,www.mariellemadern.nl'
+  for (const [naam, html] of htmlPerFile) {
+    const hosts = html.match(/analyticsHosts:"([^"]*)"/)?.[1]
+    if (hosts !== undefined && hosts !== HOSTS)
+      fout(`${naam}: analyticsHosts is '${hosts}', expected exactly '${HOSTS}'`)
+  }
+  if (!htmlPerFile.some(([, html]) => html.includes(`analyticsHosts:"${HOSTS}"`)))
+    fout('analyticsHosts is nowhere in the HTML (the plugin would not know where it may measure)')
   for (const [naam, html] of htmlPerFile) {
     const found = html.match(
       /googletagmanager|google-analytics|analytics\.google|gtag\(|G-[A-Z0-9]{10}/,

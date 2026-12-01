@@ -269,6 +269,54 @@ describe('misbruik', () => {
     }
     assert.equal(calls.length, 0, 'geen Turnstile, geen Resend')
   })
+  test('the test address new.mariellemadern.nl (as in wrangler.jsonc): the Origin, the host name of Turnstile and the form work there', async () => {
+    const config = JSON.parse(
+      readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
+        .split('\n')
+        .filter((line) => !/^\s*\/\//.test(line))
+        .join('\n'),
+    )
+    const vars = { TOEGESTANE_HOSTS: config.vars.TOEGESTANE_HOSTS }
+    const post = (host, origin = `https://${host}`) =>
+      new Request(`https://${host}/api/bladmuziek`, {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify(GOOD),
+      })
+    const turnstile = (hostname) =>
+      makeFetch({ turnstile: { success: true, hostname, action: ACTION } })
+    // on new.: a request with Origin new. and a token for new. goes through (200)
+    let res = await run(
+      post('new.mariellemadern.nl'),
+      { ...makeEnvironment(), ...vars },
+      turnstile('new.mariellemadern.nl'),
+    )
+    assert.equal(res.status, 200)
+    // a token that was issued for the real domain does not work on new. (the host name must be that of the request)
+    res = await run(
+      post('new.mariellemadern.nl'),
+      { ...makeEnvironment(), ...vars },
+      turnstile('mariellemadern.nl'),
+    )
+    assert.equal(res.status, 400)
+    // a page on the real domain cannot post to new. (the Origin must be the host name of the request)
+    res = await run(
+      post('new.mariellemadern.nl', 'https://mariellemadern.nl'),
+      { ...makeEnvironment(), ...vars },
+      turnstile('new.mariellemadern.nl'),
+    )
+    assert.equal(res.status, 403)
+    // without the variable new. is not allowed (403): the address is not in the code, only in wrangler.jsonc
+    res = await run(
+      post('new.mariellemadern.nl'),
+      makeEnvironment(),
+      turnstile('new.mariellemadern.nl'),
+    )
+    assert.equal(res.status, 403)
+    // the real domain keeps working without the variable
+    res = await run(post('mariellemadern.nl'), makeEnvironment(), turnstile('mariellemadern.nl'))
+    assert.equal(res.status, 200)
+  })
   test('toegestane hosts: standaard het echte domein en www; TOEGESTANE_HOSTS breidt bewust uit', async () => {
     assert.deepEqual(TOEGESTANE_HOSTS, ['mariellemadern.nl', 'www.mariellemadern.nl'])
     assert.equal(hostAllowed({}, 'www.mariellemadern.nl'), true)
@@ -353,11 +401,17 @@ describe('misbruik', () => {
         .filter((line) => !/^\s*\/\//.test(line))
         .join('\n'),
     )
-    assert.equal(config.vars?.TOEGESTANE_HOSTS, 'mariellemadern.mmadern.workers.dev')
+    assert.equal(
+      config.vars?.TOEGESTANE_HOSTS,
+      'mariellemadern.mmadern.workers.dev,new.mariellemadern.nl',
+    )
     const env = { TOEGESTANE_HOSTS: config.vars.TOEGESTANE_HOSTS }
     assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), true)
     assert.equal(hostAllowed(env, 'www.mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'mariellemadern.nl'), true)
+    assert.equal(hostAllowed(env, 'new.mariellemadern.nl'), true)
+    assert.equal(hostAllowed(env, 'newx.mariellemadern.nl'), false)
+    assert.equal(hostAllowed(env, 'new.mariellemadern.nl.aanvaller.example'), false)
     assert.equal(hostAllowed(env, 'preview-pr-35-mariellemadern.mmadern.workers.dev'), false)
     // Geen wildcard en geen geheimen in het bestand
     assert.ok(!String(config.vars.TOEGESTANE_HOSTS).includes('*'))
