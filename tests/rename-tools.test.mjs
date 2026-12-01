@@ -13,7 +13,9 @@ import {
   makeCssTranslators,
   makeIdTranslators,
   makeTranslator,
+  makeWorkerTranslators,
 } from '../scripts/rename/compare.mjs'
+import { mapInteractions, mapScenario } from '../scripts/rename/map-worker.mjs'
 import {
   checkApproved,
   joinName,
@@ -22,6 +24,7 @@ import {
   translateWord,
 } from '../scripts/rename/names.mjs'
 import { normalisePath, normaliseText } from '../scripts/rename/normalise.mjs'
+import * as workerNames from '../scripts/rename/worker-names.mjs'
 import { diffManifests, makeManifest } from '../scripts/rename/snapshot.mjs'
 import { diffGolden, recordGolden } from '../scripts/rename/worker-golden.mjs'
 
@@ -761,5 +764,113 @@ describe('class-names.mjs', () => {
       'with-script': 'with-out-script',
     })
     assert.deepEqual(allowed, { removed: [], added: [] })
+  })
+})
+
+describe('step 4: the names of the Worker', () => {
+  test('no table maps a name to itself or two names to one', () => {
+    for (const [name, table] of Object.entries(workerNames)) {
+      if (name === 'ALL_STRINGS' || name === 'DATA_KEY_STARTS') continue
+      const entries = Object.entries(table)
+      // 'contact' is the same in both languages: only the kinds, the actions and the values of the SQL hold it
+      if (!['KINDS', 'ACTIONS', 'SQL_VALUES'].includes(name))
+        for (const [from, to] of entries) assert.notEqual(from, to, `${name}: ${from}`)
+      // the kinds of a message and the actions of a form may share a target (newsletter), the other tables may not
+      if (!['KINDS', 'ACTIONS', 'SQL_VALUES', 'SQL_WORDS', 'DATA_KEYS'].includes(name))
+        assert.equal(new Set(Object.values(table)).size, entries.length, name)
+    }
+  })
+
+  test('translates a record of the old Worker: answer, SQL, rows, Brevo and the key of a mail; the mail itself stays', () => {
+    const mail = '{"from":"a","text":"Dag bladmuziek naam"}'
+    const old = {
+      title: 'sheet: ok',
+      response: { status: 404, headers: {}, body: '{"fout":"geen_bestand","veld":"naam"}' },
+      calls: [
+        {
+          url: 'https://api.resend.com/emails',
+          headers: { 'idempotency-key': 'x-hoofd' },
+          body: mail,
+        },
+        {
+          url: 'https://api.brevo.com/v3/contacts',
+          headers: {},
+          body: '{"email":"a","attributes":{"BRON":"bladmuziek:hart","AANGEMELD_OP":"2026-11-24"}}',
+        },
+      ],
+      sql: [
+        {
+          sql: "INSERT INTO berichten (id, soort, onderwerp, status_hoofd) VALUES (?1, ?2, ?3, 'wacht')",
+          binds: ['i', 'bladmuziek', 'vraag'],
+        },
+        { sql: 'SELECT count(*) FROM berichten' },
+      ],
+      rows: [
+        { id: 'i', soort: 'nieuwsbrief', extra: '{"nieuwsbrief":true}', status_tweede: 'nvt' },
+      ],
+      bucketKeys: ['bladmuziek/hart.pdf'],
+    }
+    const next = mapScenario(old)
+    assert.equal(next.response.body, '{"error":"no_file","field":"name"}')
+    assert.equal(next.calls[0].body, mail)
+    assert.equal(next.calls[0].headers['idempotency-key'], 'x-primary')
+    assert.equal(
+      next.calls[1].body,
+      '{"email":"a","attributes":{"SOURCE":"sheet-music:hart","SUBSCRIBED_AT":"2026-11-24"}}',
+    )
+    assert.equal(
+      next.sql[0].sql,
+      "INSERT INTO messages (id, kind, subject, status_primary) VALUES (?1, ?2, ?3, 'pending')",
+    )
+    assert.deepEqual(next.sql[0].binds, ['i', 'sheet_music', 'question'])
+    assert.equal(next.sql[1].sql, 'SELECT count(*) FROM messages')
+    assert.deepEqual(next.rows[0], {
+      id: 'i',
+      kind: 'newsletter',
+      extra: '{"newsletter":true}',
+      status_secondary: 'not_applicable',
+    })
+    // a pdf that is not there is looked for in both places
+    assert.deepEqual(next.bucketKeys, ['sheet-music/hart.pdf', 'bladmuziek/hart.pdf'])
+  })
+
+  test('translates a recording of the forms: path, field names, subject and the stored key', () => {
+    const next = mapInteractions({
+      'contact: booking': {
+        fields: ['contact-datumtijd', 'contact-email'],
+        sent: [
+          {
+            method: 'POST',
+            path: '/api/nieuwsbrief',
+            body: { voornaam: 'waarde contact-plaats', onderwerp: 'boeking' },
+          },
+        ],
+      },
+      'cookies: Weigeren': { stored: '[["mm-keuze","{}"]]' },
+    })
+    assert.deepEqual(next['contact: booking'].fields, ['contact-dateTime', 'contact-email'])
+    assert.deepEqual(next['contact: booking'].sent[0], {
+      method: 'POST',
+      path: '/api/newsletter',
+      body: { firstName: 'waarde contact-place', subject: 'booking' },
+    })
+    assert.equal(next['cookies: Weigeren'].stored, '[["mm-consent","{}"]]')
+  })
+
+  test('compare --worker-map: names of controls, values and paths in the HTML, and the keys of the payload as data', () => {
+    const t = makeWorkerTranslators()
+    assert.equal(
+      t.html(
+        '<form action="/api/nieuwsbrief"><input name="voornaam"><input name="onderwerp" value="vraag"><p name="x">naam</p>',
+      ),
+      '<form action="/api/newsletter"><input name="firstName"><input name="subject" value="question"><p name="x">naam</p>',
+    )
+    // the order of the keys of the payload does not matter, the names do
+    const payload = (keys) => JSON.stringify([['ShallowReactive', 1], keys])
+    assert.equal(
+      t.json(JSON.stringify([{ 'home-nummers': 1, 'nummer-x': 2 }, 'a', 'b'])),
+      t.canonJson(JSON.stringify([{ 'track-x': 2, 'home-tracks': 1 }, 'a', 'b'])),
+    )
+    assert.ok(payload({}))
   })
 })

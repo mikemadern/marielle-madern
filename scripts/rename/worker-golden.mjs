@@ -45,6 +45,7 @@ export const NAMES = {
   limitNewsletterIp: 'LIMIET_NIEUWSBRIEF_IP',
   limitNewsletterAddress: 'LIMIET_NIEUWSBRIEF_ADRES',
   limitNewsletterGeneral: 'LIMIET_NIEUWSBRIEF_ALGEMEEN',
+  brevoList: 'BREVO_LIJST_ID',
   enabledValue: 'aan',
   // booking fields
   dateTime: 'datumtijd',
@@ -61,7 +62,19 @@ export const NAMES = {
   actionSheetMusic: 'bladmuziek',
   actionContact: 'contact',
   actionNewsletter: 'nieuwsbrief',
-  // table
+  // table, its columns and the values in it
+  columnKind: 'soort',
+  columnDay: 'dag',
+  columnSubject: 'onderwerp',
+  columnName: 'naam',
+  columnMessage: 'bericht',
+  kindContact: 'contact',
+  kindNewsletter: 'nieuwsbrief',
+  kindSheetMusic: 'bladmuziek',
+  statusNotApplicable: 'nvt',
+  statusSent: 'verzonden',
+  sourceForm: 'formulier',
+  r2Prefix: 'bladmuziek',
   table: 'berichten',
   orderColumn: 'aangemaakt',
   statusPending: 'wacht',
@@ -79,6 +92,14 @@ export const NAMES = {
 }
 
 const N = NAMES
+// --vocabulary old: the names of the Worker before step 4 (the record of the old Worker, to be translated and compared with map-worker.mjs)
+if (process.argv.includes('--vocabulary')) {
+  const which = process.argv[process.argv.indexOf('--vocabulary') + 1]
+  const { OLD_NAMES, NEW_NAMES } = await import('./worker-recorder-names.mjs')
+  const table = which === 'old' ? OLD_NAMES : which === 'new' ? NEW_NAMES : null
+  if (!table) throw new Error('--vocabulary is old or new')
+  Object.assign(NAMES, table)
+}
 // Overrides on the command line (--set key=value, repeatable) change names in NAMES: used when a rename step has changed them
 {
   const argv = process.argv.slice(2)
@@ -164,7 +185,7 @@ const SCENARIOS = [
   ['sheet: Resend permanent failure (422)', 'sheet', GOOD.sheet, {}, { resend: [422] }],
   ['sheet: GET', 'sheet', null, { method: 'GET' }],
   ['sheet: wrong content type', 'sheet', JSON.stringify(GOOD.sheet), { type: 'text/plain' }],
-  ['sheet: broken json', 'sheet', '{"naam":', {}],
+  ['sheet: broken json', 'sheet', `{"${N.name}":`, {}],
   ['sheet: foreign origin', 'sheet', GOOD.sheet, { origin: 'https://example.com' }],
   ['sheet: too large', 'sheet', { ...GOOD.sheet, [N.name]: 'x'.repeat(30000) }],
   ['sheet: without database', 'sheet', GOOD.sheet, {}, { env: { db: 'none' } }],
@@ -303,7 +324,7 @@ function makeEnv(sim, state, schema) {
     RESEND_API_KEY: 'proef-sleutel',
     TURNSTILE_SECRET: 'proef-geheim',
     BREVO_API_KEY: 'proef-brevo-sleutel',
-    BREVO_LIJST_ID: '4',
+    [N.brevoList]: '4',
     ...(o.enabled === false
       ? {}
       : {
@@ -313,7 +334,7 @@ function makeEnv(sim, state, schema) {
     [N.bucket]: {
       async get(key) {
         state.bucketKeys.push(key)
-        return o.bucket === 'empty' || key !== `bladmuziek/${N.slug}.pdf`
+        return o.bucket === 'empty' || key !== `${N.r2Prefix}/${N.slug}.pdf`
           ? null
           : { size: PDF.length, arrayBuffer: async () => PDF.buffer }
       },
@@ -474,12 +495,12 @@ async function runMaintenance(modules) {
     const env = makeEnv({}, state, modules.schema)
     const hours = (h) => new Date(NOW.getTime() - h * 3_600_000).toISOString()
     const insert = state.db.prepare(
-      `INSERT INTO ${N.table} (id, soort, ${N.createdColumn}, dag, onderwerp, naam, email, bericht, extra, ${N.statusPrimary}, ${N.statusSecondary}) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO ${N.table} (id, ${N.columnKind}, ${N.createdColumn}, ${N.columnDay}, ${N.columnSubject}, ${N.columnName}, email, ${N.columnMessage}, extra, ${N.statusPrimary}, ${N.statusSecondary}) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
     )
     const rows = [
       [
         'r1',
-        'contact',
+        N.kindContact,
         hours(1),
         '2026-11-24',
         N.subjectQuestion,
@@ -488,11 +509,11 @@ async function runMaintenance(modules) {
         'vraag een',
         null,
         N.statusPending,
-        'nvt',
+        N.statusNotApplicable,
       ],
       [
         'r2',
-        'contact',
+        N.kindContact,
         hours(30),
         '2026-11-23',
         N.subjectQuestion,
@@ -501,37 +522,37 @@ async function runMaintenance(modules) {
         'vraag twee',
         null,
         N.statusPending,
-        'nvt',
+        N.statusNotApplicable,
       ],
       [
         'r3',
-        'contact',
+        N.kindContact,
         hours(2),
         '2026-11-24',
         N.subjectBooking,
         'Drie',
         'drie@example.org',
         'boeking',
-        JSON.stringify({ plaats: 'Verzonnen-stad' }),
-        'verzonden',
+        JSON.stringify({ [N.place]: 'Verzonnen-stad' }),
+        N.statusSent,
         N.statusPending,
       ],
       [
         'r4',
-        'nieuwsbrief',
+        N.kindNewsletter,
         hours(3),
         '2026-11-24',
-        'formulier',
+        N.sourceForm,
         'Vier',
         'vier@example.org',
         null,
-        JSON.stringify({ achternaam: 'Persoon' }),
+        JSON.stringify({ [N.lastName]: 'Persoon' }),
         N.statusPending,
-        'nvt',
+        N.statusNotApplicable,
       ],
       [
         'r5',
-        'contact',
+        N.kindContact,
         hours(24 * 31),
         '2026-10-24',
         N.subjectQuestion,
@@ -539,12 +560,12 @@ async function runMaintenance(modules) {
         'vijf@example.org',
         'oud',
         null,
-        'verzonden',
-        'nvt',
+        N.statusSent,
+        N.statusNotApplicable,
       ],
       [
         'r6',
-        'bladmuziek',
+        N.kindSheetMusic,
         hours(4),
         '2026-11-24',
         N.slug,

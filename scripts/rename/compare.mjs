@@ -5,6 +5,9 @@
 // --id-map takes plan/applied-id-map.json (apply-ids.mjs): the ids of the id step, translated in the old output only where they are ids.
 // --content-map takes plan/applied-content-map.json (apply-content.mjs): the keys, collections and colour values of the content step, in the payload of the
 // pages, in the SQL of the collections (compared as rows by column name), and in JavaScript (property names, strings of the queries).
+// --worker-map (step 4): the names of the interface of the Worker (worker-names.mjs): the names of the form controls and the paths in the HTML, the keys of
+// useAsyncData in the payload (compared as data), and in the JavaScript chunks that have no equal partner: the chunk that is the same token for token, except
+// for the pairs of names of the table, is the same chunk.
 // --loose-js also replaces the one- and two-letter names that a minifier gives, in the code outside the strings.
 // --map also takes plan/applied-map.json (written by apply.mjs: exactly the names that a step renamed); --ignore leaves out files by their path.
 // With --map, the names of the old site are first translated with the plan (the layers that show up in the output:
@@ -14,6 +17,18 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import ts from 'typescript'
 import { readBuild, buildKey, normaliseByType } from './normalise.mjs'
+import {
+  DATA_KEYS,
+  DATA_KEY_STARTS,
+  ERROR_CODES,
+  FIELD_STRINGS,
+  IDENTIFIERS,
+  KINDS,
+  ACTIONS,
+  PATHS,
+  STORAGE_KEYS,
+  VALUE_STRINGS,
+} from './worker-names.mjs'
 
 const NAME_CHARS = '[\\w$-]'
 const DEFAULT_LAYERS = [
@@ -444,6 +459,69 @@ export function makeContentTranslators(map) {
   }
 }
 
+// The names of the interface of the Worker (step 4): in the HTML the names of the form controls, their values and the paths of the forms; in the payload
+// the keys of useAsyncData (the payload is compared as data); in JavaScript the pairs of names of the table (see allowedPairs).
+export function makeWorkerTranslators() {
+  const dataKey = (k) => {
+    if (k in DATA_KEYS) return DATA_KEYS[k]
+    for (const [from, to] of Object.entries(DATA_KEY_STARTS))
+      if (k.startsWith(from)) return to + k.slice(from.length)
+    return k
+  }
+  const data = (v) => {
+    if (Array.isArray(v)) return v.map(data)
+    if (v && typeof v === 'object')
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [dataKey(k), data(x)]))
+    return v
+  }
+  const unflat = (text) =>
+    unflatten(JSON.parse(text.replace(/(?<![\w"])TIMESTAMP(?![\w"])/g, '"TIMESTAMP"')))
+  const attributes = (text) =>
+    text
+      .replace(/(\sname=")(\w+)"/g, (m, pre, v) => `${pre}${FIELD_STRINGS[v] ?? v}"`)
+      .replace(
+        /(\sname="subject"[^>]*\svalue=")(vraag|boeking)"/g,
+        (m, pre, v) => `${pre}${VALUE_STRINGS[v]}"`,
+      )
+      .replace(/(\saction=")([^"]*)"/g, (m, pre, v) => `${pre}${PATHS[v] ?? v}"`)
+  const ID = (t) => t
+  return {
+    pathOf: ID,
+    json: (text) => canonical(data(unflat(text))),
+    canonJson: (t) => canonical(unflat(t)),
+    html: (text) =>
+      attributes(text).replace(NUXT_DATA, (m, a, body, z) => a + canonical(data(unflat(body))) + z),
+    canonHtml: (t) => t.replace(NUXT_DATA, (m, a, body, z) => a + canonical(unflat(body)) + z),
+    sql: ID,
+    canonSql: ID,
+    js: ID,
+  }
+}
+
+// The pairs 'old > new' that a chunk of JavaScript may differ in, token for token, after step 4
+export function allowedPairs() {
+  const pairs = new Set()
+  const add = (table) => {
+    for (const [from, to] of Object.entries(table)) pairs.add(`${from} > ${to}`)
+  }
+  for (const table of [
+    IDENTIFIERS,
+    ERROR_CODES,
+    FIELD_STRINGS,
+    VALUE_STRINGS,
+    DATA_KEYS,
+    STORAGE_KEYS,
+    KINDS,
+    ACTIONS,
+  ])
+    add(table)
+  for (const [from, to] of Object.entries(DATA_KEY_STARTS)) pairs.add(`${from}$ > ${to}$`)
+  // a path: the token that is left of '/api/bladmuziek'
+  pairs.add('bladmuziek > sheet-music')
+  pairs.add('nieuwsbrief > newsletter')
+  return pairs
+}
+
 // Translates the ids of the id step in the old output: the values of id, for, aria-* and href="#x" in HTML, #x in CSS, and in JavaScript
 // the strings that are exactly an id or '#id' and the fixed ends of ids made with ${...} (`-kop`). Visible texts are not touched.
 // The id 'bladmuziek' (also the name of a Turnstile action, a content flag and a path) is only translated as '#bladmuziek'.
@@ -507,6 +585,7 @@ export function compareBuilds(
     cssMap = null,
     idMap = null,
     contentMap = null,
+    workerMap = false,
   } = {},
 ) {
   const translate = plan ? makeTranslator(plan, layers) : (t) => t
@@ -517,7 +596,12 @@ export function compareBuilds(
   const finishJs = loose ? looseCode : (t) => t
   const css = cssMap ? makeCssTranslators(cssMap) : null
   const idT = idMap ? makeIdTranslators(idMap) : null
-  const contentT = contentMap ? makeContentTranslators(contentMap) : null
+  const contentT = contentMap
+    ? makeContentTranslators(contentMap)
+    : workerMap
+      ? makeWorkerTranslators()
+      : null
+  const allowed = workerMap ? allowedPairs() : null
   const toMap = (dir, tr, trJs, isOld) =>
     new Map(
       readBuild(dir).map((f) => {
@@ -577,7 +661,8 @@ export function compareBuilds(
   }
   for (const key of after.keys()) if (!before.has(key)) report.onlyNew.push(key)
   // a chunk that has no equal partner: show where it differs from the new chunk that has the most text in common
-  const rest = report.onlyNew.map((k) => after.get(k))
+  const rest = report.onlyNew.map((k) => ({ ...after.get(k), mapKey: k }))
+  const accepted = new Map()
   report.chunkDifferences = report.onlyOld
     .filter((k) => before.get(k)?.text)
     .map((k) => {
@@ -596,9 +681,26 @@ export function compareBuilds(
       if (x.length !== y.length) return `${k.slice(0, 20)}: ${firstDifference(a.text, best.text)}`
       const pairs = new Set()
       x.forEach((t, i) => t !== y[i] && pairs.add(`${t} > ${y[i]}`))
+      // step 4: a chunk that differs only in pairs of names of the table, and is the partner of no other chunk, is the same chunk
+      if (
+        allowed &&
+        pairs.size &&
+        [...pairs].every((p) => allowed.has(p)) &&
+        ![...accepted.values()].includes(best.mapKey)
+      )
+        accepted.set(k, best.mapKey)
       return `${k.slice(0, 20)}: ${[...pairs].join(', ')}`
     })
     .filter(Boolean)
+  if (accepted.size) {
+    report.onlyOld = report.onlyOld.filter((k) => !accepted.has(k))
+    report.onlyNew = report.onlyNew.filter((k) => ![...accepted.values()].includes(k))
+    report.equal += accepted.size
+    report.equalAfterNames = accepted.size
+    report.chunkDifferences = report.chunkDifferences.filter(
+      (line) => ![...accepted.keys()].some((k) => line.startsWith(k.slice(0, 20))),
+    )
+  }
   return report
 }
 
@@ -625,6 +727,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const cssMapFile = flag('--css-map')
   const idMapFile = flag('--id-map')
   const contentMapFile = flag('--content-map')
+  const workerMap = args.includes('--worker-map')
+    ? (args.splice(args.indexOf('--worker-map'), 1), true)
+    : false
   const [oldDir, newDir] = args
   if (!oldDir || !newDir) {
     console.error(
@@ -641,9 +746,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     cssMap: cssMapFile ? JSON.parse(readFileSync(cssMapFile, 'utf8')) : null,
     idMap: idMapFile ? JSON.parse(readFileSync(idMapFile, 'utf8')) : null,
     contentMap: contentMapFile ? JSON.parse(readFileSync(contentMapFile, 'utf8')) : null,
+    workerMap,
   })
   console.log(
-    `equal: ${report.equal}, different: ${report.different.length}, only in old: ${report.onlyOld.length}, only in new: ${report.onlyNew.length}`,
+    `equal: ${report.equal}${report.equalAfterNames ? ` (${report.equalAfterNames} chunks after the names of the table)` : ''}, different: ${report.different.length}, only in old: ${report.onlyOld.length}, only in new: ${report.onlyNew.length}`,
   )
   for (const d of report.different.slice(0, 20)) console.log(`  different ${d.key}: ${d.snippet}`)
   for (const d of report.chunkDifferences.slice(0, 20)) console.log(`  chunk ${d}`)

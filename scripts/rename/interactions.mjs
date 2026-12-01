@@ -3,7 +3,8 @@
 // step and after it: the two files must be equal. The selectors use ids, input names, roles and texts, not classes, so they work
 // before and after a step that renames classes. The Worker is simulated: the name that is typed decides the answer.
 //
-//   node scripts/rename/interactions.mjs <output dir> <result.json> [<screenshot dir>]
+//   node scripts/rename/interactions.mjs <output dir> <result.json> [<screenshot dir>] [--vocabulary old|new]
+// --vocabulary old: the simulated Worker answers in the names before step 4 (for a build of main ce42397 or earlier)
 // With a screenshot dir, the state at the end of every step is also saved as a picture (compare two sets with shots.mjs diff).
 // Needs PUPPETEER_CORE and CHROME_PATH like shots.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -11,12 +12,41 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { pagesOf, serve } from './shots.mjs'
 
-const ANSWERS = [
-  [/^Vaak/, 429, { fout: 'te_vaak' }],
-  [/^Druk/, 503, { fout: 'tijdelijk_niet_beschikbaar' }],
-  [/^Mis/, 502, { fout: 'verzenden_mislukt' }],
-  [/^Ongeldig/, 400, { fout: 'ongeldig', veld: 'email' }],
-  [/^Later/, 200, { ok: true, later: true }],
+// The simulated Worker answers in the names of the Worker that the site was built for: 'old' until step 4 (the default), 'new' after it
+const VOCABULARY = {
+  old: {
+    error: 'fout',
+    field: 'veld',
+    delayed: 'later',
+    name: 'naam',
+    firstName: 'voornaam',
+    codes: {
+      tooMany: 'te_vaak',
+      unavailable: 'tijdelijk_niet_beschikbaar',
+      sendFailed: 'verzenden_mislukt',
+      invalid: 'ongeldig',
+    },
+  },
+  new: {
+    error: 'error',
+    field: 'field',
+    delayed: 'delayed',
+    name: 'name',
+    firstName: 'firstName',
+    codes: {
+      tooMany: 'too_many_requests',
+      unavailable: 'unavailable',
+      sendFailed: 'send_failed',
+      invalid: 'invalid',
+    },
+  },
+}
+const answersFor = (v) => [
+  [/^Vaak/, 429, { [v.error]: v.codes.tooMany }],
+  [/^Druk/, 503, { [v.error]: v.codes.unavailable }],
+  [/^Mis/, 502, { [v.error]: v.codes.sendFailed }],
+  [/^Ongeldig/, 400, { [v.error]: v.codes.invalid, [v.field]: 'email' }],
+  [/^Later/, 200, { ok: true, [v.delayed]: true }],
 ]
 const TURNSTILE_STUB =
   "window.turnstile={render(el,o){setTimeout(()=>o.callback('proef-token'),10);return 'w'},reset(){},remove(){}}"
@@ -46,7 +76,9 @@ const referenceProblems = (page) =>
     return problems
   })
 
-export async function recordInteractions(dir, shotsDir = null) {
+export async function recordInteractions(dir, shotsDir = null, vocabulary = 'old') {
+  const V = VOCABULARY[vocabulary]
+  const ANSWERS = answersFor(V)
   if (shotsDir) mkdirSync(shotsDir, { recursive: true })
   let currentStep = ''
   const core = process.env.PUPPETEER_CORE
@@ -64,7 +96,7 @@ export async function recordInteractions(dir, shotsDir = null) {
       /* not JSON */
     }
     requests.push({ method: req.method, path: url.pathname, body: parsed ?? body })
-    const name = String(parsed?.naam ?? parsed?.voornaam ?? parsed?.email ?? '')
+    const name = String(parsed?.[V.name] ?? parsed?.[V.firstName] ?? parsed?.email ?? '')
     const [, status, answer] = ANSWERS.find(([re]) => re.test(name)) ?? [null, 200, { ok: true }]
     res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(answer))
   })
@@ -208,7 +240,11 @@ export async function recordInteractions(dir, shotsDir = null) {
       els.map((e) => e.id),
     )
     for (const id of fields)
-      if (/contact-(datumtijd|plaats|gelegenheid|aantal|speeltijden|budget)/.test(id))
+      if (
+        /contact-(datumtijd|dateTime|plaats|place|gelegenheid|occasion|aantal|audience|speeltijden|playTimes|budget)/.test(
+          id,
+        )
+      )
         await type(page, `#${id}`, `waarde ${id}`)
     await page.click('form:has(#contact-name) button[type=submit]')
     await pause(1200)
@@ -336,12 +372,16 @@ export async function recordInteractions(dir, shotsDir = null) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [, , dir, out, shots] = process.argv
+  const argv = process.argv.slice(2)
+  const at = argv.indexOf('--vocabulary')
+  const vocabulary = at === -1 ? 'old' : argv.splice(at, 2)[1]
+  if (!(vocabulary in VOCABULARY)) throw new Error('--vocabulary is old or new')
+  const [dir, out, shots] = argv
   if (!dir || !out) {
     console.error('Usage: node scripts/rename/interactions.mjs <output dir> <result.json>')
     process.exit(2)
   }
-  const result = await recordInteractions(dir, shots ?? null)
+  const result = await recordInteractions(dir, shots ?? null, vocabulary)
   writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`)
   const errors = Object.entries(result).filter(
     ([, v]) => typeof v === 'string' && v.startsWith('ERROR'),
