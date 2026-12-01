@@ -138,9 +138,9 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <fieldset class="consent">
         <legend class="consent__heading">{{ T.onderwerp }}</legend>
         <div class="consent__rows">
-          <label for="contact-onderwerp-vraag" class="consent__row">
+          <label for="contact-subject-question" class="consent__row">
             <input
-              id="contact-onderwerp-vraag"
+              id="contact-subject-question"
               v-model="onderwerp"
               class="consent__input"
               type="radio"
@@ -150,9 +150,9 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
             />
             <span>{{ T.vraag }}</span>
           </label>
-          <label for="contact-onderwerp-boeking" class="consent__row">
+          <label for="contact-subject-booking" class="consent__row">
             <input
-              id="contact-onderwerp-boeking"
+              id="contact-subject-booking"
               v-model="onderwerp"
               class="consent__input"
               type="radio"
@@ -166,15 +166,15 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       </fieldset>
 
       <div v-if="onderwerp === 'boeking'" class="group">
-        <fieldset class="group__set" aria-describedby="contact-boeking-regel">
+        <fieldset class="group__set" aria-describedby="contact-booking-line">
           <legend class="consent__heading group__heading">{{ T.bookingHeading }}</legend>
-          <p id="contact-boeking-regel" class="group__line">{{ T.bookingLine }}</p>
+          <p id="contact-booking-line" class="group__line">{{ T.bookingLine }}</p>
           <div v-for="(paar, i) in pairs" :key="i" class="pair">
             <FormField
               v-for="v in paar"
               :id="`contact-${v.key}`"
               :key="v.key"
-              :error-id="`contact-${v.key}-fout`"
+              :error-id="`contact-${v.key}-error`"
               :label="v.label"
               :help="v.help"
             >
@@ -188,7 +188,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
                 enterkeyhint="next"
                 :maxlength="v.max"
                 :disabled="!ready"
-                :aria-describedby="`contact-${v.key}-hulp`"
+                :aria-describedby="`contact-${v.key}-help`"
               />
             </FormField>
           </div>
@@ -196,13 +196,13 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       </div>
 
       <FormField
-        id="contact-naam"
-        error-id="contact-naam-fout"
+        id="contact-name"
+        error-id="contact-name-error"
         :label="T.naam"
         :fout="nameError ? F[nameError] : null"
       >
         <input
-          id="contact-naam"
+          id="contact-name"
           ref="nameField"
           v-model="naam"
           class="field__input"
@@ -214,13 +214,13 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           required
           :disabled="!ready"
           :aria-invalid="nameError ? 'true' : 'false'"
-          :aria-describedby="nameError ? 'contact-naam-fout' : undefined"
+          :aria-describedby="nameError ? 'contact-name-error' : undefined"
         />
       </FormField>
 
       <FormField
         id="contact-email"
-        error-id="contact-email-fout"
+        error-id="contact-email-error"
         :label="T.email"
         :fout="emailError ? F[emailError] : null"
       >
@@ -240,18 +240,18 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           required
           :disabled="!ready"
           :aria-invalid="emailError ? 'true' : 'false'"
-          :aria-describedby="emailError ? 'contact-email-fout' : undefined"
+          :aria-describedby="emailError ? 'contact-email-error' : undefined"
         />
       </FormField>
 
       <FormField
-        id="contact-bericht"
-        error-id="contact-bericht-fout"
+        id="contact-message"
+        error-id="contact-message-error"
         :label="T.bericht"
         :fout="messageError ? F[messageError] : null"
       >
         <textarea
-          id="contact-bericht"
+          id="contact-message"
           ref="messageField"
           v-model="bericht"
           class="field__input field__input--textarea"
@@ -260,7 +260,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
           required
           :disabled="!ready"
           :aria-invalid="messageError ? 'true' : 'false'"
-          :aria-describedby="messageError ? 'contact-bericht-fout' : undefined"
+          :aria-describedby="messageError ? 'contact-message-error' : undefined"
         />
       </FormField>
 

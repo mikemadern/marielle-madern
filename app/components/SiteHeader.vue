@@ -63,7 +63,7 @@ function current(to: string): 'page' | 'true' | undefined {
         type="button"
         class="site-header__button"
         :aria-expanded="open"
-        aria-controls="hoofdmenu"
+        aria-controls="main-menu"
         @click="open = !open"
       >
         <span class="visually-hidden">Menu</span>
@@ -88,7 +88,7 @@ function current(to: string): 'page' | 'true' | undefined {
       </button>
 
       <nav
-        id="hoofdmenu"
+        id="main-menu"
         ref="menu"
         :class="['site-header__menu', open && 'site-header__menu--open']"
         aria-label="Hoofdmenu"

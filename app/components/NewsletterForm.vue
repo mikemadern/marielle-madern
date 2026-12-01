@@ -108,13 +108,13 @@ const { busy, done, later, melding, send } = useFormSubmission({
 
     <div class="newsletter__names">
       <FormField
-        id="nieuwsbrief-voornaam"
-        error-id="nieuwsbrief-voornaam-fout"
+        id="newsletter-first-name"
+        error-id="newsletter-first-name-error"
         :label="T.voornaam"
         :optional="T.optional"
       >
         <input
-          id="nieuwsbrief-voornaam"
+          id="newsletter-first-name"
           v-model="voornaam"
           class="field__input"
           type="text"
@@ -126,13 +126,13 @@ const { busy, done, later, melding, send } = useFormSubmission({
         />
       </FormField>
       <FormField
-        id="nieuwsbrief-achternaam"
-        error-id="nieuwsbrief-achternaam-fout"
+        id="newsletter-last-name"
+        error-id="newsletter-last-name-error"
         :label="T.achternaam"
         :optional="T.optional"
       >
         <input
-          id="nieuwsbrief-achternaam"
+          id="newsletter-last-name"
           v-model="achternaam"
           class="field__input"
           type="text"
@@ -146,13 +146,13 @@ const { busy, done, later, melding, send } = useFormSubmission({
     </div>
 
     <FormField
-      id="nieuwsbrief-email"
-      error-id="nieuwsbrief-email-fout"
+      id="newsletter-email"
+      error-id="newsletter-email-error"
       :label="T.email"
       :fout="emailError ? F[emailError] : null"
     >
       <input
-        id="nieuwsbrief-email"
+        id="newsletter-email"
         ref="emailField"
         v-model="email"
         class="field__input"
@@ -168,17 +168,17 @@ const { busy, done, later, melding, send } = useFormSubmission({
         :disabled="!ready"
         :aria-invalid="emailError ? 'true' : 'false'"
         :aria-describedby="
-          emailError ? 'nieuwsbrief-email-fout nieuwsbrief-uitleg' : 'nieuwsbrief-uitleg'
+          emailError ? 'newsletter-email-error newsletter-explanation' : 'newsletter-explanation'
         "
       />
     </FormField>
 
     <!-- Verborgen veld tegen spam: niet zichtbaar, niet in de tabvolgorde, niet voorgelezen -->
     <div class="honeypot" aria-hidden="true">
-      <label for="nieuwsbrief-website"
+      <label for="newsletter-website"
         >Website
         <input
-          id="nieuwsbrief-website"
+          id="newsletter-website"
           ref="valField"
           v-model="website"
           type="text"
@@ -219,7 +219,7 @@ const { busy, done, later, melding, send } = useFormSubmission({
       <template v-else>{{ T.knop }}</template>
     </button>
 
-    <p id="nieuwsbrief-uitleg" class="newsletter__explanation">
+    <p id="newsletter-explanation" class="newsletter__explanation">
       {{ T.explanationFor }}<NuxtLink to="/privacy/">{{ T.explanationLink }}</NuxtLink
       >{{ T.explanationAfter }}
     </p>

@@ -69,12 +69,12 @@ useSchemaOrg([
       </div>
     </div>
 
-    <section class="section" aria-labelledby="ep-kop">
+    <section class="section" aria-labelledby="ep-heading">
       <div class="column">
         <HeadingBlock
           :accent="pagina.epAccent ?? ''"
           :kop="uitgave?.title"
-          heading-id="ep-kop"
+          heading-id="ep-heading"
           normal
         />
         <p v-if="pagina.epRegel">{{ pagina.epRegel }}</p>
@@ -98,12 +98,12 @@ useSchemaOrg([
       </div>
     </section>
 
-    <section class="section section--end" aria-labelledby="singles-kop">
+    <section class="section section--end" aria-labelledby="singles-heading">
       <div class="column">
         <HeadingBlock
           :accent="pagina.singlesAccent ?? ''"
           :kop="pagina.singlesKop"
-          heading-id="singles-kop"
+          heading-id="singles-heading"
         />
         <p v-if="pagina.singlesRegel">{{ pagina.singlesRegel }}</p>
         <ul class="covers">

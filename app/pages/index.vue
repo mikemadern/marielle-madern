@@ -128,14 +128,14 @@ useSchemaOrg([
       </div>
     </section>
 
-    <section aria-labelledby="luister-kop">
+    <section aria-labelledby="listen-heading">
       <div v-if="current" class="listen__player section--panel">
         <div class="container center">
           <HeadingBlock
             :accent="home.videoKicker"
             :kop="home.videoKop"
             accent-kleur="gold-text"
-            heading-id="luister-kop"
+            heading-id="listen-heading"
             normal
           />
           <div class="listen__block">
@@ -172,7 +172,7 @@ useSchemaOrg([
       </div>
     </section>
 
-    <section v-if="uitgave" class="ep section--panel-tight" aria-labelledby="ep-kop">
+    <section v-if="uitgave" class="ep section--panel-tight" aria-labelledby="ep-heading">
       <div class="ep__inside">
         <NuxtImg
           class="ep__cover"
@@ -188,7 +188,7 @@ useSchemaOrg([
             :accent="home.epAccent"
             :kop="uitgave.title"
             accent-kleur="deep"
-            heading-id="ep-kop"
+            heading-id="ep-heading"
             normal
           />
           <p>{{ home.epRegel }}</p>
@@ -200,9 +200,9 @@ useSchemaOrg([
       </div>
     </section>
 
-    <section class="section--panel-tight" aria-labelledby="contact-kop">
+    <section class="section--panel-tight" aria-labelledby="contact-heading">
       <div class="center">
-        <HeadingBlock :kop="home.contactKop" heading-id="contact-kop" normal />
+        <HeadingBlock :kop="home.contactKop" heading-id="contact-heading" normal />
         <div class="column">
           <p class="contact__line">{{ home.contactRegel }}</p>
         </div>

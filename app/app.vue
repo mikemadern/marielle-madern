@@ -8,10 +8,10 @@ useAdobeFont()
 
 <template>
   <div class="page">
-    <a class="skip-link" href="#inhoud">Ga naar de inhoud</a>
+    <a class="skip-link" href="#main-content">Ga naar de inhoud</a>
     <CookieManager />
     <SiteHeader />
-    <main id="inhoud" tabindex="-1">
+    <main id="main-content" tabindex="-1">
       <NuxtPage />
     </main>
     <SiteFooter />

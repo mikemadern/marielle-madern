@@ -80,8 +80,8 @@ function closeCard(focusTerug: boolean) {
   }
   if (!withFocus) return
   void nextTick(() => {
-    if (terugToFooter) document.getElementById('cookie-instellingen-knop')?.focus()
-    else document.getElementById('inhoud')?.focus()
+    if (terugToFooter) document.getElementById('cookie-settings-button')?.focus()
+    else document.getElementById('main-content')?.focus()
   })
 }
 
@@ -149,13 +149,13 @@ onBeforeUnmount(() => {
     ref="kaart"
     :key="mode"
     :class="['cookie', mode === 'bevestiging' && 'cookie--confirmation']"
-    :aria-labelledby="mode === 'bevestiging' ? undefined : `${id}-kop`"
+    :aria-labelledby="mode === 'bevestiging' ? undefined : `${id}-heading`"
     :aria-label="mode === 'bevestiging' ? T.footerButton : undefined"
     tabindex="-1"
   >
     <!-- De banner bij het eerste bezoek. Geen kruisje: Weigeren is één klik en een derde knop maakt de keuze minder helder. -->
     <template v-if="mode === 'vraag'">
-      <p :id="`${id}-kop`" class="cookie__heading">{{ T.kop }}</p>
+      <p :id="`${id}-heading`" class="cookie__heading">{{ T.kop }}</p>
       <p class="cookie__text">
         {{ T.explanation }} {{ T.linkFor }} <NuxtLink to="/privacy/">{{ T.linkText }}</NuxtLink>.
       </p>
@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
     <!-- Cookie-instellingen: één schakelaar, een wijziging geldt meteen -->
     <template v-else>
       <div class="cookie__title-row">
-        <p :id="`${id}-kop`" class="cookie__heading">{{ T.settingsTitle }}</p>
+        <p :id="`${id}-heading`" class="cookie__heading">{{ T.settingsTitle }}</p>
         <button type="button" class="cookie__close" :aria-label="T.close" @click="closeCard(true)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path

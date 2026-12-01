@@ -2,11 +2,12 @@
   "contact: empty": {
     "text": "Waar gaat het over? Algemene vraag Boeking Naam Vul je naam in. E-mailadres Vul je e-mailadres in. Bericht Vul je bericht in. Website Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
     "invalid": [
-      "contact-naam",
+      "contact-name",
       "contact-email",
-      "contact-bericht"
+      "contact-message"
     ],
-    "focus": "contact-naam"
+    "focus": "contact-name",
+    "broken": []
   },
   "contact: wrong email": {
     "text": "Waar gaat het over? Algemene vraag Boeking Naam E-mailadres Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens. Bericht Website Verstuur mijn bericht Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik alleen voor je vraag of boekingsverzoek. Lees hoe ik met je gegevens omga in de privacyverklaring.",
@@ -114,15 +115,16 @@
   "sheet-music: empty": {
     "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam Vul je naam in. E-mailadres Vul je e-mailadres in. Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
     "invalid": [
-      "bladmuziek-naam",
-      "bladmuziek-email"
+      "sheet-music-name",
+      "sheet-music-email"
     ],
-    "focus": "bladmuziek-naam"
+    "focus": "sheet-music-name",
+    "broken": []
   },
   "sheet-music: wrong email": {
     "text": "bladmuziek van dit nummer Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis. Naam E-mailadres Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens. Website Ik wil de nieuwsbrief ontvangen. Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten. Stuur mij de bladmuziek Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de privacyverklaring.",
     "invalid": [
-      "bladmuziek-email"
+      "sheet-music-email"
     ],
     "sent": [],
     "disabled": false
@@ -225,12 +227,13 @@
   "newsletter: empty": {
     "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Website Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
     "invalid": [],
-    "focus": ""
+    "focus": "",
+    "broken": []
   },
   "newsletter: wrong email": {
     "text": "Voornaam (optioneel) Achternaam (optioneel) E-mailadres Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens. Website Meld me aan Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de privacyverklaring.",
     "invalid": [
-      "nieuwsbrief-email"
+      "newsletter-email"
     ],
     "sent": [],
     "disabled": false
@@ -333,12 +336,12 @@
       "contact-aantal",
       "contact-speeltijden",
       "contact-budget",
-      "contact-naam",
-      "contact-bericht",
+      "contact-name",
+      "contact-message",
       "contact-website",
-      "nieuwsbrief-voornaam",
-      "nieuwsbrief-achternaam",
-      "nieuwsbrief-website"
+      "newsletter-first-name",
+      "newsletter-last-name",
+      "newsletter-website"
     ],
     "sent": [
       {
@@ -361,6 +364,35 @@
       }
     ],
     "text": null
+  },
+  "skip link: keyboard": {
+    "first": {
+      "text": "Ga naar de inhoud",
+      "href": "#main-content"
+    },
+    "after": {
+      "active": "main",
+      "activeId": "main-content",
+      "hash": "#main-content",
+      "mainTop": 0
+    }
+  },
+  "anchors: no reference points at nothing, on every page": {
+    "/bestel-de-ep/": [],
+    "/contact/": [],
+    "/": [],
+    "/over-de-muziek/hart-van-glas/": [],
+    "/over-de-muziek/in-het-licht/": [],
+    "/over-de-muziek/": [],
+    "/over-de-muziek/kijk-eens-waar-je-nu-staat/": [],
+    "/over-de-muziek/noem-mijn-naam/": [],
+    "/over-de-muziek/spiegel/": [],
+    "/over-de-muziek/u-geeft-leven/": [],
+    "/over-de-muziek/u-ziet-mij/": [],
+    "/over-de-muziek/voor-nu-en-voor-altijd/": [],
+    "/over-de-muziek/wat-een-liefde/": [],
+    "/over-mij/": [],
+    "/privacy/": []
   },
   "cookies: first visit": {
     "text": "Mag ik meten hoe de site wordt bekeken? Met Google Analytics zie ik welke pagina's worden bekeken. Zeg je nee, dan wordt er niets gemeten. Lees hoe ik met je gegevens omga in de privacyverklaring. Accepteren Weigeren",
