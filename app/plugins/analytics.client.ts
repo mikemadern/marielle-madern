@@ -7,7 +7,7 @@
 // - The switch `runtimeConfig.public.analyticsEnabled` is on together with the banner (CookieCard), the button 'Cookie-instellingen' in
 //   the footer and the privacy text. If it is off, this plugin does nothing: no script, no reading of storage, no reading
 //   or deleting of cookies.
-// - GA4 only loads on the host names in `analyticsHosts` (the real domain), never on previews and workers.dev. On a preview
+// - GA4 only loads on the host names in `analyticsHosts` (the real domain), never on previews and the test address. On a preview
 //   the banner does work (the choice is stored), so that it can be reviewed; nothing is measured then.
 // - The banner and 'Cookie-instellingen' use `useNuxtApp().$analytics`: `enabled`, `choiceRead` (the stored choice has been read), `keuze`
 //   (`{ ga, t }` or null) and `choose('ja' | 'nee')`.

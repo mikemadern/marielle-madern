@@ -131,7 +131,7 @@ export default defineNuxtConfig({
       // does nothing and the button in the footer is not there.
       // For a trial build: NUXT_PUBLIC_ANALYTICS_ENABLED=true and NUXT_PUBLIC_ANALYTICS_HOSTS=localhost.
       analyticsEnabled: true,
-      // GA4 only loads on these host names (exact, comma-separated): the real domain, never a preview or workers.dev
+      // GA4 only loads on these host names (exact, comma-separated): the real domain, never a preview or the test address
       analyticsHosts: 'mariellemadern.nl,www.mariellemadern.nl',
     },
   },

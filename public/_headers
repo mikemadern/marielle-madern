@@ -32,18 +32,11 @@
 /favicon.webp
   Cache-Control: public, max-age=86400
 
-# The test address and the preview addresses on workers.dev stay out of search engines. The rule only touches host names
-# that end in workers.dev with two labels before it (for example mariellemadern.account.workers.dev or
-# <version>-mariellemadern.account.workers.dev). The own domain mariellemadern.nl does not fall under it.
-# Source: Cloudflare Workers, static assets, Headers ("Prevent your workers.dev URLs showing in search results").
-https://:version.:subdomain.workers.dev/*
-  X-Robots-Tag: noindex, nofollow
-
 # The test address of the new site, new.mariellemadern.nl, stays out of search engines too (the pages point to mariellemadern.nl
 # with canonical, but a header is surer). This one host name only: the real domain and www never get noindex; the output check
 # (scripts/headers-check.mjs) fails when noindex is at any other rule. Remove this rule when the test address is dropped. A
-# Disallow in robots.txt would hide the noindex from crawlers and is therefore not used. The value is 'noindex, nofollow' for
-# workers.dev and new. alike (decision of the owner, 2026-12-01). The Cloudflare zone has a Transform Rule with the same value for
+# Disallow in robots.txt would hide the noindex from crawlers and is therefore not used. The value is 'noindex, nofollow'
+# (decision of the owner, 2026-12-01). There is no address on workers.dev any more (wrangler.jsonc). The Cloudflare zone has a Transform Rule with the same value for
 # new.mariellemadern.nl and for the previews on preview.mariellemadern.nl, which this file does not cover.
 https://new.mariellemadern.nl/*
   X-Robots-Tag: noindex, nofollow

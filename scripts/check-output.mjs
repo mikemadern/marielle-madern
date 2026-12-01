@@ -141,7 +141,7 @@ for (const path of list) {
 
 // The checks that belong to the go-live on the real domain, on every page: Cloudflare must not rewrite an e-mail address
 // or add scripts (that can be 'Email Address Obfuscation' or Web Analytics), the page is indexable (no noindex,
-// that only belongs on workers.dev and previews via _headers), and the home page carries the verification of Search Console.
+// that only belongs on the test address new. and the thank-you pages), and the home page carries the verification of Search Console.
 function checkGoLivePage(route, html, tags, fout) {
   for (const brand of CLOUDFLARE_INTERVENTION)
     if (html.includes(brand))
@@ -151,13 +151,13 @@ function checkGoLivePage(route, html, tags, fout) {
   if (NOINDEX_PAGES.includes(route)) {
     if (!/noindex/i.test(robots)) fout(`the thank-you page must have noindex in the meta tag robots (robots: ${robots})`)
   } else if (/noindex/i.test(robots))
-    fout(`de pagina heeft noindex (robots: ${robots}); dat hoort alleen op workers.dev`)
+    fout(`de pagina heeft noindex (robots: ${robots}); dat hoort alleen op het testadres en de bedankpagina's`)
   if (route === '/' && !/^[\w-]{30,60}$/.test(meta(tags, 'google-site-verification') ?? ''))
     fout('de homepage mist de verificatie van Google Search Console (google-site-verification)')
 }
 
-// The file public/_headers: 'noindex' belongs only to the rules for workers.dev (test address and previews) and for
-// new.mariellemadern.nl (test address of the new site), never to a rule that also matches the real domain (like '/*').
+// The file public/_headers: 'noindex' belongs only to the rule for new.mariellemadern.nl (test address of the new site) and to the
+// thank-you pages, never to a rule that also matches the real domain (like '/*').
 function checkHeaders(fout) {
   for (const problem of headerProblems(readFileSync(join(output, '_headers'), 'utf-8'))) fout(problem)
 }

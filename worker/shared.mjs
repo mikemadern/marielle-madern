@@ -5,7 +5,7 @@ export const RESEND = 'https://api.resend.com/emails'
 export const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 export const EMAIL = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/
 
-// The Worker only does something on these addresses. A preview address and the plain workers.dev address get 403,
+// The Worker only does something on these addresses. A preview address gets 403,
 // even if the Turnstile widget allows them (so that does not depend on a setting of the owner). A
 // code constant: the real domain and www cannot disappear from a setting by accident. Extending on purpose
 // is possible with the optional, non-secret variable ALLOWED_HOSTS (comma-separated host names, exact, no wildcard):
