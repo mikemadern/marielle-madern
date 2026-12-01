@@ -163,6 +163,11 @@ const confirmation = computed(() =>
 }
 
 @media (max-width: 47.9375rem) {
+  /* The space under the content is the same unit as under every other page on a phone (--section-space-mobile, 72 px) */
+  .thanks__content {
+    padding-block-end: var(--section-space-mobile);
+  }
+
   .thanks__card {
     padding: 1.25rem;
   }
