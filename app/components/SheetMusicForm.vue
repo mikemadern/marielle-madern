@@ -8,6 +8,7 @@
 // in the Worker. The loading of Turnstile (`useTurnstile`) and the sending with the states of the form
 // (`useFormSubmission`) are shared with the other forms of the site.
 import { MAIL, TEXTS } from '~/sheet-music-texts'
+import { THANKS_PATHS } from '~/thanks-texts'
 
 const props = defineProps<{ track: string; title: string }>()
 
@@ -34,10 +35,21 @@ const valField = ref<HTMLInputElement | null>(null)
 
 const explanationId = 'bladmuziek-uitleg'
 
-const { checkOpen, load, getToken, newToken, cleanUp } = useTurnstile({
+const {
+  checkOpen,
+  load: loadTurnstile,
+  getToken,
+  newToken,
+  cleanUp,
+} = useTurnstile({
   action: 'sheet-music',
   spot: widgetSpot,
 })
+// The form is being used: fetch the thank-you page already (a few kilobytes), so that the transition after sending is almost direct
+const load = () => {
+  void preloadRouteComponents(THANKS_PATHS['sheet-music'])
+  return loadTurnstile()
+}
 
 // The link at the listen bar calls this: load, so that the widget is ready when the form is in view
 defineExpose({ load })
@@ -87,6 +99,15 @@ const { busy, done, melding, send } = useFormSubmission({
     token,
     website: val,
   }),
+  // After a successful sending the visitor goes to the thank-you page (only the kind of form, the name of the track and whether the mail
+  // comes later go along, in history.state: no name, address or message). If that fails, the inline confirmation is the fallback.
+  afterSuccess: async ({ delayed }) => {
+    const failure = await navigateTo({
+      path: THANKS_PATHS['sheet-music'],
+      state: { v: 1, form: 'sheet-music', track: props.track, delayed },
+    })
+    return failure === undefined
+  },
   // The server rejected the name or the address: the error is then shown at that field
   serverFieldError: (field) => {
     if (field === 'name') nameError.value = 'nameEmpty'
