@@ -91,7 +91,9 @@ if (release.value) {
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
-  transition: color 100ms;
+  transition:
+    color var(--duration-hover) var(--ease-hover),
+    text-decoration-color var(--duration-hover) var(--ease-hover);
 }
 
 a.ep__title {
@@ -101,13 +103,22 @@ a.ep__title {
   min-block-size: var(--target-min);
 }
 
-a.ep__title:hover {
+/* The line is always there but transparent: under the mouse it fades in, and nothing moves (a title without a link, a span, has none) */
+a.ep__title {
   text-decoration: underline;
+  text-decoration-color: transparent;
 }
 
-/* Pressed: deep terracotta (4.89:1 on white) and underlined */
+@media (hover: hover) {
+  a.ep__title:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* Pressed: deep terracotta (4.89:1 on white) and underlined, at once (100 ms) */
 a.ep__title:active {
   color: var(--color-terracotta-deep);
   text-decoration: underline;
+  transition-duration: 100ms;
 }
 </style>

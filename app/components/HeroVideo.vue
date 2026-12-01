@@ -183,17 +183,20 @@ function toggle() {
   color: var(--color-white);
   cursor: pointer;
   transition:
-    background-color 100ms,
+    background-color var(--duration-hover) var(--ease-hover),
     scale 100ms;
 }
 
-.hero__pause:hover {
-  background: var(--color-green);
+@media (hover: hover) {
+  .hero__pause:hover {
+    background: var(--color-green);
+  }
 }
 
-/* Pressed: deep green, and without 'reduced motion' 6% smaller */
+/* Pressed: deep green at once (100 ms), and without 'reduced motion' 6% smaller */
 .hero__pause:active {
   background: var(--color-green-deep);
+  transition-duration: 100ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {

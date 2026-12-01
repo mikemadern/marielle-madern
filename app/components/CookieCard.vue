@@ -325,17 +325,22 @@ onBeforeUnmount(() => {
   font-size: 1.0625rem;
   font-weight: var(--weight-bold);
   cursor: pointer;
-  transition: background-color 100ms;
+  transition:
+    background-color var(--duration-hover) var(--ease-hover),
+    color var(--duration-hover) var(--ease-hover);
 }
 
-.cookie__button:hover {
-  background: var(--color-green);
-  color: var(--color-white);
+@media (hover: hover) {
+  .cookie__button:hover {
+    background: var(--color-green);
+    color: var(--color-white);
+  }
 }
 
 .cookie__button:active {
   background: var(--color-green-deep);
   color: var(--color-white);
+  transition-duration: 100ms;
 }
 
 /* Confirmation: a low card with a check mark, text and cross; green border with a thick green left border, like 'success' in
@@ -379,10 +384,13 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--text);
   cursor: pointer;
+  transition: background-color var(--duration-hover) var(--ease-hover);
 }
 
-.cookie__close:hover {
-  background: var(--color-cream);
+@media (hover: hover) {
+  .cookie__close:hover {
+    background: var(--color-cream);
+  }
 }
 
 .cookie__close svg {

@@ -71,6 +71,10 @@
   --weight-normal: 400;
   --weight-bold: 600;
 
+  /* Hover: the color change of buttons and links takes 200 ms, starts fast and ends soft; pressed (:active) stays 100 ms */
+  --duration-hover: 200ms;
+  --ease-hover: cubic-bezier(0.2, 0, 0, 1);
+
   --line-height-text: 1.5; /* as the current site (28.5 px at 19 px) */
   --line-height-heading: 1.2;
   --line-height-accent: 1.1;

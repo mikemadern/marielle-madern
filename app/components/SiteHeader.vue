@@ -169,13 +169,19 @@ function current(to: string): 'page' | 'true' | undefined {
   min-block-size: var(--target-min);
   color: var(--text);
   font-weight: 400;
-  text-decoration: none;
-  transition: color 100ms;
+  /* The line is always there but transparent: under the mouse it fades in, and nothing moves */
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition:
+    color var(--duration-hover) var(--ease-hover),
+    text-decoration-color var(--duration-hover) var(--ease-hover);
 }
 
-.site-header__menu a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+@media (hover: hover) {
+  .site-header__menu a:hover {
+    text-decoration-color: currentcolor;
+  }
 }
 
 /* The current page in gold, with a thin gold line below it (proposal of the Designer): not only the color
@@ -243,10 +249,11 @@ function current(to: string): 'page' | 'true' | undefined {
   }
 }
 
-/* Pressed: deep terracotta (4.89:1 on white) and underlined */
+/* Pressed: deep terracotta (4.89:1 on white) and underlined, at once (100 ms) */
 .site-header__menu a:active {
   color: var(--color-terracotta-deep);
   text-decoration: underline;
   text-underline-offset: 0.3em;
+  transition-duration: 100ms;
 }
 </style>
