@@ -1,4 +1,4 @@
-// Opslag van de ingevulde formulieren in Cloudflare D1 (binding BERICHTEN), als back-up voor als Resend even niet
+// Opslag van de ingevulde formulieren in Cloudflare D1 (binding MESSAGES), als back-up voor als Resend even niet
 // bereikbaar is: een bericht staat dan in de database en wordt later opnieuw verstuurd (die herhaling komt in een
 // volgende stap). Na 30 dagen wordt het geanonimiseerd: naam, e-mailadres, bericht en extra gegevens verdwijnen, dag,
 // soort, onderwerp (of nummer) en de status blijven (dat zijn de statistieken).
@@ -9,24 +9,24 @@
 import { sendMail } from './shared.mjs'
 
 // De tabel; de eigenaar voert deze opdracht één keer uit in de D1-console (zie de README)
-export const SCHEMA = `CREATE TABLE berichten (
+export const SCHEMA = `CREATE TABLE messages (
   id TEXT PRIMARY KEY,
-  soort TEXT NOT NULL,
-  aangemaakt TEXT NOT NULL,
-  dag TEXT NOT NULL,
-  onderwerp TEXT NOT NULL,
-  naam TEXT,
+  kind TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  day TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  name TEXT,
   email TEXT,
-  bericht TEXT,
+  message TEXT,
   extra TEXT,
-  status_hoofd TEXT NOT NULL DEFAULT 'wacht',
-  status_tweede TEXT NOT NULL DEFAULT 'nvt',
-  pogingen INTEGER,
-  laatste_poging TEXT,
-  geanonimiseerd_op TEXT
+  status_primary TEXT NOT NULL DEFAULT 'pending',
+  status_secondary TEXT NOT NULL DEFAULT 'not_applicable',
+  attempts INTEGER,
+  last_attempt_at TEXT,
+  anonymized_at TEXT
 );
-CREATE INDEX berichten_dag ON berichten (dag);
-CREATE INDEX berichten_open ON berichten (status_hoofd, status_tweede);`
+CREATE INDEX messages_day ON messages (day);
+CREATE INDEX messages_open ON messages (status_primary, status_secondary);`
 
 // De dag in Europe/Amsterdam (JJJJ-MM-DD), niet in UTC: de eigenaar leest 'per dag' naar zijn eigen klok, en een
 // aanvraag om 23:30 hoort niet bij de volgende dag.
@@ -42,23 +42,23 @@ export const dayAmsterdam = (now = new Date()) => DAYS.format(now)
 // dan gaat het versturen gewoon door.
 export async function save(env, b, now = new Date()) {
   try {
-    if (!env.BERICHTEN) return null
+    if (!env.MESSAGES) return null
     const id = crypto.randomUUID()
-    await env.BERICHTEN.prepare(
-      `INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)`,
+    await env.MESSAGES.prepare(
+      `INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)`,
     )
       .bind(
         id,
-        b.soort,
+        b.kind,
         now.toISOString(),
         dayAmsterdam(now),
-        b.onderwerp,
-        b.naam,
+        b.subject,
+        b.name,
         b.email,
-        b.bericht ?? null,
+        b.message ?? null,
         b.extra ? JSON.stringify(b.extra) : null,
-        b.tweede ? 'wacht' : 'nvt',
+        b.secondary ? 'pending' : 'not_applicable',
       )
       .run()
     return id
@@ -67,8 +67,8 @@ export async function save(env, b, now = new Date()) {
   }
 }
 
-const COLUMNS = { hoofd: 'status_hoofd', tweede: 'status_tweede' }
-const STATUS = { ok: 'verzonden', permanent: 'mislukt' }
+const COLUMNS = { primary: 'status_primary', secondary: 'status_secondary' }
+const STATUS = { ok: 'sent', permanent: 'failed' }
 
 // Verstuurt een mail en werkt de status in de database bij: 'verzonden' bij gelukt, 'mislukt' bij een permanente fout,
 // en `wacht` blijft staan bij een tijdelijke fout (limiet, 5xx, geen verbinding): dan volgt een nieuwe poging. Elke
@@ -86,9 +86,9 @@ export async function sendAndMark(env, deps, { id, which, mail, sender }, now = 
 export async function mark(env, id, which, result, now = new Date()) {
   if (!id) return
   try {
-    await env.BERICHTEN.prepare(
-      `UPDATE berichten SET ${COLUMNS[which]} = CASE WHEN ?1 IS NULL THEN ${COLUMNS[which]} ELSE ?1 END,
-       pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3`,
+    await env.MESSAGES.prepare(
+      `UPDATE messages SET ${COLUMNS[which]} = CASE WHEN ?1 IS NULL THEN ${COLUMNS[which]} ELSE ?1 END,
+       attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3`,
     )
       .bind(STATUS[result] ?? null, now.toISOString(), id)
       .run()
@@ -104,8 +104,8 @@ export async function mark(env, id, which, result, now = new Date()) {
 export async function erase(env, id) {
   if (!id) return
   try {
-    await env.BERICHTEN.prepare(
-      'UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE id = ?1',
+    await env.MESSAGES.prepare(
+      'UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE id = ?1',
     )
       .bind(id)
       .run()

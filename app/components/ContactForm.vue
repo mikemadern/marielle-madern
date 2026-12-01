@@ -13,12 +13,12 @@ const F = TEXTS.errors
 
 type FormError = 'nameEmpty' | 'emailEmpty' | 'emailInvalid' | 'messageEmpty'
 
-const onderwerp = ref<'vraag' | 'boeking'>('vraag')
-const naam = ref('')
+const subject = ref<'question' | 'booking'>('question')
+const name = ref('')
 const email = ref('')
-const bericht = ref('')
+const message = ref('')
 // Wat bij een boeking is ingevuld blijft bewaard als de bezoeker even terugwisselt, maar gaat alleen mee bij 'Boeking'
-const boeking = reactive<Record<string, string>>(
+const booking = reactive<Record<string, string>>(
   Object.fromEntries(BOOKING_FIELDS.map((v) => [v.key, ''])),
 )
 const website = ref('') // verborgen veld tegen spam: een mens vult het niet in
@@ -49,21 +49,21 @@ onMounted(() => {
 const EMAIL_LINE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Een melding bij een veld verdwijnt zodra het veld klopt (niet bij elke toetsaanslag een nieuwe fout tonen)
-watch(naam, (v) => {
+watch(name, (v) => {
   if (nameError.value && v.trim()) nameError.value = null
 })
 watch(email, (v) => {
   if (emailError.value && EMAIL_LINE.test(v.trim())) emailError.value = null
 })
-watch(bericht, (v) => {
+watch(message, (v) => {
   if (messageError.value && v.trim()) messageError.value = null
 })
 
 function check(): boolean {
   const e = email.value.trim()
-  nameError.value = naam.value.trim() ? null : 'nameEmpty'
+  nameError.value = name.value.trim() ? null : 'nameEmpty'
   emailError.value = !e ? 'emailEmpty' : EMAIL_LINE.test(e) ? null : 'emailInvalid'
-  messageError.value = bericht.value.trim() ? null : 'messageEmpty'
+  messageError.value = message.value.trim() ? null : 'messageEmpty'
   return !nameError.value && !emailError.value && !messageError.value
 }
 
@@ -74,7 +74,7 @@ async function toFirstError() {
   else if (messageError.value) messageField.value?.focus()
 }
 
-const { busy, done, later, melding, send } = useFormSubmission({
+const { busy, done, delayed, melding, send } = useFormSubmission({
   path: '/api/contact',
   turnstile: { getToken, newToken, cleanUp },
   valField,
@@ -83,20 +83,20 @@ const { busy, done, later, melding, send } = useFormSubmission({
   validate: check,
   toFirstError,
   body: (token, val) => ({
-    onderwerp: onderwerp.value,
-    naam: naam.value,
+    subject: subject.value,
+    name: name.value,
     email: email.value,
-    bericht: bericht.value,
-    ...(onderwerp.value === 'boeking' ? boeking : {}),
+    message: message.value,
+    ...(subject.value === 'booking' ? booking : {}),
     token,
     website: val,
   }),
   // De server keurde een veld af: de fout staat dan bij dat veld (de boekingsvelden en het onderwerp kunnen niet
   // fout gaan door wat de bezoeker kan intikken: de velden hebben dezelfde maxima als de Worker)
-  serverFieldError: (veld) => {
-    if (veld === 'naam') nameError.value = 'nameEmpty'
-    else if (veld === 'email') emailError.value = 'emailInvalid'
-    else if (veld === 'bericht') messageError.value = 'messageEmpty'
+  serverFieldError: (field) => {
+    if (field === 'name') nameError.value = 'nameEmpty'
+    else if (field === 'email') emailError.value = 'emailInvalid'
+    else if (field === 'message') messageError.value = 'messageEmpty'
     else return false
     return true
   },
@@ -111,8 +111,8 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 <template>
   <section class="contact" aria-label="Contactformulier">
     <div v-if="done" class="card">
-      <FormMessage ref="bevestiging" soort="good" role="status" tabindex="-1">
-        <p v-if="later">{{ T.confirmationLater }}</p>
+      <FormMessage ref="bevestiging" kind="good" role="status" tabindex="-1">
+        <p v-if="delayed">{{ T.confirmationLater }}</p>
         <div v-else>
           <p class="message__heading">{{ T.confirmationHeading }}</p>
           <p>{{ T.bevestiging }}</p>
@@ -136,36 +136,36 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <p v-if="!ready" class="card__line without-script">{{ T.withoutScript }}</p>
 
       <fieldset class="consent">
-        <legend class="consent__heading">{{ T.onderwerp }}</legend>
+        <legend class="consent__heading">{{ T.subject }}</legend>
         <div class="consent__rows">
           <label for="contact-subject-question" class="consent__row">
             <input
               id="contact-subject-question"
-              v-model="onderwerp"
+              v-model="subject"
               class="consent__input"
               type="radio"
-              name="onderwerp"
-              value="vraag"
+              name="subject"
+              value="question"
               :disabled="!ready"
             />
-            <span>{{ T.vraag }}</span>
+            <span>{{ T.question }}</span>
           </label>
           <label for="contact-subject-booking" class="consent__row">
             <input
               id="contact-subject-booking"
-              v-model="onderwerp"
+              v-model="subject"
               class="consent__input"
               type="radio"
-              name="onderwerp"
-              value="boeking"
+              name="subject"
+              value="booking"
               :disabled="!ready"
             />
-            <span>{{ T.boeking }}</span>
+            <span>{{ T.booking }}</span>
           </label>
         </div>
       </fieldset>
 
-      <div v-if="onderwerp === 'boeking'" class="group">
+      <div v-if="subject === 'booking'" class="group">
         <fieldset class="group__set" aria-describedby="contact-booking-line">
           <legend class="consent__heading group__heading">{{ T.bookingHeading }}</legend>
           <p id="contact-booking-line" class="group__line">{{ T.bookingLine }}</p>
@@ -180,7 +180,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
             >
               <input
                 :id="`contact-${v.key}`"
-                v-model="boeking[v.key]"
+                v-model="booking[v.key]"
                 class="field__input"
                 type="text"
                 :name="v.key"
@@ -198,16 +198,16 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <FormField
         id="contact-name"
         error-id="contact-name-error"
-        :label="T.naam"
-        :fout="nameError ? F[nameError] : null"
+        :label="T.name"
+        :error="nameError ? F[nameError] : null"
       >
         <input
           id="contact-name"
           ref="nameField"
-          v-model="naam"
+          v-model="name"
           class="field__input"
           type="text"
-          name="naam"
+          name="name"
           autocomplete="name"
           enterkeyhint="next"
           maxlength="100"
@@ -222,7 +222,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         id="contact-email"
         error-id="contact-email-error"
         :label="T.email"
-        :fout="emailError ? F[emailError] : null"
+        :error="emailError ? F[emailError] : null"
       >
         <input
           id="contact-email"
@@ -247,15 +247,15 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <FormField
         id="contact-message"
         error-id="contact-message-error"
-        :label="T.bericht"
-        :fout="messageError ? F[messageError] : null"
+        :label="T.message"
+        :error="messageError ? F[messageError] : null"
       >
         <textarea
           id="contact-message"
           ref="messageField"
-          v-model="bericht"
+          v-model="message"
           class="field__input field__input--textarea"
-          name="bericht"
+          name="message"
           maxlength="5000"
           required
           :disabled="!ready"
@@ -285,7 +285,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       <div ref="widgetSpot" :class="['widget', checkOpen && 'widget--open']" />
 
       <div role="alert" class="holder">
-        <FormMessage v-if="melding" soort="error">
+        <FormMessage v-if="melding" kind="error">
           <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
           <p v-else-if="melding === 'druk'">
             {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a

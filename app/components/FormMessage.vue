@@ -2,13 +2,13 @@
 // Een melding in een formulier: `fout` (rode rand, uitroepteken) of `goed` (groene rand, vinkje), met de tekst in de
 // slot. Voor het plaatsen van `role`, `tabindex` en `ref` is het formulier zelf verantwoordelijk (ze vallen door naar
 // de buitenste `div`).
-defineProps<{ soort: 'error' | 'good' }>()
+defineProps<{ kind: 'error' | 'good' }>()
 </script>
 
 <template>
-  <div :class="['message', `message--${soort}`]">
+  <div :class="['message', `message--${kind}`]">
     <svg
-      v-if="soort === 'good'"
+      v-if="kind === 'good'"
       class="message__icon"
       viewBox="0 0 24 24"
       aria-hidden="true"

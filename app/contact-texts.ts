@@ -8,26 +8,26 @@ export { MAIL }
 // BOEKINGSVELDEN); `max` is het maximum van de Worker (worker/contact.mjs: 200 voor speeltijden, anders 100).
 export const BOOKING_FIELDS = [
   {
-    key: 'datumtijd',
+    key: 'dateTime',
     label: 'Datum en tijd',
     help: 'Weet je de datum nog niet? Laat het leeg.',
     max: 100,
   },
-  { key: 'plaats', label: 'Plaats', help: 'Stad of locatie is genoeg.', max: 100 },
+  { key: 'place', label: 'Plaats', help: 'Stad of locatie is genoeg.', max: 100 },
   {
-    key: 'gelegenheid',
+    key: 'occasion',
     label: 'Soort gelegenheid',
     help: 'Bijvoorbeeld een kerkdienst, concert of huwelijk.',
     max: 100,
   },
   {
-    key: 'aantal',
+    key: 'audience',
     label: 'Verwacht aantal bezoekers',
     help: 'Een ruwe schatting is prima.',
     max: 100,
   },
   {
-    key: 'speeltijden',
+    key: 'playTimes',
     label: 'Speeltijden en duur',
     help: 'Hoe laat begint het, en hoe lang duurt het? Ook dit mag je schatten.',
     max: 200,
@@ -41,15 +41,15 @@ export const BOOKING_FIELDS = [
 ] as const
 
 export const TEXTS = {
-  onderwerp: 'Waar gaat het over?',
-  vraag: 'Algemene vraag',
-  boeking: 'Boeking',
+  subject: 'Waar gaat het over?',
+  question: 'Algemene vraag',
+  booking: 'Boeking',
   // PLAATSVERVANGERS van de Designer (design/contactformulier.md), nog door de Tekstschrijver te bevestigen
   bookingHeading: 'Over de boeking',
   bookingLine: 'Vul in wat je al weet. Alles is optioneel.',
-  naam: 'Naam',
+  name: 'Naam',
   email: 'E-mailadres',
-  bericht: 'Bericht',
+  message: 'Bericht',
   // Zichtbaar zonder JavaScript of als het script niet laadt
   withoutScript: `Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar ${MAIL}.`,
   button: 'Verstuur mijn bericht',

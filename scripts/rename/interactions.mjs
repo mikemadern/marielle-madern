@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { pagesOf, serve } from './shots.mjs'
 
-// The simulated Worker answers in the names of the Worker that the site was built for: 'old' until step 4 (the default), 'new' after it
+// The simulated Worker answers in the names of the Worker that the site was built for: 'new' since step 4 (the default), 'old' for a site before it
 const VOCABULARY = {
   old: {
     error: 'fout',
@@ -76,7 +76,7 @@ const referenceProblems = (page) =>
     return problems
   })
 
-export async function recordInteractions(dir, shotsDir = null, vocabulary = 'old') {
+export async function recordInteractions(dir, shotsDir = null, vocabulary = 'new') {
   const V = VOCABULARY[vocabulary]
   const ANSWERS = answersFor(V)
   if (shotsDir) mkdirSync(shotsDir, { recursive: true })
@@ -374,7 +374,7 @@ export async function recordInteractions(dir, shotsDir = null, vocabulary = 'old
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2)
   const at = argv.indexOf('--vocabulary')
-  const vocabulary = at === -1 ? 'old' : argv.splice(at, 2)[1]
+  const vocabulary = at === -1 ? 'new' : argv.splice(at, 2)[1]
   if (!(vocabulary in VOCABULARY)) throw new Error('--vocabulary is old or new')
   const [dir, out, shots] = argv
   if (!dir || !out) {

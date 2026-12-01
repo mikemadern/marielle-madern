@@ -1,12 +1,12 @@
 <script setup lang="ts">
-const { data: pagina } = await useAsyncData('pagina-over-de-muziek', () =>
+const { data: pagina } = await useAsyncData('page-over-de-muziek', () =>
   queryCollection('pages').path('/over-de-muziek').first(),
 )
-const { data: tracks } = await useAsyncData('nummers-overzicht', () =>
+const { data: tracks } = await useAsyncData('tracks-overview', () =>
   queryCollection('tracks').select('path', 'title', 'cover', 'release', 'order').all(),
 )
 // De EP: titel en de zes nummers in de volgorde van de cd staan in content/uitgaven
-const { data: release } = await useAsyncData('uitgave-overzicht', () =>
+const { data: release } = await useAsyncData('release-overview', () =>
   queryCollection('releases').first(),
 )
 

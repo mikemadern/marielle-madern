@@ -3,7 +3,7 @@
 const route = useRoute()
 const path = route.path.replace(/\/$/, '') || '/'
 
-const { data: pagina } = await useAsyncData(`pagina-${path}`, () =>
+const { data: pagina } = await useAsyncData(`page-${path}`, () =>
   queryCollection('pages').path(path).first(),
 )
 

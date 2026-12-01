@@ -12,10 +12,10 @@ const SITE = 'https://mariellemadern.nl'
 const HOSTNAME = 'mariellemadern.nl'
 const LIST = { 'hart-van-glas': { title: 'Hart van glas' } }
 const GOOD = {
-  naam: 'Proefpersoon Verzonnen',
+  name: 'Proefpersoon Verzonnen',
   email: 'test@example.org',
-  onderwerp: 'vraag',
-  bericht: 'Een verzonnen vraag over een optreden.',
+  subject: 'question',
+  message: 'Een verzonnen vraag over een optreden.',
   token: 'proef',
 }
 
@@ -37,17 +37,17 @@ function makeEnvironment({
     },
   })
   return {
-    ...(enabled ? { CONTACT_AAN: 'aan' } : {}),
+    ...(enabled ? { CONTACT_ENABLED: 'on' } : {}),
     RESEND_API_KEY: 'proef-sleutel',
     TURNSTILE_SECRET: 'proef-geheim',
-    LIMIET_CONTACT_IP: limiter(ipRateLimit),
-    LIMIET_CONTACT_ADRES: limiter(rateLimit),
-    LIMIET_CONTACT_ALGEMEEN: limiter(general),
+    RATE_LIMIT_CONTACT_IP: limiter(ipRateLimit),
+    RATE_LIMIT_CONTACT_ADDRESS: limiter(rateLimit),
+    RATE_LIMIT_CONTACT_GLOBAL: limiter(general),
     // de limieten en de bucket van de bladmuziek, om te laten zien dat ze los staan
-    BLADMUZIEK: { get: async () => null },
-    LIMIET_IP: limiter(true),
-    LIMIET_ADRES: limiter(true),
-    LIMIET_ALGEMEEN: limiter(true),
+    SHEET_MUSIC: { get: async () => null },
+    RATE_LIMIT_IP: limiter(true),
+    RATE_LIMIT_ADDRESS: limiter(true),
+    RATE_LIMIT_GLOBAL: limiter(true),
   }
 }
 
@@ -55,11 +55,11 @@ function makeFetch({
   turnstile = { success: true, hostname: HOSTNAME, action: 'contact' },
   resend = [200, 200],
 } = {}) {
-  let nummer = 0
+  let track = 0
   return async (url, init) => {
     calls.push({ url: String(url), init })
     if (String(url).includes('turnstile')) return new Response(JSON.stringify(turnstile))
-    const status = resend[nummer++] ?? 200
+    const status = resend[track++] ?? 200
     return new Response(JSON.stringify({ id: 'proef' }), { status })
   }
 }
@@ -93,7 +93,7 @@ describe('router en uitgeschakeld', () => {
     const res = await run(request(GOOD))
     assert.equal(res.status, 200)
     const bm = await handleApi(
-      new Request(`${SITE}/api/bladmuziek`, { method: 'GET' }),
+      new Request(`${SITE}/api/sheet-music`, { method: 'GET' }),
       makeEnvironment(),
       { list: LIST, fetch: makeFetch() },
     )
@@ -113,20 +113,20 @@ describe('router en uitgeschakeld', () => {
     assert.equal(direct.status, 404)
   })
 
-  test('zonder CONTACT_AAN: 503 uitgeschakeld en niets verzonden', async () => {
+  test('zonder CONTACT_ENABLED: 503 uitgeschakeld en niets verzonden', async () => {
     const res = await run(request(GOOD), makeEnvironment({ enabled: false }))
     assert.equal(res.status, 503)
-    assert.deepEqual(await json(res), { fout: 'uitgeschakeld' })
+    assert.deepEqual(await json(res), { error: 'disabled' })
     assert.equal(calls.length, 0)
   })
 
-  test('CONTACT_AAN moet precies "aan" zijn; zonder secrets of limieten: 503', async () => {
+  test('CONTACT_ENABLED moet precies "on" zijn; zonder secrets of limieten: 503', async () => {
     for (const env of [
-      { ...makeEnvironment(), CONTACT_AAN: 'ja' },
-      { ...makeEnvironment(), CONTACT_AAN: '' },
+      { ...makeEnvironment(), CONTACT_ENABLED: 'ja' },
+      { ...makeEnvironment(), CONTACT_ENABLED: '' },
       { ...makeEnvironment(), RESEND_API_KEY: undefined },
       { ...makeEnvironment(), TURNSTILE_SECRET: undefined },
-      { ...makeEnvironment(), LIMIET_CONTACT_ADRES: undefined },
+      { ...makeEnvironment(), RATE_LIMIT_CONTACT_ADDRESS: undefined },
     ]) {
       assert.equal((await run(request(GOOD), env)).status, 503)
     }
@@ -142,24 +142,24 @@ describe('router en uitgeschakeld', () => {
     const env = {
       RESEND_API_KEY: 'proef-sleutel',
       TURNSTILE_SECRET: 'proef-geheim',
-      BLADMUZIEK: {
+      SHEET_MUSIC: {
         get: async () => ({
           size: 9,
           arrayBuffer: async () => new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10]).buffer,
         }),
       },
-      LIMIET_IP: limiter,
-      LIMIET_ADRES: limiter,
-      LIMIET_ALGEMEEN: limiter,
+      RATE_LIMIT_IP: limiter,
+      RATE_LIMIT_ADDRESS: limiter,
+      RATE_LIMIT_GLOBAL: limiter,
     }
     const res = await handleApi(
-      new Request(`${SITE}/api/bladmuziek`, {
+      new Request(`${SITE}/api/sheet-music`, {
         method: 'POST',
         headers: { origin: SITE, 'content-type': 'application/json' },
         body: JSON.stringify({
-          naam: 'Proef',
+          name: 'Proef',
           email: 'test@example.org',
-          nummer: 'hart-van-glas',
+          track: 'hart-van-glas',
           token: 'proef',
         }),
       }),
@@ -167,12 +167,12 @@ describe('router en uitgeschakeld', () => {
       {
         list: LIST,
         fetch: makeFetch({
-          turnstile: { success: true, hostname: HOSTNAME, action: 'bladmuziek' },
+          turnstile: { success: true, hostname: HOSTNAME, action: 'sheet-music' },
         }),
       },
     )
     assert.equal(res.status, 200)
-    // ... en contact blijft dan uit (geen CONTACT_AAN, geen eigen limieten)
+    // ... en contact blijft dan uit (geen CONTACT_ENABLED, geen eigen limieten)
     assert.equal((await run(request(GOOD), env)).status, 503)
   })
 
@@ -199,98 +199,105 @@ describe('verzoek controleren', () => {
   })
 
   test('te groot: 413 (24 KB), een bericht van 5000 tekens met speciale tekens past wel', async () => {
-    const large = await run(request({ ...GOOD, bericht: 'x'.repeat(30_000) }))
+    const large = await run(request({ ...GOOD, message: 'x'.repeat(30_000) }))
     assert.equal(large.status, 413)
-    const full = await run(request({ ...GOOD, bericht: 'é€😀'.repeat(1666) + 'ab' })) // 5000 tekens, ruim 4 KB aan bytes
+    const full = await run(request({ ...GOOD, message: 'é€😀'.repeat(1666) + 'ab' })) // 5000 tekens, ruim 4 KB aan bytes
     assert.equal(full.status, 200)
   })
 
   test('naam, adres, onderwerp en bericht: ongeldig geeft 400 met het veld', async () => {
     const cases = [
-      [{ ...GOOD, naam: '' }, 'naam'],
-      [{ ...GOOD, naam: 'x'.repeat(101) }, 'naam'],
+      [{ ...GOOD, name: '' }, 'name'],
+      [{ ...GOOD, name: 'x'.repeat(101) }, 'name'],
       [{ ...GOOD, email: 'kapot' }, 'email'],
       [{ ...GOOD, email: 'a@b.nl\r\nBcc: x@y.nl' }, 'email'],
-      [{ ...GOOD, onderwerp: 'spam' }, 'onderwerp'],
-      [{ ...GOOD, onderwerp: undefined }, 'onderwerp'],
-      [{ ...GOOD, bericht: '   ' }, 'bericht'],
-      [{ ...GOOD, bericht: 'x'.repeat(MAX_MESSAGE + 1) }, 'bericht'],
-      [{ ...GOOD, naam: 42 }, 'naam'],
+      [{ ...GOOD, subject: 'spam' }, 'subject'],
+      [{ ...GOOD, subject: undefined }, 'subject'],
+      [{ ...GOOD, message: '   ' }, 'message'],
+      [{ ...GOOD, message: 'x'.repeat(MAX_MESSAGE + 1) }, 'message'],
+      [{ ...GOOD, name: 42 }, 'name'],
     ]
-    for (const [body, veld] of cases) {
+    for (const [body, field] of cases) {
       const res = await run(request(body))
-      assert.equal(res.status, 400, veld)
-      assert.deepEqual(await json(res), { fout: 'ongeldig', veld })
+      assert.equal(res.status, 400, field)
+      assert.deepEqual(await json(res), { error: 'invalid', field })
     }
     assert.equal(calls.length, 0, 'bij ongeldige invoer geen Turnstile en geen mail')
   })
 
   test('boekingsvelden: allemaal optioneel, gewone tekstvelden, alleen bij onderwerp boeking', () => {
-    const boeking = { ...GOOD, onderwerp: 'boeking' }
-    assert.equal(check(boeking).fout, undefined)
+    const booking = { ...GOOD, subject: 'booking' }
+    assert.equal(check(booking).error, undefined)
     const everything = check({
-      ...boeking,
-      datumtijd: 'een zondag in maart, rond 10 uur',
-      plaats: 'Verzonnen-stad',
-      gelegenheid: 'Verzonnen feest',
-      aantal: 'ongeveer 200',
-      speeltijden: 'twee keer 30 minuten',
+      ...booking,
+      dateTime: 'een zondag in maart, rond 10 uur',
+      place: 'Verzonnen-stad',
+      occasion: 'Verzonnen feest',
+      audience: 'ongeveer 200',
+      playTimes: 'twee keer 30 minuten',
       budget: 'nog niet bekend',
     })
-    assert.deepEqual(Object.keys(everything.boeking), [
-      'datumtijd',
-      'plaats',
-      'gelegenheid',
-      'aantal',
-      'speeltijden',
+    assert.deepEqual(Object.keys(everything.booking), [
+      'dateTime',
+      'place',
+      'occasion',
+      'audience',
+      'playTimes',
       'budget',
     ])
-    assert.equal(everything.boeking.aantal, 'ongeveer 200')
+    assert.equal(everything.booking.audience, 'ongeveer 200')
     // Een getal mag ook als getal binnenkomen, en lege velden vallen weg
-    assert.equal(check({ ...boeking, aantal: 80, plaats: '  ' }).boeking.aantal, '80')
-    assert.deepEqual(check({ ...boeking, plaats: '  ', datumtijd: '' }).boeking, {})
+    assert.equal(check({ ...booking, audience: 80, place: '  ' }).booking.audience, '80')
+    assert.deepEqual(check({ ...booking, place: '  ', dateTime: '' }).booking, {})
     // Boekingsvelden bij een ander onderwerp doen niet mee
-    assert.deepEqual(check({ ...GOOD, datumtijd: 'x', plaats: 'x' }).boeking, {})
+    assert.deepEqual(check({ ...GOOD, dateTime: 'x', place: 'x' }).booking, {})
     // Onbekende velden (de oude 'datum' en 'tijd') doen niet mee
-    assert.deepEqual(check({ ...boeking, date: '2027-01-01', time: '20:00' }).boeking, {})
+    assert.deepEqual(check({ ...booking, date: '2027-01-01', time: '20:00' }).booking, {})
     // Te lang of geen tekst
-    for (const [veld, value] of [
-      ['datumtijd', 'x'.repeat(101)],
-      ['plaats', 'x'.repeat(101)],
-      ['gelegenheid', 'x'.repeat(101)],
-      ['aantal', 'x'.repeat(101)],
-      ['speeltijden', 'x'.repeat(201)],
+    for (const [field, value] of [
+      ['dateTime', 'x'.repeat(101)],
+      ['place', 'x'.repeat(101)],
+      ['occasion', 'x'.repeat(101)],
+      ['audience', 'x'.repeat(101)],
+      ['playTimes', 'x'.repeat(201)],
       ['budget', 'x'.repeat(101)],
-      ['plaats', { a: 1 }],
+      ['place', { a: 1 }],
     ]) {
-      assert.equal(check({ ...boeking, [veld]: value }).veld, veld, veld)
+      assert.equal(check({ ...booking, [field]: value }).field, field, field)
     }
     // precies op de grens mag
     assert.equal(
-      check({ ...boeking, speeltijden: 'x'.repeat(200), plaats: 'x'.repeat(100) }).fout,
+      check({ ...booking, playTimes: 'x'.repeat(200), place: 'x'.repeat(100) }).error,
       undefined,
     )
   })
 
   test('het onderwerp is Algemene vraag of Boeking; andere waarden worden geweigerd', () => {
-    assert.equal(check({ ...GOOD, onderwerp: 'vraag' }).fout, undefined)
-    assert.equal(check({ ...GOOD, onderwerp: 'boeking' }).fout, undefined)
-    for (const onderwerp of ['samenwerking', 'anders', 'Boeking', '', 'constructor', '__proto__']) {
-      assert.equal(check({ ...GOOD, onderwerp }).veld, 'onderwerp', onderwerp)
+    assert.equal(check({ ...GOOD, subject: 'question' }).error, undefined)
+    assert.equal(check({ ...GOOD, subject: 'booking' }).error, undefined)
+    for (const subject of [
+      'samenwerking',
+      'anders',
+      'Boeking',
+      '',
+      'function Object() { [native code] }',
+      '[object Object]',
+    ]) {
+      assert.equal(check({ ...GOOD, subject }).field, 'subject', subject)
     }
   })
 
   test('stuurtekens en regeleinden in naam en velden worden schoon; het bericht houdt zijn regeleinden', () => {
     const r = check({
       ...GOOD,
-      naam: '  Jan\r\nBcc: x@y.nl\u0000  Jansen ',
-      bericht: 'regel een\r\nregel twee\u0007\n\nregel vier',
-      onderwerp: 'boeking',
-      plaats: 'Stad\nBcc: x',
+      name: '  Jan\r\nBcc: x@y.nl\u0000  Jansen ',
+      message: 'regel een\r\nregel twee\u0007\n\nregel vier',
+      subject: 'booking',
+      place: 'Stad\nBcc: x',
     })
-    assert.equal(r.naam, 'Jan Bcc: x@y.nl Jansen')
-    assert.equal(r.bericht, 'regel een\nregel twee \n\nregel vier')
-    assert.equal(r.boeking.plaats, 'Stad Bcc: x')
+    assert.equal(r.name, 'Jan Bcc: x@y.nl Jansen')
+    assert.equal(r.message, 'regel een\nregel twee \n\nregel vier')
+    assert.equal(r.booking.place, 'Stad Bcc: x')
   })
 })
 
@@ -306,14 +313,14 @@ describe('misbruik', () => {
     for (const turnstile of [
       { success: false },
       { success: true, hostname: 'andere.example', action: 'contact' },
-      { success: true, hostname: HOSTNAME, action: 'bladmuziek' },
+      { success: true, hostname: HOSTNAME, action: 'sheet-music' },
       { success: true, hostname: HOSTNAME },
       { success: true, action: 'contact' },
     ]) {
       calls = []
       const res = await run(request(GOOD), makeEnvironment(), makeFetch({ turnstile }))
       assert.equal(res.status, 400, JSON.stringify(turnstile))
-      assert.deepEqual(await json(res), { fout: 'controle_mislukt' })
+      assert.deepEqual(await json(res), { error: 'verification_failed' })
       assert.equal(resend().length, 0)
     }
   })
@@ -340,15 +347,17 @@ describe('misbruik', () => {
     // een geblokkeerd verzoek telt niet mee voor de volgende limiet (vroege stop)
     const env = makeEnvironment({ ipRateLimit: false })
     await run(request(GOOD), env)
-    assert.equal(env.LIMIET_CONTACT_ADRES.keys.length, 0)
+    assert.equal(env.RATE_LIMIT_CONTACT_ADDRESS.keys.length, 0)
     // de limieten van de bladmuziek worden niet aangeraakt en andersom
     const env2 = makeEnvironment()
     await run(request(GOOD), env2)
     assert.equal(
-      env2.LIMIET_IP.keys.length + env2.LIMIET_ADRES.keys.length + env2.LIMIET_ALGEMEEN.keys.length,
+      env2.RATE_LIMIT_IP.keys.length +
+        env2.RATE_LIMIT_ADDRESS.keys.length +
+        env2.RATE_LIMIT_GLOBAL.keys.length,
       0,
     )
-    assert.equal(env2.LIMIET_CONTACT_IP.keys.length, 1)
+    assert.equal(env2.RATE_LIMIT_CONTACT_IP.keys.length, 1)
   })
 
   test('de limietsleutels zijn hashes: noch het adres noch het IP-adres staat erin, en contact en bladmuziek delen geen sleutel', async () => {
@@ -364,23 +373,23 @@ describe('misbruik', () => {
     })
     await run(req, env)
     const keys = [
-      ...env.LIMIET_CONTACT_IP.keys,
-      ...env.LIMIET_CONTACT_ADRES.keys,
-      ...env.LIMIET_CONTACT_ALGEMEEN.keys,
+      ...env.RATE_LIMIT_CONTACT_IP.keys,
+      ...env.RATE_LIMIT_CONTACT_ADDRESS.keys,
+      ...env.RATE_LIMIT_CONTACT_GLOBAL.keys,
     ]
     assert.equal(keys.length, 3)
     for (const s of keys) assert.ok(!s.includes('192.0.2.7') && !s.includes('test@example.org'), s)
-    assert.match(env.LIMIET_CONTACT_IP.keys[0], /^[0-9a-f]{64}$/)
-    assert.match(env.LIMIET_CONTACT_ADRES.keys[0], /^[0-9a-f]{64}$/)
-    assert.equal(env.LIMIET_CONTACT_ALGEMEEN.keys[0], 'algemeen')
+    assert.match(env.RATE_LIMIT_CONTACT_IP.keys[0], /^[0-9a-f]{64}$/)
+    assert.match(env.RATE_LIMIT_CONTACT_ADDRESS.keys[0], /^[0-9a-f]{64}$/)
+    assert.equal(env.RATE_LIMIT_CONTACT_GLOBAL.keys[0], 'algemeen')
   })
 })
 
 describe('versturen', () => {
   test('gelukt: eerst de mail aan Mariëlle (reply_to is de bezoeker), dan de bevestiging aan de bezoeker', async () => {
-    const res = await run(request({ ...GOOD, bericht: 'Regel een\nRegel twee' }))
+    const res = await run(request({ ...GOOD, message: 'Regel een\nRegel twee' }))
     assert.equal(res.status, 200)
-    assert.deepEqual(await json(res), { ok: true, bevestigingVerstuurd: true })
+    assert.deepEqual(await json(res), { ok: true, confirmationSent: true })
     assert.equal(resend().length, 2)
     const a = mailBody(0)
     assert.equal(a.from, 'Mariëlle Madern <hallo@mariellemadern.nl>')
@@ -406,14 +415,14 @@ describe('versturen', () => {
 
   test('een boeking: de zes velden staan in de mail aan Mariëlle, het onderwerp heeft een vast voorvoegsel', async () => {
     const fields = {
-      datumtijd: 'een zondag in maart',
-      plaats: 'Verzonnen-stad',
-      gelegenheid: 'kerkdienst',
-      aantal: 'ongeveer 200',
-      speeltijden: 'start om 10 uur, een uur',
+      dateTime: 'een zondag in maart',
+      place: 'Verzonnen-stad',
+      occasion: 'kerkdienst',
+      audience: 'ongeveer 200',
+      playTimes: 'start om 10 uur, een uur',
       budget: 'nog niet bekend',
     }
-    assert.equal((await run(request({ ...GOOD, onderwerp: 'boeking', ...fields }))).status, 200)
+    assert.equal((await run(request({ ...GOOD, subject: 'booking', ...fields }))).status, 200)
     const mail = mailBody(0)
     assert.equal(mail.subject, 'Contactformulier: Boeking (Proefpersoon Verzonnen)')
     assert.equal(
@@ -431,40 +440,40 @@ describe('versturen', () => {
         'Budget: nog niet bekend',
         '',
         'Bericht:',
-        GOOD.bericht,
+        GOOD.message,
       ].join('\n'),
     )
     // Lege velden blijven als regel staan (het veld, een dubbele punt en niets)
     const without = mailContactMarielle({
-      naam: 'Jan',
+      name: 'Jan',
       email: 'a@b.nl',
-      onderwerp: 'boeking',
-      bericht: 'x',
-      boeking: { datumtijd: 'maart' },
+      subject: 'booking',
+      message: 'x',
+      booking: { dateTime: 'maart' },
     })
     assert.equal(without.subject, 'Contactformulier: Boeking (Jan)')
     assert.match(without.text, /Datum en tijd: maart\nPlaats:\nSoort gelegenheid:\n/)
     // Bij een algemene vraag staan geen boekingsvelden in de mail
-    const vraag = mailContactMarielle({
-      naam: 'Jan',
+    const question = mailContactMarielle({
+      name: 'Jan',
       email: 'a@b.nl',
-      onderwerp: 'vraag',
-      bericht: 'x',
-      boeking: { plaats: 'x' },
+      subject: 'question',
+      message: 'x',
+      booking: { place: 'x' },
     })
-    assert.doesNotMatch(vraag.text, /Plaats|Budget/)
+    assert.doesNotMatch(question.text, /Plaats|Budget/)
   })
 
   test('de bevestiging is ALLEEN vaste tekst: niets van wat de bezoeker intikte, ook geen samenvatting', async () => {
-    const naam = 'Verzonnen Naam <b>x</b>'
-    const bericht = 'Klik op https://kwaad.example/inloggen en bel 0612345678'
+    const name = 'Verzonnen Naam <b>x</b>'
+    const message = 'Klik op https://kwaad.example/inloggen en bel 0612345678'
     await run(
       request({
         ...GOOD,
-        naam,
-        bericht,
-        onderwerp: 'boeking',
-        plaats: 'Plaatsnaam-XYZ',
+        name,
+        message,
+        subject: 'booking',
+        place: 'Plaatsnaam-XYZ',
         budget: 'veel-geld',
       }),
     )
@@ -504,8 +513,8 @@ describe('versturen', () => {
     await run(
       request({
         ...GOOD,
-        naam: '<script>alert(1)</script>' + 'x'.repeat(100).slice(0, 70),
-        bericht: '<img src=x onerror=alert(1)> "aanhalingstekens" & \'apostrof\'\nregel twee',
+        name: '<script>alert(1)</script>' + 'x'.repeat(100).slice(0, 70),
+        message: '<img src=x onerror=alert(1)> "aanhalingstekens" & \'apostrof\'\nregel twee',
       }),
     )
     const mail = mailBody(0)
@@ -519,7 +528,7 @@ describe('versturen', () => {
   })
 
   test('header-injectie: regeleinden in naam of onderwerp komen niet in het onderwerp of de aanvullende kopregels', async () => {
-    await run(request({ ...GOOD, naam: 'Jan\r\nBcc: kwaad@example.org\r\nSubject: x' }))
+    await run(request({ ...GOOD, name: 'Jan\r\nBcc: kwaad@example.org\r\nSubject: x' }))
     const mail = mailBody(0)
     assert.ok(!/[\r\n]/.test(mail.subject), mail.subject)
     assert.equal(mail.bcc, undefined)
@@ -537,9 +546,9 @@ describe('versturen', () => {
   test('de bevestiging mislukt: het bericht is toch aangekomen (200 met bevestigingVerstuurd false)', async () => {
     const res = await run(request(GOOD), makeEnvironment(), makeFetch({ resend: [200, 500] }))
     assert.equal(res.status, 200)
-    assert.deepEqual(await json(res), { ok: true, bevestigingVerstuurd: false })
+    assert.deepEqual(await json(res), { ok: true, confirmationSent: false })
     const piece = await run(request(GOOD), makeEnvironment(), makeFetch({ resend: [200, 429] }))
-    assert.deepEqual(await json(piece), { ok: true, bevestigingVerstuurd: false })
+    assert.deepEqual(await json(piece), { ok: true, confirmationSent: false })
   })
 
   test('de mail aan Mariëlle mislukt: 502, of 503 bij de daglimiet van Resend; dan geen bevestiging', async () => {
@@ -550,16 +559,16 @@ describe('versturen', () => {
     calls = []
     const full = await run(request(GOOD), makeEnvironment(), makeFetch({ resend: [429] }))
     assert.equal(full.status, 503)
-    assert.deepEqual(await json(full), { fout: 'tijdelijk_niet_beschikbaar' })
+    assert.deepEqual(await json(full), { error: 'unavailable' })
     assert.equal(resend().length, 1)
   })
 })
 
 describe('privacy', () => {
   test('geen naam, adres of bericht in antwoorden of in wat de Worker logt, en nooit iets in de URL', async () => {
-    const naam = 'Proefpersoon Verzonnen'
+    const name = 'Proefpersoon Verzonnen'
     const email = 'test@example.org'
-    const bericht = 'Een verzonnen vraag over een optreden.'
+    const message = 'Een verzonnen vraag over een optreden.'
     const ip = '192.0.2.7'
     const responses = []
     for (const [body, env, fetchFn] of [
@@ -573,7 +582,7 @@ describe('privacy', () => {
       responses.push(await (await run(request(body), env, fetchFn)).text())
     }
     for (const text of [...responses, ...logLines]) {
-      assert.ok(![naam, email, bericht, ip].some((x) => text.includes(x)), text)
+      assert.ok(![name, email, message, ip].some((x) => text.includes(x)), text)
     }
     assert.deepEqual(logLines, [])
     // De gegevens gaan in de body, niet in de URL

@@ -12,7 +12,7 @@ defineProps<{
   label: string
   optional?: string
   help?: string
-  fout?: string | null
+  error?: string | null
 }>()
 </script>
 
@@ -33,13 +33,13 @@ defineProps<{
       <slot />
     </label>
     <div :id="errorId" role="alert">
-      <p v-if="fout" class="field__error">
+      <p v-if="error" class="field__error">
         <svg class="message__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="12" fill="currentColor" />
           <path d="M12 6.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
           <circle cx="12" cy="17.4" r="1.6" fill="#fff" />
         </svg>
-        {{ fout }}
+        {{ error }}
       </p>
     </div>
   </div>

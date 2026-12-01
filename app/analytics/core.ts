@@ -8,7 +8,7 @@
 export const ANALYTICS_ID = 'G-BGT61CLPN3'
 
 // De keuze van de bezoeker staat in local storage: geen cookie, geen id, geen persoonsgegeven (alleen ja of nee en een datum)
-export const CONSENT_KEY = 'mm-keuze'
+export const CONSENT_KEY = 'mm-consent'
 // Versie 2: een keuze uit de voorbereidende versie (v1, toen er nog geen banner was) geldt niet. Niemand heeft 'ja' zonder dat
 // de banner is getoond; wie nog een v1-waarde heeft, krijgt de banner opnieuw.
 const CONSENT_VERSION = 2

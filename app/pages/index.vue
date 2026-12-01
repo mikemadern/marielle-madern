@@ -2,7 +2,7 @@
 import type { TrackItem } from '~/components/TrackCards.vue'
 
 const { data: home } = await useAsyncData('home', () => queryCollection('home').first())
-const { data: tracks } = await useAsyncData('home-nummers', () =>
+const { data: tracks } = await useAsyncData('home-tracks', () =>
   queryCollection('tracks')
     .select(
       'path',
@@ -46,7 +46,7 @@ const items = computed<TrackItem[]>(() => {
 })
 
 // Het EP-blok: titel, cover en prijs komen uit de gegevens van de EP (content/uitgaven)
-const { data: release } = await useAsyncData('home-uitgave', () =>
+const { data: release } = await useAsyncData('home-release', () =>
   queryCollection('releases').first(),
 )
 const epPrice = computed(() => {

@@ -6,9 +6,9 @@ export const TEXTS = {
   heading: 'Bladmuziek van dit nummer',
   link: 'Bladmuziek van dit nummer',
   line: 'Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis.',
-  naam: 'Naam',
+  name: 'Naam',
   email: 'E-mailadres',
-  nieuwsbrief: 'Ik wil de nieuwsbrief ontvangen.',
+  newsletter: 'Ik wil de nieuwsbrief ontvangen.',
   newsletterAria: 'Ik wil de nieuwsbrief ontvangen (optioneel)',
   // TE BEVESTIGEN door Mariëlle (hoe vaak de nieuwsbrief verschijnt en wat erin staat): alleen de eerste zin van
   // de Tekstschrijver staat hier, de rest van de uitleg ontbreekt tot het besluit er is.

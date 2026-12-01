@@ -9,7 +9,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"nieuwsbriefAangemeld\":false}"
+      "body": "{\"ok\":true,\"newsletterSubscribed\":false}"
     },
     "calls": [
       {
@@ -24,31 +24,31 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Proefpersoon Verzonnen,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Proefpersoon Verzonnen,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "bladmuziek",
+          "sheet_music",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
           "hart-van-glas",
           "Proefpersoon Verzonnen",
           "test@example.org",
           null,
-          "{\"nieuwsbrief\":false}",
-          "nvt"
+          "{\"newsletter\":false}",
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -57,19 +57,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": null,
-        "extra": "{\"nieuwsbrief\":false}",
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": null,
+        "extra": "{\"newsletter\":false}",
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -78,7 +78,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -92,7 +92,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"nieuwsbriefAangemeld\":true}"
+      "body": "{\"ok\":true,\"newsletterSubscribed\":true}"
     },
     "calls": [
       {
@@ -107,7 +107,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Proefpersoon Verzonnen,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nJe bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Proefpersoon Verzonnen,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       },
@@ -119,37 +119,37 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proefpersoon Verzonnen\",\"BRON\":\"bladmuziek:hart-van-glas\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proefpersoon Verzonnen\",\"SOURCE\":\"sheet-music:hart-van-glas\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "bladmuziek",
+          "sheet_music",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
           "hart-van-glas",
           "Proefpersoon Verzonnen",
           "test@example.org",
           null,
-          "{\"nieuwsbrief\":true}",
-          "wacht"
+          "{\"newsletter\":true}",
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -158,19 +158,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": null,
-        "extra": "{\"nieuwsbrief\":true}",
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": null,
+        "extra": "{\"newsletter\":true}",
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -179,7 +179,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -193,7 +193,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"nieuwsbriefAangemeld\":true}"
+      "body": "{\"ok\":true,\"newsletterSubscribed\":true}"
     },
     "calls": [
       {
@@ -208,7 +208,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Proefpersoon Verzonnen,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nJe bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Proefpersoon Verzonnen,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       },
@@ -220,7 +220,7 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proefpersoon Verzonnen\",\"BRON\":\"bladmuziek:hart-van-glas\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proefpersoon Verzonnen\",\"SOURCE\":\"sheet-music:hart-van-glas\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       },
       {
         "url": "https://api.brevo.com/v3/contacts",
@@ -235,32 +235,32 @@
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "bladmuziek",
+          "sheet_music",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
           "hart-van-glas",
           "Proefpersoon Verzonnen",
           "test@example.org",
           null,
-          "{\"nieuwsbrief\":true}",
-          "wacht"
+          "{\"newsletter\":true}",
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -269,19 +269,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": null,
-        "extra": "{\"nieuwsbrief\":true}",
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": null,
+        "extra": "{\"newsletter\":true}",
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -290,7 +290,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -304,7 +304,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"nieuwsbriefAangemeld\":false}"
+      "body": "{\"ok\":true,\"newsletterSubscribed\":false}"
     },
     "calls": [
       {
@@ -319,7 +319,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Proefpersoon Verzonnen,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nJe bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Proefpersoon Verzonnen,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       },
@@ -331,35 +331,35 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proefpersoon Verzonnen\",\"BRON\":\"bladmuziek:hart-van-glas\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proefpersoon Verzonnen\",\"SOURCE\":\"sheet-music:hart-van-glas\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "bladmuziek",
+          "sheet_music",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
           "hart-van-glas",
           "Proefpersoon Verzonnen",
           "test@example.org",
           null,
-          "{\"nieuwsbrief\":true}",
-          "wacht"
+          "{\"newsletter\":true}",
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
           null,
           "2026-11-24T10:00:00.000Z",
@@ -370,19 +370,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": null,
-        "extra": "{\"nieuwsbrief\":true}",
-        "status_hoofd": "verzonden",
-        "status_tweede": "wacht",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": null,
+        "extra": "{\"newsletter\":true}",
+        "status_primary": "sent",
+        "status_secondary": "pending",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -391,7 +391,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -405,7 +405,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"onbekend_nummer\"}"
+      "body": "{\"error\":\"unknown_track\"}"
     },
     "calls": [],
     "sql": [],
@@ -424,7 +424,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"geen_bestand\"}"
+      "body": "{\"error\":\"no_file\"}"
     },
     "calls": [
       {
@@ -442,6 +442,7 @@
       "algemeen"
     ],
     "bucketKeys": [
+      "sheet-music/hart-van-glas.pdf",
       "bladmuziek/hart-van-glas.pdf"
     ],
     "log": []
@@ -456,7 +457,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"email\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"email\"}"
     },
     "calls": [],
     "sql": [],
@@ -475,7 +476,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"naam\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"name\"}"
     },
     "calls": [],
     "sql": [],
@@ -494,7 +495,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [],
     "sql": [],
@@ -513,7 +514,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -539,7 +540,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -565,7 +566,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -592,7 +593,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"te_vaak\"}"
+      "body": "{\"error\":\"too_many_requests\"}"
     },
     "calls": [
       {
@@ -622,7 +623,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"te_vaak\"}"
+      "body": "{\"error\":\"too_many_requests\"}"
     },
     "calls": [
       {
@@ -650,7 +651,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"later\":true,\"nieuwsbriefAangemeld\":false}"
+      "body": "{\"ok\":true,\"delayed\":true,\"newsletterSubscribed\":false}"
     },
     "calls": [
       {
@@ -665,29 +666,29 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Proefpersoon Verzonnen,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Proefpersoon Verzonnen,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "bladmuziek",
+          "sheet_music",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
           "hart-van-glas",
           "Proefpersoon Verzonnen",
           "test@example.org",
           null,
-          "{\"nieuwsbrief\":false}",
-          "nvt"
+          "{\"newsletter\":false}",
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
           null,
           "2026-11-24T10:00:00.000Z",
@@ -698,19 +699,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": null,
-        "extra": "{\"nieuwsbrief\":false}",
-        "status_hoofd": "wacht",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": null,
+        "extra": "{\"newsletter\":false}",
+        "status_primary": "pending",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -719,7 +720,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -733,7 +734,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"verzenden_mislukt\"}"
+      "body": "{\"error\":\"send_failed\"}"
     },
     "calls": [
       {
@@ -748,31 +749,31 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Proefpersoon Verzonnen,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Proefpersoon Verzonnen,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "bladmuziek",
+          "sheet_music",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
           "hart-van-glas",
           "Proefpersoon Verzonnen",
           "test@example.org",
           null,
-          "{\"nieuwsbrief\":false}",
-          "nvt"
+          "{\"newsletter\":false}",
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "mislukt",
+          "failed",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -781,19 +782,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": null,
-        "extra": "{\"nieuwsbrief\":false}",
-        "status_hoofd": "mislukt",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": null,
+        "extra": "{\"newsletter\":false}",
+        "status_primary": "failed",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -802,7 +803,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -817,7 +818,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"methode\"}"
+      "body": "{\"error\":\"method\"}"
     },
     "calls": [],
     "sql": [],
@@ -836,7 +837,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"inhoudstype\"}"
+      "body": "{\"error\":\"content_type\"}"
     },
     "calls": [],
     "sql": [],
@@ -855,7 +856,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\"}"
+      "body": "{\"error\":\"invalid\"}"
     },
     "calls": [],
     "sql": [],
@@ -874,7 +875,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"verboden\"}"
+      "body": "{\"error\":\"forbidden\"}"
     },
     "calls": [],
     "sql": [],
@@ -893,7 +894,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"te_groot\"}"
+      "body": "{\"error\":\"too_large\"}"
     },
     "calls": [],
     "sql": [],
@@ -912,7 +913,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"nieuwsbriefAangemeld\":false}"
+      "body": "{\"ok\":true,\"newsletterSubscribed\":false}"
     },
     "calls": [
       {
@@ -939,7 +940,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -953,7 +954,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"nieuwsbriefAangemeld\":false}"
+      "body": "{\"ok\":true,\"newsletterSubscribed\":false}"
     },
     "calls": [
       {
@@ -974,7 +975,7 @@
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)"
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)"
       }
     ],
     "rows": [],
@@ -984,7 +985,7 @@
       "algemeen"
     ],
     "bucketKeys": [
-      "bladmuziek/hart-van-glas.pdf"
+      "sheet-music/hart-van-glas.pdf"
     ],
     "log": []
   },
@@ -998,7 +999,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"bevestigingVerstuurd\":true}"
+      "body": "{\"ok\":true,\"confirmationSent\":true}"
     },
     "calls": [
       {
@@ -1013,7 +1014,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"test@example.org\",\"subject\":\"Contactformulier: Algemene vraag (Proefpersoon Verzonnen)\",\"text\":\"Onderwerp: Algemene vraag\\nNaam: Proefpersoon Verzonnen\\nE-mailadres: test@example.org\\n\\nBericht:\\nEen verzonnen vraag over een optreden.\",\"html\":\"<p>Onderwerp: Algemene vraag</p>\\n<p>Naam: Proefpersoon Verzonnen</p>\\n<p>E-mailadres: test@example.org</p>\\n<br>\\n<p>Bericht:</p>\\n<p>Een verzonnen vraag over een optreden.</p>\"}"
       },
@@ -1023,39 +1024,39 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-tweede"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-secondary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"Je bericht aan Mariëlle Madern is binnengekomen\",\"text\":\"Dag,\\n\\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\\n\\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag,</p>\\n<p>Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.</p>\\n<p>Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
           "contact",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "vraag",
+          "question",
           "Proefpersoon Verzonnen",
           "test@example.org",
           "Een verzonnen vraag over een optreden.",
           null,
-          "wacht"
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1064,19 +1065,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "vraag",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "contact",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "question",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": "Een verzonnen vraag over een optreden.",
+        "message": "Een verzonnen vraag over een optreden.",
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1097,7 +1098,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"bevestigingVerstuurd\":true}"
+      "body": "{\"ok\":true,\"confirmationSent\":true}"
     },
     "calls": [
       {
@@ -1112,7 +1113,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"test@example.org\",\"subject\":\"Contactformulier: Boeking (Proefpersoon Verzonnen)\",\"text\":\"Onderwerp: Boeking\\nNaam: Proefpersoon Verzonnen\\nE-mailadres: test@example.org\\n\\nDatum en tijd: een zondag in maart\\nPlaats: Verzonnen-stad\\nSoort gelegenheid: kerkdienst\\nVerwacht aantal bezoekers: ongeveer 200\\nSpeeltijden en duur: start om 10 uur, een uur\\nBudget: nog niet bekend\\n\\nBericht:\\nEen verzonnen vraag over een optreden.\",\"html\":\"<p>Onderwerp: Boeking</p>\\n<p>Naam: Proefpersoon Verzonnen</p>\\n<p>E-mailadres: test@example.org</p>\\n<br>\\n<p>Datum en tijd: een zondag in maart</p>\\n<p>Plaats: Verzonnen-stad</p>\\n<p>Soort gelegenheid: kerkdienst</p>\\n<p>Verwacht aantal bezoekers: ongeveer 200</p>\\n<p>Speeltijden en duur: start om 10 uur, een uur</p>\\n<p>Budget: nog niet bekend</p>\\n<br>\\n<p>Bericht:</p>\\n<p>Een verzonnen vraag over een optreden.</p>\"}"
       },
@@ -1122,39 +1123,39 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-tweede"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-secondary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"Je bericht aan Mariëlle Madern is binnengekomen\",\"text\":\"Dag,\\n\\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\\n\\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag,</p>\\n<p>Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.</p>\\n<p>Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
           "contact",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "boeking",
+          "booking",
           "Proefpersoon Verzonnen",
           "test@example.org",
           "Een verzonnen vraag over een optreden.",
-          "{\"datumtijd\":\"een zondag in maart\",\"plaats\":\"Verzonnen-stad\",\"gelegenheid\":\"kerkdienst\",\"aantal\":\"ongeveer 200\",\"speeltijden\":\"start om 10 uur, een uur\",\"budget\":\"nog niet bekend\"}",
-          "wacht"
+          "{\"dateTime\":\"een zondag in maart\",\"place\":\"Verzonnen-stad\",\"occasion\":\"kerkdienst\",\"audience\":\"ongeveer 200\",\"playTimes\":\"start om 10 uur, een uur\",\"budget\":\"nog niet bekend\"}",
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1163,19 +1164,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "boeking",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "contact",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "booking",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": "Een verzonnen vraag over een optreden.",
-        "extra": "{\"datumtijd\":\"een zondag in maart\",\"plaats\":\"Verzonnen-stad\",\"gelegenheid\":\"kerkdienst\",\"aantal\":\"ongeveer 200\",\"speeltijden\":\"start om 10 uur, een uur\",\"budget\":\"nog niet bekend\"}",
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": "Een verzonnen vraag over een optreden.",
+        "extra": "{\"dateTime\":\"een zondag in maart\",\"place\":\"Verzonnen-stad\",\"occasion\":\"kerkdienst\",\"audience\":\"ongeveer 200\",\"playTimes\":\"start om 10 uur, een uur\",\"budget\":\"nog niet bekend\"}",
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1196,7 +1197,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"bevestigingVerstuurd\":true}"
+      "body": "{\"ok\":true,\"confirmationSent\":true}"
     },
     "calls": [
       {
@@ -1211,7 +1212,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"test@example.org\",\"subject\":\"Contactformulier: Algemene vraag (Proefpersoon Verzonnen)\",\"text\":\"Onderwerp: Algemene vraag\\nNaam: Proefpersoon Verzonnen\\nE-mailadres: test@example.org\\n\\nBericht:\\nEen verzonnen vraag over een optreden.\",\"html\":\"<p>Onderwerp: Algemene vraag</p>\\n<p>Naam: Proefpersoon Verzonnen</p>\\n<p>E-mailadres: test@example.org</p>\\n<br>\\n<p>Bericht:</p>\\n<p>Een verzonnen vraag over een optreden.</p>\"}"
       },
@@ -1221,39 +1222,39 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-tweede"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-secondary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"Je bericht aan Mariëlle Madern is binnengekomen\",\"text\":\"Dag,\\n\\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\\n\\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag,</p>\\n<p>Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.</p>\\n<p>Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
           "contact",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "vraag",
+          "question",
           "Proefpersoon Verzonnen",
           "test@example.org",
           "Een verzonnen vraag over een optreden.",
           null,
-          "wacht"
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1262,19 +1263,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "vraag",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "contact",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "question",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": "Een verzonnen vraag over een optreden.",
+        "message": "Een verzonnen vraag over een optreden.",
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1295,7 +1296,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"plaats\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"place\"}"
     },
     "calls": [],
     "sql": [],
@@ -1314,7 +1315,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"onderwerp\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"subject\"}"
     },
     "calls": [],
     "sql": [],
@@ -1333,7 +1334,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"bericht\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"message\"}"
     },
     "calls": [],
     "sql": [],
@@ -1352,7 +1353,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"bevestigingVerstuurd\":true}"
+      "body": "{\"ok\":true,\"confirmationSent\":true}"
     },
     "calls": [
       {
@@ -1367,7 +1368,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"test@example.org\",\"subject\":\"Contactformulier: Algemene vraag (Proefpersoon Verzonnen)\",\"text\":\"Onderwerp: Algemene vraag\\nNaam: Proefpersoon Verzonnen\\nE-mailadres: test@example.org\\n\\nBericht:\\nregel een\\nregel twee \\ttab\",\"html\":\"<p>Onderwerp: Algemene vraag</p>\\n<p>Naam: Proefpersoon Verzonnen</p>\\n<p>E-mailadres: test@example.org</p>\\n<br>\\n<p>Bericht:</p>\\n<p>regel een<br>regel twee \\ttab</p>\"}"
       },
@@ -1377,39 +1378,39 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-tweede"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-secondary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"Je bericht aan Mariëlle Madern is binnengekomen\",\"text\":\"Dag,\\n\\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\\n\\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag,</p>\\n<p>Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.</p>\\n<p>Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
           "contact",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "vraag",
+          "question",
           "Proefpersoon Verzonnen",
           "test@example.org",
           "regel een\nregel twee \ttab",
           null,
-          "wacht"
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1418,19 +1419,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "vraag",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "contact",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "question",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": "regel een\nregel twee \ttab",
+        "message": "regel een\nregel twee \ttab",
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1451,7 +1452,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"email\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"email\"}"
     },
     "calls": [],
     "sql": [],
@@ -1470,7 +1471,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -1496,7 +1497,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -1523,7 +1524,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"te_vaak\"}"
+      "body": "{\"error\":\"too_many_requests\"}"
     },
     "calls": [
       {
@@ -1553,7 +1554,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"later\":true,\"bevestigingVerstuurd\":false}"
+      "body": "{\"ok\":true,\"delayed\":true,\"confirmationSent\":false}"
     },
     "calls": [
       {
@@ -1568,29 +1569,29 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"test@example.org\",\"subject\":\"Contactformulier: Algemene vraag (Proefpersoon Verzonnen)\",\"text\":\"Onderwerp: Algemene vraag\\nNaam: Proefpersoon Verzonnen\\nE-mailadres: test@example.org\\n\\nBericht:\\nEen verzonnen vraag over een optreden.\",\"html\":\"<p>Onderwerp: Algemene vraag</p>\\n<p>Naam: Proefpersoon Verzonnen</p>\\n<p>E-mailadres: test@example.org</p>\\n<br>\\n<p>Bericht:</p>\\n<p>Een verzonnen vraag over een optreden.</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
           "contact",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "vraag",
+          "question",
           "Proefpersoon Verzonnen",
           "test@example.org",
           "Een verzonnen vraag over een optreden.",
           null,
-          "wacht"
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
           null,
           "2026-11-24T10:00:00.000Z",
@@ -1601,19 +1602,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "vraag",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "contact",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "question",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": "Een verzonnen vraag over een optreden.",
+        "message": "Een verzonnen vraag over een optreden.",
         "extra": null,
-        "status_hoofd": "wacht",
-        "status_tweede": "wacht",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "pending",
+        "status_secondary": "pending",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1634,7 +1635,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"bevestigingVerstuurd\":false}"
+      "body": "{\"ok\":true,\"confirmationSent\":false}"
     },
     "calls": [
       {
@@ -1649,7 +1650,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-hoofd"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"test@example.org\",\"subject\":\"Contactformulier: Algemene vraag (Proefpersoon Verzonnen)\",\"text\":\"Onderwerp: Algemene vraag\\nNaam: Proefpersoon Verzonnen\\nE-mailadres: test@example.org\\n\\nBericht:\\nEen verzonnen vraag over een optreden.\",\"html\":\"<p>Onderwerp: Algemene vraag</p>\\n<p>Naam: Proefpersoon Verzonnen</p>\\n<p>E-mailadres: test@example.org</p>\\n<br>\\n<p>Bericht:</p>\\n<p>Een verzonnen vraag over een optreden.</p>\"}"
       },
@@ -1659,39 +1660,39 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "00000000-0000-4000-8000-000000000001-tweede"
+          "idempotency-key": "00000000-0000-4000-8000-000000000001-secondary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"test@example.org\"],\"subject\":\"Je bericht aan Mariëlle Madern is binnengekomen\",\"text\":\"Dag,\\n\\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\\n\\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag,</p>\\n<p>Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.</p>\\n<p>Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
           "contact",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "vraag",
+          "question",
           "Proefpersoon Verzonnen",
           "test@example.org",
           "Een verzonnen vraag over een optreden.",
           null,
-          "wacht"
+          "pending"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "mislukt",
+          "failed",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1700,19 +1701,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "vraag",
-        "naam": "Proefpersoon Verzonnen",
+        "kind": "contact",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "question",
+        "name": "Proefpersoon Verzonnen",
         "email": "test@example.org",
-        "bericht": "Een verzonnen vraag over een optreden.",
+        "message": "Een verzonnen vraag over een optreden.",
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "mislukt",
-        "pogingen": 2,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "failed",
+        "attempts": 2,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1733,7 +1734,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"uitgeschakeld\"}"
+      "body": "{\"error\":\"disabled\"}"
     },
     "calls": [],
     "sql": [],
@@ -1752,7 +1753,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"uitgeschakeld\"}"
+      "body": "{\"error\":\"disabled\"}"
     },
     "calls": [],
     "sql": [],
@@ -1771,7 +1772,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"uitgeschakeld\"}"
+      "body": "{\"error\":\"disabled\"}"
     },
     "calls": [],
     "sql": [],
@@ -1791,7 +1792,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"methode\"}"
+      "body": "{\"error\":\"method\"}"
     },
     "calls": [],
     "sql": [],
@@ -1810,7 +1811,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -1836,7 +1837,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"adres_niet_toegestaan\"}"
+      "body": "{\"error\":\"host_not_allowed\"}"
     },
     "calls": [],
     "sql": [],
@@ -1872,35 +1873,35 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "nieuwsbrief",
+          "newsletter",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "formulier",
+          "form",
           null,
           "test@example.org",
           null,
           null,
-          "nvt"
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE id = ?1",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE id = ?1",
         "binds": [
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1909,19 +1910,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": null,
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -1959,35 +1960,35 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proef\",\"LASTNAME\":\"Persoon\",\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Proef\",\"LASTNAME\":\"Persoon\",\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "nieuwsbrief",
+          "newsletter",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "formulier",
+          "form",
           "Proef",
           "test@example.org",
           null,
-          "{\"achternaam\":\"Persoon\"}",
-          "nvt"
+          "{\"lastName\":\"Persoon\"}",
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE id = ?1",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE id = ?1",
         "binds": [
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -1996,19 +1997,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": null,
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -2046,35 +2047,35 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "nieuwsbrief",
+          "newsletter",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "formulier",
+          "form",
           null,
           "test@example.org",
           null,
           null,
-          "nvt"
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE id = ?1",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE id = ?1",
         "binds": [
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -2083,19 +2084,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": null,
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -2116,7 +2117,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"ongeldig\",\"veld\":\"email\"}"
+      "body": "{\"error\":\"invalid\",\"field\":\"email\"}"
     },
     "calls": [],
     "sql": [],
@@ -2152,7 +2153,7 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       },
       {
         "url": "https://api.brevo.com/v3/contacts",
@@ -2167,30 +2168,30 @@
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "nieuwsbrief",
+          "newsletter",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "formulier",
+          "form",
           null,
           "test@example.org",
           null,
           null,
-          "nvt"
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "00000000-0000-4000-8000-000000000001"
         ]
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE id = ?1",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE id = ?1",
         "binds": [
           "00000000-0000-4000-8000-000000000001"
         ]
@@ -2199,19 +2200,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": null,
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -2232,7 +2233,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"later\":true}"
+      "body": "{\"ok\":true,\"delayed\":true}"
     },
     "calls": [
       {
@@ -2249,27 +2250,27 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "nieuwsbrief",
+          "newsletter",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "formulier",
+          "form",
           null,
           "test@example.org",
           null,
           null,
-          "nvt"
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
           null,
           "2026-11-24T10:00:00.000Z",
@@ -2280,19 +2281,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": "test@example.org",
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "wacht",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "pending",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -2313,7 +2314,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"ok\":true,\"later\":true}"
+      "body": "{\"ok\":true,\"delayed\":true}"
     },
     "calls": [
       {
@@ -2330,27 +2331,27 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"test@example.org\",\"listIds\":[4],\"attributes\":{\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       }
     ],
     "sql": [
       {
-        "sql": "INSERT INTO berichten (id, soort, aangemaakt, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'wacht', ?10)",
+        "sql": "INSERT INTO messages (id, kind, created_at, day, subject, name, email, message, extra, status_primary, status_secondary) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'pending', ?10)",
         "binds": [
           "00000000-0000-4000-8000-000000000001",
-          "nieuwsbrief",
+          "newsletter",
           "2026-11-24T10:00:00.000Z",
           "2026-11-24",
-          "formulier",
+          "form",
           null,
           "test@example.org",
           null,
           null,
-          "nvt"
+          "not_applicable"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
           null,
           "2026-11-24T10:00:00.000Z",
@@ -2361,19 +2362,19 @@
     "rows": [
       {
         "id": "00000000-0000-4000-8000-000000000001",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T10:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T10:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": "test@example.org",
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "wacht",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "pending",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "limitKeys": [
@@ -2394,7 +2395,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"controle_mislukt\"}"
+      "body": "{\"error\":\"verification_failed\"}"
     },
     "calls": [
       {
@@ -2420,7 +2421,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"uitgeschakeld\"}"
+      "body": "{\"error\":\"disabled\"}"
     },
     "calls": [],
     "sql": [],
@@ -2440,7 +2441,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"te_vaak\"}"
+      "body": "{\"error\":\"too_many_requests\"}"
     },
     "calls": [
       {
@@ -2469,7 +2470,7 @@
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex"
       },
-      "body": "{\"fout\":\"niet_gevonden\"}"
+      "body": "{\"error\":\"not_found\"}"
     },
     "calls": [],
     "sql": [],
@@ -2497,7 +2498,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "r6-hoofd"
+          "idempotency-key": "r6-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"zes@example.org\"],\"subject\":\"De bladmuziek van Hart van glas\",\"text\":\"Dag Zes,\\n\\nFijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.\\n\\nIk hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag Zes,</p>\\n<p>Fijn dat je de bladmuziek van Hart van glas wilt hebben. Je vindt hem in de bijlage.</p>\\n<p>Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\",\"attachments\":[{\"filename\":\"bladmuziek-hart-van-glas.pdf\",\"content\":\"JVBERi0xLjQK\"}]}"
       },
@@ -2509,7 +2510,7 @@
           "api-key": "proef-brevo-sleutel",
           "content-type": "application/json"
         },
-        "body": "{\"email\":\"vier@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Vier\",\"LASTNAME\":\"Persoon\",\"BRON\":\"formulier\",\"AANGEMELD_OP\":\"2026-11-24\"}}"
+        "body": "{\"email\":\"vier@example.org\",\"listIds\":[4],\"attributes\":{\"FIRSTNAME\":\"Vier\",\"LASTNAME\":\"Persoon\",\"SOURCE\":\"form\",\"SUBSCRIBED_AT\":\"2026-11-24\"}}"
       },
       {
         "url": "https://api.resend.com/emails",
@@ -2517,7 +2518,7 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "r3-tweede"
+          "idempotency-key": "r3-secondary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"drie@example.org\"],\"subject\":\"Je bericht aan Mariëlle Madern is binnengekomen\",\"text\":\"Dag,\\n\\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\\n\\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\\n\\nLiefs,\\n\\nMariëlle Madern\",\"html\":\"<p>Dag,</p>\\n<p>Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.</p>\\n<p>Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.</p>\\n<p>Liefs,</p>\\n<p>Mariëlle Madern</p>\"}"
       },
@@ -2527,74 +2528,74 @@
         "headers": {
           "authorization": "Bearer proef-sleutel",
           "content-type": "application/json",
-          "idempotency-key": "r1-hoofd"
+          "idempotency-key": "r1-primary"
         },
         "body": "{\"from\":\"Mariëlle Madern <hallo@mariellemadern.nl>\",\"to\":[\"hallo@mariellemadern.nl\"],\"reply_to\":\"een@example.org\",\"subject\":\"Contactformulier: Algemene vraag (Een)\",\"text\":\"Onderwerp: Algemene vraag\\nNaam: Een\\nE-mailadres: een@example.org\\n\\nBericht:\\nvraag een\",\"html\":\"<p>Onderwerp: Algemene vraag</p>\\n<p>Naam: Een</p>\\n<p>E-mailadres: een@example.org</p>\\n<br>\\n<p>Bericht:</p>\\n<p>vraag een</p>\"}"
       }
     ],
     "sql": [
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN status_hoofd = 'wacht' THEN 'mislukt' ELSE status_hoofd END, status_tweede = CASE WHEN status_tweede = 'wacht' THEN 'mislukt' ELSE status_tweede END WHERE geanonimiseerd_op IS NULL AND aangemaakt < ?1 AND (status_hoofd = 'wacht' OR status_tweede = 'wacht')",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN status_primary = 'pending' THEN 'failed' ELSE status_primary END, status_secondary = CASE WHEN status_secondary = 'pending' THEN 'failed' ELSE status_secondary END WHERE anonymized_at IS NULL AND created_at < ?1 AND (status_primary = 'pending' OR status_secondary = 'pending')",
         "binds": [
           "2026-11-23T10:00:00.000Z"
         ]
       },
       {
-        "sql": "SELECT id, soort, dag, onderwerp, naam, email, bericht, extra, status_hoofd, status_tweede FROM berichten WHERE geanonimiseerd_op IS NULL AND aangemaakt >= ?1 AND (status_hoofd = 'wacht' OR (status_hoofd = 'verzonden' AND status_tweede = 'wacht')) ORDER BY aangemaakt LIMIT 20",
+        "sql": "SELECT id, kind, day, subject, name, email, message, extra, status_primary, status_secondary FROM messages WHERE anonymized_at IS NULL AND created_at >= ?1 AND (status_primary = 'pending' OR (status_primary = 'sent' AND status_secondary = 'pending')) ORDER BY created_at LIMIT 20",
         "binds": [
           "2026-11-23T10:00:00.000Z"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "r6"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN status_tweede = 'wacht' THEN 'mislukt' ELSE status_tweede END WHERE id = ?1",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN status_secondary = 'pending' THEN 'failed' ELSE status_secondary END WHERE id = ?1",
         "binds": [
           "r6"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "r4"
         ]
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE id = ?1",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE id = ?1",
         "binds": [
           "r4"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_tweede = CASE WHEN ?1 IS NULL THEN status_tweede ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_secondary = CASE WHEN ?1 IS NULL THEN status_secondary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "r3"
         ]
       },
       {
-        "sql": "UPDATE berichten SET status_hoofd = CASE WHEN ?1 IS NULL THEN status_hoofd ELSE ?1 END, pogingen = COALESCE(pogingen, 0) + 1, laatste_poging = ?2 WHERE id = ?3",
+        "sql": "UPDATE messages SET status_primary = CASE WHEN ?1 IS NULL THEN status_primary ELSE ?1 END, attempts = COALESCE(attempts, 0) + 1, last_attempt_at = ?2 WHERE id = ?3",
         "binds": [
-          "verzonden",
+          "sent",
           "2026-11-24T10:00:00.000Z",
           "r1"
         ]
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL WHERE soort = 'nieuwsbrief' AND status_hoofd <> 'wacht' AND (naam IS NOT NULL OR email IS NOT NULL OR bericht IS NOT NULL OR extra IS NOT NULL)",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL WHERE kind = 'newsletter' AND status_primary <> 'pending' AND (name IS NOT NULL OR email IS NOT NULL OR message IS NOT NULL OR extra IS NOT NULL)",
         "binds": []
       },
       {
-        "sql": "UPDATE berichten SET naam = NULL, email = NULL, bericht = NULL, extra = NULL, aangemaakt = dag, pogingen = NULL, laatste_poging = NULL, geanonimiseerd_op = ?1 WHERE geanonimiseerd_op IS NULL AND dag < ?2 AND status_hoofd <> 'wacht' AND status_tweede <> 'wacht'",
+        "sql": "UPDATE messages SET name = NULL, email = NULL, message = NULL, extra = NULL, created_at = day, attempts = NULL, last_attempt_at = NULL, anonymized_at = ?1 WHERE anonymized_at IS NULL AND day < ?2 AND status_primary <> 'pending' AND status_secondary <> 'pending'",
         "binds": [
           "2026-11-24",
           "2026-10-25"
@@ -2604,99 +2605,99 @@
     "rows": [
       {
         "id": "r5",
-        "soort": "contact",
-        "aangemaakt": "2026-10-24",
-        "dag": "2026-10-24",
-        "onderwerp": "vraag",
-        "naam": null,
+        "kind": "contact",
+        "created_at": "2026-10-24",
+        "day": "2026-10-24",
+        "subject": "question",
+        "name": null,
         "email": null,
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": null,
-        "laatste_poging": null,
-        "geanonimiseerd_op": "2026-11-24"
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": null,
+        "last_attempt_at": null,
+        "anonymized_at": "2026-11-24"
       },
       {
         "id": "r2",
-        "soort": "contact",
-        "aangemaakt": "2026-11-23T04:00:00.000Z",
-        "dag": "2026-11-23",
-        "onderwerp": "vraag",
-        "naam": "Twee",
+        "kind": "contact",
+        "created_at": "2026-11-23T04:00:00.000Z",
+        "day": "2026-11-23",
+        "subject": "question",
+        "name": "Twee",
         "email": "twee@example.org",
-        "bericht": "vraag twee",
+        "message": "vraag twee",
         "extra": null,
-        "status_hoofd": "mislukt",
-        "status_tweede": "nvt",
-        "pogingen": null,
-        "laatste_poging": null,
-        "geanonimiseerd_op": null
+        "status_primary": "failed",
+        "status_secondary": "not_applicable",
+        "attempts": null,
+        "last_attempt_at": null,
+        "anonymized_at": null
       },
       {
         "id": "r6",
-        "soort": "bladmuziek",
-        "aangemaakt": "2026-11-24T06:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "hart-van-glas",
-        "naam": "Zes",
+        "kind": "sheet_music",
+        "created_at": "2026-11-24T06:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "hart-van-glas",
+        "name": "Zes",
         "email": "zes@example.org",
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "mislukt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "failed",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       },
       {
         "id": "r4",
-        "soort": "nieuwsbrief",
-        "aangemaakt": "2026-11-24T07:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "formulier",
-        "naam": null,
+        "kind": "newsletter",
+        "created_at": "2026-11-24T07:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "form",
+        "name": null,
         "email": null,
-        "bericht": null,
+        "message": null,
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       },
       {
         "id": "r3",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T08:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "boeking",
-        "naam": "Drie",
+        "kind": "contact",
+        "created_at": "2026-11-24T08:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "booking",
+        "name": "Drie",
         "email": "drie@example.org",
-        "bericht": "boeking",
-        "extra": "{\"plaats\":\"Verzonnen-stad\"}",
-        "status_hoofd": "verzonden",
-        "status_tweede": "verzonden",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "message": "boeking",
+        "extra": "{\"place\":\"Verzonnen-stad\"}",
+        "status_primary": "sent",
+        "status_secondary": "sent",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       },
       {
         "id": "r1",
-        "soort": "contact",
-        "aangemaakt": "2026-11-24T09:00:00.000Z",
-        "dag": "2026-11-24",
-        "onderwerp": "vraag",
-        "naam": "Een",
+        "kind": "contact",
+        "created_at": "2026-11-24T09:00:00.000Z",
+        "day": "2026-11-24",
+        "subject": "question",
+        "name": "Een",
         "email": "een@example.org",
-        "bericht": "vraag een",
+        "message": "vraag een",
         "extra": null,
-        "status_hoofd": "verzonden",
-        "status_tweede": "nvt",
-        "pogingen": 1,
-        "laatste_poging": "2026-11-24T10:00:00.000Z",
-        "geanonimiseerd_op": null
+        "status_primary": "sent",
+        "status_secondary": "not_applicable",
+        "attempts": 1,
+        "last_attempt_at": "2026-11-24T10:00:00.000Z",
+        "anonymized_at": null
       }
     ],
     "log": []

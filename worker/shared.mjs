@@ -8,15 +8,15 @@ export const EMAIL = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/
 // Alleen op deze adressen doet de Worker iets. Een preview-adres en het gewone workers.dev-adres krijgen 403,
 // ook als de Turnstile-widget ze toestaat (dat hangt dus niet af van een instelling van de eigenaar). Een
 // code-constante: het echte domein en www kunnen niet per ongeluk uit een instelling verdwijnen. Bewust uitbreiden
-// kan met de optionele, niet-geheime variabele TOEGESTANE_HOSTS (komma-gescheiden hostnamen, exact, geen wildcard):
+// kan met de optionele, niet-geheime variabele ALLOWED_HOSTS (komma-gescheiden hostnamen, exact, geen wildcard):
 // die staat in wrangler.jsonc ("vars"), want de Worker wordt vanuit dat bestand beheerd en Cloudflare staat
 // variabelen in het dashboard dan niet toe; zie de README.
-export const TOEGESTANE_HOSTS = ['mariellemadern.nl', 'www.mariellemadern.nl']
+export const ALLOWED_HOSTS = ['mariellemadern.nl', 'www.mariellemadern.nl']
 
 export const hostAllowed = (env, hostname) =>
   [
-    ...TOEGESTANE_HOSTS,
-    ...String(env.TOEGESTANE_HOSTS ?? '')
+    ...ALLOWED_HOSTS,
+    ...String(env.ALLOWED_HOSTS ?? '')
       .split(',')
       .map((h) => h.trim().toLowerCase())
       .filter(Boolean),
@@ -72,22 +72,22 @@ export async function readLimited(request, max) {
 export async function readJson(request, url, max) {
   // Eenvoudig filter tegen gebruik vanaf andere pagina's in een browser (geen verificatie, zie boven)
   if (request.headers.get('origin') !== url.origin)
-    return { response: response(403, { fout: 'verboden' }) }
+    return { response: response(403, { error: 'forbidden' }) }
   if (!(request.headers.get('content-type') ?? '').startsWith('application/json'))
-    return { response: response(415, { fout: 'inhoudstype' }) }
+    return { response: response(415, { error: 'content_type' }) }
   if (Number(request.headers.get('content-length') ?? 0) > max)
-    return { response: response(413, { fout: 'te_groot' }) }
+    return { response: response(413, { error: 'too_large' }) }
   let input
   try {
     // Gestreamd en met een maximum, ook als er geen content-length is
     const text = await readLimited(request, max)
-    if (text === null) return { response: response(413, { fout: 'te_groot' }) }
+    if (text === null) return { response: response(413, { error: 'too_large' }) }
     input = JSON.parse(text)
   } catch {
-    return { response: response(400, { fout: 'ongeldig' }) }
+    return { response: response(400, { error: 'invalid' }) }
   }
   if (input === null || typeof input !== 'object')
-    return { response: response(400, { fout: 'ongeldig' }) }
+    return { response: response(400, { error: 'invalid' }) }
   return { input }
 }
 
@@ -104,10 +104,10 @@ export async function checkTurnstile(env, deps, token, url, action) {
     })
     check = await res.json()
   } catch {
-    return response(503, { fout: 'tijdelijk_niet_beschikbaar' })
+    return response(503, { error: 'unavailable' })
   }
   if (!check?.success || check.hostname !== url.hostname || check.action !== action)
-    return response(400, { fout: 'controle_mislukt' })
+    return response(400, { error: 'verification_failed' })
   return null
 }
 
@@ -139,9 +139,9 @@ export async function sendMail(env, deps, mail, sender, key) {
       body: JSON.stringify({ from: sender, ...mail }),
     })
   } catch {
-    return 'later'
+    return 'delayed'
   }
   if (res.ok) return 'ok'
-  if (res.status === 429) return 'limiet'
-  return res.status >= 500 ? 'later' : 'permanent'
+  if (res.status === 429) return 'limit'
+  return res.status >= 500 ? 'delayed' : 'permanent'
 }

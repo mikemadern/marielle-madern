@@ -31,18 +31,18 @@ const PLAIN_NAME = /^[\p{L}\p{M}][\p{L}\p{M} '’-]*$/u
 // `max` is het maximum aantal tekens: 40 voor de aanhef in een mail, 60 voor een voor- of achternaam bij Brevo en 80
 // voor een volledige naam bij Brevo (worker/brevo.mjs). Een naam die er niet door komt geeft null en wordt dan gewoon
 // weggelaten: het weigert nooit een aanvraag of aanmelding.
-export function safeName(naam, max = 40) {
-  const clean = String(naam ?? '')
+export function safeName(name, max = 40) {
+  const clean = String(name ?? '')
     .trim()
     .replace(/ {2,}/g, ' ')
   if ([...clean].length > max || !PLAIN_NAME.test(clean) || !/\p{L}/u.test(clean)) return null
   return clean
 }
 
-export function mailVisitor({ naam, title, nieuwsbrief }) {
-  const extra = nieuwsbrief && NEWSLETTER_PARAGRAPH ? NEWSLETTER_PARAGRAPH : null
+export function mailVisitor({ name, title, newsletter }) {
+  const extra = newsletter && NEWSLETTER_PARAGRAPH ? NEWSLETTER_PARAGRAPH : null
   const paragraphs = [
-    safeName(naam) ? `Dag ${safeName(naam)},` : 'Dag,',
+    safeName(name) ? `Dag ${safeName(name)},` : 'Dag,',
     `Fijn dat je de bladmuziek van ${title} wilt hebben. Je vindt hem in de bijlage.`,
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
     ...(extra ? [extra] : []),
@@ -60,17 +60,17 @@ export function mailVisitor({ naam, title, nieuwsbrief }) {
 // De teksten van de Tekstschrijver (design/teksten-contactformulier.md, 2026-11-24). De sleutels van het onderwerp en
 // de velden zijn vast; de labels komen uit het ontwerp.
 export const SUBJECTS = {
-  vraag: 'Algemene vraag',
-  boeking: 'Boeking',
+  question: 'Algemene vraag',
+  booking: 'Boeking',
 }
 
 // De velden die alleen bij een boeking horen (alle zes optioneel, gewone tekstvelden)
 export const BOOKING_FIELDS = {
-  datumtijd: 'Datum en tijd',
-  plaats: 'Plaats',
-  gelegenheid: 'Soort gelegenheid',
-  aantal: 'Verwacht aantal bezoekers',
-  speeltijden: 'Speeltijden en duur',
+  dateTime: 'Datum en tijd',
+  place: 'Plaats',
+  occasion: 'Soort gelegenheid',
+  audience: 'Verwacht aantal bezoekers',
+  playTimes: 'Speeltijden en duur',
   budget: 'Budget',
 }
 
@@ -80,25 +80,25 @@ const short = (text, max) => [...line(text)].slice(0, max).join('')
 // De mail aan Mariëlle. Alles wat de bezoeker intikt komt hier terecht (platte tekst en veilig gemaakte HTML); het
 // antwoord gaat via reply_to naar de bezoeker. Onderwerp: een vast voorvoegsel, het onderwerp uit de vaste lijst en
 // de naam (één regel, maximaal 60 tekens): 'Contactformulier: Boeking (Naam)'.
-export function mailContactMarielle({ naam, email, onderwerp, bericht, boeking }) {
-  const b = boeking ?? {}
+export function mailContactMarielle({ name, email, subject, message, booking }) {
+  const b = booking ?? {}
   const fields =
-    onderwerp === 'boeking'
+    subject === 'booking'
       ? Object.entries(BOOKING_FIELDS).map(([k, label]) =>
           `${label}: ${line(b[k] ?? '')}`.trimEnd(),
         )
       : []
   const lines = [
-    `Onderwerp: ${SUBJECTS[onderwerp]}`,
-    `Naam: ${line(naam)}`,
+    `Onderwerp: ${SUBJECTS[subject]}`,
+    `Naam: ${line(name)}`,
     `E-mailadres: ${email}`,
     ...(fields.length ? ['', ...fields] : []),
     '',
     'Bericht:',
-    bericht,
+    message,
   ]
   return {
-    subject: `Contactformulier: ${SUBJECTS[onderwerp]} (${short(naam, 60)})`,
+    subject: `Contactformulier: ${SUBJECTS[subject]} (${short(name, 60)})`,
     text: lines.join('\n'),
     html: lines
       .map((r) => (r === '' ? '<br>' : `<p>${html(r).replace(/\n/g, '<br>')}</p>`))

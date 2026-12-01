@@ -6,8 +6,8 @@ export { MAIL }
 
 // (De kop en de regel van de strook staan in SiteVoet.vue: de voet staat op elke pagina en mag deze code niet meetrekken.)
 export const TEXTS = {
-  voornaam: 'Voornaam',
-  achternaam: 'Achternaam',
+  firstName: 'Voornaam',
+  lastName: 'Achternaam',
   optional: 'optioneel',
   email: 'E-mailadres',
   button: 'Meld me aan',

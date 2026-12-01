@@ -1,9 +1,9 @@
 // De nieuwsbrief: een e-mailadres op de lijst van Brevo zetten (POST https://api.brevo.com/v3/contacts). Het adres en
-// het lijstnummer gaan mee, twee eigen attributen als bewijs van de toestemming (BRON en AANGEMELD_OP; de eigenaar
+// het lijstnummer gaan mee, twee eigen attributen als bewijs van de toestemming (SOURCE en SUBSCRIBED_AT; de eigenaar
 // maakt ze in Brevo aan) en, als de bezoeker ze invulde en ze er 'gewoon' uitzien, de standaardattributen FIRSTNAME en
 // LASTNAME. Een naam is altijd optioneel: een ongeldige naam blokkeert de aanmelding nooit, hij wordt weggelaten.
 //
-// Benodigd: de secret BREVO_API_KEY (alleen in het Cloudflare-dashboard) en de gewone variabele BREVO_LIJST_ID in
+// Benodigd: de secret BREVO_API_KEY (alleen in het Cloudflare-dashboard) en de gewone variabele BREVO_LIST_ID in
 // wrangler.jsonc ("vars"). De sleutel staat nergens in code, tests of antwoorden, en er wordt niets gelogd.
 //
 // Een adres dat al bestaat geeft bij Brevo een 400 'duplicate_parameter': dan zetten we het adres alleen op de lijst
@@ -20,9 +20,9 @@ export const FULL_NAME_MAX = 80
 // Brevo moet binnen deze tijd antwoorden, anders wacht de bezoeker te lang (de Cron probeert het later opnieuw)
 const PENDING_MS = 5000
 
-// Het lijstnummer uit de variabele BREVO_LIJST_ID: een positief geheel getal, anders null (dan is de nieuwsbrief uit)
+// Het lijstnummer uit de variabele BREVO_LIST_ID: een positief geheel getal, anders null (dan is de nieuwsbrief uit)
 export function listId(env) {
-  const text = String(env.BREVO_LIJST_ID ?? '').trim()
+  const text = String(env.BREVO_LIST_ID ?? '').trim()
   if (!/^[1-9]\d{0,9}$/.test(text)) return null
   return Number(text)
 }
@@ -58,19 +58,19 @@ async function call(env, deps, methode, address, body) {
 export async function subscribe(
   env,
   deps,
-  { email, source, dag = dayAmsterdam(), voornaam, achternaam, firstnameMax = 60 },
+  { email, source, day = dayAmsterdam(), firstName, lastName, firstnameMax = 60 },
 ) {
   const list = listId(env)
-  if (!env.BREVO_API_KEY || list === null) return 'later'
+  if (!env.BREVO_API_KEY || list === null) return 'delayed'
   const names = {}
-  const first = safeName(voornaam, firstnameMax)
-  const last = safeName(achternaam, 60)
+  const first = safeName(firstName, firstnameMax)
+  const last = safeName(lastName, 60)
   if (first) names.FIRSTNAME = first
   if (last) names.LASTNAME = last
   const payload = { email, listIds: [list] }
-  // Een attribuut dat in Brevo nog niet bestaat geeft een 400: dan eerst zonder BRON en AANGEMELD_OP (de namen blijven),
+  // Een attribuut dat in Brevo nog niet bestaat geeft een 400: dan eerst zonder SOURCE en SUBSCRIBED_AT (de namen blijven),
   // dan zonder attributen, zodat een ontbrekend attribuut de naam niet kost en nooit een aanmelding tegenhoudt
-  const steps = [{ ...names, BRON: source, AANGEMELD_OP: dag }]
+  const steps = [{ ...names, SOURCE: source, SUBSCRIBED_AT: day }]
   if (Object.keys(names).length) steps.push(names)
   steps.push(null)
   let r
@@ -83,9 +83,9 @@ export async function subscribe(
     r = await call(env, deps, 'PUT', `${BREVO}/${encodeURIComponent(email)}`, {
       listIds: [list],
     })
-  if (!r) return 'later'
+  if (!r) return 'delayed'
   if (r.status >= 200 && r.status < 300) return 'ok'
-  if ([401, 403, 429].includes(r.status) || r.status >= 500) return 'later'
+  if ([401, 403, 429].includes(r.status) || r.status >= 500) return 'delayed'
   return 'permanent'
 }
 
@@ -95,15 +95,15 @@ export async function subscribe(
 export async function subscribeAndMark(
   env,
   deps,
-  { id, email, source, dag, voornaam, achternaam, firstnameMax, which = 'tweede' },
+  { id, email, source, day, firstName, lastName, firstnameMax, which = 'secondary' },
   now = new Date(),
 ) {
   const result = await subscribe(env, deps, {
     email,
     source,
-    dag: dag ?? dayAmsterdam(now),
-    voornaam,
-    achternaam,
+    day: day ?? dayAmsterdam(now),
+    firstName,
+    lastName,
     firstnameMax,
   })
   await mark(env, id, which, result, now)
