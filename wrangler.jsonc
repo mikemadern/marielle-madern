@@ -22,9 +22,10 @@
   "previews": {},
   "assets": {
     "directory": ".output/public",
-    // The Worker only gets /api/*; for everything else the Worker stays out of the picture (and free)
+    // The Worker only gets /api/* and /video/* (the videos need answers to requests for a part of the file, worker/video.mjs); for
+    // everything else the Worker stays out of the picture (and free)
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/api/*", "/video/*"],
     // Unknown URLs get 404.html with status 404
     "not_found_handling": "404-page",
     // /over-mij is redirected to /over-mij/ (the slash stays the canonical form)
