@@ -27,6 +27,8 @@
   Cache-Control: public, max-age=86400
 /illustraties/*
   Cache-Control: public, max-age=86400
+/mail/*
+  Cache-Control: public, max-age=86400
 /favicon.ico
   Cache-Control: public, max-age=86400
 /favicon.webp

@@ -32,10 +32,11 @@ const line = (text) =>
 const BACKGROUND = '#FAF5EF'
 const TEXT_COLOR = '#41423C'
 const SIGNATURE = 'Mariëlle Madern'
-// The same file as in the mails of Brevo (the image gallery of the account): the logo as PNG, because mail programs
-// do not show an SVG.
-const LOGO_URL =
-  'https://img.mailinblue.com/12908034/images/content_library/original/6b05e1dd02d0064c772b438c.png'
+// The logo as PNG, because mail programs do not show an SVG: public/mail/logo-mariellemadern.png, 400 px wide and shown
+// at 200 px (sharp on a screen with a high resolution), the same drawing as in the mails of Brevo. A mail needs an
+// absolute address, so it is on the real domain: the image is there from the go-live on; before that the mail shows the
+// alt text 'Mariëlle Madern' instead of the logo and stays readable.
+const LOGO_URL = 'https://mariellemadern.nl/mail/logo-mariellemadern.png'
 const LOGO = `<img src="${LOGO_URL}" width="200" alt="${html(SIGNATURE)}" style="display:block;width:200px;max-width:100%;height:auto;border:0;">`
 
 // The paragraphs as HTML: each text made safe, one paragraph per line (no empty lines in the mail)

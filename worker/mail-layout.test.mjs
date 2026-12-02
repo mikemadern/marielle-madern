@@ -2,6 +2,7 @@
 // template). The texts themselves are tested with each form; here only the shape around them.
 // Run: pnpm test:worker
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { mailContactConfirmation, mailContactMarielle, mailVisitor } from './texts.mjs'
 
@@ -67,7 +68,7 @@ describe('layout of the mails of the Worker', () => {
       assert.ok(!/<link|<script|@import|url\(|<iframe|<form/i.test(mail.html))
       const images = mail.html.match(/<img [^>]*>/g) ?? []
       for (const tag of images)
-        assert.match(tag, /src="https:\/\/img\.mailinblue\.com\/[^"]+\.png"/)
+        assert.match(tag, /src="https:\/\/mariellemadern\.nl\/mail\/logo-mariellemadern\.png"/)
     })
 
     test(`${name}: the plain-text part is plain text`, () => {
@@ -93,6 +94,21 @@ describe('layout of the mails of the Worker', () => {
       assert.match(text, /\n\nVeel liefs,\n\nMariëlle Madern$/)
     })
   }
+
+  test('the logo of the mails is a file of the site: a small PNG of 400 px (shown at 200 px) on the address in the mail', () => {
+    const src = MAILS['the mail with the sheet music'].html.match(/<img src="([^"]+)"/)[1]
+    const { origin, pathname } = new URL(src)
+    assert.equal(origin, 'https://mariellemadern.nl')
+    // the address on the domain is the path in public/, so the file is there once the site is on the domain
+    const file = readFileSync(new URL(`../public${pathname}`, import.meta.url))
+    assert.deepEqual([...file.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]) // PNG signature
+    assert.equal(file.readUInt32BE(16), 400) // width, in the IHDR chunk
+    assert.equal(file.readUInt32BE(20), 104) // height
+    assert.ok(file.length < 20_000, `the logo is ${file.length} bytes`)
+    // the rule for the cache of this folder is in public/_headers
+    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8')
+    assert.match(headers, /^\/mail\/\*\n {2}Cache-Control: public, max-age=\d+$/m)
+  })
 
   test('the message to Mariëlle has no closing, so no logo either', () => {
     const { html } = MAILS['the message to Mariëlle']
