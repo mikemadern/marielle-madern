@@ -5,7 +5,7 @@ export const SENDER = 'Mariëlle Madern <hallo@mariellemadern.nl>'
 export const ADDRESS_MARIELLE = 'hallo@mariellemadern.nl'
 
 // Extra paragraph in the mail with the sheet music to the visitor who ticked the box for the newsletter: after 'Ik hoop dat
-// het nummer je iets brengt...' and before 'Liefs,'. Without the box it is not there. Fixed text of the Tekstschrijver
+// het nummer je iets brengt...' and before 'Veel liefs,'. Without the box it is not there. Fixed text of the Tekstschrijver
 // (design/teksten-nieuwsbrief.md, section 2; decision of the owner 2026-11-26), without data of the visitor.
 export const NEWSLETTER_PARAGRAPH =
   'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
@@ -22,10 +22,10 @@ const line = (text) =>
     .replace(/[\p{Zl}\p{Zp}\r\n]+/gu, ' ')
     .trim()
 
-// The name of the visitor for the greeting 'Dag <name>,'. Anyone can fill in any address and any name on a form,
+// The name of the visitor for the greeting 'Hoi <name>,'. Anyone can fill in any address and any name on a form,
 // so the mail to that address only contains a 'normal' name: only letters (also with accents, all Unicode letters),
 // spaces, a hyphen and an apostrophe, after trimming and merging double spaces at most 40 characters.
-// Anything else (an address, a link, parentheses, digits, line breaks, too long, empty) gives null: then it says 'Dag,'.
+// Anything else (an address, a link, parentheses, digits, line breaks, too long, empty) gives null: then it says 'Hoi,'.
 // Decision of the owner, 2026-11-24.
 const PLAIN_NAME = /^[\p{L}\p{M}][\p{L}\p{M} '’-]*$/u
 // `max` is the maximum number of characters: 40 for the greeting in a mail, 60 for a first or last name at Brevo and 80
@@ -42,11 +42,11 @@ export function safeName(name, max = 40) {
 export function mailVisitor({ name, title, newsletter }) {
   const extra = newsletter && NEWSLETTER_PARAGRAPH ? NEWSLETTER_PARAGRAPH : null
   const paragraphs = [
-    safeName(name) ? `Dag ${safeName(name)},` : 'Dag,',
+    safeName(name) ? `Hoi ${safeName(name)},` : 'Hoi,',
     `Fijn dat je de bladmuziek van ${title} wilt hebben. Je vindt hem in de bijlage.`,
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
     ...(extra ? [extra] : []),
-    'Liefs,',
+    'Veel liefs,',
     'Mariëlle Madern',
   ]
   return {
@@ -117,10 +117,10 @@ export function mailContactMarielle({ name, email, subject, message, booking, ne
 // helps someone whose address was used (decision of the Manager). No promise about a response time.
 export function mailContactConfirmation() {
   const paragraphs = [
-    'Dag,',
+    'Hoi,',
     'Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.',
     'Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.',
-    'Liefs,',
+    'Veel liefs,',
     'Mariëlle Madern',
   ]
   return {

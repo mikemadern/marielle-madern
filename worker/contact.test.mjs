@@ -494,16 +494,16 @@ describe('versturen', () => {
     // Exactly the fixed text of the Tekstschrijver, without a summary and without a name
     assert.equal(
       bevestiging.text,
-      'Dag,\n\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\n\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\n\nLiefs,\n\nMariëlle Madern',
+      'Hoi,\n\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\n\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\n\nVeel liefs,\n\nMariëlle Madern',
     )
     assert.doesNotMatch(bevestiging.text, /Onderwerp|Boeking|termijn|binnen \d/)
-    // Mariëlle ends her mails with 'Liefs,' (plain text and HTML)
-    assert.match(bevestiging.html, /<p>Liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
+    // Mariëlle ends her mails with 'Veel liefs,' (plain text and HTML)
+    assert.match(bevestiging.html, /<p>Veel liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
     assert.doesNotMatch(bevestiging.text + bevestiging.html, /Hartelijke groet/)
     // The fixed line for those who sent nothing is before the greeting, in plain text and HTML
     assert.match(
       bevestiging.html,
-      /<p>Heb jij dit bericht niet verstuurd\? Dan hoef je niets te doen\.<\/p>\n<p>Liefs,<\/p>/,
+      /<p>Heb jij dit bericht niet verstuurd\? Dan hoef je niets te doen\.<\/p>\n<p>Veel liefs,<\/p>/,
     )
     assert.equal(bevestiging.from, 'Mariëlle Madern <hallo@mariellemadern.nl>')
     assert.deepEqual(Object.keys(bevestiging).sort(), ['from', 'html', 'subject', 'text', 'to'])

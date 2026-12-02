@@ -552,10 +552,10 @@ describe('versturen', () => {
     assert.equal(body.attachments.length, 1)
     assert.equal(body.attachments[0].filename, 'bladmuziek-hart-van-glas.pdf')
     assert.equal(Buffer.from(body.attachments[0].content, 'base64').toString(), '%PDF-1.4\n')
-    assert.match(body.text, /^Dag Proefpersoon Verzonnen,/)
-    // Mariëlle ends her mails with 'Liefs,' (plain text and HTML)
-    assert.match(body.text, /\n\nLiefs,\n\nMariëlle Madern$/)
-    assert.match(body.html, /<p>Liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
+    assert.match(body.text, /^Hoi Proefpersoon Verzonnen,/)
+    // Mariëlle ends her mails with 'Veel liefs,' (plain text and HTML)
+    assert.match(body.text, /\n\nVeel liefs,\n\nMariëlle Madern$/)
+    assert.match(body.html, /<p>Veel liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
     assert.doesNotMatch(body.text + body.html, /Hartelijke groet/)
   })
   test('Turnstile gets the secret and the token, not the address of the visitor', async () => {
@@ -701,11 +701,11 @@ describe('versturen', () => {
       assert.equal(brevoCalls().length, 0)
     }
   })
-  test('a name with HTML or line breaks does not end up in the mail to the visitor: only Dag,', async () => {
+  test('a name with HTML or line breaks does not end up in the mail to the visitor: only Hoi,', async () => {
     await run(request({ ...GOOD, name: '<b>Proef</b>\r\nBcc: x@example.org' }))
     const body = JSON.parse(resendCalls()[0].init.body)
-    assert.match(body.text, /^Dag,\n\n/)
-    assert.match(body.html, /^<p>Dag,<\/p>/)
+    assert.match(body.text, /^Hoi,\n\n/)
+    assert.match(body.html, /^<p>Hoi,<\/p>/)
     assert.ok(
       !body.html.includes('<b>') && !body.html.includes('Proef') && !body.html.includes('Bcc'),
     )
@@ -758,10 +758,10 @@ describe('the paragraph about the newsletter in the mail with the sheet music', 
   const PARAGRAPH =
     'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
   const WITHOUT = [
-    'Dag Anna,',
+    'Hoi Anna,',
     'Fijn dat je de bladmuziek van Spiegel wilt hebben. Je vindt hem in de bijlage.',
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
-    'Liefs,',
+    'Veel liefs,',
     'Mariëlle Madern',
   ]
   const WITH = [...WITHOUT.slice(0, 3), PARAGRAPH, ...WITHOUT.slice(3)]
@@ -772,13 +772,13 @@ describe('the paragraph about the newsletter in the mail with the sheet music', 
     assert.equal(mail.html, WITHOUT.map((a) => `<p>${a}</p>`).join('\n'))
     assert.ok(!mail.text.includes('newsletter') && !mail.html.includes('newsletter'))
   })
-  test('with the box the paragraph is after "Ik hoop dat het nummer..." and before "Liefs," and "Mariëlle Madern", in plain text and HTML', () => {
+  test('with the box the paragraph is after "Ik hoop dat het nummer..." and before "Veel liefs," and "Mariëlle Madern", in plain text and HTML', () => {
     const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: true })
     assert.equal(mail.text, WITH.join('\n\n'))
     assert.equal(mail.html, WITH.map((a) => `<p>${a}</p>`).join('\n'))
     assert.ok(mail.text.indexOf('Ik hoop dat het nummer') < mail.text.indexOf(PARAGRAPH))
-    assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Liefs,'))
-    assert.ok(mail.html.indexOf(PARAGRAPH) < mail.html.indexOf('<p>Liefs,</p>'))
+    assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Veel liefs,'))
+    assert.ok(mail.html.indexOf(PARAGRAPH) < mail.html.indexOf('<p>Veel liefs,</p>'))
     // the subject line stays the same
     assert.equal(mail.subject, 'De bladmuziek van Spiegel')
   })
@@ -801,17 +801,17 @@ describe('the paragraph about the newsletter in the mail with the sheet music', 
     }).text
     assert.ok(a.includes(PARAGRAPH) && two.includes(PARAGRAPH))
   })
-  test('with a name that is not normal, it says "Dag," and the paragraph stays in the same place', () => {
+  test('with a name that is not normal, it says "Hoi," and the paragraph stays in the same place', () => {
     const mail = mailVisitor({ name: 'http://kwaad.example', title: 'Spiegel', newsletter: true })
-    assert.match(mail.text, /^Dag,\n\n/)
-    assert.equal(mail.text, ['Dag,', ...WITH.slice(1)].join('\n\n'))
+    assert.match(mail.text, /^Hoi,\n\n/)
+    assert.equal(mail.text, ['Hoi,', ...WITH.slice(1)].join('\n\n'))
   })
   test('via the endpoint: with the box the paragraph is in the mail with the pdf, without the box it is not; no second mail', async () => {
     await run(request({ ...GOOD, newsletter: true }))
     const mails = resendCalls().map((g) => JSON.parse(g.init.body))
     assert.equal(mails.length, 1)
     assert.ok(mails[0].text.includes(PARAGRAPH) && mails[0].html.includes(`<p>${PARAGRAPH}</p>`))
-    assert.ok(mails[0].text.indexOf(PARAGRAPH) < mails[0].text.indexOf('Liefs,'))
+    assert.ok(mails[0].text.indexOf(PARAGRAPH) < mails[0].text.indexOf('Veel liefs,'))
     assert.equal(mails[0].attachments.length, 1)
     calls = []
     await run(request({ ...GOOD, newsletter: false }))
@@ -853,7 +853,7 @@ describe('safeName with a maximum of its own (for Brevo)', () => {
 })
 
 describe('greeting of the mail with the sheet music', () => {
-  test("normal names are in the greeting: 'Dag <name>,'", () => {
+  test("normal names are in the greeting: 'Hoi <name>,'", () => {
     for (const name of [
       'Anna',
       'Anna-Marie',
@@ -871,7 +871,7 @@ describe('greeting of the mail with the sheet music', () => {
       const mail = mailVisitor({ name, title: 'Spiegel', newsletter: false })
       assert.match(
         mail.text,
-        new RegExp(`^Dag ${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},\n\n`),
+        new RegExp(`^Hoi ${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},\n\n`),
         name,
       )
     }
@@ -879,7 +879,7 @@ describe('greeting of the mail with the sheet music', () => {
     assert.equal(safeName('Zoe\u0308'), 'Zoe\u0308')
   })
 
-  test("everything else gives 'Dag,' without a name", () => {
+  test("everything else gives 'Hoi,' without a name", () => {
     for (const name of [
       'anna@voorbeeld.nl',
       'http://x.nl',
@@ -909,8 +909,8 @@ describe('greeting of the mail with the sheet music', () => {
     ]) {
       assert.equal(safeName(name), null, JSON.stringify(name))
       const mail = mailVisitor({ name, title: 'Spiegel', newsletter: false })
-      assert.match(mail.text, /^Dag,\n\n/, JSON.stringify(name))
-      assert.match(mail.html, /^<p>Dag,<\/p>/, JSON.stringify(name))
+      assert.match(mail.text, /^Hoi,\n\n/, JSON.stringify(name))
+      assert.match(mail.html, /^<p>Hoi,<\/p>/, JSON.stringify(name))
     }
   })
 
@@ -929,7 +929,7 @@ describe('greeting of the mail with the sheet music', () => {
 
   test('plain text and HTML have the same greeting; an apostrophe is made safe in the HTML', () => {
     const mail = mailVisitor({ name: "O'Neil", title: 'Spiegel', newsletter: false })
-    assert.match(mail.text, /^Dag O'Neil,\n\n/)
-    assert.match(mail.html, /^<p>Dag O&#39;Neil,<\/p>/)
+    assert.match(mail.text, /^Hoi O'Neil,\n\n/)
+    assert.match(mail.html, /^<p>Hoi O&#39;Neil,<\/p>/)
   })
 })
