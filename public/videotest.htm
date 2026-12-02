@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Videotest (alleen voor de eigenaar)</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: 12px; background: #fff; color: #222 }
+  h1 { font-size: 20px; margin: 0 0 8px }
+  h2 { font-size: 16px; margin: 18px 0 6px }
+  .box { position: relative; height: 200px; background: #cfd8c8 center / cover no-repeat; overflow: hidden; border-radius: 8px }
+  .box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+  .btn { position: absolute; right: 10px; bottom: 10px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; background: #9d6342; color: #fff; font-size: 20px; z-index: 2 }
+  pre { font: 11px/1.35 ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; background: #f3f3f3; padding: 8px; border-radius: 6px; max-height: 340px; overflow: auto }
+  .status { font: 12px ui-monospace, monospace; background: #fff6d6; padding: 6px; border-radius: 6px }
+</style>
+</head>
+<body>
+<h1>Videotest</h1>
+<p>Open deze pagina, wacht 10 seconden, tik op de ronde knop in vak 1 en maak daarna een schermafbeelding van het hele scherm met de regels eronder (scroll naar beneden voor de rest).</p>
+
+<h2>Vak 1: zoals op de site (video wordt na het laden gemaakt, start zelf, knop)</h2>
+<div class="box" id="box1" style="background-image:url(/afbeeldingen/hero/poster-768.webp)">
+  <button class="btn" id="btn1" type="button" aria-label="Speel achtergrondvideo af">&#9654;</button>
+</div>
+<div class="status" id="st1">status 1: wacht op laden</div>
+
+<h2>Vak 2: gewone video met autoplay-attributen in de HTML</h2>
+<div class="box" style="background-image:url(/afbeeldingen/hero/poster-768.webp)">
+  <video id="v2" autoplay muted loop playsinline preload="auto" poster="/afbeeldingen/hero/poster-768.webp"><source src="/video/hero.mp4" type="video/mp4"></video>
+</div>
+<div class="status" id="st2">status 2: wacht op laden</div>
+
+<h2>Log</h2>
+<pre id="log"></pre>
+
+<script>
+const t0 = performance.now()
+const logEl = document.getElementById('log')
+const log = (m) => { logEl.textContent += ((performance.now() - t0) / 1000).toFixed(2) + 's  ' + m + '\n' }
+const nav = navigator
+log('UA ' + nav.userAgent)
+log('opslagbesparing (saveData): ' + String(nav.connection && nav.connection.saveData) + ', verbinding: ' + String(nav.connection && nav.connection.effectiveType))
+log('minder beweging: ' + matchMedia('(prefers-reduced-motion: reduce)').matches + ', scherm: ' + innerWidth + 'x' + innerHeight)
+
+const SRC = '/video/hero.mp4'
+// What does the server do with a request for a part of the file? (iOS Safari asks for parts: Range)
+fetch(SRC, { headers: { Range: 'bytes=0-1' } }).then(async (r) => {
+  const buf = await r.arrayBuffer()
+  log('proef Range bytes=0-1: status ' + r.status + ', content-range ' + r.headers.get('content-range') + ', accept-ranges ' + r.headers.get('accept-ranges') + ', ontvangen bytes ' + buf.byteLength)
+}).catch((e) => log('proef Range mislukt: ' + e))
+
+const EVENTS = ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'play', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'abort', 'emptied', 'ended', 'error']
+function watch(v, name) {
+  for (const e of EVENTS) v.addEventListener(e, () => log(name + ' event ' + e + (e === 'error' && v.error ? ' (code ' + v.error.code + ' ' + (v.error.message || '') + ')' : '') + ' [paused=' + v.paused + ' ready=' + v.readyState + ' net=' + v.networkState + ' t=' + v.currentTime.toFixed(2) + ']'))
+  let first = true
+  v.addEventListener('timeupdate', () => { if (first && v.currentTime > 0) { first = false; log(name + ' event timeupdate (eerste beweging) t=' + v.currentTime.toFixed(2)) } })
+}
+function status(v, el, name) {
+  setInterval(() => {
+    const b = v.buffered; let buf = ''
+    for (let i = 0; i < b.length; i++) buf += b.start(i).toFixed(1) + '-' + b.end(i).toFixed(1) + ' '
+    el.textContent = name + ': paused=' + v.paused + ' ready=' + v.readyState + ' net=' + v.networkState + ' t=' + v.currentTime.toFixed(2) + ' gebufferd=[' + buf.trim() + ']'
+  }, 500)
+}
+
+// Box 1: as HeroVideo.vue (created after loading, muted as a property, playsinline, preload none, play() once on load)
+const box1 = document.getElementById('box1'), btn1 = document.getElementById('btn1')
+let plays = false
+function start1() {
+  const v = document.createElement('video')
+  v.muted = true; v.loop = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('aria-hidden', 'true')
+  const s = document.createElement('source'); s.src = SRC; s.type = 'video/mp4'; v.append(s)
+  box1.insertBefore(v, btn1)
+  watch(v, 'vak1'); status(v, document.getElementById('st1'), 'vak 1')
+  v.addEventListener('play', () => { plays = true; btn1.innerHTML = '&#10074;&#10074;' })
+  v.addEventListener('pause', () => { plays = false; btn1.innerHTML = '&#9654;' })
+  log('vak1: video gemaakt, muted=' + v.muted + ', playsinline=' + v.hasAttribute('playsinline') + ', preload=' + v.preload)
+  log('vak1: play() aangeroepen (automatisch, na het laden)')
+  const p = v.play()
+  if (p) p.then(() => log('vak1: play() belofte gelukt'), (e) => log('vak1: play() belofte AFGEWEZEN: ' + e.name + ' ' + e.message))
+  btn1.addEventListener('click', () => {
+    log('vak1: TIK op de knop (paused=' + v.paused + ')')
+    if (v.paused) { const q = v.play(); if (q) q.then(() => log('vak1: play() na tik gelukt'), (e) => log('vak1: play() na tik AFGEWEZEN: ' + e.name + ' ' + e.message)) }
+    else { v.pause(); log('vak1: pause() na tik') }
+  })
+}
+if (document.readyState === 'complete') start1(); else addEventListener('load', start1, { once: true })
+
+// Box 2: plain HTML
+const v2 = document.getElementById('v2'); watch(v2, 'vak2'); status(v2, document.getElementById('st2'), 'vak 2')
+log('vak2: muted-eigenschap=' + v2.muted + ', autoplay=' + v2.autoplay)
+v2.play && setTimeout(() => { if (v2.paused) log('vak2: na 2 s staat de video stil (autoplay niet gestart)') }, 2000)
+</script>
+</body>
+</html>
