@@ -23,6 +23,7 @@ import {
 defineProps<{ lines: { text: string; bold: boolean }[] }>()
 
 const video = ref<HTMLVideoElement | null>(null)
+const route = useRoute()
 let stopListening: (() => void) | null = null
 const withVideo = ref(false)
 // With 'reduce data usage' there is no video: the element in the HTML is removed after loading (it has no source, so nothing was fetched)
@@ -33,6 +34,8 @@ const plays = ref(false)
 // The visitor paused the video with the button: then it is not started again when the page is back
 const userPaused = ref(false)
 const started = ref(false)
+// TEMPORARY (preview only, with app/utils/hero-debug.ts): a log on the screen under ?videodebug=1
+let debug: (message: string) => void = () => {}
 // The file has stalled without data (event `stalled`), cleared by `canplay` or `playing`
 const stalled = ref(false)
 
@@ -53,10 +56,15 @@ function startVideo(v: HTMLVideoElement) {
   ) {
     v.load()
   }
-  v.play().catch((e: unknown) => {
-    plays.value = false
-    if ((e as Error)?.name === 'NotAllowedError') waitForTouch(v)
-  })
+  debug('startVideo: play() called')
+  v.play().then(
+    () => debug('play() promise resolved'),
+    (e: unknown) => {
+      debug(`play() promise REJECTED: ${(e as Error)?.name} ${(e as Error)?.message}`)
+      plays.value = false
+      if ((e as Error)?.name === 'NotAllowedError') waitForTouch(v)
+    },
+  )
 }
 
 // Autoplay was refused: the first touch, click or key press of the visitor may start it (a user action is allowed to)
@@ -93,6 +101,9 @@ onMounted(async () => {
   await nextTick()
   const v = video.value
   if (!v) return
+  // TEMPORARY (preview only): the log on the screen
+  if (route.query.videodebug === '1' || new URLSearchParams(location.search).get('videodebug') === '1')
+    debug = (await import('~/utils/hero-debug')).attachHeroDebug(v)
 
   let retried = false
   let timer: ReturnType<typeof setTimeout> | undefined
