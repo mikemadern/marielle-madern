@@ -7,6 +7,10 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import { handle, configured, hostAllowed, readPdf, ALLOWED_HOSTS } from './sheet-music.mjs'
 import { mailVisitor, safeName } from './texts.mjs'
 
+// The first paragraph of the HTML part (the greeting). The HTML part is a whole page with the layout around the
+// paragraphs, so the greeting does not stand at the start of the string.
+const firstParagraph = (page) => page.match(/<p>(.*?)<\/p>/)[1]
+
 const SITE = 'https://mariellemadern.nl'
 const HOSTNAME = 'mariellemadern.nl'
 const ACTION = 'sheet-music'
@@ -553,9 +557,10 @@ describe('versturen', () => {
     assert.equal(body.attachments[0].filename, 'bladmuziek-hart-van-glas.pdf')
     assert.equal(Buffer.from(body.attachments[0].content, 'base64').toString(), '%PDF-1.4\n')
     assert.match(body.text, /^Hoi Proefpersoon Verzonnen,/)
-    // Mariëlle ends her mails with 'Veel liefs,' (plain text and HTML)
+    // Mariëlle ends her mails with 'Veel liefs,': in the plain text the name, in the HTML the logo with the name as alt text
     assert.match(body.text, /\n\nVeel liefs,\n\nMariëlle Madern$/)
-    assert.match(body.html, /<p>Veel liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
+    assert.match(body.html, /<p>Veel liefs,<\/p>\n<img [^>]*alt="Mariëlle Madern"[^>]*>\n<\/td>/)
+    assert.ok(!body.html.includes('<p>Mariëlle Madern</p>'))
     assert.doesNotMatch(body.text + body.html, /Hartelijke groet/)
   })
   test('Turnstile gets the secret and the token, not the address of the visitor', async () => {
@@ -705,7 +710,7 @@ describe('versturen', () => {
     await run(request({ ...GOOD, name: '<b>Proef</b>\r\nBcc: x@example.org' }))
     const body = JSON.parse(resendCalls()[0].init.body)
     assert.match(body.text, /^Hoi,\n\n/)
-    assert.match(body.html, /^<p>Hoi,<\/p>/)
+    assert.equal(firstParagraph(body.html), 'Hoi,')
     assert.ok(
       !body.html.includes('<b>') && !body.html.includes('Proef') && !body.html.includes('Bcc'),
     )
@@ -765,17 +770,23 @@ describe('the paragraph about the newsletter in the mail with the sheet music', 
     'Mariëlle Madern',
   ]
   const WITH = [...WITHOUT.slice(0, 3), PARAGRAPH, ...WITHOUT.slice(3)]
+  // In the HTML part the closing is the last paragraph and the name stands in the logo (alt text) under it
+  const content = (list) =>
+    `${list
+      .slice(0, -1)
+      .map((a) => `<p>${a}</p>`)
+      .join('\n')}\n<img src="https://`
 
   test('without the box the mail is unchanged (exactly the existing text, plain text and HTML)', () => {
     const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: false })
     assert.equal(mail.text, WITHOUT.join('\n\n'))
-    assert.equal(mail.html, WITHOUT.map((a) => `<p>${a}</p>`).join('\n'))
+    assert.ok(mail.html.includes(content(WITHOUT)))
     assert.ok(!mail.text.includes('newsletter') && !mail.html.includes('newsletter'))
   })
   test('with the box the paragraph is after "Ik hoop dat het nummer..." and before "Veel liefs," and "Mariëlle Madern", in plain text and HTML', () => {
     const mail = mailVisitor({ name: 'Anna', title: 'Spiegel', newsletter: true })
     assert.equal(mail.text, WITH.join('\n\n'))
-    assert.equal(mail.html, WITH.map((a) => `<p>${a}</p>`).join('\n'))
+    assert.ok(mail.html.includes(content(WITH)))
     assert.ok(mail.text.indexOf('Ik hoop dat het nummer') < mail.text.indexOf(PARAGRAPH))
     assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Veel liefs,'))
     assert.ok(mail.html.indexOf(PARAGRAPH) < mail.html.indexOf('<p>Veel liefs,</p>'))
@@ -910,7 +921,7 @@ describe('greeting of the mail with the sheet music', () => {
       assert.equal(safeName(name), null, JSON.stringify(name))
       const mail = mailVisitor({ name, title: 'Spiegel', newsletter: false })
       assert.match(mail.text, /^Hoi,\n\n/, JSON.stringify(name))
-      assert.match(mail.html, /^<p>Hoi,<\/p>/, JSON.stringify(name))
+      assert.equal(firstParagraph(mail.html), 'Hoi,', JSON.stringify(name))
     }
   })
 
@@ -930,6 +941,6 @@ describe('greeting of the mail with the sheet music', () => {
   test('plain text and HTML have the same greeting; an apostrophe is made safe in the HTML', () => {
     const mail = mailVisitor({ name: "O'Neil", title: 'Spiegel', newsletter: false })
     assert.match(mail.text, /^Hoi O'Neil,\n\n/)
-    assert.match(mail.html, /^<p>Hoi O&#39;Neil,<\/p>/)
+    assert.equal(firstParagraph(mail.html), 'Hoi O&#39;Neil,')
   })
 })
