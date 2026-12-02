@@ -58,7 +58,8 @@ p {
   margin: 0 0 1em;
 }
 
-a {
+a,
+.link-button {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -68,9 +69,20 @@ a {
 
 /* A link in running text: the line gets thicker (1 to 2 px) under the mouse. Only a mouse: a phone does not keep it after a tap. */
 @media (hover: hover) {
-  a:hover {
+  a:hover,
+  .link-button:hover {
     text-decoration-thickness: 2px;
   }
+}
+
+/* A button that looks exactly like a link (it does something on the page instead of going somewhere, so it is a button): it shares
+   every rule of `a` above (colour, line, thickness, offset, the hover) and only drops what a button brings along. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 /* Focus always visible, 6.63:1 on white */
