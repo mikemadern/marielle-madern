@@ -23,26 +23,59 @@ export function parseRange(header, size) {
   return { start, end }
 }
 
+// The bytes of the last videos that were asked for in parts, kept in the memory of the Worker (one instance serves many requests): a video is asked for in
+// several parts, and without this every part would read the whole file from the static assets again (the file is 2.9 MB). Kept per path and checked against the
+// etag of the file, so a replaced file is never served from here. At most CACHE_MAX bytes in total (a Worker has 128 MB).
+const CACHE_MAX = 8 * 1024 * 1024
+const cache = new Map()
+export const clearVideoCache = () => cache.clear()
+
+async function bytesOf(env, url, etag) {
+  const hit = cache.get(url.pathname)
+  if (hit && etag && hit.etag === etag) return hit.bytes
+  const asset = await env.ASSETS.fetch(new Request(url, { method: 'GET' }))
+  if (!asset.ok) return null
+  const bytes = new Uint8Array(await asset.arrayBuffer())
+  cache.delete(url.pathname)
+  let total = bytes.byteLength
+  for (const v of cache.values()) total += v.bytes.byteLength
+  while (total > CACHE_MAX && cache.size) {
+    const [oldest, v] = cache.entries().next().value
+    cache.delete(oldest)
+    total -= v.bytes.byteLength
+  }
+  if (bytes.byteLength <= CACHE_MAX && etag) cache.set(url.pathname, { etag, bytes })
+  return bytes
+}
+
 // Gives a Response for a request to /video/..., or null for everything else (then the static assets answer).
 export async function handleVideo(request, env) {
   const url = new URL(request.url)
   if (!url.pathname.startsWith(VIDEO_PREFIX)) return null
   if (request.method !== 'GET' && request.method !== 'HEAD') return null
-  // The whole file from the static assets, without the conditional headers of the visitor (the range is cut here)
-  const asset = await env.ASSETS.fetch(new Request(url, { method: 'GET' }))
-  if (!asset.ok) return asset
-  const headers = new Headers(asset.headers)
-  headers.set('accept-ranges', 'bytes')
-  const head = request.method === 'HEAD'
   const range = request.headers.get('range')
+  const head = request.method === 'HEAD'
+  if (!range) {
+    // The whole file, as a stream (nothing is held in memory), now with Accept-Ranges
+    const asset = await env.ASSETS.fetch(new Request(url, { method: request.method }))
+    if (!asset.ok) return asset
+    const headers = new Headers(asset.headers)
+    headers.set('accept-ranges', 'bytes')
+    return new Response(head ? null : asset.body, { status: 200, headers })
+  }
+  // A range: the headers of the file first (a HEAD costs nothing), then the bytes (from the memory if the etag is the same)
+  const meta = await env.ASSETS.fetch(new Request(url, { method: 'HEAD' }))
+  if (!meta.ok) return meta
+  const etag = meta.headers.get('etag')
+  const headers = new Headers(meta.headers)
+  headers.set('accept-ranges', 'bytes')
   // If-Range: only a range of the same version of the file (the etag); otherwise the whole file
   const ifRange = request.headers.get('if-range')
-  const same = !ifRange || ifRange === asset.headers.get('etag')
-  if (!range || !same) return new Response(head ? null : asset.body, { status: 200, headers })
-
-  const body = new Uint8Array(await asset.arrayBuffer())
+  const same = !ifRange || ifRange === etag
+  const body = await bytesOf(env, url, etag)
+  if (!body) return meta
   const size = body.byteLength
-  const r = parseRange(range, size)
+  const r = same ? parseRange(range, size) : null
   if (r === null) {
     headers.set('content-length', String(size))
     return new Response(head ? null : body, { status: 200, headers })
