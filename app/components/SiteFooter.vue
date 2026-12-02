@@ -109,7 +109,7 @@ onMounted(() => {
           <button
             id="cookie-settings-button"
             type="button"
-            class="footer__cookie"
+            class="link-button footer__cookie"
             :hidden="!done"
             @click="openCookies"
           >
@@ -307,16 +307,8 @@ onMounted(() => {
   color: var(--color-terracotta-deep);
 }
 
-/* 'Cookie-instellingen' is a button but looks like the links next to it (Privacy, Contact): deep terracotta, underlined */
-.footer__cookie {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
+/* 'Cookie-instellingen' is a button but looks exactly like the links next to it (Privacy, Contact): the class link-button (base.css) gives it
+   the rules of a link, the rule above the colour and the size */
 .footer__cookie[hidden] {
   display: none;
 }
