@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { handleVideo, parseRange } from './video.mjs'
+import { clearVideoCache, handleVideo, parseRange } from './video.mjs'
 
 const FILE = Uint8Array.from({ length: 1000 }, (_, i) => i % 251)
 const ETAG = '"abc123"'
@@ -11,10 +11,10 @@ const env = {
   ASSETS: {
     calls: [],
     async fetch(request) {
-      this.calls.push({ url: request.url, range: request.headers.get('range') })
+      this.calls.push({ url: request.url, method: request.method, range: request.headers.get('range') })
       const path = new URL(request.url).pathname
       if (path !== '/video/hero.mp4') return new Response('not found', { status: 404 })
-      return new Response(FILE, {
+      return new Response(request.method === 'HEAD' ? null : FILE, {
         status: 200,
         headers: { 'content-type': 'video/mp4', 'content-length': String(FILE.length), etag: ETAG, 'cache-control': 'public, max-age=604800' },
       })
@@ -101,10 +101,48 @@ describe('handleVideo', () => {
     assert.equal(whole.headers.get('accept-ranges'), 'bytes')
   })
 
-  test('the assets are asked for the whole file (never with the Range of the visitor)', async () => {
+  test('the assets are never asked with the Range of the visitor: a HEAD for the headers and a GET for the whole file', async () => {
+    clearVideoCache()
     env.ASSETS.calls.length = 0
     await get({ range: 'bytes=0-1' })
-    assert.deepEqual(env.ASSETS.calls, [{ url: 'https://mariellemadern.nl/video/hero.mp4', range: null }])
+    assert.deepEqual(env.ASSETS.calls, [
+      { url: 'https://mariellemadern.nl/video/hero.mp4', method: 'HEAD', range: null },
+      { url: 'https://mariellemadern.nl/video/hero.mp4', method: 'GET', range: null },
+    ])
+  })
+
+  test('the next parts of the same file are cut from the memory: only a HEAD to compare the etag', async () => {
+    clearVideoCache()
+    await get({ range: 'bytes=0-1' })
+    env.ASSETS.calls.length = 0
+    const res = await get({ range: 'bytes=500-509' })
+    assert.deepEqual(await bytes(res), FILE.slice(500, 510))
+    assert.deepEqual(env.ASSETS.calls.map((c) => c.method), ['HEAD'])
+  })
+
+  test('a replaced file (another etag) is read again and never served from the memory', async () => {
+    clearVideoCache()
+    await get({ range: 'bytes=0-1' })
+    const before = env.ASSETS.fetch
+    let version = 0
+    env.ASSETS.fetch = async function (request) {
+      const res = await before.call(this, request)
+      const headers = new Headers(res.headers)
+      headers.set('etag', '"new"')
+      version++
+      return new Response(request.method === 'HEAD' ? null : FILE.map((b) => 255 - b), { status: 200, headers })
+    }
+    const res = await get({ range: 'bytes=0-1' })
+    env.ASSETS.fetch = before
+    assert.deepEqual([...(await bytes(res))], [255, 254])
+    assert.ok(version >= 2)
+  })
+
+  test('HEAD without a range goes to the assets as a HEAD and gets Accept-Ranges', async () => {
+    env.ASSETS.calls.length = 0
+    const res = await get({}, 'HEAD')
+    assert.equal(res.headers.get('accept-ranges'), 'bytes')
+    assert.deepEqual(env.ASSETS.calls.map((c) => c.method), ['HEAD'])
   })
 
   test('another path, another method, or a file that does not exist: not changed', async () => {

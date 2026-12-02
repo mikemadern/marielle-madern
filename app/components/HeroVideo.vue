@@ -4,37 +4,160 @@
 // - With "reduced motion" in the browser the video does not start. Then there is a button to start it, and
 //   afterwards to pause it. Only these visitors see the button.
 // - With "reduce data usage" there is no video, only the still image.
-// - The video only starts when the page is ready, so that it does not delay the first view.
+// - The video only starts when the page is ready, so that it does not delay the first view: the element is in the HTML (with muted and
+//   playsinline as real attributes, no source), the file is only asked for when it is started.
+// - What a phone needs (app/utils/hero-video.ts): the state of the button follows the event `playing`, not `play`; a tap on a video that is not really
+//   playing starts it again; a refused autoplay is tried again at the first touch; a video that does not get going is tried once more with a fresh request;
+//   and the video is started again when the page is back (visible again, `pageshow`, `resume`), unless the visitor paused it.
+import {
+  GESTURE_EVENTS,
+  heroLabel,
+  needsReload,
+  RETRY_AFTER_MS,
+  shouldResumeHero,
+  shouldRetryStart,
+  tapAction,
+  VIDEO_SRC,
+} from '~/utils/hero-video'
+
 defineProps<{ lines: { text: string; bold: boolean }[] }>()
 
 const video = ref<HTMLVideoElement | null>(null)
+let stopListening: (() => void) | null = null
 const withVideo = ref(false)
+// With 'reduce data usage' there is no video: the element in the HTML is removed after loading (it has no source, so nothing was fetched)
+const dataSaver = ref(false)
 const lessMotion = ref(false)
+// The video really plays (the event `playing`), not only that it was asked to
 const plays = ref(false)
+// The visitor paused the video with the button: then it is not started again when the page is back
+const userPaused = ref(false)
+const started = ref(false)
+// The file has stalled without data (event `stalled`), cleared by `canplay` or `playing`
+const stalled = ref(false)
+
+// Gives the video its source (once) and asks it to play. A refused play() is not swallowed: the button stays on 'Speel af' and a refused autoplay
+// (NotAllowedError) is tried again at the first touch.
+function startVideo(v: HTMLVideoElement) {
+  v.muted = true
+  if (!v.getAttribute('src')) {
+    v.preload = 'auto'
+    v.src = VIDEO_SRC
+  } else if (
+    needsReload({
+      readyState: v.readyState,
+      networkState: v.networkState,
+      failed: v.error !== null,
+      stalled: stalled.value,
+    })
+  ) {
+    v.load()
+  }
+  v.play().catch((e: unknown) => {
+    plays.value = false
+    if ((e as Error)?.name === 'NotAllowedError') waitForTouch(v)
+  })
+}
+
+// Autoplay was refused: the first touch, click or key press of the visitor may start it (a user action is allowed to)
+let waiting = false
+function waitForTouch(v: HTMLVideoElement) {
+  if (waiting) return
+  waiting = true
+  const go = (e: Event) => {
+    // A touch on the button is the button's own business
+    if ((e.target as Element | null)?.closest?.('.hero__pause')) return
+    stop()
+    if (!userPaused.value && !lessMotion.value && !plays.value) startVideo(v)
+  }
+  const stop = () => {
+    for (const name of GESTURE_EVENTS) document.removeEventListener(name, go, true)
+    waiting = false
+  }
+  for (const name of GESTURE_EVENTS) document.addEventListener(name, go, true)
+  const previous = stopListening
+  stopListening = () => {
+    stop()
+    previous?.()
+  }
+}
 
 onMounted(async () => {
   lessMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
     ?.saveData
+  dataSaver.value = Boolean(saver)
   withVideo.value = !saver
   if (!withVideo.value || lessMotion.value) return
   // Wait until the video element is in the page
   await nextTick()
+  const v = video.value
+  if (!v) return
 
+  let retried = false
+  let timer: ReturnType<typeof setTimeout> | undefined
   const start = () => {
-    video.value?.play().catch(() => {
-      plays.value = false
-    })
+    started.value = true
+    startVideo(v)
+    // Nothing plays after a while: once more, with a fresh request
+    timer = setTimeout(() => {
+      if (
+        shouldRetryStart({
+          playing: plays.value,
+          userPaused: userPaused.value,
+          hidden: document.visibilityState === 'hidden',
+          retried,
+        })
+      ) {
+        retried = true
+        v.load()
+        startVideo(v)
+      }
+    }, RETRY_AFTER_MS)
   }
   if (document.readyState === 'complete') start()
   else window.addEventListener('load', start, { once: true })
-})
 
+  // The page is back: visible again, shown again from the back/forward cache (`pageshow`), or resumed after being frozen (`resume`)
+  const back = () => {
+    if (
+      shouldResumeHero({
+        started: started.value,
+        userPaused: userPaused.value,
+        lessMotion: lessMotion.value,
+        playing: plays.value && !v.paused,
+        hidden: document.visibilityState === 'hidden',
+      })
+    )
+      startVideo(v)
+  }
+  document.addEventListener('visibilitychange', back)
+  document.addEventListener('resume', back)
+  window.addEventListener('pageshow', back)
+  const previous = stopListening
+  stopListening = () => {
+    clearTimeout(timer)
+    window.removeEventListener('load', start)
+    document.removeEventListener('visibilitychange', back)
+    document.removeEventListener('resume', back)
+    window.removeEventListener('pageshow', back)
+    previous?.()
+  }
+})
+onBeforeUnmount(() => stopListening?.())
+
+// The button: pause a video that really plays; start (again) one that does not, also when it only looks as if it plays
 function toggle() {
   const v = video.value
   if (!v) return
-  if (v.paused) v.play().catch(() => {})
-  else v.pause()
+  if (tapAction(plays.value && !v.paused) === 'pause') {
+    userPaused.value = true
+    v.pause()
+    return
+  }
+  userPaused.value = false
+  started.value = true
+  startVideo(v)
 }
 </script>
 
@@ -62,7 +185,7 @@ function toggle() {
       />
     </picture>
     <video
-      v-if="withVideo"
+      v-if="!dataSaver"
       ref="video"
       class="hero__video"
       muted
@@ -71,11 +194,13 @@ function toggle() {
       preload="none"
       aria-hidden="true"
       tabindex="-1"
-      @play="plays = true"
+      @playing="plays = true; stalled = false"
       @pause="plays = false"
-    >
-      <source src="/video/hero.mp4" type="video/mp4" />
-    </video>
+      @emptied="plays = false"
+      @error="plays = false"
+      @stalled="stalled = true"
+      @canplay="stalled = false"
+    />
     <div class="hero__layer" />
     <p class="hero__quote">
       <template v-for="(line, i) in lines" :key="i">
@@ -91,7 +216,7 @@ function toggle() {
       v-if="withVideo"
       type="button"
       class="hero__pause"
-      :aria-label="plays ? 'Pauzeer achtergrondvideo' : 'Speel achtergrondvideo af'"
+      :aria-label="heroLabel(plays)"
       @click="toggle"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="hero__pause-icon">
