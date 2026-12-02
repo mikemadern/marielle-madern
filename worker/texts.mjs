@@ -22,6 +22,63 @@ const line = (text) =>
     .replace(/[\p{Zl}\p{Zp}\r\n]+/gu, ' ')
     .trim()
 
+// ---------- Layout of the HTML part ----------
+// The mails of the Worker look the same as the mails of Brevo (the welcome mail and the default template, 2026-12-02):
+// the whole background cream, one column of 600 px aligned left with margins of 24 px (16 px on a phone), Tahoma 16 px,
+// and the logo under the closing, where the name stood as a line of text (the plain text keeps the name). It is a
+// personal mail, so no header, no button, no footer. The colours are those of the house style (huisstijl.md).
+// Tables and inline styles, because mail programs do not read more; the `<style>` block only adds the margin between
+// the paragraphs and the phone width, and the mail reads well without it.
+const BACKGROUND = '#FAF5EF'
+const TEXT_COLOR = '#41423C'
+const SIGNATURE = 'Mariëlle Madern'
+// The same file as in the mails of Brevo (the image gallery of the account): the logo as PNG, because mail programs
+// do not show an SVG.
+const LOGO_URL =
+  'https://img.mailinblue.com/12908034/images/content_library/original/6b05e1dd02d0064c772b438c.png'
+const LOGO = `<img src="${LOGO_URL}" width="200" alt="${html(SIGNATURE)}" style="display:block;width:200px;max-width:100%;height:auto;border:0;">`
+
+// The paragraphs as HTML: each text made safe, one paragraph per line (no empty lines in the mail)
+const paragraphsHtml = (texts) => texts.map((a) => `<p>${html(a)}</p>`).join('\n')
+
+// `content` is HTML that is already safe; `title` is plain text (the title of the mail, made safe here)
+function layout(title, content) {
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="nl" xmlns="http://www.w3.org/1999/xhtml">',
+    '<head>',
+    '<meta http-equiv="Content-Type" content="text/html; charset=utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+    '<meta name="x-apple-disable-message-reformatting">',
+    `<title>${html(title)}</title>`,
+    '<style type="text/css">',
+    `html, body { margin: 0; padding: 0; background-color: ${BACKGROUND}; }`,
+    'p { margin: 0 0 16px 0; }',
+    '@media (max-width: 620px) {',
+    '  .column { width: 100% !important; }',
+    '  .pad { padding-left: 16px !important; padding-right: 16px !important; }',
+    '}',
+    '</style>',
+    '</head>',
+    `<body bgcolor="${BACKGROUND}" style="margin:0;padding:0;background-color:${BACKGROUND};">`,
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${BACKGROUND}" style="width:100%;background-color:${BACKGROUND};">`,
+    '<tr>',
+    `<td align="left" valign="top" bgcolor="${BACKGROUND}" style="background-color:${BACKGROUND};">`,
+    `<table role="presentation" class="column" width="600" align="left" cellspacing="0" cellpadding="0" border="0" bgcolor="${BACKGROUND}" style="width:600px;max-width:100%;background-color:${BACKGROUND};">`,
+    '<tr>',
+    `<td class="pad" align="left" style="padding:24px 24px 32px 24px;font-family:Tahoma,Geneva,sans-serif;font-size:16px;line-height:1.5;color:${TEXT_COLOR};">`,
+    content,
+    '</td>',
+    '</tr>',
+    '</table>',
+    '</td>',
+    '</tr>',
+    '</table>',
+    '</body>',
+    '</html>',
+  ].join('\n')
+}
+
 // The name of the visitor for the greeting 'Hoi <name>,'. Anyone can fill in any address and any name on a form,
 // so the mail to that address only contains a 'normal' name: only letters (also with accents, all Unicode letters),
 // spaces, a hyphen and an apostrophe, after trimming and merging double spaces at most 40 characters.
@@ -47,12 +104,12 @@ export function mailVisitor({ name, title, newsletter }) {
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
     ...(extra ? [extra] : []),
     'Veel liefs,',
-    'Mariëlle Madern',
   ]
+  const subject = `De bladmuziek van ${title}`
   return {
-    subject: `De bladmuziek van ${title}`,
-    text: paragraphs.join('\n\n'),
-    html: paragraphs.map((a) => `<p>${html(a)}</p>`).join('\n'),
+    subject,
+    text: [...paragraphs, SIGNATURE].join('\n\n'),
+    html: layout(subject, `${paragraphsHtml(paragraphs)}\n${LOGO}`),
   }
 }
 
@@ -105,9 +162,12 @@ export function mailContactMarielle({ name, email, subject, message, booking, ne
   return {
     subject: `Contactformulier: ${SUBJECTS[subject]} (${short(name, 60)})`,
     text: lines.join('\n'),
-    html: lines
-      .map((r) => (r === '' ? '<br>' : `<p>${html(r).replace(/\n/g, '<br>')}</p>`))
-      .join('\n'),
+    // Same layout as the other mails, without the logo: this mail is a message to Mariëlle, it has no closing. The title is
+    // fixed text: the subject contains what the visitor typed.
+    html: layout(
+      'Contactformulier',
+      lines.map((r) => (r === '' ? '<br>' : `<p>${html(r).replace(/\n/g, '<br>')}</p>`)).join('\n'),
+    ),
   }
 }
 
@@ -121,11 +181,11 @@ export function mailContactConfirmation() {
     'Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.',
     'Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.',
     'Veel liefs,',
-    'Mariëlle Madern',
   ]
+  const subject = 'Je bericht aan Mariëlle Madern is binnengekomen'
   return {
-    subject: 'Je bericht aan Mariëlle Madern is binnengekomen',
-    text: paragraphs.join('\n\n'),
-    html: paragraphs.map((a) => `<p>${html(a)}</p>`).join('\n'),
+    subject,
+    text: [...paragraphs, SIGNATURE].join('\n\n'),
+    html: layout(subject, `${paragraphsHtml(paragraphs)}\n${LOGO}`),
   }
 }

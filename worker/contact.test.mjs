@@ -497,8 +497,12 @@ describe('versturen', () => {
       'Hoi,\n\nDank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.\n\nHeb jij dit bericht niet verstuurd? Dan hoef je niets te doen.\n\nVeel liefs,\n\nMariëlle Madern',
     )
     assert.doesNotMatch(bevestiging.text, /Onderwerp|Boeking|termijn|binnen \d/)
-    // Mariëlle ends her mails with 'Veel liefs,' (plain text and HTML)
-    assert.match(bevestiging.html, /<p>Veel liefs,<\/p>\n<p>Mariëlle Madern<\/p>$/)
+    // Mariëlle ends her mails with 'Veel liefs,': in the plain text the name, in the HTML the logo with the name as alt text
+    assert.match(
+      bevestiging.html,
+      /<p>Veel liefs,<\/p>\n<img [^>]*alt="Mariëlle Madern"[^>]*>\n<\/td>/,
+    )
+    assert.ok(!bevestiging.html.includes('<p>Mariëlle Madern</p>'))
     assert.doesNotMatch(bevestiging.text + bevestiging.html, /Hartelijke groet/)
     // The fixed line for those who sent nothing is before the greeting, in plain text and HTML
     assert.match(
