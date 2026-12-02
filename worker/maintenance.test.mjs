@@ -522,13 +522,13 @@ describe('the paragraph about the newsletter in the repeated mail with the sheet
       status_secondary: extra.includes('true') ? 'pending' : 'not_applicable',
     })
 
-  test('with the box: the repeated mail contains the paragraph (plain text and HTML) before "Liefs,"', async () => {
+  test('with the box: the repeated mail contains the paragraph (plain text and HTML) before "Veel liefs,"', async () => {
     const env = makeEnv()
     sheetMusicRow(env, '{"newsletter":true}')
     await run(env)
     const [mail] = mails()
     assert.ok(mail.text.includes(PARAGRAPH) && mail.html.includes(`<p>${PARAGRAPH}</p>`))
-    assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Liefs,'))
+    assert.ok(mail.text.indexOf(PARAGRAPH) < mail.text.indexOf('Veel liefs,'))
   })
   test('without the box: the repeated mail does not have the paragraph', async () => {
     const env = makeEnv()
