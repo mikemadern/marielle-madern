@@ -48,6 +48,17 @@ async function bytesOf(env, url, etag) {
   return bytes
 }
 
+// The size of the file for a HEAD with a Range: from the Content-Length of the HEAD to the assets (Cloudflare's assets give it; the local `wrangler dev` does
+// not, and neither does a GET inside the Worker: the length is added later), else from the copy in the memory, else by reading the file once (it is then in the
+// memory for the next time). A HEAD with a Range is rare (video players do not use it), so that one read is the simplest thing that is right. 0 when the file
+// cannot be read: the HEAD then gets 200 with only the headers, which is allowed.
+async function sizeOf(env, url, meta) {
+  const fromHead = Number(meta.headers.get('content-length'))
+  if (Number.isInteger(fromHead) && fromHead > 0) return fromHead
+  const bytes = await bytesOf(env, url, meta.headers.get('etag'))
+  return bytes ? bytes.byteLength : 0
+}
+
 // Gives a Response for a request to /video/..., or null for everything else (then the static assets answer).
 export async function handleVideo(request, env) {
   const url = new URL(request.url)
@@ -71,9 +82,9 @@ export async function handleVideo(request, env) {
   headers.set('accept-ranges', 'bytes')
   // A HEAD only needs the headers: the size comes from the HEAD of the assets, the file itself is not read
   if (head) {
-    const size = Number(meta.headers.get('content-length'))
+    const size = await sizeOf(env, url, meta)
     const same = !request.headers.get('if-range') || request.headers.get('if-range') === etag
-    const r = Number.isInteger(size) && size > 0 && same ? parseRange(range, size) : null
+    const r = size > 0 && same ? parseRange(range, size) : null
     if (r === null) return new Response(null, { status: 200, headers })
     if (r === 'unsatisfiable') {
       headers.set('content-range', `bytes */${size}`)

@@ -91,7 +91,7 @@ describe('handleVideo', () => {
     assert.equal((await get({ range: 'bytes=0-9', 'if-range': '"other"' })).status, 200)
   })
 
-  test('HEAD with a range: the same headers without a body, and the file is not read (a cold memory too)', async () => {
+  test('HEAD with a range: the same headers without a body; with a Content-Length on the HEAD of the assets the file is not read (a cold memory too)', async () => {
     clearVideoCache()
     env.ASSETS.calls.length = 0
     const res = await get({ range: 'bytes=0-1' }, 'HEAD')
@@ -142,6 +142,43 @@ describe('handleVideo', () => {
     env.ASSETS.fetch = before
     assert.deepEqual([...(await bytes(res))], [255, 254])
     assert.ok(version >= 2)
+  })
+
+  test('HEAD with a range when the assets give no Content-Length (as `wrangler dev`): 206 all the same; the file is read once and then comes from the memory', async () => {
+    clearVideoCache()
+    const before = env.ASSETS.fetch
+    const calls = []
+    env.ASSETS.fetch = async function (request) {
+      calls.push(request.method)
+      if (request.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-type': 'video/mp4', etag: ETAG } })
+      return new Response(FILE, { status: 200, headers: { 'content-type': 'video/mp4', etag: ETAG } })
+    }
+    try {
+      const res = await get({ range: 'bytes=0-1' }, 'HEAD')
+      assert.equal(res.status, 206)
+      assert.equal(res.headers.get('content-range'), 'bytes 0-1/1000')
+      assert.equal(res.headers.get('content-length'), '2')
+      assert.equal((await bytes(res)).byteLength, 0, 'no body')
+      assert.deepEqual(calls, ['HEAD', 'GET'], 'the file was read once')
+      calls.length = 0
+      assert.equal((await get({ range: 'bytes=0-9' }, 'HEAD')).status, 206)
+      assert.deepEqual(calls, ['HEAD'], 'the second time the size comes from the memory')
+    } finally {
+      env.ASSETS.fetch = before
+    }
+  })
+
+  test('HEAD with a range when the size cannot be found at all: 200 with only the headers (allowed)', async () => {
+    clearVideoCache()
+    const before = env.ASSETS.fetch
+    env.ASSETS.fetch = async () => new Response(null, { status: 200, headers: { 'content-type': 'video/mp4', etag: ETAG } })
+    try {
+      const res = await get({ range: 'bytes=0-1' }, 'HEAD')
+      assert.equal(res.status, 200)
+      assert.equal(res.headers.get('accept-ranges'), 'bytes')
+    } finally {
+      env.ASSETS.fetch = before
+    }
   })
 
   test('HEAD without a range goes to the assets as a HEAD and gets Accept-Ranges', async () => {
