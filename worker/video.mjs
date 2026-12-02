@@ -63,12 +63,27 @@ export async function handleVideo(request, env) {
     headers.set('accept-ranges', 'bytes')
     return new Response(head ? null : asset.body, { status: 200, headers })
   }
-  // A range: the headers of the file first (a HEAD costs nothing), then the bytes (from the memory if the etag is the same)
+  // A range: the headers of the file first (a HEAD of the assets does not read the file), then the bytes (from the memory if the etag is the same)
   const meta = await env.ASSETS.fetch(new Request(url, { method: 'HEAD' }))
   if (!meta.ok) return meta
   const etag = meta.headers.get('etag')
   const headers = new Headers(meta.headers)
   headers.set('accept-ranges', 'bytes')
+  // A HEAD only needs the headers: the size comes from the HEAD of the assets, the file itself is not read
+  if (head) {
+    const size = Number(meta.headers.get('content-length'))
+    const same = !request.headers.get('if-range') || request.headers.get('if-range') === etag
+    const r = Number.isInteger(size) && size > 0 && same ? parseRange(range, size) : null
+    if (r === null) return new Response(null, { status: 200, headers })
+    if (r === 'unsatisfiable') {
+      headers.set('content-range', `bytes */${size}`)
+      headers.delete('content-length')
+      return new Response(null, { status: 416, headers })
+    }
+    headers.set('content-range', `bytes ${r.start}-${r.end}/${size}`)
+    headers.set('content-length', String(r.end - r.start + 1))
+    return new Response(null, { status: 206, headers })
+  }
   // If-Range: only a range of the same version of the file (the etag); otherwise the whole file
   const ifRange = request.headers.get('if-range')
   const same = !ifRange || ifRange === etag

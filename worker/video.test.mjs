@@ -91,11 +91,17 @@ describe('handleVideo', () => {
     assert.equal((await get({ range: 'bytes=0-9', 'if-range': '"other"' })).status, 200)
   })
 
-  test('HEAD: the same headers without a body', async () => {
+  test('HEAD with a range: the same headers without a body, and the file is not read (a cold memory too)', async () => {
+    clearVideoCache()
+    env.ASSETS.calls.length = 0
     const res = await get({ range: 'bytes=0-1' }, 'HEAD')
     assert.equal(res.status, 206)
     assert.equal(res.headers.get('content-range'), 'bytes 0-1/1000')
+    assert.equal(res.headers.get('content-length'), '2')
     assert.equal((await bytes(res)).byteLength, 0)
+    assert.deepEqual(env.ASSETS.calls.map((c) => c.method), ['HEAD'], 'no GET of the whole file')
+    assert.equal((await get({ range: 'bytes=5000-' }, 'HEAD')).status, 416)
+    assert.equal((await get({ range: 'bytes=0-1,5-6' }, 'HEAD')).status, 200)
     const whole = await get({}, 'HEAD')
     assert.equal(whole.status, 200)
     assert.equal(whole.headers.get('accept-ranges'), 'bytes')
