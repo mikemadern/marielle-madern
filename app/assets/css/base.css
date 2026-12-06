@@ -28,7 +28,7 @@ html {
 }
 
 /* As long as the cookie card is open, a field with focus or an anchor never ends up under the card (WCAG 2.2, 2.4.11) */
-html.cookie-open {
+html.consent-open {
   scroll-padding-block-end: calc(var(--cookie-space, 0px) + 1.5rem);
 }
 
