@@ -36,6 +36,12 @@ const { open: openCookies } = useCookieCard()
 onMounted(() => {
   done.value = true
 })
+
+// A click on 'Privacy' or 'Contact' while you are on that page: the router does nothing, so the page scrolls to the top
+// (see app/utils/same-page-link.ts)
+function toTopOnSamePage(event: MouseEvent, target: string) {
+  if (isSamePageClick(event, route.path, target)) scrollToTopOfPage()
+}
 </script>
 
 <template>
@@ -66,7 +72,7 @@ onMounted(() => {
         <ul class="footer__list">
           <li><NuxtLink to="/over-mij/">Over mij</NuxtLink></li>
           <li><NuxtLink to="/over-de-muziek/">Over de muziek</NuxtLink></li>
-          <li><NuxtLink to="/contact/">Contact</NuxtLink></li>
+          <li><NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">Contact</NuxtLink></li>
         </ul>
       </nav>
 
@@ -101,7 +107,7 @@ onMounted(() => {
     <div class="footer__under">
       <p>Copyright {{ year }} Mariëlle Madern - alle rechten voorbehouden</p>
       <nav aria-label="Privacy en contact">
-        <NuxtLink to="/privacy/">Privacy</NuxtLink>
+        <NuxtLink to="/privacy/" @click="toTopOnSamePage($event, '/privacy/')">Privacy</NuxtLink>
         <span aria-hidden="true"> • </span>
         <!-- Cookie-instellingen: a button (it opens something on the page). Without JavaScript there is no banner and no measuring, so
              then there is no button either: it is hidden until the page has loaded in the browser. -->
@@ -117,7 +123,7 @@ onMounted(() => {
           </button>
           <span aria-hidden="true" :hidden="!done"> • </span>
         </template>
-        <NuxtLink to="/contact/">Contact</NuxtLink>
+        <NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">Contact</NuxtLink>
       </nav>
     </div>
   </footer>
