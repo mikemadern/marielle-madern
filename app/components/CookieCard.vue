@@ -125,7 +125,7 @@ watch(state, (next) => {
 })
 
 onMounted(() => {
-  document.documentElement.classList.add('cookie-open')
+  document.documentElement.classList.add('consent-open')
   observer = new ResizeObserver(measureSpace)
   observe()
   window.addEventListener('keydown', onKey)
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
   observer?.disconnect()
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('pointerdown', onPointer)
-  document.documentElement.classList.remove('cookie-open')
+  document.documentElement.classList.remove('consent-open')
   document.documentElement.style.removeProperty('--cookie-space')
 })
 </script>
