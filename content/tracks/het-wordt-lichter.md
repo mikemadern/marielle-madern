@@ -58,6 +58,16 @@ lyrics: |
   *Het wordt beter*
   *Als je durft te leven*
 
+  *Het wordt lichter*
+  *Als je het licht omarmt*
+  *Het wordt ruimer*
+  *Als je niet langer vasthoudt*
+  *Het wordt mooier*
+  *Als je de liefde toelaat*
+  *Het wordt beter*
+  *Het wordt beter*
+  *Als je durft te leven*
+
   Samen met jou
   Wil ik
   Leven
