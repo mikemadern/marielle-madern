@@ -116,7 +116,9 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
       <p>Copyright {{ year }} Mariëlle Madern - alle rechten voorbehouden</p>
       <nav aria-label="Privacy en contact">
         <!-- The separators are drawn by the CSS in front of every item but the first (li + li), so a hidden item leaves none behind -->
-        <ul class="footer__legal">
+        <!-- role="list" on purpose: Safari with VoiceOver drops the list meaning of a list with list-style: none -->
+        <!-- eslint-disable-next-line vuejs-accessibility/no-redundant-roles -->
+        <ul class="footer__legal" role="list">
           <li>
             <NuxtLink to="/privacy/" @click="toTopOnSamePage($event, '/privacy/')">Privacy</NuxtLink>
           </li>
@@ -146,9 +148,9 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
 <style scoped>
 .footer {
   background: var(--background-soft);
-  /* As long as the cookie card is open (--cookie-space), the footer gets extra space at the bottom equal to the height of the card: the bottom
+  /* As long as the cookie card is open (--consent-space), the footer gets extra space at the bottom equal to the height of the card: the bottom
      line stays reachable and nothing that you see shifts */
-  padding-block: 5rem calc(3rem + var(--cookie-space, 0px));
+  padding-block: 5rem calc(3rem + var(--consent-space, 0px));
 }
 
 .footer__newsletter,
@@ -349,10 +351,11 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
   display: none;
 }
 
-/* The separator in front of every item but the first (a hidden item has none). It has the spaces around it that the old ' • ' had. */
+/* The separator in front of every item but the first (a hidden item has none): the bullet between two no-break spaces, the same width as the
+   old ' • ' in any font. The second line gives it an empty text for screen readers (they skip it); a browser that does not know it keeps the first. */
 .footer__legal li + li::before {
-  content: '•';
-  margin-inline: 0.28em;
+  content: '\00a0•\00a0';
+  content: '\00a0•\00a0' / '';
 }
 
 .footer__under a,

@@ -150,6 +150,7 @@ for (const path of list) {
   checkFooterOrder(html, fout)
   for (const problem of externalLinkProblems(html, new URL(SITE).host)) fout(problem)
   checkPictures(html, fout)
+  checkRootTags(html, fout)
   if (/^\/over-de-muziek\/[^/]+\/$/.test(route)) checkLyricsText(html, route, fout)
   if (route === '/contact/') checkContactBox(html, fout)
   checkGoLivePage(route, html, tags, fout)
@@ -241,6 +242,15 @@ function checkFooterOrder(html, fout) {
     fout(
       `the track links in the footer are not in the order of release (expected ${expected.join(', ')}, got ${slugs.join(', ')})`,
     )
+}
+
+// A blocker for cookie notices hides elements with 'cookie' in the id, the class or the style; on <html> or <body> that hides the whole
+// page. So neither of them may have the word in the static HTML (the card sets the class consent-open and the property --consent-space).
+function checkRootTags(html, fout) {
+  for (const tag of ['html', 'body']) {
+    const open = html.match(new RegExp(`<${tag}\\b[^>]*>`))?.[0] ?? ''
+    if (/cookie/i.test(open)) fout(`<${tag}> has 'cookie' in an id, a class or a style: ${open.slice(0, 120)}`)
+  }
 }
 
 // A <picture> with an AVIF source (the stills of the cards and the player): every file in the srcset exists in the build, the WebP <img>
