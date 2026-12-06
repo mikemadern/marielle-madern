@@ -11,7 +11,7 @@ const props = defineProps<{
   start?: number
 }>()
 // The sizes of the AVIF source (the browser picks it first). The WebP image below it, only for a browser without AVIF, keeps its own sizes
-const SIZES = '(max-width: 767px) 100vw, 880px'
+const SIZES = '(max-width: 767px) calc(100vw - 32px), 880px'
 
 const plays = ref(false)
 const iframe = ref<HTMLIFrameElement | null>(null)
