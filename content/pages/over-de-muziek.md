@@ -12,7 +12,7 @@ epButton:
   link: "/bestel-de-ep/"
 singlesAccent: "Mijn singles"
 singlesHeading: "Waarom elk nummer zo bijzonder is"
-singlesLine: "De verhalen achter mijn singles: Voor nu en voor altijd, Hart van glas en Kijk eens waar je nu staat."
+singlesLine: "Mijn singles: Kijk in m’n ogen, Het wordt lichter, Kijk eens waar je nu staat, Hart van glas en Voor nu en voor altijd. Elk nummer heeft zijn eigen pagina met de liedtekst en de luisterlinks."
 ---
 
 Muziek met een verhaal dat raakt, betekenis heeft en aanzet tot denken.

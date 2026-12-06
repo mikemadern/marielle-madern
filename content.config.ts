@@ -106,6 +106,8 @@ export default defineContentConfig({
         // The track that is in the large player on loading (file name, must be in videoList)
         featured: z.string(),
         featuredLine: z.string(),
+        // The text for the image of the featured track (the title is in the image itself), shown to a screen reader
+        featuredImageAlt: z.string(),
         // Buttons and words at the featured track and the cards
         listenSpotify: z.string(),
         listenAppleMusic: z.string(),

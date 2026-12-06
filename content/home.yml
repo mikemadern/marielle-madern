@@ -19,6 +19,8 @@ videoKicker: hoor en ervaar
 videoHeading: Hoe Hij spreekt door muziek heen
 # The order of the cards is by the release day of the track (`released` in its file), not the order in this list: see app/utils/release-order.ts
 videoList:
+  - kijk-in-mijn-ogen
+  - het-wordt-lichter
   - kijk-eens-waar-je-nu-staat
   - hart-van-glas
   - voor-nu-en-voor-altijd
@@ -28,8 +30,9 @@ videoList:
   - u-geeft-leven
   - noem-mijn-naam
   - in-het-licht
-featured: voor-nu-en-voor-altijd
-featuredLine: Een lied over blijven geloven in Gods liefde.
+featured: kijk-in-mijn-ogen
+featuredLine: Een single, met de liedtekst en de luisterlinks.
+featuredImageAlt: Close-up van twee ogen, met de titel Kijk in m’n ogen.
 listenSpotify: Luister op Spotify
 listenAppleMusic: Luister op Apple Music
 listenYoutube: Bekijk op YouTube
@@ -53,6 +56,8 @@ musicButton:
   link: /over-de-muziek/
 # Same for the footer
 footerList:
+  - kijk-in-mijn-ogen
+  - het-wordt-lichter
   - kijk-eens-waar-je-nu-staat
   - hart-van-glas
   - voor-nu-en-voor-altijd

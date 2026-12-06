@@ -6,8 +6,12 @@ const props = defineProps<{
   id: string
   title: string
   image: string
+  // Describes the image when the picture has its own text in it (the featured track); empty: the button names the video
+  alt?: string
   start?: number
 }>()
+// The sizes of the AVIF source (the browser picks it first). The WebP image below it, only for a browser without AVIF, keeps its own sizes
+const SIZES = '(max-width: 767px) 100vw, 880px'
 
 const plays = ref(false)
 const iframe = ref<HTMLIFrameElement | null>(null)
@@ -48,15 +52,18 @@ const address = computed(
         referrerpolicy="strict-origin-when-cross-origin"
       />
       <template v-else>
-        <NuxtImg
-          class="player__image"
-          :src="image"
-          alt=""
-          width="880"
-          height="495"
-          sizes="384px md:880px"
-          loading="lazy"
-        />
+        <picture>
+          <source type="image/avif" :srcset="avifSrcset(image)" :sizes="SIZES" />
+          <NuxtImg
+            class="player__image"
+            :src="image"
+            :alt="alt ?? ''"
+            width="880"
+            height="495"
+            sizes="384px md:880px"
+            loading="lazy"
+          />
+        </picture>
         <button type="button" class="player__button" @click="begin">
           <svg class="player__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 5v14l11-7z" fill="currentColor" />

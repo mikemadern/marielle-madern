@@ -149,6 +149,7 @@ for (const path of list) {
   else checkNewsletterStrip(html, fout)
   checkFooterOrder(html, fout)
   for (const problem of externalLinkProblems(html, new URL(SITE).host)) fout(problem)
+  checkPictures(html, fout)
   if (/^\/over-de-muziek\/[^/]+\/$/.test(route)) checkLyricsText(html, route, fout)
   if (route === '/contact/') checkContactBox(html, fout)
   checkGoLivePage(route, html, tags, fout)
@@ -240,6 +241,33 @@ function checkFooterOrder(html, fout) {
     fout(
       `the track links in the footer are not in the order of release (expected ${expected.join(', ')}, got ${slugs.join(', ')})`,
     )
+}
+
+// A <picture> with an AVIF source (the stills of the cards and the player): every file in the srcset exists in the build, the WebP <img>
+// inside it has width and height (no layout shift) and loads lazily (the hero poster is not in a <picture>)
+function checkPictures(html, fout) {
+  for (const m of html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/g)) {
+    const source = m[1].match(/<source[^>]*type="image\/avif"[^>]*>/)?.[0]
+    // The hero poster is a <picture> with WebP sources by screen width (checkHero), not a still
+    if (!source && /class="hero__/.test(m[1])) continue
+    if (!source) {
+      fout('a <picture> has no AVIF source')
+      continue
+    }
+    const srcset = source.match(/srcset="([^"]*)"/)?.[1] ?? ''
+    const files = srcset.split(',').map((s) => s.trim().split(/\s+/)[0]).filter(Boolean)
+    if (!files.length) fout('the AVIF source has no srcset')
+    for (const f of files)
+      if (!existsSync(join(output, f))) fout(`the AVIF file ${f} is not in the build`)
+    const img = m[1].match(/<img[^>]*>/)?.[0] ?? ''
+    if (!img) fout('a <picture> has no <img>')
+    else {
+      if (!/\swidth="\d+"/.test(img) || !/\sheight="\d+"/.test(img))
+        fout('the <img> in a <picture> has no width and height')
+      if (!/\sloading="lazy"/.test(img)) fout('the <img> in a <picture> is not lazy')
+      if (!/\ssrc="[^"]*\.webp"/.test(img)) fout('the <img> in a <picture> is not the WebP fallback')
+    }
+  }
 }
 
 // On a track page the lyrics show their refrain in <em>; a literal asterisk in the visible text (a mark that was not turned into italics) is an error,

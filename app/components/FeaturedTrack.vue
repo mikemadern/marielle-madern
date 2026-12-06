@@ -6,6 +6,8 @@ import type { TrackItem } from '~/components/TrackCards.vue'
 const props = defineProps<{
   nummer: TrackItem
   line: string
+  // The text for the image of the featured track (the title is in the image itself); empty for another track
+  imageAlt?: string
   start: number
   storyButton: string
   listenSpotify: string
@@ -45,6 +47,7 @@ const listenLinks = computed(() => {
       class="featured__player"
       :title="nummer.title"
       :image="nummer.image"
+      :alt="imageAlt"
       :start="start"
     />
     <div class="featured__row">
