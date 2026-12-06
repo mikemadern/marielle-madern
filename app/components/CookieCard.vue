@@ -104,7 +104,7 @@ function measureSpace() {
   if (!el) return
   const under = Number.parseFloat(getComputedStyle(el).bottom) || 0
   document.documentElement.style.setProperty(
-    '--cookie-space',
+    '--consent-space',
     `${Math.ceil(el.getBoundingClientRect().height + under)}px`,
   )
 }
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('pointerdown', onPointer)
   document.documentElement.classList.remove('consent-open')
-  document.documentElement.style.removeProperty('--cookie-space')
+  document.documentElement.style.removeProperty('--consent-space')
 })
 </script>
 
