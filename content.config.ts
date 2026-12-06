@@ -60,8 +60,8 @@ export default defineContentConfig({
         videoStill: z.string(),
         youtube: z.string().regex(/^[\w-]{11}$/, 'Alleen de video-ID van 11 tekens'),
         spotify: z.string().regex(/^[A-Za-z0-9]{22}$/, 'Alleen de track-ID van 22 tekens'),
-        // The full Apple Music link to this track (https://music.apple.com/...). Empty: the button goes to the artist page
-        appleMusic: z.string().url().optional(),
+        // The full Apple Music link to this track, with ?i= (it opens the track, not only the album). The form is checked by scripts/check.mjs
+        appleMusic: z.string().url(),
         original: z.object({ title: z.string(), artist: z.string() }).optional(),
         story: z.string(),
         special: z.string(),

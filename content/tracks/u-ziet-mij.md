@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/u-ziet-mij.webp
 youtube: zDpXLgibPV4
 spotify: 1imocz6HnFDweCR7Woyuy0
+appleMusic: https://music.apple.com/nl/album/u-ziet-mij/1766740325?i=1766740327
 original:
   title: "The real me"
   artist: "Natalie Grant"

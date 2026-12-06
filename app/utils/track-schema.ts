@@ -10,6 +10,7 @@ interface TrackForSchema {
   cover: { src: string }
   spotify: string
   youtube: string
+  appleMusic: string
 }
 
 export function trackSchema(
@@ -31,6 +32,7 @@ export function trackSchema(
     sameAs: [
       `https://open.spotify.com/track/${nummer.spotify}`,
       `https://www.youtube.com/watch?v=${nummer.youtube}`,
+      nummer.appleMusic,
     ],
     ...(release?.tracks.includes(slug)
       ? { inAlbum: { '@type': 'MusicAlbum', name: release.title, url: `${site}/bestel-de-ep/` } }

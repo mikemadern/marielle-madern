@@ -54,7 +54,7 @@ const sitekey = useRuntimeConfig().public.turnstileSitekey
 const withSheetMusic = computed(() => Boolean(track.value?.sheetMusic && sitekey))
 const formulier = ref<{ load: () => void } | null>(null)
 
-// The links in the listen bar (the Spotify and YouTube icons), each opens in a new tab (ExternalLink)
+// The links in the listen bar (Spotify, Apple Music and YouTube, in this order), each opens in a new tab (ExternalLink)
 const listenLinks = computed(() => {
   const t = track.value
   if (!t) return []
@@ -63,6 +63,11 @@ const listenLinks = computed(() => {
       icon: 'spotify',
       href: `https://open.spotify.com/track/${t.spotify}`,
       label: `Luister op Spotify: ${t.title}`,
+    },
+    {
+      icon: 'apple',
+      href: t.appleMusic,
+      label: `Luister op Apple Music: ${t.title}`,
     },
     {
       icon: 'youtube',
@@ -95,7 +100,6 @@ const listenLinks = computed(() => {
     <div class="section section--pill">
       <div class="column">
         <div class="pill">
-          <Icon naam="apple" class="pill__note" />
           <p class="pill__title">{{ track.title }}</p>
           <ExternalLink
             v-for="link in listenLinks"
@@ -163,7 +167,7 @@ const listenLinks = computed(() => {
 </template>
 
 <style scoped>
-/* The cream bar with the track and the links to Spotify and YouTube, 50 px under the story */
+/* The cream bar with the track and the links to Spotify, YouTube and Apple Music, 50 px under the story */
 .section--pill {
   padding-block-start: 4.375rem;
 }
@@ -178,13 +182,6 @@ const listenLinks = computed(() => {
   background: var(--color-cream);
 }
 
-.pill__note {
-  flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  color: var(--color-terracotta-deep);
-}
-
 .pill__title {
   flex: 1;
   margin: 0;
@@ -194,12 +191,27 @@ const listenLinks = computed(() => {
 }
 
 .pill__link {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   inline-size: var(--target-min);
   block-size: var(--target-min);
   color: var(--color-terracotta-deep);
+}
+
+/* On a phone the title gets the whole width and the three buttons stand together on a line below it (a long title such as
+   'Kijk eens waar je nu staat' no longer breaks over five lines, and the buttons keep their 44 px) */
+@media (max-width: 29.9375rem) {
+  .pill {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    padding-block: 0.75rem;
+  }
+
+  .pill__title {
+    flex-basis: 100%;
+  }
 }
 
 /* The link to the form under the listen bar: a touch target of at least 44 px */

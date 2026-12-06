@@ -33,7 +33,7 @@ const items = computed<TrackItem[]>(() =>
     image: n.videoStill,
     youtube: n.youtube,
     spotify: n.spotify,
-    appleMusic: n.appleMusic || undefined,
+    appleMusic: n.appleMusic,
     line: n.cardLine,
     path: `${n.path}/`,
   })),

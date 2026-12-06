@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/wat-een-liefde.webp
 youtube: SYC2s9-Ilno
 spotify: 3U6ZLQxLa3o2KJXRlRpP3Q
+appleMusic: https://music.apple.com/nl/album/wat-een-liefde/1739115655?i=1739115656
 original:
   title: "Love like this"
   artist: "Lauren Daigle"
