@@ -7,7 +7,7 @@ accent: "Mariëlle Madern"
 heading: "Muziek, een heel leven lang al"
 ---
 
-Mijn naam is Mariëlle Madern-Overeem. Ik ben 33 jaar, getrouwd met Mike en moeder van twee prachtige kinderen, Adam en Amber.
+Mijn naam is Mariëlle Madern-Overeem. Ik ben 34 jaar, getrouwd met Mike en moeder van twee prachtige kinderen, Adam en Amber.
 
 God heeft altijd al een rol gespeeld in mijn leven. Door de jaren heen ben ik meer gaan ontdekken wie Hij is. Iedere dag leer ik meer van Hem, Zijn hart en Zijn liefde voor mij. Boven alles weet ik dat God goed is en dat Hij altijd het beste met ons voor heeft. In aanbidding ontmoet ik God. Dit hoeft niet op een specifieke plek te zijn, God is niet gebonden aan plaats of tijd. Te weten dat Hij er altijd is, dat gun ik iedereen! Hem te ontmoeten waar je ook bent, wanneer je daar ook bent. God is goed, Hij is er. Die boodschap wil ik vertellen!
 
