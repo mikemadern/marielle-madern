@@ -83,6 +83,5 @@ lyrics: |
   Want U
   **U ziet mij*
 
-  *© Adam Dekker**
-  *
+  *© Adam Dekker*
 ---
