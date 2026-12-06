@@ -39,8 +39,6 @@ lyrics: |
 
   Kan er niet tegen
 
-  * *
-
   *Hoe kan ik geloven*
 
   *Dat ik mooi ben in Uw ogen*
@@ -73,8 +71,6 @@ lyrics: |
 
   Durf te leven
 
-  * *
-
   *Hoe kan ik geloven*
 
   *Dat ik mooi ben in Uw ogen*
@@ -99,15 +95,11 @@ lyrics: |
 
   U ziet en U kent mij
 
-  * *
-
-  * Hoe kan ik geloven*
+  *Hoe kan ik geloven*
 
   *Dat ik mooi ben in Uw ogen*
 
   *Dat U mij kent*
-
-  * *
 
   *U ziet mij door Uw ogen*
 
@@ -126,8 +118,6 @@ lyrics: |
   *Dank U wel*
 
   *Dank U wel*
-
-  * *
 
   *© Adam Dekker*
 ---

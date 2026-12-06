@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { APPLE_MUSIC_LINK } from '../app/utils/apple-music.ts'
 import { authorLineProblem } from '../app/utils/author-line.ts'
+import { lyricsProblem } from '../app/utils/lyrics.ts'
 import { releaseTime } from '../app/utils/release-order.ts'
 import { euroProblems } from './euro-check.mjs'
 
@@ -131,7 +132,7 @@ for (const path of filesIn('tracks', '.md')) {
   if (typeof d.lyrics !== 'string' || d.lyrics.trim().length < 20)
     fout(path, 'lyrics is missing or very short')
   else {
-    const problem = authorLineProblem(d.lyrics)
+    const problem = authorLineProblem(d.lyrics) ?? lyricsProblem(d.lyrics)
     if (problem) fout(path, problem)
   }
   if (typeof d.story !== 'string' || d.story.trim().length < 20)

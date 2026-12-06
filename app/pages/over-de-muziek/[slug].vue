@@ -149,7 +149,13 @@ const listenLinks = computed(() => {
       <div class="column">
         <HeadingBlock :accent="track.title" heading="Liedtekst" />
         <div class="text">
-          <p v-for="(verse, i) in strofen" :key="i" class="verses">{{ verse }}</p>
+          <p v-for="(verse, i) in strofen" :key="i" class="verses">
+            <template v-for="(line, j) in lyricLines(verse)" :key="j">
+              <em v-if="line.italic">{{ line.text }}</em>
+              <template v-else>{{ line.text }}</template>
+              <br v-if="j < lyricLines(verse).length - 1" />
+            </template>
+          </p>
         </div>
         <TrackNav v-if="!withSheetMusic" :previous="previous" :next="next" />
       </div>

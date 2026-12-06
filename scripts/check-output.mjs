@@ -149,6 +149,7 @@ for (const path of list) {
   else checkNewsletterStrip(html, fout)
   checkFooterOrder(html, fout)
   for (const problem of externalLinkProblems(html, new URL(SITE).host)) fout(problem)
+  if (/^\/over-de-muziek\/[^/]+\/$/.test(route)) checkLyricsText(html, route, fout)
   if (route === '/contact/') checkContactBox(html, fout)
   checkGoLivePage(route, html, tags, fout)
 }
@@ -239,6 +240,20 @@ function checkFooterOrder(html, fout) {
     fout(
       `the track links in the footer are not in the order of release (expected ${expected.join(', ')}, got ${slugs.join(', ')})`,
     )
+}
+
+// On a track page the lyrics show their refrain in <em>; a literal asterisk in the visible text (a mark that was not turned into italics) is an error,
+// and the number of <em> is the number of `*line*` lines in the track file
+function checkLyricsText(html, route, fout) {
+  const verses = [...html.matchAll(/<p class="verses"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1])
+  if (!verses.length) return fout('the track page has no lyrics (<p class="verses">)')
+  const text = verses.join(' ').replace(/<[^>]*>/g, '')
+  if (text.includes('*')) fout(`the lyrics show a literal asterisk: ${text.match(/.{0,30}\*.{0,30}/)?.[0]}`)
+  // Every `*line*` in the track file is one <em> on the page (a track without italic lines has none)
+  const file = kopblok(`content/tracks/${route.split('/')[2]}.md`)
+  const expected = String(file.lyrics ?? '').split('\n').filter((l) => /^\*[^*]+\*$/.test(l.trim())).length
+  const shown = verses.join(' ').match(/<em[ >]/g)?.length ?? 0
+  if (shown !== expected) fout(`the lyrics have ${shown} italic lines (<em>), the track file has ${expected}`)
 }
 
 // The strip 'Nieuwsbrief' at the top of the footer is on every page: an h2 as the name of the form, first name and last name
