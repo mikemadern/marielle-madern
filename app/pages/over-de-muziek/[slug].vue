@@ -53,6 +53,24 @@ const next = computed(() => (spot.value >= 0 ? order.value[spot.value + 1] : und
 const sitekey = useRuntimeConfig().public.turnstileSitekey
 const withSheetMusic = computed(() => Boolean(track.value?.sheetMusic && sitekey))
 const formulier = ref<{ load: () => void } | null>(null)
+
+// The links in the listen bar (the Spotify and YouTube icons), each opens in a new tab (ExternalLink)
+const listenLinks = computed(() => {
+  const t = track.value
+  if (!t) return []
+  return [
+    {
+      icon: 'spotify',
+      href: `https://open.spotify.com/track/${t.spotify}`,
+      label: `Luister op Spotify: ${t.title}`,
+    },
+    {
+      icon: 'youtube',
+      href: `https://youtu.be/${t.youtube}`,
+      label: `Bekijk op YouTube: ${t.title}`,
+    },
+  ] as const
+})
 </script>
 
 <template>
@@ -80,18 +98,13 @@ const formulier = ref<{ load: () => void } | null>(null)
           <Icon naam="apple" class="pill__note" />
           <p class="pill__title">{{ track.title }}</p>
           <ExternalLink
+            v-for="link in listenLinks"
+            :key="link.icon"
             class="pill__link"
-            :href="`https://open.spotify.com/track/${track.spotify}`"
-            :label="`Luister op Spotify: ${track.title}`"
+            :href="link.href"
+            :label="link.label"
           >
-            <Icon naam="spotify" />
-          </ExternalLink>
-          <ExternalLink
-            class="pill__link"
-            :href="`https://youtu.be/${track.youtube}`"
-            :label="`Bekijk op YouTube: ${track.title}`"
-          >
-            <Icon naam="youtube" />
+            <Icon :naam="link.icon" />
           </ExternalLink>
         </div>
         <a v-if="withSheetMusic" class="sheet-link" href="#sheet-music" @click="formulier?.load()">
