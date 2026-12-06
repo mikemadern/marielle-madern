@@ -33,13 +33,13 @@ lyrics: |
   Tegen beter weten in
 
   *Voor nu en voor altijd*
-  *Zal ik zoeken naar het Licht
-  Naar dat wat boven me uitstijgt
-  **En altijd ster**ker is
-  **Als alles donker lijkt
-  Zal ik met m’n ogen dicht
-  Blijven geloven in de Liefde
-  In wat onverwoestbaar is*
+  *Zal ik zoeken naar het Licht*
+  *Naar dat wat boven me uitstijgt*
+  *En altijd sterker is*
+  *Als alles donker lijkt*
+  *Zal ik met m’n ogen dicht*
+  *Blijven geloven in de Liefde*
+  *In wat onverwoestbaar is*
 
   Het woont in onze dromen
   Het is er als je het ziet
@@ -52,13 +52,13 @@ lyrics: |
   Tegen beter weten in
 
   *Voor nu en voor altijd*
-  *Zal ik zoeken naar het Licht
-  Naar dat wat boven me uitstijgt
-  **En altijd ster**ker is
-  **Als alles donker lijkt
-  Zal ik met m’n ogen dicht
-  Blijven geloven in de Liefde
-  In wat onverwoestbaar is*
+  *Zal ik zoeken naar het Licht*
+  *Naar dat wat boven me uitstijgt*
+  *En altijd sterker is*
+  *Als alles donker lijkt*
+  *Zal ik met m’n ogen dicht*
+  *Blijven geloven in de Liefde*
+  *In wat onverwoestbaar is*
 
   Dat wat altijd blijft
   Leven na leven
@@ -73,12 +73,12 @@ lyrics: |
   Blijf ik geloven in de Liefde
 
   *Voor nu en voor altijd*
-  *Zal ik zoeken naar het Licht
-  Naar dat wat boven me uitstijgt
-  **En altijd ster**ker is
-  **Als alles donker lijkt
-  Zal ik met m’n ogen dicht
-  Blijven geloven in de Liefde
-  **Ik blijf geloven in de Liefde
-  In wat onverwoestbaar is*
+  *Zal ik zoeken naar het Licht*
+  *Naar dat wat boven me uitstijgt*
+  *En altijd sterker is*
+  *Als alles donker lijkt*
+  *Zal ik met m’n ogen dicht*
+  *Blijven geloven in de Liefde*
+  *Ik blijf geloven in de Liefde*
+  *In wat onverwoestbaar is*
 ---

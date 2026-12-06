@@ -33,8 +33,8 @@ lyrics: |
   Brengt U het licht, dat schijnt
   Op mij
 
-  *U bent de Liefde die de angst verdrijft
-  **U bent de Waarheid die mijn hart bevrijdt*
+  *U bent de Liefde die de angst verdrijft*
+  *U bent de Waarheid die mijn hart bevrijdt*
 
   Als alles stilvalt
   Breekt U de stilte
@@ -43,20 +43,20 @@ lyrics: |
   U geeft
   Het leven
 
-  *U bent de Liefde die de angst verdrijft
-  **U bent de Waarheid die mijn hart bevrijdt
-  **U bent het wonderlijke Licht in mij
-  **U bent het Leven tot in eeuwigheid*
+  *U bent de Liefde die de angst verdrijft*
+  *U bent de Waarheid die mijn hart bevrijdt*
+  *U bent het wonderlijke Licht in mij*
+  *U bent het Leven tot in eeuwigheid*
 
   Halleluja
   Halleluja
   Halleluja
   Halleluja
 
-  * **U bent de Liefde die de angst verdrijft
-  **U bent de Waarheid die mijn hart bevrijdt
-  **U bent het wonderlijke Licht in mij
-  **U bent het Leven tot in eeuwigheid*
+  *U bent de Liefde die de angst verdrijft*
+  *U bent de Waarheid die mijn hart bevrijdt*
+  *U bent het wonderlijke Licht in mij*
+  *U bent het Leven tot in eeuwigheid*
 
   *© Adam Dekker*
 ---
