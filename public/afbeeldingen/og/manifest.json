@@ -223,5 +223,35 @@
     "format": "jpeg",
     "hash": "3863e93c59a51da9357c51f868b84121f9457d697db3ab28dbb5103a154964a2",
     "file": "a3b623f6e8c200aa40231dba02c290c1c6b163a182d7334bbee5c6e524d45cf9"
+  },
+  "het-wordt-lichter": {
+    "variant": "hoes",
+    "title": "Het wordt lichter",
+    "color": "light-gold",
+    "cover": true,
+    "lines": 1,
+    "titleWidth": 394,
+    "titleDeviation": 0.2,
+    "width": 1200,
+    "height": 630,
+    "bytes": 31457,
+    "format": "jpeg",
+    "hash": "4a1b68cb5e9b19ad0d69a67e0d5e7b01136e73fcf3dc2a5445a7e47e6abae04c",
+    "file": "7a7302e025778b20822d86a562cf124396e482ad9dc8704865748730c3d14f72"
+  },
+  "kijk-in-mijn-ogen": {
+    "variant": "hoes",
+    "title": "Kijk in m’n ogen",
+    "color": "light-gold",
+    "cover": true,
+    "lines": 1,
+    "titleWidth": 359,
+    "titleDeviation": 0.5,
+    "width": 1200,
+    "height": 630,
+    "bytes": 34779,
+    "format": "jpeg",
+    "hash": "d043a635b1ec7980c917333946cac8d2235fa386509f1d30d2a2cd7f28549620",
+    "file": "f492a0479217f5f0763f8ae99aec0d3ac8696853bfac02b088c95b588fc7afeb"
   }
 }

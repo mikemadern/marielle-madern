@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/u-ziet-mij.webp
 youtube: zDpXLgibPV4
 spotify: 1imocz6HnFDweCR7Woyuy0
+appleMusic: https://music.apple.com/nl/album/u-ziet-mij/1766740325?i=1766740327
 original:
   title: "The real me"
   artist: "Natalie Grant"
@@ -32,16 +33,16 @@ lyrics: |
   Vol van schone schijn
   Vlucht ik voor de pijn
 
-  *Maar U, Heer
-  Ziet veel meer
-  **Tilt mij voorzichtig op
-  **Voor* *ik* *me* *weer* *verstop
-  **Met U, Heer
-  **Mag* *ik* *weer
-  **Groeien naar het licht
-  Laat me leven dicht bij U
-  Want U
-  **U ziet mij*
+  *Maar U, Heer*
+  *Ziet veel meer*
+  *Tilt mij voorzichtig op*
+  *Voor ik me weer verstop*
+  *Met U, Heer*
+  *Mag ik weer*
+  *Groeien naar het licht*
+  *Laat me leven dicht bij U*
+  *Want U*
+  *U ziet mij*
 
   Onzeker hart
   Het liefst laat je niemand toe
@@ -53,16 +54,16 @@ lyrics: |
   Ik wil mezelf zijn
   Toch hou ik me vaak klein
 
-  *Maar* *U,* *Heer
-  **Ziet veel meer
-  **Tilt mij voorzichtig op
-  Voor ik me weer verstop
-  Met U, Heer
-  **Mag* *ik* *weer
-  **Groeien naar het licht
-  Laat me leven dicht bij U
-  Want U
-  **U ziet mij*
+  *Maar U, Heer*
+  *Ziet veel meer*
+  *Tilt mij voorzichtig op*
+  *Voor ik me weer verstop*
+  *Met U, Heer*
+  *Mag ik weer*
+  *Groeien naar het licht*
+  *Laat me leven dicht bij U*
+  *Want U*
+  *U ziet mij*
 
   Breek door m’n masker heen
   Kijk me aan
@@ -72,17 +73,16 @@ lyrics: |
   En geef me de moed om op te staan
   Om op te staan
 
-  *Want U, Heer
-  Ziet veel meer
-  **Tilt mij voorzichtig op
-  Voor ik me weer verstop
-  Met U, Heer
-  **Mag* *ik* *weer
-  **Groeien naar het licht
-  Laat me leven dicht bij U
-  Want U
-  **U ziet mij*
+  *Want U, Heer*
+  *Ziet veel meer*
+  *Tilt mij voorzichtig op*
+  *Voor ik me weer verstop*
+  *Met U, Heer*
+  *Mag ik weer*
+  *Groeien naar het licht*
+  *Laat me leven dicht bij U*
+  *Want U*
+  *U ziet mij*
 
-  *© Adam Dekker**
-  *
+  *© Adam Dekker*
 ---

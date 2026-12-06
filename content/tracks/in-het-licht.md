@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/in-het-licht.webp
 youtube: dVy6i9a-mbU
 spotify: 6NKagpqHwaBr8Y74I1EwMP
+appleMusic: https://music.apple.com/nl/album/in-het-licht/1692108037?i=1692108038
 original:
   title: "Out of hiding (Father’s song)"
   artist: "Steffany Gretzinger"

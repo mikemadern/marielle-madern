@@ -33,7 +33,7 @@ const items = computed<TrackItem[]>(() =>
     image: n.videoStill,
     youtube: n.youtube,
     spotify: n.spotify,
-    appleMusic: n.appleMusic || undefined,
+    appleMusic: n.appleMusic,
     line: n.cardLine,
     path: `${n.path}/`,
   })),
@@ -139,6 +139,7 @@ useSchemaOrg([
               ref="playerBlock"
               :nummer="current"
               :line="line ?? ''"
+              :image-alt="chosen === home.featured ? home.featuredImageAlt : ''"
               :start="start"
               :story-button="home.storyButton"
               :listen-spotify="home.listenSpotify"

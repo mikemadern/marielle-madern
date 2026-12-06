@@ -8,7 +8,7 @@ export interface TrackItem {
   image: string
   youtube: string
   spotify: string
-  appleMusic?: string
+  appleMusic: string
   line: string
   path: string
 }
@@ -34,15 +34,18 @@ defineEmits<{ choose: [slug: string] }>()
         :aria-current="nummer.slug === chosen ? 'true' : undefined"
         @click="$emit('choose', nummer.slug)"
       >
-        <NuxtImg
-          class="card__image"
-          :src="nummer.image"
-          alt=""
-          width="364"
-          height="205"
-          densities="x1 x2"
-          loading="lazy"
-        />
+        <picture>
+          <source type="image/avif" :srcset="avifSrcsetDensity(nummer.image)" />
+          <NuxtImg
+            class="card__image"
+            :src="nummer.image"
+            alt=""
+            width="364"
+            height="205"
+            densities="x1 x2"
+            loading="lazy"
+          />
+        </picture>
         <svg class="card__circle" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M8 5v14l11-7z" fill="currentColor" />
         </svg>

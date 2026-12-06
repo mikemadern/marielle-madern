@@ -5,6 +5,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
+import { APPLE_MUSIC_LINK } from '../app/utils/apple-music.ts'
+import { authorLineProblem } from '../app/utils/author-line.ts'
+import { lyricsProblem } from '../app/utils/lyrics.ts'
 import { releaseTime } from '../app/utils/release-order.ts'
 import { euroProblems } from './euro-check.mjs'
 
@@ -111,8 +114,11 @@ for (const path of filesIn('tracks', '.md')) {
   text(path, d, 'cardLine', { min: 10, max: 90 })
   if (d.sheetMusic !== undefined && d.sheetMusic !== true)
     fout(path, 'sheetMusic must be true, or the field must be missing')
-  if (d.appleMusic !== undefined && !String(d.appleMusic).startsWith('https://music.apple.com/'))
-    fout(path, 'appleMusic must be a full link that starts with https://music.apple.com/')
+  if (!APPLE_MUSIC_LINK.test(String(d.appleMusic ?? '')))
+    fout(
+      path,
+      'appleMusic is required and must look like https://music.apple.com/nl/album/<name>/<album id>?i=<track id>',
+    )
   if (!d.cover?.src || !d.cover?.alt) fout(path, 'cover needs src and alt')
   else source(path, d.cover.src, 'cover')
   if (!d.videoStill) fout(path, 'videoStill is missing')
@@ -125,6 +131,10 @@ for (const path of filesIn('tracks', '.md')) {
     fout(path, 'original needs title and artist')
   if (typeof d.lyrics !== 'string' || d.lyrics.trim().length < 20)
     fout(path, 'lyrics is missing or very short')
+  else {
+    const problem = authorLineProblem(d.lyrics) ?? lyricsProblem(d.lyrics)
+    if (problem) fout(path, problem)
+  }
   if (typeof d.story !== 'string' || d.story.trim().length < 20)
     fout(path, 'story is missing or very short')
   if (typeof d.special !== 'string' || d.special.trim().length < 20)
@@ -172,6 +182,7 @@ else if (!(home.videoList ?? []).includes(home.featured))
   fout(homePath, `featured: track ${home.featured} is not in the videoList`)
 for (const veld of [
   'featuredLine',
+  'featuredImageAlt',
   'listenSpotify',
   'listenAppleMusic',
   'listenYoutube',

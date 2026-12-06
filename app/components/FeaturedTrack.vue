@@ -6,15 +6,14 @@ import type { TrackItem } from '~/components/TrackCards.vue'
 const props = defineProps<{
   nummer: TrackItem
   line: string
+  // The text for the image of the featured track (the title is in the image itself); empty for another track
+  imageAlt?: string
   start: number
   storyButton: string
   listenSpotify: string
   listenAppleMusic: string
   listenYoutube: string
 }>()
-
-// If there is (not yet) an Apple Music link to the track itself, the button goes to the artist page
-const APPLE_MUSIC_ARTIST = 'https://music.apple.com/nl/artist/mari%C3%ABlle-madern/1692097525'
 
 const listenLinks = computed(() => {
   const { title, spotify, youtube, appleMusic } = props.nummer
@@ -28,9 +27,8 @@ const listenLinks = computed(() => {
     {
       icoon: 'apple',
       text: props.listenAppleMusic,
-      href: appleMusic ?? APPLE_MUSIC_ARTIST,
-      // The link to the artist page does not go to this track: then no title in the name
-      naam: appleMusic ? `${props.listenAppleMusic}: ${title}` : props.listenAppleMusic,
+      href: appleMusic,
+      naam: `${props.listenAppleMusic}: ${title}`,
     },
     {
       icoon: 'youtube',
@@ -49,6 +47,7 @@ const listenLinks = computed(() => {
       class="featured__player"
       :title="nummer.title"
       :image="nummer.image"
+      :alt="imageAlt"
       :start="start"
     />
     <div class="featured__row">

@@ -149,6 +149,8 @@ for (const path of list) {
   else checkNewsletterStrip(html, fout)
   checkFooterOrder(html, fout)
   for (const problem of externalLinkProblems(html, new URL(SITE).host)) fout(problem)
+  checkPictures(html, fout)
+  if (/^\/over-de-muziek\/[^/]+\/$/.test(route)) checkLyricsText(html, route, fout)
   if (route === '/contact/') checkContactBox(html, fout)
   checkGoLivePage(route, html, tags, fout)
 }
@@ -241,6 +243,47 @@ function checkFooterOrder(html, fout) {
     )
 }
 
+// A <picture> with an AVIF source (the stills of the cards and the player): every file in the srcset exists in the build, the WebP <img>
+// inside it has width and height (no layout shift) and loads lazily (the hero poster is not in a <picture>)
+function checkPictures(html, fout) {
+  for (const m of html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/g)) {
+    const source = m[1].match(/<source[^>]*type="image\/avif"[^>]*>/)?.[0]
+    // The hero poster is a <picture> with WebP sources by screen width (checkHero), not a still
+    if (!source && /class="hero__/.test(m[1])) continue
+    if (!source) {
+      fout('a <picture> has no AVIF source')
+      continue
+    }
+    const srcset = source.match(/srcset="([^"]*)"/)?.[1] ?? ''
+    const files = srcset.split(',').map((s) => s.trim().split(/\s+/)[0]).filter(Boolean)
+    if (!files.length) fout('the AVIF source has no srcset')
+    for (const f of files)
+      if (!existsSync(join(output, f))) fout(`the AVIF file ${f} is not in the build`)
+    const img = m[1].match(/<img[^>]*>/)?.[0] ?? ''
+    if (!img) fout('a <picture> has no <img>')
+    else {
+      if (!/\swidth="\d+"/.test(img) || !/\sheight="\d+"/.test(img))
+        fout('the <img> in a <picture> has no width and height')
+      if (!/\sloading="lazy"/.test(img)) fout('the <img> in a <picture> is not lazy')
+      if (!/\ssrc="[^"]*\.webp"/.test(img)) fout('the <img> in a <picture> is not the WebP fallback')
+    }
+  }
+}
+
+// On a track page the lyrics show their refrain in <em>; a literal asterisk in the visible text (a mark that was not turned into italics) is an error,
+// and the number of <em> is the number of `*line*` lines in the track file
+function checkLyricsText(html, route, fout) {
+  const verses = [...html.matchAll(/<p class="verses"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1])
+  if (!verses.length) return fout('the track page has no lyrics (<p class="verses">)')
+  const text = verses.join(' ').replace(/<[^>]*>/g, '')
+  if (text.includes('*')) fout(`the lyrics show a literal asterisk: ${text.match(/.{0,30}\*.{0,30}/)?.[0]}`)
+  // Every `*line*` in the track file is one <em> on the page (a track without italic lines has none)
+  const file = kopblok(`content/tracks/${route.split('/')[2]}.md`)
+  const expected = String(file.lyrics ?? '').split('\n').filter((l) => /^\*[^*]+\*$/.test(l.trim())).length
+  const shown = verses.join(' ').match(/<em[ >]/g)?.length ?? 0
+  if (shown !== expected) fout(`the lyrics have ${shown} italic lines (<em>), the track file has ${expected}`)
+}
+
 // The strip 'Nieuwsbrief' at the top of the footer is on every page: an h2 as the name of the form, first name and last name
 // (both optional, with 'optioneel' in the label) and the e-mail address (required), the hidden trap, the line without
 // JavaScript with the e-mail address, and 'optioneel' belongs to the name of the field (no placeholder).
@@ -317,6 +360,16 @@ function checkJsonLd(route, html, fout) {
       fout('MusicRecording.byArtist does not point to the Person')
     if (!!n.inAlbum !== ep.tracks.includes(nummer))
       fout('MusicRecording.inAlbum does not match the EP in content/releases')
+    // The links of the track: in the data for search engines (sameAs) and in the listen bar on the page
+    const file = kopblok(`content/tracks/${nummer}.md`)
+    for (const url of [
+      `https://open.spotify.com/track/${file.spotify}`,
+      `https://www.youtube.com/watch?v=${file.youtube}`,
+      file.appleMusic,
+    ])
+      if (!(n.sameAs ?? []).includes(url)) fout(`MusicRecording.sameAs does not have ${url}`)
+    if (!html.includes(`href="${file.appleMusic}"`))
+      fout('the listen bar of the track page has no link to Apple Music')
     const [b] = from('BreadcrumbList')
     if (b?.itemListElement?.length !== 3) fout('track page has no breadcrumb of 3 steps')
     if ('lyrics' in n || 'datePublished' in n || 'recordingOf' in n)

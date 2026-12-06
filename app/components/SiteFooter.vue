@@ -304,6 +304,24 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
   }
 }
 
+/* From 1024 px the footer has four columns and 'Volg mij' is only 216 px wide at its narrowest: the six icons (36 px buttons, 24 px icons)
+   stand on one line there. Under 1024 px the buttons stay 44 px (touch) and fit on one line anyway. */
+@media (min-width: 64rem) {
+  .footer__icons {
+    flex-wrap: nowrap;
+  }
+
+  .footer__icons a {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
+  .footer__icons a svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+}
+
 .footer__under {
   display: flex;
   flex-wrap: wrap;

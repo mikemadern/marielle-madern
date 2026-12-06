@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/wat-een-liefde.webp
 youtube: SYC2s9-Ilno
 spotify: 3U6ZLQxLa3o2KJXRlRpP3Q
+appleMusic: https://music.apple.com/nl/album/wat-een-liefde/1739115655?i=1739115656
 original:
   title: "Love like this"
   artist: "Lauren Daigle"
@@ -32,8 +33,8 @@ lyrics: |
   Brengt U het licht, dat schijnt
   Op mij
 
-  *U bent de Liefde die de angst verdrijft
-  **U bent de Waarheid die mijn hart bevrijdt*
+  *U bent de Liefde die de angst verdrijft*
+  *U bent de Waarheid die mijn hart bevrijdt*
 
   Als alles stilvalt
   Breekt U de stilte
@@ -42,20 +43,20 @@ lyrics: |
   U geeft
   Het leven
 
-  *U bent de Liefde die de angst verdrijft
-  **U bent de Waarheid die mijn hart bevrijdt
-  **U bent het wonderlijke Licht in mij
-  **U bent het Leven tot in eeuwigheid*
+  *U bent de Liefde die de angst verdrijft*
+  *U bent de Waarheid die mijn hart bevrijdt*
+  *U bent het wonderlijke Licht in mij*
+  *U bent het Leven tot in eeuwigheid*
 
   Halleluja
   Halleluja
   Halleluja
   Halleluja
 
-  * **U bent de Liefde die de angst verdrijft
-  **U bent de Waarheid die mijn hart bevrijdt
-  **U bent het wonderlijke Licht in mij
-  **U bent het Leven tot in eeuwigheid*
+  *U bent de Liefde die de angst verdrijft*
+  *U bent de Waarheid die mijn hart bevrijdt*
+  *U bent het wonderlijke Licht in mij*
+  *U bent het Leven tot in eeuwigheid*
 
   *© Adam Dekker*
 ---

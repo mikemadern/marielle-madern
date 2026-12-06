@@ -12,6 +12,7 @@ cover:
 videoStill: /videos/hart-van-glas.webp
 youtube: vmzR9MXRnWU
 spotify: 1tammyvuVAz4xVzUixsyBu
+appleMusic: https://music.apple.com/nl/album/hart-van-glas/1831848845?i=1831848846
 story: |
   Hart van glas gaat over echtscheiding. Het lied is geen verwijt, maar vooral om onder woorden te brengen wat ik als kind ervaren heb, in de hoop dat het bemoedigend zal zijn voor andere kinderen van gescheiden ouders. Niet voorbijgaand aan de realiteit, maar blijvend liefdevol en tegelijkertijd hoopvol.
 special: |
