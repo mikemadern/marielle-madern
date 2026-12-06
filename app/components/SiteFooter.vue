@@ -29,12 +29,20 @@ onMounted(() => {
   year.value = new Date().getFullYear()
 })
 
-// The button 'Cookie-instellingen' (only when measuring is on): hidden until the page has loaded in the browser
+// The button 'Cookie-instellingen' (only when measuring is on): hidden until the page has loaded in the browser. If something in the
+// browser then hides the button (a blocker for cookie notices hides elements with 'cookie' in the id or class), its place in the row goes
+// with it, so no separator is left standing alone. The id and classes of the button are neutral ('privacy-choices') for the same reason.
 const analyticsEnabled = useRuntimeConfig().public.analyticsEnabled === true
 const done = ref(false)
+const blocked = ref(false)
+const choicesButton = ref<HTMLButtonElement | null>(null)
+const showChoices = computed(() => done.value && !blocked.value)
 const { open: openCookies } = useCookieCard()
-onMounted(() => {
+onMounted(async () => {
   done.value = true
+  await nextTick()
+  const button = choicesButton.value
+  if (button && getComputedStyle(button).display === 'none') blocked.value = true
 })
 
 // A click on 'Privacy' or 'Contact' while you are on that page: the router does nothing, so the page scrolls to the top
@@ -107,23 +115,29 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
     <div class="footer__under">
       <p>Copyright {{ year }} Mariëlle Madern - alle rechten voorbehouden</p>
       <nav aria-label="Privacy en contact">
-        <NuxtLink to="/privacy/" @click="toTopOnSamePage($event, '/privacy/')">Privacy</NuxtLink>
-        <span aria-hidden="true"> • </span>
-        <!-- Cookie-instellingen: a button (it opens something on the page). Without JavaScript there is no banner and no measuring, so
-             then there is no button either: it is hidden until the page has loaded in the browser. -->
-        <template v-if="analyticsEnabled">
-          <button
-            id="cookie-settings-button"
-            type="button"
-            class="link-button footer__cookie"
-            :hidden="!done"
-            @click="openCookies"
-          >
-            Cookie-instellingen
-          </button>
-          <span aria-hidden="true" :hidden="!done"> • </span>
-        </template>
-        <NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">Contact</NuxtLink>
+        <!-- The separators are drawn by the CSS in front of every item but the first (li + li), so a hidden item leaves none behind -->
+        <ul class="footer__legal">
+          <li>
+            <NuxtLink to="/privacy/" @click="toTopOnSamePage($event, '/privacy/')">Privacy</NuxtLink>
+          </li>
+          <!-- Cookie-instellingen: a button (it opens something on the page). Without JavaScript there is no banner and no measuring,
+               so then there is no button either: it is hidden until the page has loaded in the browser. -->
+          <li v-if="analyticsEnabled" :hidden="!showChoices">
+            <button
+              id="privacy-choices-button"
+              ref="choicesButton"
+              type="button"
+              class="link-button footer__choices"
+              :hidden="!showChoices"
+              @click="openCookies"
+            >
+              Cookie-instellingen
+            </button>
+          </li>
+          <li>
+            <NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">Contact</NuxtLink>
+          </li>
+        </ul>
       </nav>
     </div>
   </footer>
@@ -322,8 +336,27 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
   margin: 0;
 }
 
+.footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__legal li[hidden] {
+  display: none;
+}
+
+/* The separator in front of every item but the first (a hidden item has none). It has the spaces around it that the old ' • ' had. */
+.footer__legal li + li::before {
+  content: '•';
+  margin-inline: 0.28em;
+}
+
 .footer__under a,
-.footer__cookie {
+.footer__choices {
   /* Click area at least 1.5rem high (24 px), otherwise the link is too small to touch */
   display: inline-flex;
   align-items: center;
@@ -333,7 +366,7 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
 
 /* 'Cookie-instellingen' is a button but looks exactly like the links next to it (Privacy, Contact): the class link-button (base.css) gives it
    the rules of a link, the rule above the colour and the size */
-.footer__cookie[hidden] {
+.footer__choices[hidden] {
   display: none;
 }
 </style>

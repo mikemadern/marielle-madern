@@ -697,7 +697,7 @@ function checkCookieCard(fout) {
       fout(`${naam}: the chunk of the cookie card is loaded or prefetched from the HTML`)
     // (404.html is an empty shell without a footer; the error page with the footer comes in the browser)
     if (naam === '404.html') continue
-    const button = html.match(/<button[^>]*id="cookie-settings-button"[^>]*>/)?.[0]
+    const button = html.match(/<button[^>]*id="privacy-choices-button"[^>]*>/)?.[0]
     if (!button) fout(`${naam}: the button 'Cookie-instellingen' is missing in the footer`)
     else if (!/\shidden(=|\s|>)/.test(button))
       fout(`${naam}: the button 'Cookie-instellingen' must be hidden without JavaScript (hidden)`)

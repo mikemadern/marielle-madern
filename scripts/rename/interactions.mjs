@@ -329,7 +329,7 @@ export async function recordInteractions(dir, shotsDir = null, vocabulary = 'new
   await step('cookies: settings', async () => {
     const page = await open('/')
     await pause(3500)
-    await page.click('#cookie-settings-button')
+    await page.click('#privacy-choices-button')
     await pause(600)
     const out = { text: await textOf(page, '[role=dialog], [aria-label*=ookie], .cookie') }
     const toggle = await page.$('[role=switch]')
