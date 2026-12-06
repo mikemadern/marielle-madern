@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { euroProblems, visibleText } from './euro-check.mjs'
 import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
 import { listByRelease } from '../app/utils/release-order.ts'
@@ -544,6 +545,8 @@ checkHeaders((t) => errors.push(t))
 checkThanksPages((t) => errors.push(t))
 checkRedirects((t) => errors.push(t))
 checkTrackOrder(pageHtml, (t) => errors.push(t))
+for (const [path, html] of Object.entries(pageHtml))
+  for (const problem of euroProblems(visibleText(html))) errors.push(`${path}: ${problem}`)
 
 // The images themselves: 1200 x 630, JPEG
 for (const f of readdirSync(join(output, 'afbeeldingen', 'og')).filter((f) =>

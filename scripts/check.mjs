@@ -6,6 +6,7 @@ import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { releaseTime } from '../app/utils/release-order.ts'
+import { euroProblems } from './euro-check.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const errors = []
@@ -130,6 +131,16 @@ for (const path of filesIn('tracks', '.md')) {
     fout(path, 'special (what makes this track so special) is missing')
   if (body.trim())
     fout(path, 'the text is in the fields of the header block, the body must be empty')
+}
+
+// The euro sign and the amount stay on one line: a non-breaking space (U+00A0) after '€' in every file of the content (scripts/euro-check.mjs)
+for (const map of ['pages', 'releases', 'tracks']) {
+  for (const path of readdirSync(join(root, 'content', map)).map((f) => join('content', map, f))) {
+    for (const problem of euroProblems(readFileSync(join(root, path), 'utf-8'))) fout(path, problem)
+  }
+}
+for (const path of ['content/home.yml']) {
+  for (const problem of euroProblems(readFileSync(join(root, path), 'utf-8'))) fout(path, problem)
 }
 
 // Home page
