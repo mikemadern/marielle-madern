@@ -80,7 +80,7 @@ function closeCard(focusTerug: boolean) {
   }
   if (!withFocus) return
   void nextTick(() => {
-    if (terugToFooter) document.getElementById('cookie-settings-button')?.focus()
+    if (terugToFooter) document.getElementById('privacy-choices-button')?.focus()
     else document.getElementById('main-content')?.focus()
   })
 }
