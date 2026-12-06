@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
+import { APPLE_MUSIC_LINK } from '../app/utils/apple-music.ts'
 import { releaseTime } from '../app/utils/release-order.ts'
 import { euroProblems } from './euro-check.mjs'
 
@@ -111,8 +112,11 @@ for (const path of filesIn('tracks', '.md')) {
   text(path, d, 'cardLine', { min: 10, max: 90 })
   if (d.sheetMusic !== undefined && d.sheetMusic !== true)
     fout(path, 'sheetMusic must be true, or the field must be missing')
-  if (d.appleMusic !== undefined && !String(d.appleMusic).startsWith('https://music.apple.com/'))
-    fout(path, 'appleMusic must be a full link that starts with https://music.apple.com/')
+  if (!APPLE_MUSIC_LINK.test(String(d.appleMusic ?? '')))
+    fout(
+      path,
+      'appleMusic is required and must look like https://music.apple.com/nl/album/<name>/<album id>?i=<track id>',
+    )
   if (!d.cover?.src || !d.cover?.alt) fout(path, 'cover needs src and alt')
   else source(path, d.cover.src, 'cover')
   if (!d.videoStill) fout(path, 'videoStill is missing')

@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/kijk-eens-waar-je-nu-staat.webp
 youtube: 40oNF7e4R9k
 spotify: 4EtEELmpDdfWWvHADL113f
+appleMusic: https://music.apple.com/nl/album/kijk-eens-waar-je-nu-staat/1885510745?i=1885510746
 story: |
   Kijk eens waar je nu staat raakt zoveel van de strijd die ik in en met mezelf heb gevoerd, en is tegelijk zo bemoedigend, hoopvol en helend. Kijkend naar de huidige omstandigheden kunnen we zomaar ontevreden zijn, meer of beter willen. Maar wat als je kijkt waar je vandaan gekomen bent? Dan zul je zien dat waar je nu staat helemaal geen slechte plek is. Kijk eens waar je nu staat, hoe mooi heb je ’t gedaan.
 special: |

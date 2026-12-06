@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/voor-nu-en-voor-altijd.webp
 youtube: gDpk-k2xrr4
 spotify: 4LaroXueyhdTocknATCcw8
+appleMusic: https://music.apple.com/nl/album/voor-nu-en-voor-altijd-feat-ralph-van-manen/1819990802?i=1819990954
 original:
   title: "Testify to love"
   artist: "Ralph van Manen"

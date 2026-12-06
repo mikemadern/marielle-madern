@@ -8,7 +8,7 @@ export interface TrackItem {
   image: string
   youtube: string
   spotify: string
-  appleMusic?: string
+  appleMusic: string
   line: string
   path: string
 }

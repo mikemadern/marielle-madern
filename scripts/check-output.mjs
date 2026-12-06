@@ -317,6 +317,16 @@ function checkJsonLd(route, html, fout) {
       fout('MusicRecording.byArtist does not point to the Person')
     if (!!n.inAlbum !== ep.tracks.includes(nummer))
       fout('MusicRecording.inAlbum does not match the EP in content/releases')
+    // The links of the track: in the data for search engines (sameAs) and in the listen bar on the page
+    const file = kopblok(`content/tracks/${nummer}.md`)
+    for (const url of [
+      `https://open.spotify.com/track/${file.spotify}`,
+      `https://www.youtube.com/watch?v=${file.youtube}`,
+      file.appleMusic,
+    ])
+      if (!(n.sameAs ?? []).includes(url)) fout(`MusicRecording.sameAs does not have ${url}`)
+    if (!html.includes(`href="${file.appleMusic}"`))
+      fout('the listen bar of the track page has no link to Apple Music')
     const [b] = from('BreadcrumbList')
     if (b?.itemListElement?.length !== 3) fout('track page has no breadcrumb of 3 steps')
     if ('lyrics' in n || 'datePublished' in n || 'recordingOf' in n)

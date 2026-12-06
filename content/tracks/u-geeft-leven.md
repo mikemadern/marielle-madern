@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/u-geeft-leven.webp
 youtube: JZLCdLt9znk
 spotify: 1r1J0jzmxrMqJUQu5YAALj
+appleMusic: https://music.apple.com/nl/album/u-geeft-leven/1724481607?i=1724481608
 story: |
   U geeft leven is een aanmoediging om stil te staan bij de Schepper. Door druk(te) van het leven kan het soms voelen of de afstand tussen jou en Hem groter is geworden. Wanneer je opnieuw naar Zijn aanwezigheid verlangt is daar de aanmoediging om alles los te laten, je over te geven aan Hem.
 special: |

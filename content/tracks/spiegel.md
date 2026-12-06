@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/spiegel.webp
 youtube: TRaYcCHmfXM
 spotify: 1ickrqlqX7IzRfItt2HnnJ
+appleMusic: https://music.apple.com/nl/album/spiegel/1757757650?i=1757757651
 original:
   title: "Mirror"
   artist: "BarlowGirl"

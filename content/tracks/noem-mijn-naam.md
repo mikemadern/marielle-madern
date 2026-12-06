@@ -13,6 +13,7 @@ cover:
 videoStill: /videos/noem-mijn-naam.webp
 youtube: ciAU3-o9luY
 spotify: 02r50GviyEbvWVFiHmVocn
+appleMusic: https://music.apple.com/nl/album/noem-mijn-naam/1715675438?i=1715675439
 story: |
   Noem mijn naam gaat over het verlangen naar een diepere relatie met God. Het zingt een verlangen uit naar wie je werkelijk bent, naar hoe je bedoeld bent door Hem die mijn Maker is. Die mij beter kent dan ik mijzelf. Het gaat over het verlangen mezelf meer te zijn zoals Hij mij bedoeld en bedacht heeft. Alleen Hij kent mij bij mijn diepste naam, mijn ware ik.
 special: |
