@@ -60,10 +60,10 @@ const listenLinks = computed(() => {
     </div>
     <ul class="featured__links">
       <li v-for="link in listenLinks" :key="link.icoon">
-        <a class="button button--light" :href="link.href" :aria-label="link.naam">
+        <ExternalLink class="button button--light" :href="link.href" :label="link.naam">
           <Icon :naam="link.icoon" />
           <span class="featured__link-text">{{ link.text }}</span>
-        </a>
+        </ExternalLink>
       </li>
     </ul>
   </div>

@@ -9,6 +9,7 @@ import { euroProblems, visibleText } from './euro-check.mjs'
 import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
 import { listByRelease } from '../app/utils/release-order.ts'
+import { externalLinkProblems } from './external-links-check.mjs'
 
 const SITE = 'https://mariellemadern.nl'
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -147,6 +148,7 @@ for (const path of list) {
   if (route === '/nieuwsbrief-aangemeld/') checkNoNewsletterStrip(html, fout)
   else checkNewsletterStrip(html, fout)
   checkFooterOrder(html, fout)
+  for (const problem of externalLinkProblems(html, new URL(SITE).host)) fout(problem)
   if (route === '/contact/') checkContactBox(html, fout)
   checkGoLivePage(route, html, tags, fout)
 }

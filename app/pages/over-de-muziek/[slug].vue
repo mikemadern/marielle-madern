@@ -79,20 +79,20 @@ const formulier = ref<{ load: () => void } | null>(null)
         <div class="pill">
           <Icon naam="apple" class="pill__note" />
           <p class="pill__title">{{ track.title }}</p>
-          <a
+          <ExternalLink
             class="pill__link"
             :href="`https://open.spotify.com/track/${track.spotify}`"
-            :aria-label="`Luister op Spotify: ${track.title}`"
+            :label="`Luister op Spotify: ${track.title}`"
           >
             <Icon naam="spotify" />
-          </a>
-          <a
+          </ExternalLink>
+          <ExternalLink
             class="pill__link"
             :href="`https://youtu.be/${track.youtube}`"
-            :aria-label="`Bekijk op YouTube: ${track.title}`"
+            :label="`Bekijk op YouTube: ${track.title}`"
           >
             <Icon naam="youtube" />
-          </a>
+          </ExternalLink>
         </div>
         <a v-if="withSheetMusic" class="sheet-link" href="#sheet-music" @click="formulier?.load()">
           <span class="sheet-link__text">Bladmuziek van dit nummer</span
