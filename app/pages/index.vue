@@ -46,7 +46,7 @@ const { data: release } = await useAsyncData('home-release', () =>
 const epPrice = computed(() => {
   if (!home.value || !release.value) return ''
   const amount = (release.value.cdPrice + release.value.shippingCosts).toFixed(2).replace('.', ',')
-  return home.value.epPrice.replace('{prijs}', `€ ${amount}`)
+  return home.value.epPrice.replace('{prijs}', `€\u00a0${amount}`)
 })
 
 // The track in the large player: the featured track on loading, afterwards what the visitor chooses
