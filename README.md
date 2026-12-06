@@ -47,6 +47,7 @@ worker/               the small Worker for /api/* (sheet music by e-mail, contac
 scripts/sheet-music-list.mjs  makes worker/sheet-music.json: the tracks with `sheetMusic: true`
 scripts/images.mjs    makes the WebP sizes of app/bronafbeeldingen
 scripts/og/           makes (pnpm og) and checks (pnpm og:check) the share images (og:image, 1200 x 630) in public/afbeeldingen/og; which covers may be on them is in scripts/share-images-allowed.json
+scripts/external-links-check.mjs  the check of links to other websites (new tab, rel, note for screen readers), used by check-output.mjs
 scripts/check-output.mjs  checks the built pages (canonical, og and twitter tags, share images, JSON-LD, hero poster, `_headers` with the noindex rules, `_redirects`, what Cloudflare may not change in the HTML, `analyticsHosts` and the cookie card), runs at the end of pnpm generate
 content.config.ts     the fields of tracks and pages
 wrangler.jsonc        Cloudflare settings

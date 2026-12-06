@@ -1,4 +1,5 @@
 import { channels } from './app/data/channels'
+import { NEW_TAB_REL, NEW_TAB_TARGET, NEW_TAB_TEXT } from './app/utils/external-link'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -60,6 +61,27 @@ export default defineNuxtConfig({
     // During the build Content uses SQLite. The built-in node:sqlite (Node 22.5 or newer)
     // saves an extra package with a native part.
     experimental: { sqliteConnector: 'native' },
+    build: {
+      markdown: {
+        // The links in the running text of a page (the privacy statement): new tab, noopener noreferrer, the two links keep nofollow
+        // (the default of the renderer), and a note for screen readers (visually hidden). The same words as the component
+        // ExternalLink (app/utils/external-link.ts).
+        rehypePlugins: {
+          'rehype-external-links': {
+            options: {
+              target: NEW_TAB_TARGET,
+              rel: ['nofollow', ...NEW_TAB_REL],
+              content: {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['visually-hidden'] },
+                children: [{ type: 'text', value: ` (${NEW_TAB_TEXT})` }],
+              },
+            },
+          },
+        },
+      },
+    },
   },
 
   // We make share images later (phase 6), first without

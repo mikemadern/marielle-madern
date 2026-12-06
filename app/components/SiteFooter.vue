@@ -90,9 +90,9 @@ onMounted(() => {
         <h2 id="footer-follow" class="footer__heading">Volg mij</h2>
         <ul class="footer__icons">
           <li v-for="channel in channels" :key="channel.naam">
-            <a :href="channel.link" :aria-label="channel.naam">
+            <ExternalLink :href="channel.link" :label="channel.naam">
               <Icon :naam="channel.icoon" />
-            </a>
+            </ExternalLink>
           </li>
         </ul>
       </nav>
