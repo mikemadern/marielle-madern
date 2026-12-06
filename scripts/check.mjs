@@ -182,6 +182,7 @@ else if (!(home.videoList ?? []).includes(home.featured))
   fout(homePath, `featured: track ${home.featured} is not in the videoList`)
 for (const veld of [
   'featuredLine',
+  'featuredImageAlt',
   'listenSpotify',
   'listenAppleMusic',
   'listenYoutube',
