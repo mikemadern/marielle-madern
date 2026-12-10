@@ -21,7 +21,29 @@ if (path === '/over-mij')
   useSchemaOrg([
     defineWebPage({ '@type': 'AboutPage', about: { '@id': `${useSiteConfig().url}/#identity` } }),
   ])
-if (path === '/contact') useSchemaOrg([defineWebPage({ '@type': 'ContactPage' })])
+if (path === '/contact') {
+  useSchemaOrg([
+    defineWebPage({ '@type': 'ContactPage', mainEntity: { '@id': `${useSiteConfig().url}/#identity` } }),
+  ])
+  // The address and the numbers of the details block also go into the data for search engines (on this page only), from the same source
+  const d = pagina.value.details
+  if (d)
+    useSchemaOrg([
+      definePerson({
+        '@id': `${useSiteConfig().url}/#identity`,
+        name: d.name,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: d.street,
+          postalCode: d.postalCode,
+          addressLocality: d.city,
+          addressCountry: d.country,
+        },
+        vatID: d.vat,
+        identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: d.kvk },
+      }),
+    ])
+}
 
 usePageShareImage(path, pagina.value.title)
 </script>
@@ -44,6 +66,8 @@ usePageShareImage(path, pagina.value.title)
         </p>
         <!-- The contact form is under the introduction (design/contactformulier.md) -->
         <LazyContactForm v-if="path === '/contact'" class="form" />
+        <!-- The details under the form card, in the same column (design/contactgegevens.md) -->
+        <ContactDetails v-if="path === '/contact' && pagina.details" :details="pagina.details" />
       </div>
       <EpTracks v-if="pagina.path === '/bestel-de-ep'" />
     </div>

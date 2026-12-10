@@ -13,7 +13,12 @@ Privacy is belangrijk. Hier lees je welke persoonsgegevens ik verwerk als je dez
 
 Mariëlle Madern is verantwoordelijk voor de verwerking van persoonsgegevens via mariellemadern.nl.
 
-Contact: [hallo@mariellemadern.nl](mailto:hallo@mariellemadern.nl)
+Contact: [hallo@mariellemadern.nl](mailto:hallo@mariellemadern.nl)\
+Adres: Eisenhowerlaan 8, 3844 AT Harderwijk\
+KvK-nummer: 42038050\
+Btw-nummer: NL005448002B03
+
+Op de contactpagina staan mijn adres, mijn KvK-nummer en mijn btw-nummer. Die gegevens staan er openbaar, omdat ik dat zo wil. Ik gebruik ze niet voor iets anders.
 
 ## Wat ik verwerk en waarom
 
