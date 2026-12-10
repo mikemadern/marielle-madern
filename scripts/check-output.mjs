@@ -10,6 +10,7 @@ import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
 import { listByRelease } from '../app/utils/release-order.ts'
 import { externalLinkProblems } from './external-links-check.mjs'
+import { jsonLdProblems, privacyProblems, visibleProblems } from './contact-details-check.mjs'
 
 const SITE = 'https://mariellemadern.nl'
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -23,6 +24,8 @@ const countChannels = [
 const kopblok = (path) =>
   parse(readFileSync(join(root, path), 'utf-8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '') ?? {}
 const home = parse(readFileSync(join(root, 'content', 'home.yml'), 'utf-8')) ?? {}
+// The details block on /contact/ (one source for the block, the JSON-LD and the privacy statement)
+const contactDetails = kopblok('content/pages/contact.md').details
 // The tracks as the page sees them (path, order, released), for the order checks
 const trackFiles = () =>
   readdirSync(join(root, 'content', 'tracks'))
@@ -47,7 +50,6 @@ const FORBIDDEN = [
   'sibling',
   'relatedTo',
   'telephone',
-  'address',
   'homeLocation',
   'gender',
   'email',
@@ -359,6 +361,15 @@ function checkJsonLd(route, html, fout) {
     o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => [k, ...keys(v)]) : []
   for (const k of keys(nodes))
     if (FORBIDDEN.includes(k)) fout(`JSON-LD contains ${k}, which does not belong in it`)
+  // The address, the VAT number and the KvK number: on /contact/ only, and the same as the content and the visible block
+  if (!contactDetails) fout('content/pages/contact.md has no details')
+  else {
+    for (const problem of jsonLdProblems(route, nodes, contactDetails)) fout(problem)
+    if (route === '/contact/')
+      for (const problem of visibleProblems(html, contactDetails, nodes)) fout(problem)
+    if (route === '/privacy/')
+      for (const problem of privacyProblems(html, contactDetails)) fout(problem)
+  }
 
   const nummer = route.match(/^\/over-de-muziek\/([^/]+)\/$/)?.[1]
   if (nummer) {

@@ -38,6 +38,22 @@ export default defineContentConfig({
         center: z.boolean().optional(),
         button: button.optional(),
         updated: z.date().optional(),
+        // The details block on /contact/ (name, address, e-mail, chamber of commerce and VAT number) and the source of the JSON-LD there
+        details: z
+          .object({
+            heading: z.string(),
+            name: z.string(),
+            street: z.string(),
+            postalCode: z.string(),
+            city: z.string(),
+            country: z.string().length(2),
+            email: z.string(),
+            kvkLabel: z.string(),
+            kvk: z.string(),
+            vatLabel: z.string(),
+            vat: z.string(),
+          })
+          .optional(),
       }),
     }),
 
