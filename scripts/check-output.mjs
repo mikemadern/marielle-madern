@@ -380,6 +380,11 @@ function checkJsonLd(route, html, fout) {
     // byArtist: the Person of the site, and for a collaboration (coArtist in the track file) a second Person with the name only
     const artists = [].concat(n.byArtist ?? [])
     const coArtist = kopblok(`content/tracks/${nummer}.md`).coArtist
+    // The name of the second artist is on the page itself (the line under the title in the listen bar), not only in the data
+    if (coArtist) {
+      const credit = html.match(/<span class="pill__credit"[^>]*>([^<]*)<\/span>/)?.[1]
+      if (credit !== `Samen met ${coArtist}.`) fout(`the listen bar must have the line "Samen met ${coArtist}." (the name of the coArtist must be visible on the page), it has ${JSON.stringify(credit)}`)
+    } else if (/<span class="pill__credit"/.test(html)) fout('the listen bar has an artist line, but the track has no coArtist')
     if (artists[0]?.['@id'] !== `${SITE}/#identity`) fout('MusicRecording.byArtist does not point to the Person')
     if (coArtist) {
       if (artists.length !== 2 || artists[1]['@type'] !== 'Person' || artists[1].name !== coArtist || Object.keys(artists[1]).length !== 2)

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { APPLE_MUSIC_LINK } from '../app/utils/apple-music.ts'
 import { authorLineProblem } from '../app/utils/author-line.ts'
+import { coArtistProblem } from '../app/utils/artists.ts'
 import { lyricsProblem } from '../app/utils/lyrics.ts'
 import { releaseTime } from '../app/utils/release-order.ts'
 import { euroProblems } from './euro-check.mjs'
@@ -119,6 +120,10 @@ for (const path of filesIn('tracks', '.md')) {
       path,
       'appleMusic is required and must look like https://music.apple.com/nl/album/<name>/<album id>?i=<track id>',
     )
+  if (d.coArtist !== undefined) {
+    const problem = coArtistProblem(d.coArtist)
+    if (problem) fout(path, problem)
+  }
   if (!d.cover?.src || !d.cover?.alt) fout(path, 'cover needs src and alt')
   else source(path, d.cover.src, 'cover')
   if (!d.videoStill) fout(path, 'videoStill is missing')
