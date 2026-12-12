@@ -100,7 +100,11 @@ const listenLinks = computed(() => {
     <div class="section section--pill">
       <div class="column">
         <div class="pill">
-          <p class="pill__title">{{ track.title }}</p>
+          <p class="pill__title">
+            {{ track.title }}
+            <!-- A collaboration: the second artist under the title (design/drager-van-het-licht-pagina-regel/README.md), only with a coArtist -->
+            <span v-if="track.coArtist" class="pill__credit">Samen met {{ track.coArtist }}.</span>
+          </p>
           <ExternalLink
             v-for="link in listenLinks"
             :key="link.icon"
@@ -194,6 +198,14 @@ const listenLinks = computed(() => {
   font-size: 1.425rem;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.pill__credit {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-size: var(--text-small);
+  font-weight: var(--weight-text);
+  line-height: 1.35;
 }
 
 .pill__link {
