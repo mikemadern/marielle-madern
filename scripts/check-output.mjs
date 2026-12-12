@@ -377,8 +377,14 @@ function checkJsonLd(route, html, fout) {
     if (!n) return fout('track page has no MusicRecording')
     if (n.url !== `${SITE}${route}`) fout(`MusicRecording.url is ${n.url}`)
     if (!/^PT\d+M\d{1,2}S$/.test(n.duration ?? '')) fout(`MusicRecording.duration is ${n.duration}`)
-    if (n.byArtist?.['@id'] !== `${SITE}/#identity`)
-      fout('MusicRecording.byArtist does not point to the Person')
+    // byArtist: the Person of the site, and for a collaboration (coArtist in the track file) a second Person with the name only
+    const artists = [].concat(n.byArtist ?? [])
+    const coArtist = kopblok(`content/tracks/${nummer}.md`).coArtist
+    if (artists[0]?.['@id'] !== `${SITE}/#identity`) fout('MusicRecording.byArtist does not point to the Person')
+    if (coArtist) {
+      if (artists.length !== 2 || artists[1]['@type'] !== 'Person' || artists[1].name !== coArtist || Object.keys(artists[1]).length !== 2)
+        fout(`MusicRecording.byArtist must have the Person and a second Person with only the name ${coArtist}`)
+    } else if (artists.length !== 1) fout('MusicRecording.byArtist must be the Person only')
     if (!!n.inAlbum !== ep.tracks.includes(nummer))
       fout('MusicRecording.inAlbum does not match the EP in content/releases')
     // The links of the track: in the data for search engines (sameAs) and in the listen bar on the page

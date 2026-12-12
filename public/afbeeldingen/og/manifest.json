@@ -253,5 +253,20 @@
     "format": "jpeg",
     "hash": "d043a635b1ec7980c917333946cac8d2235fa386509f1d30d2a2cd7f28549620",
     "file": "f492a0479217f5f0763f8ae99aec0d3ac8696853bfac02b088c95b588fc7afeb"
+  },
+  "drager-van-het-licht": {
+    "variant": "hoes",
+    "title": "Drager van het Licht",
+    "color": "light-gold",
+    "cover": true,
+    "lines": 1,
+    "titleWidth": 404,
+    "titleDeviation": 0,
+    "width": 1200,
+    "height": 630,
+    "bytes": 27866,
+    "format": "jpeg",
+    "hash": "0fd5910636dd2df27cd85f2bf623b2595fb2a7219ba9e04552fb0a7ec19dce8d",
+    "file": "9df0a8972cf9e22bfa4ba2902da245427b32e64a9c562e5f72c55bf649ef9580"
   }
 }

@@ -78,6 +78,8 @@ export default defineContentConfig({
         spotify: z.string().regex(/^[A-Za-z0-9]{22}$/, 'Alleen de track-ID van 22 tekens'),
         // The full Apple Music link to this track, with ?i= (it opens the track, not only the album). The form is checked by scripts/check.mjs
         appleMusic: z.string().url(),
+        // A collaboration: the name of the second artist (the name only), for the data for search engines (byArtist)
+        coArtist: z.string().optional(),
         original: z.object({ title: z.string(), artist: z.string() }).optional(),
         story: z.string(),
         special: z.string(),
