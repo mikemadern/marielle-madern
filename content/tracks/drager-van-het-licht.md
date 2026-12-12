@@ -16,9 +16,9 @@ youtube: ejHclmz835I
 spotify: 2outlRELWFBhlpoDOAFcrS
 appleMusic: https://music.apple.com/nl/album/drager-van-het-licht/6843518171?i=6843518172
 story: |
-  Regelmatig loop ik zo vast in mijn denken, in ideeën, in verlangens, en is daar iedere keer een reden om iets niet te doen. Die redenen worden onderwater aangemoedigd door angst. Wat als dit? En wat als dat? Als je dit herkent is dit lied ook een aanmoediging voor jou! Omarm het Licht, laat een beetje los, laat de Liefde toe en durf te Leven.
+  Drager van het Licht gaat over de wens om zacht te worden, terwijl de wereld in brand staat. Het lied vraagt om geduld en om vrede, en om een nacht die een geboorte mag worden.
 special: |
-  Ik ben een enorme denker en in al die gedachten schuilen ook angsten die me gevangen kunnen houden in waar ik zit. In tegenstelling tot mijn kinderen, die allerlei nieuwe dingen proberen, bang of niet, houd ik het vaak toch bij denken, wellicht een beetje dromen maar meer niet. Wat is het heerlijk om al die gedachten en afwegingen eens te laten voor wat ze zijn en gewoon te kiezen en te gaan. Steeds vaker zet ik kleine of grotere angsten opzij en durf ik het leven lichter, ruimer en mooier te leven.
+  Het lied begint bij de wens om de ogen te sluiten en niet mee te doen. Verderop klinkt de zin "En ik heb haar wat te geven", en daarmee keert het lied om. Steeds weer eindigt het op "Maak mij drager van het Licht".
 lyrics: |
   Het liefst wil ik mijn ogen sluiten
   Voor de chaos om me heen
