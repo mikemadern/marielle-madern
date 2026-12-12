@@ -53,10 +53,6 @@ const epPrice = computed(() => {
 // The track in the large player: the featured track on loading, afterwards what the visitor chooses
 const chosen = ref(home.value.featured)
 const current = computed(() => items.value.find((n) => n.slug === chosen.value) ?? items.value[0])
-// The featured track has its own line, another track has the line of its card
-const line = computed(() =>
-  chosen.value === home.value?.featured ? home.value.featuredLine : current.value?.line,
-)
 
 // Every click on a card raises the counter: the player then starts with that track at once
 const start = ref(0)
@@ -139,7 +135,6 @@ useSchemaOrg([
             <FeaturedTrack
               ref="playerBlock"
               :nummer="current"
-              :line="line ?? ''"
               :image-alt="chosen === home.featured ? home.featuredImageAlt : ''"
               :start="start"
               :story-button="home.storyButton"

@@ -2,11 +2,10 @@
 import type { TrackItem } from '~/components/TrackCards.vue'
 import { labels as T } from '~/texts.generated'
 
-// The track in the large player, with the short line, the button to the story and the listen links.
+// The track in the large player, with the button to the story and the listen links (no line under the title).
 // YouTube only loads after a click (see VideoPlayer).
 const props = defineProps<{
   nummer: TrackItem
-  line: string
   // The text for the image of the featured track (the title is in the image itself); empty for another track
   imageAlt?: string
   start: number
@@ -54,7 +53,6 @@ const listenLinks = computed(() => {
     <div class="featured__row">
       <div class="featured__text">
         <h3 class="featured__title">{{ nummer.title }}</h3>
-        <p class="featured__line">{{ line }}</p>
       </div>
       <NuxtLink class="button" :to="nummer.path">{{ storyButton }}</NuxtLink>
     </div>
@@ -89,12 +87,6 @@ const listenLinks = computed(() => {
   font-size: 1.5rem;
   font-weight: var(--weight-bold);
   line-height: 1.2;
-}
-
-.featured__line {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-base);
-  font-weight: var(--weight-text);
 }
 
 .featured__links {
