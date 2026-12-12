@@ -1,0 +1,37 @@
+# The cookie banner and 'Cookie-instellingen' (component CookieCard.vue). Literally from design/teksten-cookiebanner.md (Tekstschrijver,
+# 2026-11-29, variant A). The banner only exists in the browser (not in the HTML of the pages).
+
+# Banner on the first visit (at the bottom of the screen): the question
+heading: Mag ik meten hoe de site wordt bekeken?
+# Banner: the explanation under the question
+explanation: Met Google Analytics zie ik welke pagina's worden bekeken. Zeg je nee, dan wordt er niets gemeten.
+# Banner: the line with the link to the privacy statement, after the explanation
+privacy: Lees hoe ik met je gegevens omga in de [privacyverklaring](/privacy/).
+# Banner: the button to agree
+accept: Accepteren
+# Banner: the button to refuse
+refuse: Weigeren
+# Banner and settings: the name of the close button (screen readers)
+close: Sluiten
+# Banner: the confirmation after 'Accepteren'
+confirmationYes: Dank je wel. Google Analytics staat nu aan. Je kunt je keuze altijd wijzigen onderaan de pagina.
+# Banner: the confirmation after 'Weigeren'
+confirmationNo: Duidelijk. Er wordt niets gemeten. Je kunt je keuze altijd wijzigen onderaan de pagina.
+# Banner: the message after closing the settings without a choice
+confirmationClose: Je hebt nog geen keuze gemaakt. Er wordt dan niets gemeten. Je kunt je keuze altijd wijzigen onderaan de pagina.
+# Footer: the button that opens the settings (also its name when the confirmation is shown)
+footerButton: Cookie-instellingen
+# Settings: the title of the card
+settingsTitle: Cookie-instellingen
+# Settings: the line about the current choice, when Google Analytics is on
+consentNowEnabled: 'Je keuze nu: Google Analytics aan.'
+# Settings: the line about the current choice, when it is off
+consentNowOff: 'Je keuze nu: Google Analytics uit.'
+# Settings: the label of the switch
+switchLabel: Google Analytics
+# Settings: the explanation under the switch
+switchExplanation: Google Analytics meet met cookies welke pagina's worden bekeken. Dat gebeurt alleen als je het aanzet.
+# Settings: the line after the switch is turned on
+nowEnabled: Google Analytics staat nu aan.
+# Settings: the line after the switch is turned off
+nowOff: Google Analytics staat nu uit. Er wordt niets meer gemeten.

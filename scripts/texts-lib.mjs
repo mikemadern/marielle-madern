@@ -1,0 +1,191 @@
+// The catalogue of the texts of the site (texts/*.yml): reading, checking, and making the module with the texts. Pure functions: they take
+// the content of the files as text, so that tests can feed them wrong data (tests/texts.test.mjs). The command is scripts/texts.mjs.
+//
+// A text is a plain line, or has marks: {name} (a value the code gives), **bold** and [text](address). Nothing else (no HTML).
+import { parseDocument } from 'yaml'
+import { euroProblems } from './euro-check.mjs'
+
+const KEY = /^[a-z][A-Za-z0-9]*$/
+const PLACEHOLDER = /\{([a-z][A-Za-z0-9]*)\}/g
+// **bold** or [text](address)
+const MARK = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g
+const HREF = /^(\/|mailto:|https:\/\/)/
+
+// 'sheet-music' becomes sheetMusic
+export const topicName = (file) => file.replace(/\.yml$/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+
+// The files of the catalogue as { file: text }: reads them, returns { topics, errors }.
+// topics: [{ file, name, intro, entries: [{ key, text, comment }] }]
+export function readCatalogue(files) {
+  const topics = []
+  const errors = []
+  for (const [file, source] of Object.entries(files)) {
+    if (file === 'words.yml') continue
+    const doc = parseDocument(source)
+    for (const e of doc.errors) errors.push(`texts/${file}: ${e.message}`)
+    if (doc.errors.length || !doc.contents?.items) continue
+    const entries = []
+    const seen = new Set()
+    // A comment block at the top, then an empty line, is about the file; the yaml library gives it to the first key together with that key's comment
+    let intro = (doc.commentBefore ?? '').split('\n').map((l) => l.trim()).join(' ').trim()
+    for (const [i, pair] of doc.contents.items.entries()) {
+      const key = String(pair.key?.value ?? pair.key)
+      if (!KEY.test(key)) errors.push(`texts/${file}: the key "${key}" must start with a small letter and have only letters and digits (camelCase)`)
+      if (seen.has(key)) errors.push(`texts/${file}: the key "${key}" is there twice`)
+      seen.add(key)
+      const value = pair.value?.value
+      if (typeof value !== 'string') {
+        errors.push(`texts/${file}: "${key}" is not a text (nested keys and numbers are not supported)`)
+        continue
+      }
+      let before = pair.key?.commentBefore ?? ''
+      if (i === 0 && before.includes('\n\n')) {
+        const [head, ...rest] = before.split('\n\n')
+        intro = head.split('\n').map((l) => l.trim()).join(' ').trim()
+        before = rest.join('\n\n')
+      }
+      const comment = before.split('\n').map((l) => l.trim()).join(' ').trim()
+      entries.push({ key, text: value, comment })
+    }
+    topics.push({ file, name: topicName(file), intro, entries })
+  }
+  return { topics, errors }
+}
+
+// The placeholders of a text, in order of first use, without doubles
+export const placeholdersOf = (text) => [...new Set([...text.matchAll(PLACEHOLDER)].map((m) => m[1]))]
+
+// The text as parts: a plain string, or a list of strings, { bold } and { link, href }
+export function partsOf(text) {
+  const parts = []
+  let last = 0
+  for (const m of text.matchAll(MARK)) {
+    if (m.index > last) parts.push(text.slice(last, m.index))
+    parts.push(m[1] !== undefined ? { bold: m[1] } : { link: m[2], href: m[3] })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) parts.push(text.slice(last))
+  return parts
+}
+
+const hasMarks = (text) => partsOf(text).some((p) => typeof p !== 'string')
+
+// The problems of one text: an array of messages (empty when it is right)
+export function textProblems(text) {
+  const problems = []
+  if (!text.trim()) return ['the text is empty']
+  if (/—|&mdash;/i.test(text)) problems.push('it has a long dash (em dash): use a comma, full stop, colon or brackets')
+  if (/TE BEVESTIGEN/.test(text)) problems.push("it still has 'TE BEVESTIGEN' (not approved yet)")
+  if (/<[a-zA-Z/!]/.test(text)) problems.push('it has HTML: only **bold** and [text](address) are allowed')
+  if (text.includes('|')) problems.push("it has a '|' (not allowed: it means a plural in a library we may use later)")
+  if (text.includes('@')) problems.push("it has a '@' (not allowed: give an e-mail address as a placeholder, for example {email})")
+  const withoutPlaceholders = text.replace(PLACEHOLDER, '')
+  if (/[{}]/.test(withoutPlaceholders)) problems.push("it has a loose '{' or '}'")
+  if (/ {2,}/.test(text)) problems.push('it has a double space')
+  if (/ [,.;:!?](?!\w)/.test(text)) problems.push('it has a space before a punctuation mark')
+  if (text !== text.trim()) problems.push('it starts or ends with a space')
+  for (const m of text.matchAll(MARK)) if (m[3] !== undefined && !HREF.test(m[3])) problems.push(`the link "${m[3]}" must start with /, mailto: or https://`)
+  const rest = text.replace(MARK, '')
+  if (rest.includes('**') || /\]\(/.test(rest) || /\[[^\]]*$/.test(rest)) problems.push('a ** or [text](address) is not closed')
+  if (hasMarks(text) && placeholdersOf(text).length) problems.push('a text with {placeholders} cannot also have **bold** or a link (not supported yet)')
+  for (const p of euroProblems(text)) problems.push(p)
+  return problems
+}
+
+// Checks the catalogue and the words list; returns { errors, warnings }
+export function checkCatalogue(topics, wordsSource) {
+  const errors = []
+  const warnings = []
+  for (const t of topics)
+    for (const e of t.entries) for (const p of textProblems(e.text)) errors.push(`texts/${t.file}: ${e.key}: ${p}`)
+  if (wordsSource) {
+    const words = parseDocument(wordsSource).toJS() ?? {}
+    for (const t of topics)
+      for (const e of t.entries) {
+        for (const w of words.forbidden ?? []) if (new RegExp(`\\b${w}\\b`).test(e.text)) warnings.push(`texts/${t.file}: ${e.key}: has "${w}", which must not occur`)
+        for (const w of words.must ?? []) {
+          const same = new RegExp(`\\b${w}\\b`, 'g')
+          const other = new RegExp(`\\b${w}\\b`, 'gi')
+          const written = (e.text.match(other) ?? []).filter((x) => !(e.text.match(same) ?? []).includes(x))
+          if (written.length) warnings.push(`texts/${t.file}: ${e.key}: has "${written[0]}", which must be written "${w}"`)
+        }
+      }
+  }
+  return { errors, warnings }
+}
+
+const quote = (s) => JSON.stringify(s)
+
+// The value of one text as code
+function valueCode(text) {
+  const names = placeholdersOf(text)
+  if (names.length) {
+    const body = text
+      .split(PLACEHOLDER)
+      .map((piece, i) => (i % 2 ? piece : quote(piece)))
+      .filter((p) => p !== '""')
+      .join(' + ')
+    const params = names.map((n) => `${n}: string`).join('; ')
+    return `({ ${names.join(', ')} }: { ${params} }) => ${body}`
+  }
+  const parts = partsOf(text)
+  if (parts.every((p) => typeof p === 'string')) return quote(text)
+  return `[${parts.map((p) => (typeof p === 'string' ? quote(p) : 'bold' in p ? `{ bold: ${quote(p.bold)} }` : `{ link: ${quote(p.link)}, href: ${quote(p.href)} }`)).join(', ')}] as const`
+}
+
+// The module with all texts (app/texts.generated.ts)
+export function generateModule(topics) {
+  const lines = [
+    '// Made by scripts/texts.mjs from texts/*.yml. Do not edit by hand (change the YAML; pnpm texts makes this file again).',
+    '',
+    'export type RichPart = string | { readonly bold: string } | { readonly link: string; readonly href: string }',
+    '',
+  ]
+  for (const t of topics) {
+    lines.push(`export const ${t.name} = {`)
+    for (const e of t.entries) lines.push(`  ${e.key}: ${valueCode(e.text)},`)
+    lines.push('} as const', '')
+  }
+  return lines.join('\n')
+}
+
+// Where the texts are used: files is { path: source }. A topic is imported as `import { cookie as T } from '~/texts.generated'`
+// (or without `as`); a use is `T.key`. Returns { used: { topic: { key: [paths] } }, missing: [{ path, topic, key }] }
+export function findUsage(topics, files) {
+  const used = {}
+  const missing = []
+  for (const t of topics) used[t.name] = {}
+  for (const [path, source] of Object.entries(files)) {
+    for (const imp of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"](?:~|\.\.?)\/(?:[\w./-]*\/)?texts\.generated['"]/g))
+      for (const item of imp[1].split(',')) {
+        const m = item.trim().match(/^([A-Za-z]\w*)(?:\s+as\s+([A-Za-z]\w*))?$/)
+        if (!m) continue
+        const topic = topics.find((t) => t.name === m[1])
+        if (!topic) continue
+        const alias = m[2] ?? m[1]
+        for (const use of source.matchAll(new RegExp(`\\b${alias}\\.([A-Za-z]\\w*)`, 'g'))) {
+          const key = use[1]
+          if (!topic.entries.some((e) => e.key === key)) missing.push({ path, topic: topic.name, key })
+          else (used[topic.name][key] ??= new Set()).add(path)
+        }
+      }
+  }
+  return { used, missing }
+}
+
+// texts/OVERVIEW.md: per topic the keys with their text, the comment and where they are used (for the Tekstschrijver)
+export function overviewMarkdown(topics, used) {
+  const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ')
+  const out = ['# Texts of the site (made by `pnpm texts`, do not edit: change the files in `texts/`)', '']
+  for (const t of topics) {
+    out.push(`## ${t.file}`, '')
+    if (t.intro) out.push(t.intro, '')
+    out.push('| Key | Text | Where it is shown | Used in |', '|---|---|---|---|')
+    for (const e of t.entries) {
+      const places = [...(used[t.name]?.[e.key] ?? [])].sort().join(', ') || 'not used'
+      out.push(`| \`${e.key}\` | ${cell(e.text)} | ${cell(e.comment)} | ${cell(places)} |`)
+    }
+    out.push('')
+  }
+  return out.join('\n')
+}
