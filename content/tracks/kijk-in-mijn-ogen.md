@@ -5,7 +5,7 @@ release: single
 order: 5
 released: 2026-11-18
 duration: "3:39"
-cardLine: "Single uit november 2026."
+cardLine: "Over angst voor oogcontact en over aanvaarding."
 cover:
   src: /covers/kijk-in-mijn-ogen.webp
   alt: "Close-up van een oog met een wit kader, met de titel Kijk in m’n ogen."
