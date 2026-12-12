@@ -5,7 +5,7 @@ release: single
 order: 6
 released: 2026-12-07
 duration: "4:28"
-cardLine: "Single uit december 2026."
+cardLine: "Samen met Rokus Maasland."
 # A collaboration: shown in the structured data of the page (byArtist) and in the texts; the name only
 coArtist: "Rokus Maasland"
 cover:
