@@ -1,0 +1,12 @@
+# Words for the check of the texts (scripts/texts.mjs). A text that has one of these in another form gets a WARNING (never a build error:
+# 'god' can be right in another sentence). The Tekstschrijver looks after this list.
+
+# Written exactly like this (a text with the same word in another capital form is reported)
+must:
+  - Mariëlle
+  - God
+  - Liefs
+
+# Must not occur (a text with one of these is reported)
+forbidden:
+  - Marielle
