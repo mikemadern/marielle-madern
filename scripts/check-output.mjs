@@ -143,6 +143,7 @@ for (const path of list) {
     if (!ogImage?.endsWith('/afbeeldingen/og/home.jpg'))
       fout(`the share image of the home page must be home.jpg, not ${ogImage}`)
     checkHero(html, fout)
+    checkFeaturedPlayer(html, fout)
   }
   checkFont(html, fout)
   checkJsonLd(route, html, fout)
@@ -297,6 +298,15 @@ function checkLyricsText(html, route, fout) {
   const expected = String(file.lyrics ?? '').split('\n').filter((l) => /^\*[^*]+\*$/.test(l.trim())).length
   const shown = verses.join(' ').match(/<em[ >]/g)?.length ?? 0
   if (shown !== expected) fout(`the lyrics have ${shown} italic lines (<em>), the track file has ${expected}`)
+}
+
+// The large player of the home page has no line under the title (decision of the owner, 2026-12-12): no featured__line, and the old line
+// that stood there is gone from the page. The cards below keep their own line (card__line).
+function checkFeaturedPlayer(html, fout) {
+  if (!html.includes('class="featured__title"')) fout('the featured player is missing on the home page')
+  if (html.includes('featured__line')) fout('the featured player must have no line under the title (featured__line)')
+  if (html.includes('Een single, met de liedtekst en de luisterlinks.')) fout('the old line of the featured player is still on the home page')
+  if (!html.includes('card__line')) fout('the cards lost their line (card__line)')
 }
 
 // The strip 'Nieuwsbrief' at the top of the footer is on every page: an h2 as the name of the form, first name and last name
