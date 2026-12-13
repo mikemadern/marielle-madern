@@ -7,13 +7,12 @@
 // link to it), just as the YouTube player only loads after a click. The action `sheet-music` belongs to the check
 // in the Worker. The loading of Turnstile (`useTurnstile`) and the sending with the states of the form
 // (`useFormSubmission`) are shared with the other forms of the site.
-import { MAIL, TEXTS } from '~/sheet-music-texts'
+import { MAIL } from '~/contact-mail'
+import { sheetMusic as T } from '~/texts.generated'
 import { THANKS_PATHS } from '~/thanks-paths'
 
 const props = defineProps<{ track: string; title: string }>()
 
-const T = TEXTS
-const F = TEXTS.errors
 
 type FormError = 'nameEmpty' | 'emailEmpty' | 'emailInvalid'
 
@@ -139,20 +138,20 @@ const { busy, done, melding, send } = useFormSubmission({
       <p class="card__line">{{ T.line }}</p>
       <!-- Only text in noscript (no elements): otherwise hydration does not match what the browser sees -->
       <noscript class="card__line"
-        >{{ T.withoutScript }}{{ MAIL }}{{ T.withoutScriptAfter }}</noscript
+        >{{ T.withoutScript({ mail: MAIL }) }}</noscript
       >
       <!-- If the script does not load (outage, blocked file), there is a form that does nothing: after a
            few seconds the same explanation appears (CSS only, without script, so no hydration difference).
            If the page has loaded, this line disappears. -->
       <p v-if="!ready" class="card__line without-script">
-        {{ T.withoutScript }}{{ MAIL }}{{ T.withoutScriptAfter }}
+        {{ T.withoutScript({ mail: MAIL }) }}
       </p>
 
       <FormField
         id="sheet-music-name"
         error-id="sheet-music-name-error"
         :label="T.name"
-        :error="nameError ? F[nameError] : null"
+        :error="nameError ? T.nameEmpty : null"
       >
         <input
           id="sheet-music-name"
@@ -175,7 +174,7 @@ const { busy, done, melding, send } = useFormSubmission({
         id="sheet-music-email"
         error-id="sheet-music-email-error"
         :label="T.email"
-        :error="emailError ? F[emailError] : null"
+        :error="emailError === 'emailEmpty' ? T.emailEmpty : emailError === 'emailInvalid' ? T.emailInvalid : null"
       >
         <input
           id="sheet-music-email"
@@ -237,15 +236,9 @@ const { busy, done, melding, send } = useFormSubmission({
 
       <div role="alert" class="holder">
         <FormMessage v-if="melding" kind="error">
-          <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
-          <p v-else-if="melding === 'druk'">
-            {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
-            >{{ F.busyAfter }}
-          </p>
-          <p v-else>
-            {{ F.error }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
-            >{{ F.errorAfter }}
-          </p>
+          <p v-if="melding === 'teVaak'">{{ T.tooOften }}</p>
+          <p v-else-if="melding === 'druk'"><RichText :value="T.busy({ mail: MAIL })" /></p>
+          <p v-else><RichText :value="T.error({ mail: MAIL })" /></p>
         </FormMessage>
       </div>
 
@@ -263,8 +256,7 @@ const { busy, done, melding, send } = useFormSubmission({
       </button>
 
       <p :id="explanationId" class="card__explanation">
-        {{ T.explanationFor }}<NuxtLink to="/privacy/">{{ T.explanationLink }}</NuxtLink
-        >{{ T.explanationAfter }}
+        <RichText :value="T.explanation" />
       </p>
     </form>
   </section>
@@ -301,7 +293,7 @@ const { busy, done, melding, send } = useFormSubmission({
   line-height: 1.5;
 }
 
-.card__explanation a {
+.card__explanation :deep(a) {
   color: var(--link);
   text-underline-offset: 0.15em;
 }

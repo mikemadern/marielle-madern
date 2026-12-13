@@ -7,7 +7,7 @@
 // the form is used (focus in the form), with the action `newsletter`. The same building blocks as the other
 // forms: `useTurnstile`, `useFormSubmission`, `FormField` and `FormMessage`.
 import { newsletter as T } from '~/texts.generated'
-import { MAIL } from '~/sheet-music-texts'
+import { MAIL } from '~/contact-mail'
 import { THANKS_PATHS } from '~/thanks-paths'
 
 defineProps<{ labelledby?: string }>()
