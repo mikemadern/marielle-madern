@@ -99,23 +99,23 @@ lyrics: |
   Jij vindt je weg
   En ik blijf je roepen…
 
-  Kom maar naar huis
-  Nog even
-  En je bent er
-  Hier is vrede
-  Voor jou
+  *Kom maar naar huis*
+  *Nog even*
+  *En je bent er*
+  *Hier is vrede*
+  *Voor jou*
 
-  Kom maar naar huis
-  Nog even
-  En je bent er
-  Hier is vrede
-  Voor jou
+  *Kom maar naar huis*
+  *Nog even*
+  *En je bent er*
+  *Hier is vrede*
+  *Voor jou*
 
-  Kom maar naar huis
-  Nog even
-  En je bent er
-  Hier is vrede
-  Voor jou
+  *Kom maar naar huis*
+  *Nog even*
+  *En je bent er*
+  *Hier is vrede*
+  *Voor jou*
 
   *© Adam Dekker*
 ---
