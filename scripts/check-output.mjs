@@ -10,7 +10,7 @@ import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
 import { listByRelease } from '../app/utils/release-order.ts'
 import { externalLinkProblems } from './external-links-check.mjs'
-import { jsonLdProblems, privacyProblems, visibleProblems } from './contact-details-check.mjs'
+import { jsonLdProblems, privacyProblems, telLinkProblems, visibleProblems } from './contact-details-check.mjs'
 
 const SITE = 'https://mariellemadern.nl'
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -154,7 +154,10 @@ for (const path of list) {
   checkPictures(html, fout)
   checkRootTags(html, fout)
   if (/^\/over-de-muziek\/[^/]+\/$/.test(route)) checkLyricsText(html, route, fout)
-  if (route === '/contact/') checkContactBox(html, fout)
+  if (route === '/contact/') {
+    checkContactBox(html, fout)
+    for (const problem of telLinkProblems(html)) fout(problem)
+  }
   checkGoLivePage(route, html, tags, fout)
 }
 
