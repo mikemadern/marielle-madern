@@ -1,0 +1,35 @@
+# The sign-up form for the newsletter in the strip at the top of the footer (component NewsletterForm.vue), from design/teksten-nieuwsbrief.md
+# (Tekstschrijver, section 1 and 1b). {mail} is the e-mail address of Mariëlle: the code gives it (it stays in content, not in a text).
+
+# Field: the label of the first name
+firstName: Voornaam
+# Field: the label of the last name
+lastName: Achternaam
+# Fields first name and last name: the word after the label, between brackets
+optional: optioneel
+# Field: the label of the e-mail address
+email: E-mailadres
+# Button: the sign-up
+button: Meld me aan
+# Button: the name while the sign-up is being sent
+buttonBusy: Bezig met aanmelden
+# Under the button: why the name is asked, that signing off is possible, and the link to the privacy statement
+explanation: Zo kan ik je persoonlijk aanspreken. Afmelden kan altijd. Lees hoe ik met je gegevens omga in de [privacyverklaring](/privacy/).
+# Without JavaScript, or when the script does not load: the form is off and this line shows the address
+withoutScript: Aanmelden heeft JavaScript nodig. Zonder JavaScript kun je mailen naar {mail}.
+# Error under the e-mail field: nothing filled in
+emailEmpty: Vul je e-mailadres in.
+# Error under the e-mail field: the address does not look right
+emailInvalid: Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens.
+# Error: too many tries in a short time
+tooOften: 'Even geduld: probeer het over een minuutje nog eens.'
+# Error: busy or switched off for everyone (503), with the address as a link
+busy: Het aanmelden lukt nu even niet. Probeer het later nog eens, of mail me op [{mail}](mailto:{mail}).
+# Error: something else went wrong, with the address as a link
+error: Er ging iets mis bij het aanmelden. Probeer het nog eens, of mail [{mail}](mailto:{mail}).
+# Thank-you message: the heading
+confirmationHeading: Dank je wel.
+# Thank-you message: the normal sign-up
+bevestiging: Je bent aangemeld voor de nieuwsbrief. Je kunt je altijd weer afmelden via de link onderaan elke nieuwsbrief.
+# Thank-you message when the sign-up is repeated later (the sign-up service is briefly unreachable, up to 24 hours)
+confirmationLater: Je aanmelding is binnen. In elke nieuwsbrief staat een link om je af te melden.

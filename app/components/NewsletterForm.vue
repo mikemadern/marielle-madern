@@ -6,13 +6,12 @@
 // The footer only loads this component when it comes into view (`hydrate-on-visible`) and without preload; Turnstile only loads when
 // the form is used (focus in the form), with the action `newsletter`. The same building blocks as the other
 // forms: `useTurnstile`, `useFormSubmission`, `FormField` and `FormMessage`.
-import { MAIL, TEXTS } from '~/newsletter-texts'
+import { newsletter as T } from '~/texts.generated'
+import { MAIL } from '~/sheet-music-texts'
 import { THANKS_PATHS } from '~/thanks-paths'
 
 defineProps<{ labelledby?: string }>()
 
-const T = TEXTS
-const F = TEXTS.errors
 
 type FormError = 'emailEmpty' | 'emailInvalid'
 
@@ -118,10 +117,10 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     @focusin="load"
   >
     <!-- Only text in noscript (no elements): otherwise hydration does not match what the browser sees -->
-    <noscript class="newsletter__line">{{ T.withoutScript }}</noscript>
+    <noscript class="newsletter__line">{{ T.withoutScript({ mail: MAIL }) }}</noscript>
     <!-- If the script does not load, there is a form that does nothing: after a few seconds the same
          explanation appears (CSS only, so no hydration difference). If the page has loaded, this line disappears. -->
-    <p v-if="!ready" class="newsletter__line without-script">{{ T.withoutScript }}</p>
+    <p v-if="!ready" class="newsletter__line without-script">{{ T.withoutScript({ mail: MAIL }) }}</p>
 
     <div class="newsletter__names">
       <FormField
@@ -166,7 +165,7 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
       id="newsletter-email"
       error-id="newsletter-email-error"
       :label="T.email"
-      :error="emailError ? F[emailError] : null"
+      :error="emailError === 'emailEmpty' ? T.emailEmpty : emailError === 'emailInvalid' ? T.emailInvalid : null"
     >
       <input
         id="newsletter-email"
@@ -212,15 +211,9 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
 
     <div role="alert" class="holder">
       <FormMessage v-if="melding" kind="error">
-        <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
-        <p v-else-if="melding === 'druk'">
-          {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
-          >{{ F.busyAfter }}
-        </p>
-        <p v-else>
-          {{ F.error }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
-          >{{ F.errorAfter }}
-        </p>
+        <p v-if="melding === 'teVaak'">{{ T.tooOften }}</p>
+        <p v-else-if="melding === 'druk'"><RichText :value="T.busy({ mail: MAIL })" /></p>
+        <p v-else><RichText :value="T.error({ mail: MAIL })" /></p>
       </FormMessage>
     </div>
 
@@ -237,8 +230,7 @@ const { busy, done, delayed, melding, send } = useFormSubmission({
     </button>
 
     <p id="newsletter-explanation" class="newsletter__explanation">
-      {{ T.explanationFor }}<NuxtLink to="/privacy/">{{ T.explanationLink }}</NuxtLink
-      >{{ T.explanationAfter }}
+      <RichText :value="T.explanation" />
     </p>
   </form>
 </template>
