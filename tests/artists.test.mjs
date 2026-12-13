@@ -1,0 +1,33 @@
+// Tests of byArtist (app/utils/artists.ts): the artists of a track in the data for search engines.
+// Run: pnpm test:app
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import { byArtist, coArtistProblem } from '../app/utils/artists.ts'
+
+const SITE = 'https://example.org'
+
+describe('byArtist', () => {
+  test('a track of Mariëlle alone points to the Person of the site', () => {
+    assert.deepEqual(byArtist(SITE), { '@id': 'https://example.org/#identity' })
+    assert.deepEqual(byArtist(SITE, ''), { '@id': 'https://example.org/#identity' })
+  })
+
+  test('a collaboration has the Person of the site and the second artist by name only', () => {
+    assert.deepEqual(byArtist(SITE, 'Voorbeeld Naam'), [
+      { '@id': 'https://example.org/#identity' },
+      { '@type': 'Person', name: 'Voorbeeld Naam' },
+    ])
+  })
+})
+
+describe('coArtistProblem', () => {
+  test('a short plain name is fine', () => {
+    assert.equal(coArtistProblem('Voorbeeld Naam'), undefined)
+    assert.equal(coArtistProblem('Zoë van der Voorbeeld-Test'), undefined)
+  })
+
+  test('an empty value, a number, marks, an address, a bar, a long dash, a line break or spaces are reported', () => {
+    for (const v of ['', '   ', 3, null, '**Naam**', '[Naam](/x/)', 'naam@voorbeeld.example', 'Naam | Naam', 'Naam \u2014 Naam', 'Naam\nNaam', ' Naam', 'Naam ', 'Naam  Naam', 'TE BEVESTIGEN', 'A'.repeat(61)])
+      assert.ok(coArtistProblem(v), String(v))
+  })
+})

@@ -1,3 +1,4 @@
+import { byArtist } from './artists'
 import { isoDuration } from './iso-duration'
 
 // One place for the schema.org data of a track, for the track page and for the featured track
@@ -11,6 +12,7 @@ interface TrackForSchema {
   spotify: string
   youtube: string
   appleMusic: string
+  coArtist?: string
 }
 
 export function trackSchema(
@@ -28,7 +30,7 @@ export function trackSchema(
     inLanguage: 'nl',
     duration: isoDuration(nummer.duration),
     image: `${site}/afbeeldingen/${cover}-600.webp`,
-    byArtist: { '@id': `${site}/#identity` },
+    byArtist: byArtist(site, nummer.coArtist),
     sameAs: [
       `https://open.spotify.com/track/${nummer.spotify}`,
       `https://www.youtube.com/watch?v=${nummer.youtube}`,

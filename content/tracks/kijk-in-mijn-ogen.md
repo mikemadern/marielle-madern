@@ -5,7 +5,7 @@ release: single
 order: 5
 released: 2026-11-18
 duration: "3:39"
-cardLine: "Single uit november 2026."
+cardLine: "Over angst voor oogcontact en over aanvaarding."
 cover:
   src: /covers/kijk-in-mijn-ogen.webp
   alt: "Close-up van een oog met een wit kader, met de titel Kijk in m’n ogen."
@@ -14,76 +14,84 @@ youtube: icOviyIirT4
 spotify: 1Ul4Xtpv6Mb72GB0B7heuq
 appleMusic: https://music.apple.com/nl/album/kijk-in-mn-ogen/6832287146?i=6832287147
 story: |
-  In dit lied klinkt de angst om gezien te worden, met verborgen verdriet, stille tranen en schaamte. De tekst vraagt om vertrouwen: "Kijk me aan", met de belofte dat wat gezien wordt, omarmd en niet veroordeeld wordt.
+  Iedereen heeft iemand nodig waar hij of zij alles bij kwijt kan. Iemand die het kan hebben, je ware gezicht, je schaduwkanten en alles wat is. Iemand van wie je kan vertrouwen dat die persoon het hebben kan. En hoe mooi is het tegelijkertijd om zo iemand te kunnen zijn voor een ander.
 special: |
-  De twee coupletten eindigen allebei met een weigering: "Nee, je waagt het niet" en "Nee, ik waag het niet". Daarna keert de derde strofe dat om: "Kom maar bij mij". Het refrein "Kijk me aan" komt drie keer terug, en het lied eindigt op de regel "Ik wil jou zien". In dit lied klinkt daarmee een kant die niet alleen gezien wil worden, maar ook zelf wil zien.
+  De aanleiding om dit lied te schrijven was mijn angst voor oogcontact. Het lied heeft een mooie wending gekregen, weg van die angst en meer gericht op de aanvaarding. Ik kan er naar blijven luisteren en steeds een andere relatie erin terug horen komen. Het is een boodschap die ik zelf regelmatig moet horen. En tegelijkertijd een die ik graag aan mijn kinderen, man, vrienden of gewoon een voorbijganger wil meegeven.
 lyrics: |
-  Je ogen, ze vluchten
-  Bang dat ik het zie
-  Je verborgen verdriet
-  De stille tranen
-  Je wilt er niet bij
-  De schaamte, de pijn
-  En hoe het dan zal zijn
-  Als ik het zou zien
-  Nee, je waagt het niet
+  M’n ogen ze vluchten
+  Bang dat je het ziet
+  Ik vertrouw het niet
+  Ik vertrouw het niet
 
-  *Kijk me aan*
-  *Vertrouw maar dat ik*
-  *Alles wat ik zie*
-  *Hebben kan*
-  *Omarmen wil*
-  *En niet veroordeel*
-  *Kijk me aan*
-  *Vertrouw maar dat ik*
-  *Alles wat ik zie*
-  *Hebben kan*
+  Hier ben ik veilig
+  Achter mijn façade
+  Zo hoef ik niets te verraden
+  Niets te verraden
 
-  Je ogen, ze dwalen
-  Je zoekt naar veiligheid
-  Is het oké bij mij
-  Die stille angsten
-  Mogen die er zijn
-  En blijf je dan bij mij
-  Doe je me geen pijn
-  Wat als jij me ziet
-  Nee, ik waag het niet
+  Ergens in de verte
+  Hoor ik je zeggen
 
-  *Kijk me aan*
-  *Vertrouw maar dat ik*
-  *Alles wat ik zie*
-  *Hebben kan*
-  *Omarmen wil*
-  *En niet veroordeel*
-  *Kijk me aan*
-  *Vertrouw maar dat ik*
-  *Alles wat ik zie*
-  *Hebben kan*
+  *Kijk me maar aan*
+  *Hier zijn mijn ogen*
+  *En hier zijn mijn handen*
+  *Geef je maar over*
+  *Laat het maar zakken*
+  *Durf maar te landen*
+  *Weg met het masker*
 
-  Kom maar bij mij
-  Met alles wat er is
-  Laat mij heel dicht
-  En steeds dichterbij
-  Kom maar bij mij
-  En laat het maar stromen
+  Want ik kan het hebben
+  Je ware gezicht
+  Je schaduwkanten
+  Alles wat is
   Geef je maar over
-  Ik zal er zijn
-  En blijven
+  Kijk in m’n ogen
 
-  *Kijk me aan*
-  *Vertrouw maar dat ik*
-  *Alles wat ik zie*
-  *Hebben kan*
-  *Omarmen wil*
-  *En niet veroordeel*
-  *Kijk me aan*
-  *Vertrouw maar dat ik*
-  *Alles wat ik zie*
-  *Hebben kan*
-  *Omarmen wil*
-  *En niet veroordeel*
-  *Ik wil jou*
-  *Zien*
+  Mijn hart het is onrustig
+  Op zoek naar veiligheid
+  Is het oké voor mij
+  Is het oké voor mij
+
+  Wat als je het ziet
+  De chaos, het verdriet
+  Verlaat je me dan niet
+  Verlaat je me dan niet
+
+  *Kijk me maar aan*
+  *Hier zijn mijn ogen*
+  *En hier zijn mijn handen*
+  *Geef je maar over*
+  *Laat het maar zakken*
+  *Durf maar te landen*
+  *Weg met het masker*
+
+  Want ik kan het hebben
+  Je ware gezicht
+  Je schaduwkanten
+  Alles wat is
+  Geef je maar over
+  Kijk in m’n ogen
+
+  Laat me omarmen
+  Wat jij verbergen wilt
+  Vertrouw maar dat ik het hebben kan
+  En je niet veroordeel
+
+  *Kijk me maar aan*
+  *Hier zijn mijn ogen*
+  *En hier zijn mijn handen*
+  *Geef je maar over*
+  *Laat het maar zakken*
+  *Durf maar te landen*
+  *Weg met het masker*
+
+  Want ik kan het hebben
+  Je ware gezicht
+  Je schaduwkanten
+  Alles wat is
+  Geef je maar over
+  Kijk in m’n ogen
+
+  Kijk in m’n ogen
 
   *© Adam Dekker*
 ---

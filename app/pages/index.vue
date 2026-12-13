@@ -13,6 +13,7 @@ const { data: tracks } = await useAsyncData('home-tracks', () =>
       'youtube',
       'spotify',
       'appleMusic',
+      'coArtist',
       'cardLine',
       'order',
       'released',
