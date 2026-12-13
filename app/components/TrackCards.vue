@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { labels as T } from '~/texts.generated'
+
 // The nine tracks of the home page as cards. A click on the image puts the track in the large player
 // (the parent arranges that); the link goes to the page with the story.
 export interface TrackItem {
@@ -30,7 +32,7 @@ defineEmits<{ choose: [slug: string] }>()
       <button
         type="button"
         class="card__image-button"
-        :aria-label="`${playButton}: ${nummer.title}`"
+        :aria-label="T.cardPlay({ button: playButton, title: nummer.title })"
         :aria-current="nummer.slug === chosen ? 'true' : undefined"
         @click="$emit('choose', nummer.slug)"
       >
@@ -57,7 +59,7 @@ defineEmits<{ choose: [slug: string] }>()
         </p>
         <p class="card__line">{{ nummer.line }}</p>
         <p class="card__link">
-          <NuxtLink :to="nummer.path" :aria-label="`${storyButton} van ${nummer.title}`">{{
+          <NuxtLink :to="nummer.path" :aria-label="T.cardStory({ button: storyButton, title: nummer.title })">{{
             storyButton
           }}</NuxtLink>
         </p>

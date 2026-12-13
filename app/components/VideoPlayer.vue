@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { labels as T } from '~/texts.generated'
+
 // YouTube only loads after a click (privacy and speed). The preview image is on our own server.
 // `start` is a counter: if the parent raises it, the video of the shown track starts at once
 // (a click on a track card is the permission to load YouTube).
@@ -46,7 +48,7 @@ const address = computed(
         ref="iframe"
         class="player__iframe"
         :src="address"
-        :title="`Video: ${title}`"
+        :title="T.videoTitle({ title })"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"
@@ -68,7 +70,7 @@ const address = computed(
           <svg class="player__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 5v14l11-7z" fill="currentColor" />
           </svg>
-          <span class="visually-hidden">Speel video af: {{ title }}</span>
+          <span class="visually-hidden">{{ T.videoPlay({ title }) }}</span>
         </button>
       </template>
     </div>
