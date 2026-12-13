@@ -1,6 +1,7 @@
 // Tests of the catalogue of the texts (scripts/texts-lib.mjs): reading, the checks, the module that is made, and where texts are used.
 // Run: pnpm test:app
 import assert from 'node:assert/strict'
+import { cardLineProblem } from '../app/utils/artists.ts'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { checkCatalogue, findUsage, generateFiles, generateModule, generateWorkerFile, overviewMarkdown, partsOf, placeholdersOf, readCatalogue, textProblems, topicName } from '../scripts/texts-lib.mjs'
@@ -208,6 +209,11 @@ describe('texts that are in two files on purpose', () => {
     const { topics } = readCatalogue({ [file]: readFileSync(new URL(`../texts/${file}`, import.meta.url), 'utf-8') })
     return Object.fromEntries(topics[0].entries.map((e) => [e.key, e.text]))
   }
+
+  test('the credit under the title on the track page says the same as the card line of a collaboration (app/utils/artists.ts)', () => {
+    const credit = texts('track.yml').coArtist.replace('{coArtist}', 'Voorbeeld Naam')
+    assert.equal(cardLineProblem(credit, 'Voorbeeld Naam'), undefined)
+  })
 
   test('the button for the cookie settings in the footer is the one of the cookie card', () => {
     assert.equal(texts('site.yml').cookieSettings, texts('cookie.yml').footerButton)

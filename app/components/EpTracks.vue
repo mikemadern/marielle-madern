@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ep as T } from '~/texts.generated'
+
 // "Nummers op de EP" under the order information, as on the current site: every track in a cream bar.
 const { data: release } = await useAsyncData('release-ep', () =>
   queryCollection('releases').first(),
@@ -42,7 +44,7 @@ if (release.value) {
   <section v-if="release" class="section">
     <div class="column">
       <div class="center">
-        <HeadingBlock accent="Nummers op de EP" heading="met instrumentale versies" />
+        <HeadingBlock :accent="T.accent" :heading="T.heading" />
         <p>{{ release.extraText }}</p>
       </div>
       <ul class="ep">
