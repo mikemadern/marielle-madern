@@ -29,14 +29,14 @@ lyrics: |
   En het raakt me nu ik
   Naar dat kleine meisje kijk
 
-  Het was eigenlijk niet van mij
-  En toch viel ook ik in tweeën
-  Het doet me soms nog pijn
-  Als ik bij een van jullie ben
-  En als je heel goed kijkt
-  Zie je de barst nog zitten
-  Twee gelijmde stukken
-  In m’n hart van glas
+  *Het was eigenlijk niet van mij*
+  *En toch viel ook ik in tweeën*
+  *Het doet me soms nog pijn*
+  *Als ik bij een van jullie ben*
+  *En als je heel goed kijkt*
+  *Zie je de barst nog zitten*
+  *Twee gelijmde stukken*
+  *In m’n hart van glas*
 
   Soms kijk ik in de spiegel
   En zie ik jullie beiden
@@ -47,14 +47,14 @@ lyrics: |
   In mijzelf
   Toch opnieuw geheeld
 
-  Het was eigenlijk niet van mij
-  En toch viel ook ik in tweeën
-  Het doet me soms nog pijn
-  Als ik bij een van jullie ben
-  En als je heel goed kijkt
-  Zie je de barst nog zitten
-  Twee gelijmde stukken
-  In m’n glazen hart
-  Samen een plekje
-  In m’n hart van glas
+  *Het was eigenlijk niet van mij*
+  *En toch viel ook ik in tweeën*
+  *Het doet me soms nog pijn*
+  *Als ik bij een van jullie ben*
+  *En als je heel goed kijkt*
+  *Zie je de barst nog zitten*
+  *Twee gelijmde stukken*
+  *In m’n glazen hart*
+  *Samen een plekje*
+  *In m’n hart van glas*
 ---

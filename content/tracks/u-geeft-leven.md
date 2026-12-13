@@ -33,12 +33,12 @@ lyrics: |
   U
   Mij op kan vangen
 
-  Sta op en zing het uit
-  Voel de adem van Hem
-  Die ons leven geeft
-  U blaast nieuw leven in mij
-  En door ons heen
-  Wij aanbidden U
+  *Sta op en zing het uit*
+  *Voel de adem van Hem*
+  *Die ons leven geeft*
+  *U blaast nieuw leven in mij*
+  *En door ons heen*
+  *Wij aanbidden U*
 
   Laat je muren los
   Steen voor steen
@@ -52,22 +52,22 @@ lyrics: |
   Draagt
   Mij in Uw armen
 
-  Sta op en zing het uit
-  Voel de adem van Hem
-  Die ons leven geeft
-  U blaast nieuw leven in mij
-  En door ons heen
-  Wij aanbidden U
+  *Sta op en zing het uit*
+  *Voel de adem van Hem*
+  *Die ons leven geeft*
+  *U blaast nieuw leven in mij*
+  *En door ons heen*
+  *Wij aanbidden U*
 
   Halleluja
   Halleluja
   U maakt alle dingen nieuw (4x)
-  Sta op en zing het uit
-  Voel de adem van Hem
-  Die ons leven geeft
-  U blaast nieuw leven in mij
-  En door ons heen
-  Wij aanbidden U
+  *Sta op en zing het uit*
+  *Voel de adem van Hem*
+  *Die ons leven geeft*
+  *U blaast nieuw leven in mij*
+  *En door ons heen*
+  *Wij aanbidden U*
   En wij
   Wij aanbidden U
 

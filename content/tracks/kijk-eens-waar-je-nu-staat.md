@@ -35,13 +35,13 @@ lyrics: |
   Dat ik zo
   Tegen je deed
 
-  Kijk eens waar je nu staat
-  Hoe mooi heb je ‘t gedaan
-  Je hebt jezelf verloren en gevonden
-  En bent steeds weer opnieuw begonnen
-  Zoveel in jezelf overwonnen
-  Kijk eens waar je staat
-  Kijk eens waar je staat
+  *Kijk eens waar je nu staat*
+  *Hoe mooi heb je ‘t gedaan*
+  *Je hebt jezelf verloren en gevonden*
+  *En bent steeds weer opnieuw begonnen*
+  *Zoveel in jezelf overwonnen*
+  *Kijk eens waar je staat*
+  *Kijk eens waar je staat*
 
   Hallo ik
   Zo onzeker en zo klein
@@ -57,13 +57,13 @@ lyrics: |
   Niet meer bang
   Maar vrij
 
-  Kijk eens waar je nu staat
-  Hoe mooi heb je ‘t gedaan
-  Je hebt jezelf verloren en gevonden
-  En bent steeds weer opnieuw begonnen
-  Zoveel in jezelf overwonnen
-  Kijk eens waar je staat
-  Kijk eens waar je staat
+  *Kijk eens waar je nu staat*
+  *Hoe mooi heb je ‘t gedaan*
+  *Je hebt jezelf verloren en gevonden*
+  *En bent steeds weer opnieuw begonnen*
+  *Zoveel in jezelf overwonnen*
+  *Kijk eens waar je staat*
+  *Kijk eens waar je staat*
 
   Losgelaten
   Af gedaan

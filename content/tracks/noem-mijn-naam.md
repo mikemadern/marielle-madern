@@ -28,12 +28,12 @@ lyrics: |
   Zo dicht
   Omring me met Uw helder licht
 
-  Noem mijn naam
-  Laat me zien
-  Wie ik ben en welke weg ik op mag gaan
-  Houd mij vast
-  Raak me aan
-  En bevestig met Uw Liefde mijn bestaan
+  *Noem mijn naam*
+  *Laat me zien*
+  *Wie ik ben en welke weg ik op mag gaan*
+  *Houd mij vast*
+  *Raak me aan*
+  *En bevestig met Uw Liefde mijn bestaan*
 
   Ik geef me over
   Waai door me heen
@@ -42,12 +42,12 @@ lyrics: |
   Met U
   Ben ik niet en nooit alleen
 
-  Noem mijn naam
-  Laat me zien
-  Wie ik ben en welke weg ik op mag gaan
-  Houd mij vast
-  Raak me aan
-  En bevestig met Uw Liefde mijn bestaan
+  *Noem mijn naam*
+  *Laat me zien*
+  *Wie ik ben en welke weg ik op mag gaan*
+  *Houd mij vast*
+  *Raak me aan*
+  *En bevestig met Uw Liefde mijn bestaan*
 
   De woorden in mijn hart
   Ze zijn van U en van de eeuwigheid
@@ -70,19 +70,19 @@ lyrics: |
   U blijft er
   U waait door mijn bestaan
   En woont in ‘t midden van mijn hart
-  Noem mijn naam
-  Laat me zien
-  Wie ik ben en welke weg ik op mag gaan
-  Houd mij vast
-  Raak me aan
-  En bevestig met Uw Liefde mijn bestaan
+  *Noem mijn naam*
+  *Laat me zien*
+  *Wie ik ben en welke weg ik op mag gaan*
+  *Houd mij vast*
+  *Raak me aan*
+  *En bevestig met Uw Liefde mijn bestaan*
 
-  Noem mijn naam
-  Laat me zien
-  Wie ik ben en welke weg ik op mag gaan
-  Houd mij vast
-  Raak me aan
-  En bevestig met Uw Liefde mijn bestaan
+  *Noem mijn naam*
+  *Laat me zien*
+  *Wie ik ben en welke weg ik op mag gaan*
+  *Houd mij vast*
+  *Raak me aan*
+  *En bevestig met Uw Liefde mijn bestaan*
 
   U kent mijn naam
 
