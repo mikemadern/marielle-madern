@@ -1,0 +1,69 @@
+# The thank-you pages after a form (component ThanksPage.vue), from design/teksten-bedanktpagina.md (Tekstschrijver, 2026-11-30). One page per form:
+# sheetMusic... (after the sheet music form), contact... and newsletter.... Every page has the same texts. The pages are not indexed.
+
+# Sheet music form page: Browser tab title (and search result), not indexed
+sheetMusicTitle: Bladmuziek aangevraagd - Mariëlle Madern
+# Sheet music form page: Description of the page for the meta tag
+sheetMusicDescription: De bladmuziek is naar je e-mailadres verstuurd. Kijk ook in je spam of ongewenste mail.
+# Sheet music form page: Heading in the bar of the page after a request
+sheetMusicHeading: Dank je wel.
+# Sheet music form page: Confirmation in the card
+sheetMusicConfirmation: De bladmuziek is naar je e-mailadres verstuurd.
+# Sheet music form page: Confirmation in the card when the title of the track is known ({title} is the title)
+sheetMusicConfirmationWithTrack: Je mail met de bladmuziek van ‘{title}’ is verstuurd.
+# Sheet music form page: The line under the confirmation: what happens now
+sheetMusicWhatNow: Kijk ook in je spam of ongewenste mail als hij niet in je postvak staat.
+# Sheet music form page: Button after a request
+sheetMusicNextStep: Terug naar de nummers
+# Sheet music form page: Instead of the confirmation when the answer comes later (the mail is sent afterwards)
+sheetMusicDelayed: Je aanvraag is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.
+# Sheet music form page: Heading in the bar for a direct visit (nothing was requested), at most 18 characters
+sheetMusicDirectHeading: Niets aangevraagd.
+# Sheet music form page: Text for a direct visit
+sheetMusicDirectText: Kies een nummer om de bladmuziek aan te vragen.
+# Sheet music form page: Button for a direct visit
+sheetMusicDirectButton: Terug naar de nummers
+
+# Contact form page: Browser tab title (and search result), not indexed
+contactTitle: Bericht verzonden - Mariëlle Madern
+# Contact form page: Description of the page for the meta tag
+contactDescription: Je bericht is aangekomen bij Mariëlle. Er komt een bevestiging naar je e-mailadres.
+# Contact form page: Heading in the bar of the page after a request
+contactHeading: Dank je wel.
+# Contact form page: Confirmation in the card
+contactConfirmation: Je bericht is aangekomen.
+# Contact form page: The line under the confirmation: what happens now
+contactWhatNow: Je krijgt een bevestiging per e-mail. Ik reageer zo snel ik kan. Kijk ook in je spam of ongewenste mail als je de bevestiging niet ziet.
+# Contact form page: Button after a request
+contactNextStep: Terug naar de startpagina
+# Contact form page: Instead of the confirmation when the answer comes later (the mail is sent afterwards)
+contactDelayed: Je bericht is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.
+# Contact form page: Under the confirmation when the sign-up for the newsletter at the contact form was accepted (the same line as in the mail and in the form: contact.yml confirmationNewsletter)
+contactNewsletterLine: Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.
+# Contact form page: Heading in the bar for a direct visit (nothing was requested), at most 18 characters
+contactDirectHeading: Nog geen bericht.
+# Contact form page: Text for a direct visit
+contactDirectText: Stuur een bericht via het contactformulier.
+# Contact form page: Button for a direct visit
+contactDirectButton: Terug naar de startpagina
+
+# Newsletter form page: Browser tab title (and search result), not indexed
+newsletterTitle: Nieuwsbrief - Mariëlle Madern
+# Newsletter form page: Description of the page for the meta tag
+newsletterDescription: Je bent aangemeld voor de nieuwsbrief van Mariëlle Madern. Je kunt je altijd afmelden.
+# Newsletter form page: Heading in the bar of the page after a request
+newsletterHeading: Dank je wel.
+# Newsletter form page: Confirmation in the card
+newsletterConfirmation: Je bent aangemeld voor de nieuwsbrief.
+# Newsletter form page: The line under the confirmation: what happens now
+newsletterWhatNow: Er komt geen bevestigingsmail. Afmelden kan altijd via de link onderaan elke nieuwsbrief.
+# Newsletter form page: Button after a request
+newsletterNextStep: Naar Over de muziek
+# Newsletter form page: Instead of the confirmation when the answer comes later (the mail is sent afterwards)
+newsletterDelayed: Je aanmelding is binnen. In elke nieuwsbrief staat een link om je af te melden.
+# Newsletter form page: Heading in the bar for a direct visit (nothing was requested), at most 18 characters
+newsletterDirectHeading: Niet aangemeld.
+# Newsletter form page: Text for a direct visit
+newsletterDirectText: Je kunt je aanmelden voor de nieuwsbrief via de strook onderaan de startpagina.
+# Newsletter form page: Button for a direct visit
+newsletterDirectButton: Terug naar de startpagina

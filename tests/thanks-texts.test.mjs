@@ -4,14 +4,28 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { readCatalogue } from '../scripts/texts-lib.mjs'
-import { readThanksState, THANKS, THANKS_LINKS } from '../app/thanks-texts.ts'
+import { readThanksState, THANKS_LINKS } from '../app/thanks-texts.ts'
 import { THANKS_PATHS } from '../app/thanks-paths.ts'
 
-// The texts of the contact form (texts/contact.yml) as { key: text }
-const contactTexts = () => {
-  const { topics } = readCatalogue({ 'contact.yml': readFileSync(new URL('../texts/contact.yml', import.meta.url), 'utf-8') })
+// The texts of one file in texts/ as { key: text }
+const textsOf = (file) => {
+  const { topics } = readCatalogue({ [file]: readFileSync(new URL(`../texts/${file}`, import.meta.url), 'utf-8') })
   return Object.fromEntries(topics[0].entries.map((e) => [e.key, e.text]))
 }
+// The texts of the three thank-you pages (texts/thanks.yml) per form, with the keys of a page: sheetMusicTitle becomes THANKS['sheet-music'].title
+const THANKS = Object.fromEntries(
+  Object.entries({ 'sheet-music': 'sheetMusic', contact: 'contact', newsletter: 'newsletter' }).map(([form, prefix]) => [
+    form,
+    Object.fromEntries(
+      Object.entries(textsOf('thanks.yml'))
+        .filter(([k]) => k.startsWith(prefix) && /^[A-Z]/.test(k.slice(prefix.length)))
+        .map(([k, v]) => [k.slice(prefix.length)[0].toLowerCase() + k.slice(prefix.length).slice(1), v]),
+    ),
+  ]),
+)
+
+// The texts of the contact form (texts/contact.yml) as { key: text }
+const contactTexts = () => textsOf('contact.yml')
 
 describe('readThanksState', () => {
   test('a valid state for the same form is read', () => {
