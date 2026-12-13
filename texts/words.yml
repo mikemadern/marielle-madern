@@ -5,7 +5,7 @@
 must:
   - Mariëlle
   - God
-  - Liefs
+  - liefs
 
 # Must not occur (a text with one of these is reported)
 forbidden:
