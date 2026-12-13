@@ -1,0 +1,78 @@
+# The contact form (component ContactForm.vue), for general questions and bookings, from design/teksten-contactformulier.md and
+# design/teksten-contact-nieuwsbrief.md (Tekstschrijver). The introduction above the form is in content/pages/contact.md.
+# {mail} is the e-mail address of Mariëlle: the code gives it (it stays in content, not in a text).
+
+# Choice 'what is it about': the heading above the two options
+subject: Waar gaat het over?
+# Choice: the option for a general question
+question: Algemene vraag
+# Choice: the option for a booking
+booking: Boeking
+# Booking: the heading of the group of optional fields (placeholder of the Designer, still to be confirmed by the Tekstschrijver)
+bookingHeading: Over de boeking
+# Booking: the line under that heading
+bookingLine: Vul in wat je al weet. Alles is optioneel.
+# Booking field date and time: the label
+dateTimeLabel: Datum en tijd
+# Booking field date and time: the help line under the field
+dateTimeHelp: Weet je de datum nog niet? Laat het leeg.
+# Booking field place: the label
+placeLabel: Plaats
+# Booking field place: the help line
+placeHelp: Stad of locatie is genoeg.
+# Booking field occasion: the label
+occasionLabel: Soort gelegenheid
+# Booking field occasion: the help line
+occasionHelp: Bijvoorbeeld een kerkdienst, concert of huwelijk.
+# Booking field audience: the label
+audienceLabel: Verwacht aantal bezoekers
+# Booking field audience: the help line
+audienceHelp: Een ruwe schatting is prima.
+# Booking field playing times: the label
+playTimesLabel: Speeltijden en duur
+# Booking field playing times: the help line
+playTimesHelp: Hoe laat begint het, en hoe lang duurt het? Ook dit mag je schatten.
+# Booking field budget: the label
+budgetLabel: Budget
+# Booking field budget: the help line
+budgetHelp: Een ruwe indicatie is genoeg. Laat het leeg als je het nog niet weet.
+# Field: the label of the name
+name: Naam
+# Field: the label of the e-mail address
+email: E-mailadres
+# Field: the label of the message
+message: Bericht
+# Without JavaScript, or when the script does not load: the form is off and this line shows the address
+withoutScript: Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar {mail}.
+# Box for the newsletter (not ticked in advance, no error state because it is optional): the label
+newsletter: Ik wil ook de nieuwsbrief ontvangen.
+# Box for the newsletter: the line under the label
+newsletterExplanation: Je kunt je altijd weer afmelden.
+# Button: send
+button: Verstuur mijn bericht
+# Button: the name while the message is being sent
+buttonBusy: Bezig met versturen
+# Under the button: why name and address are asked, what they are used for (also for the newsletter box), and the link to the privacy statement
+explanation: Ik vraag je naam en e-mailadres zodat ik je kan antwoorden. Wat je invult, gebruik ik voor je vraag of boekingsverzoek. Vink je het vakje voor de nieuwsbrief aan, dan gebruik ik je naam en je e-mailadres ook daarvoor. Lees hoe ik met je gegevens omga in de [privacyverklaring](/privacy/).
+# Error under the name field: nothing filled in
+nameEmpty: Vul je naam in.
+# Error under the e-mail field: nothing filled in
+emailEmpty: Vul je e-mailadres in.
+# Error under the e-mail field: the address does not look right
+emailInvalid: Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens.
+# Error under the message field: nothing filled in
+messageEmpty: Vul je bericht in.
+# Error: too many tries in a short time
+tooOften: 'Even geduld: probeer het over een minuutje nog eens.'
+# Error: busy or switched off for everyone (503), with the address as a link
+busy: Het versturen lukt nu even niet. Probeer het later nog eens, of mail me op [{mail}](mailto:{mail}).
+# Error: something else went wrong, with the address as a link
+error: Er ging iets mis bij het versturen. Probeer het nog eens, of mail [{mail}](mailto:{mail}).
+# Thank-you message: the heading
+confirmationHeading: Dank je wel.
+# Thank-you message: the normal confirmation
+bevestiging: Je bericht is aangekomen. Ik reageer zo snel ik kan. Kijk ook in je spam of ongewenste mail als je de bevestiging niet ziet.
+# Thank-you message when the mail comes later (answer with delayed): instead of the normal confirmation
+confirmationLater: Je bericht is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.
+# Under the thank-you message when the sign-up of the newsletter box was accepted (the same line as on the thank-you page, thanks-texts.ts)
+confirmationNewsletter: Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.
