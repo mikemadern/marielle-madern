@@ -6,6 +6,7 @@ import {
   expectedPersonDetails,
   jsonLdProblems,
   privacyProblems,
+  telLinkProblems,
   visibleProblems,
 } from '../scripts/contact-details-check.mjs'
 
@@ -84,5 +85,16 @@ describe('privacyProblems', () => {
     const page = `<p>Adres: ${details.street}, ${details.postalCode} ${details.city}<br>${details.kvkLabel}: ${details.kvk}<br>${details.vatLabel}: ${details.vat}</p>`
     assert.deepEqual(privacyProblems(page, details), [])
     assert.match(privacyProblems(page.replace(details.vat, 'NL000000000B00'), details)[0], /Btw-nummer/)
+  })
+})
+
+describe('telLinkProblems', () => {
+  test('a page without a tel: link is fine, also with a mailto: link and the word tel in the text', () => {
+    assert.deepEqual(telLinkProblems('<a href="mailto:naam@voorbeeld.example">mail</a><p>Hotel en tel</p>'), [])
+  })
+
+  test('a tel: link anywhere on the page is reported, in any form of writing', () => {
+    for (const a of ['<a href="tel:+31612345678">bel</a>', "<a href='tel:0612345678'>bel</a>", '<a href=tel:0612345678>bel</a>', '<a HREF="TEL:0612345678">bel</a>', '<footer><a href=" tel:0612345678">bel</a></footer>'])
+      assert.equal(telLinkProblems(a).length, 1, a)
   })
 })
