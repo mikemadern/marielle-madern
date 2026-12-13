@@ -76,7 +76,7 @@ The texts that belong to the design (not the markdown in `content/`) are moving 
 - **`content/`** (pages, tracks, `home.yml`, releases): the words of Mariëlle and the Tekstschrijver for a page or a track. They are content with their own checks (`pnpm check`), not design texts. The buttons and headings around them are in `texts/`.
 - **The contact details** (name, street, postal code, city, the e-mail address): in `content/pages/contact.md` and the footer, on purpose, so that one check can compare them (`scripts/contact-details-check.mjs`). The address that the forms give to a text as `{mail}` is the constant in `app/contact-mail.ts`.
 - **The layout of the mails, the sender and the signature**: `worker/texts.mjs`. A text file holds sentences, the code holds HTML and the making safe of what a visitor typed.
-- **Error codes of the API** (`invalid`, `rate_limited`, ...) and the messages of thrown errors (`statusMessage` of a 404): not shown to a visitor; the error page has its own text (`site.yml`).
+- **Error codes of the API** (`invalid`, `too_many_requests`, `unavailable`, ...) and the messages of thrown errors (`statusMessage` of a 404): not shown to a visitor; the error page has its own text (`site.yml`).
 - **Messages of the build checks, tests and scripts**: English, for developers.
 - **The images** (`pnpm og`): the title on a share image is the title in `content/`; only the description (alt text) is a text (`texts/share-images.yml`).
 
