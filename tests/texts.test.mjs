@@ -1,6 +1,7 @@
 // Tests of the catalogue of the texts (scripts/texts-lib.mjs): reading, the checks, the module that is made, and where texts are used.
 // Run: pnpm test:app
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { checkCatalogue, findUsage, generateFiles, generateModule, generateWorkerFile, overviewMarkdown, partsOf, placeholdersOf, readCatalogue, textProblems, topicName } from '../scripts/texts-lib.mjs'
 
@@ -197,5 +198,18 @@ describe('findUsage and the overview', () => {
     const md = overviewMarkdown(topics, used)
     assert.match(md, /\| `one` \| Een \| {2}\| app\/components\/A\.vue \|/)
     assert.match(md, /\| `three` \| Drie \| {2}\| not used \|/)
+  })
+})
+
+// Some texts are written twice on purpose, because one place must not load the topic of the other (the footer is on every page and must not
+// load the cookie texts). Here is what must stay equal.
+describe('texts that are in two files on purpose', () => {
+  const texts = (file) => {
+    const { topics } = readCatalogue({ [file]: readFileSync(new URL(`../texts/${file}`, import.meta.url), 'utf-8') })
+    return Object.fromEntries(topics[0].entries.map((e) => [e.key, e.text]))
+  }
+
+  test('the button for the cookie settings in the footer is the one of the cookie card', () => {
+    assert.equal(texts('site.yml').cookieSettings, texts('cookie.yml').footerButton)
   })
 })

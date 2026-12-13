@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { site as T } from '~/texts.generated'
+
 const open = ref(false)
 const route = useRoute()
 
@@ -36,9 +38,9 @@ onBeforeUnmount(() => {
 })
 
 const links = [
-  { to: '/over-mij/', text: 'Over mij' },
-  { to: '/over-de-muziek/', text: 'Over de muziek' },
-  { to: '/contact/', text: 'Contact' },
+  { to: '/over-mij/', text: T.navAbout },
+  { to: '/over-de-muziek/', text: T.navMusic },
+  { to: '/contact/', text: T.navContact },
 ]
 
 // A track page (/over-de-muziek/<track>/) belongs to 'Over de muziek': the router sees the overview page and a
@@ -54,7 +56,7 @@ function current(to: string): 'page' | 'true' | undefined {
 <template>
   <header class="site-header">
     <div class="site-header__inside">
-      <NuxtLink to="/" class="site-header__logo" aria-label="Mariëlle Madern, naar de homepage">
+      <NuxtLink to="/" class="site-header__logo" :aria-label="T.homeLink">
         <img src="/logo/mariellemadern-logo-donker.svg" alt="" width="175" height="45" />
       </NuxtLink>
 
@@ -66,7 +68,7 @@ function current(to: string): 'page' | 'true' | undefined {
         aria-controls="main-menu"
         @click="open = !open"
       >
-        <span class="visually-hidden">Menu</span>
+        <span class="visually-hidden">{{ T.menuButton }}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="site-header__icon">
           <path
             v-if="!open"
@@ -91,7 +93,7 @@ function current(to: string): 'page' | 'true' | undefined {
         id="main-menu"
         ref="menu"
         :class="['site-header__menu', open && 'site-header__menu--open']"
-        aria-label="Hoofdmenu"
+        :aria-label="T.mainMenu"
       >
         <ul>
           <li v-for="link in links" :key="link.to">

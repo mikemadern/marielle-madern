@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { channels } from '~/data/channels'
+import { site as T } from '~/texts.generated'
 
-// The heading and the line of the strip 'Nieuwsbrief' (design/teksten-nieuwsbrief.md, section 1). They are here and not in
-// newsletter.yml: the footer is on every page and must not pull in code of the form (the texts of the
-// form only load along when the form comes into view).
+// The heading and the line of the strip 'Nieuwsbrief' (design/teksten-nieuwsbrief.md, section 1) are in texts/site.yml and not in
+// newsletter.yml: the footer is on every page and must not pull in the texts of the form (they only load along when the form comes into view).
 // The strip is not shown on the thank-you page after signing up (page meta hideNewsletterStrip, app/pages/nieuwsbrief-aangemeld.vue)
 const route = useRoute()
-const NEWSLETTER_HEADING = 'Nieuwsbrief'
-const NEWSLETTER_LINE =
-  'Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.'
 const { data: home } = await useAsyncData('footer-home', () =>
   queryCollection('home').select('footerList').first(),
 )
@@ -63,9 +60,9 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
     >
       <div class="footer__newsletter-text">
         <h2 id="footer-newsletter" class="accent accent--gold-text footer__newsletter-heading">
-          {{ NEWSLETTER_HEADING }}
+          {{ T.newsletterHeading }}
         </h2>
-        <p>{{ NEWSLETTER_LINE }}</p>
+        <p>{{ T.newsletterLine }}</p>
       </div>
       <LazyNewsletterForm
         hydrate-on-visible
@@ -76,16 +73,16 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
 
     <div class="footer__inside">
       <nav aria-labelledby="footer-quick">
-        <h2 id="footer-quick" class="footer__heading">Snel naar</h2>
+        <h2 id="footer-quick" class="footer__heading">{{ T.quickHeading }}</h2>
         <ul class="footer__list">
-          <li><NuxtLink to="/over-mij/">Over mij</NuxtLink></li>
-          <li><NuxtLink to="/over-de-muziek/">Over de muziek</NuxtLink></li>
-          <li><NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">Contact</NuxtLink></li>
+          <li><NuxtLink to="/over-mij/">{{ T.navAbout }}</NuxtLink></li>
+          <li><NuxtLink to="/over-de-muziek/">{{ T.navMusic }}</NuxtLink></li>
+          <li><NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">{{ T.navContact }}</NuxtLink></li>
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-music">
-        <h2 id="footer-music" class="footer__heading">De muziek die ik maak</h2>
+        <h2 id="footer-music" class="footer__heading">{{ T.musicHeading }}</h2>
         <ul class="footer__list">
           <li v-for="nummer in list" :key="nummer.path">
             <NuxtLink :to="`${nummer.path}/`">{{ nummer.title }}</NuxtLink>
@@ -94,14 +91,14 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
       </nav>
 
       <div>
-        <h2 class="footer__heading">Neem contact op</h2>
+        <h2 class="footer__heading">{{ T.contactHeading }}</h2>
         <p>
           <a class="footer__mail" href="mailto:hallo@mariellemadern.nl">hallo@mariellemadern.nl</a>
         </p>
       </div>
 
       <nav aria-labelledby="footer-follow">
-        <h2 id="footer-follow" class="footer__heading">Volg mij</h2>
+        <h2 id="footer-follow" class="footer__heading">{{ T.followHeading }}</h2>
         <ul class="footer__icons">
           <li v-for="channel in channels" :key="channel.naam">
             <ExternalLink :href="channel.link" :label="channel.naam">
@@ -113,14 +110,14 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
     </div>
 
     <div class="footer__under">
-      <p>Copyright {{ year }} Mariëlle Madern - alle rechten voorbehouden</p>
-      <nav aria-label="Privacy en contact">
+      <p>{{ T.copyright({ year: String(year) }) }}</p>
+      <nav :aria-label="T.legalMenu">
         <!-- The separators are drawn by the CSS in front of every item but the first (li + li), so a hidden item leaves none behind -->
         <!-- role="list" on purpose: Safari with VoiceOver drops the list meaning of a list with list-style: none -->
         <!-- eslint-disable-next-line vuejs-accessibility/no-redundant-roles -->
         <ul class="footer__legal" role="list">
           <li>
-            <NuxtLink to="/privacy/" @click="toTopOnSamePage($event, '/privacy/')">Privacy</NuxtLink>
+            <NuxtLink to="/privacy/" @click="toTopOnSamePage($event, '/privacy/')">{{ T.privacy }}</NuxtLink>
           </li>
           <!-- Cookie-instellingen: a button (it opens something on the page). Without JavaScript there is no banner and no measuring,
                so then there is no button either: it is hidden until the page has loaded in the browser. -->
@@ -133,11 +130,11 @@ function toTopOnSamePage(event: MouseEvent, target: string) {
               :hidden="!showChoices"
               @click="openCookies"
             >
-              Cookie-instellingen
+              {{ T.cookieSettings }}
             </button>
           </li>
           <li>
-            <NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">Contact</NuxtLink>
+            <NuxtLink to="/contact/" @click="toTopOnSamePage($event, '/contact/')">{{ T.navContact }}</NuxtLink>
           </li>
         </ul>
       </nav>
