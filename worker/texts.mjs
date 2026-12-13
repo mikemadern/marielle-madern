@@ -149,6 +149,29 @@ export function mailVisitor({ name, title, newsletter }) {
   }
 }
 
+// ---------- The weekly mail to Mariëlle ----------
+// The number of times sheet music was requested (design/teksten-wekelijkse-bladmuziekmail.md). Only counts and titles from the content, no
+// name or address of anyone; no logo and no closing (a message to Mariëlle, like the contact mail). Not sent when the count is zero.
+// `list` ('Hart van glas 4, Wat een liefde 3') and `sinceLabel` ('zondag 6 december, 20:00') are made by worker/weekly.mjs.
+export function mailWeeklyCount({ total, list, sinceLabel }) {
+  const once = total === 1
+  const paragraphs = [
+    once
+      ? `Deze week is er één keer bladmuziek aangevraagd: ${list}.`
+      : `Deze week is er ${total} keer bladmuziek aangevraagd: ${list}.`,
+    `Het gaat om de aanvragen sinds ${sinceLabel}.`,
+    'In deze mail staan geen namen of e-mailadressen van aanvragers.',
+  ]
+  const subject = once
+    ? 'Bladmuziek deze week: één keer aangevraagd'
+    : `Bladmuziek deze week: ${total} keer aangevraagd`
+  return {
+    subject,
+    text: paragraphs.join('\n\n'),
+    html: layout(subject, paragraphsHtml(paragraphs)),
+  }
+}
+
 // ---------- Contact form ----------
 // The texts of the Tekstschrijver (design/teksten-contactformulier.md, 2026-11-24). The keys of the subject and
 // the fields are fixed; the labels come from the design.
