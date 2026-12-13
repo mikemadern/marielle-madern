@@ -762,19 +762,26 @@ describe('privacy', () => {
 describe('the paragraph about the newsletter in the mail with the sheet music', () => {
   const PARAGRAPH =
     'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
+  // The invitation to share a recording (always there): plain text with the addresses between < >, and the exact HTML of the Tekstschrijver
+  // (design/teksten-bladmuziekmail-delen.md)
+  const SHARE_TEXT =
+    'Als je dit nummer hebt gespeeld of gezongen, zou ik het graag horen en zien. Een opname, een foto of een video van de uitvoering mag je mailen naar hallo@mariellemadern.nl, of delen op Facebook <https://www.facebook.com/marielle.overeem> of Instagram <https://www.instagram.com/mariellemadern/>. Laat het me weten als ik het mag delen.'
+  const SHARE_HTML =
+    '<p>Als je dit nummer hebt gespeeld of gezongen, zou ik het graag horen en zien. Een opname, een foto of een video van de uitvoering mag je mailen naar <a href="mailto:hallo@mariellemadern.nl">hallo@mariellemadern.nl</a>, of delen op <a href="https://www.facebook.com/marielle.overeem">Facebook</a> of <a href="https://www.instagram.com/mariellemadern/">Instagram</a>. Laat het me weten als ik het mag delen.</p>'
   const WITHOUT = [
     'Hoi Anna,',
     'Fijn dat je de bladmuziek van Spiegel wilt hebben. Je vindt hem in de bijlage.',
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
+    SHARE_TEXT,
     'Veel liefs,',
     'Mariëlle Madern',
   ]
-  const WITH = [...WITHOUT.slice(0, 3), PARAGRAPH, ...WITHOUT.slice(3)]
+  const WITH = [...WITHOUT.slice(0, 4), PARAGRAPH, ...WITHOUT.slice(4)]
   // In the HTML part the closing is the last paragraph and the name stands in the logo (alt text) under it
   const content = (list) =>
     `${list
       .slice(0, -1)
-      .map((a) => `<p>${a}</p>`)
+      .map((a) => (a === SHARE_TEXT ? SHARE_HTML : `<p>${a}</p>`))
       .join('\n')}\n<img src="https://`
 
   test('without the box the mail is unchanged (exactly the existing text, plain text and HTML)', () => {

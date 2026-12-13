@@ -24,6 +24,8 @@ Op de contactpagina staan mijn adres, mijn KvK-nummer en mijn btw-nummer. Die ge
 
 **Als je mij mailt** (bijvoorbeeld voor een boeking of een vraag) verwerk ik je naam, je e-mailadres en wat je zelf in je bericht zet, soms ook een telefoonnummer. Ik gebruik dat om je te antwoorden en om afspraken te maken. Ik bewaar je e-mail zolang dat nodig is om je vraag af te handelen.
 
+Als je mij een opname van een uitvoering stuurt, bewaar ik die om hem te bekijken, en deel ik hem niet zonder jouw toestemming.
+
 **Als je de CD bestelt** verwerk ik je naam, adres en e-mailadres, en het bedrag en de datum van je betaling. Ik gebruik dat om je CD te versturen en voor mijn administratie. Bestelgegevens bewaar ik zolang de wet dat voor de administratie vraagt.
 
 **Als je bladmuziek van een nummer aanvraagt**, vul je je naam en je e-mailadres in op de nummerpagina. Ik gebruik die gegevens om de bladmuziek van dat nummer naar je te mailen. Vink je het vakje voor de nieuwsbrief aan, dan meld ik je ook aan voor de nieuwsbrief (zie hieronder). Het vakje staat standaard uit.
@@ -102,4 +104,4 @@ Ik neem de bescherming van je gegevens serieus en neem passende maatregelen tege
 
 ## Wijzigingen
 
-Deze verklaring is voor het laatst bijgewerkt op 30 november 2026. Als de website verandert, bijvoorbeeld als er een formulier bijkomt, pas ik deze tekst aan.
+Deze verklaring is voor het laatst bijgewerkt op 13 december 2026. Als de website verandert, bijvoorbeeld als er een formulier bijkomt, pas ik deze tekst aan.

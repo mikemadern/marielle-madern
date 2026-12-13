@@ -109,3 +109,8 @@ export function privacyProblems(html, details) {
     if (!t.includes(clean(line))) problems.push(`the privacy statement lacks the line "${line}"`)
   return problems
 }
+
+// The contact page has no telephone number (decision of the owner): no link that dials one, anywhere in the HTML of the page
+export function telLinkProblems(html) {
+  return /href\s*=\s*["']?\s*tel:/i.test(html) ? ['the page has a link that dials a telephone number (tel:); there is no telephone number on this site'] : []
+}
