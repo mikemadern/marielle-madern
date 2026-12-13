@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { track as T } from '~/texts.generated'
+
 // The links to the previous and next track and to all tracks, under the lyrics (and under the form for
 // sheet music, if there is one): always the last part of the page before the footer.
 defineProps<{
@@ -11,9 +13,9 @@ defineProps<{
   <!-- Under the lyrics, as the last of the page: whoever has read the song wants to continue there. Only the title
        and 'Alle nummers' are underlined; the label above it belongs to the same link (one touch area). At the
        first or last track the place of the missing link stays empty. -->
-  <nav class="track-nav" aria-label="Meer nummers">
+  <nav class="track-nav" :aria-label="T.navLabel">
     <NuxtLink v-if="previous" :to="`${previous.path}/`" rel="prev" class="track-nav__link">
-      <span class="track-nav__label">Vorig nummer</span>
+      <span class="track-nav__label">{{ T.navPrevious }}</span>
       <span class="track-nav__title">{{ previous.title }}</span>
     </NuxtLink>
     <NuxtLink
@@ -22,10 +24,10 @@ defineProps<{
       rel="next"
       class="track-nav__link track-nav__link--next"
     >
-      <span class="track-nav__label">Volgend nummer</span>
+      <span class="track-nav__label">{{ T.navNext }}</span>
       <span class="track-nav__title">{{ next.title }}</span>
     </NuxtLink>
-    <NuxtLink to="/over-de-muziek/" class="track-nav__all">Alle nummers</NuxtLink>
+    <NuxtLink to="/over-de-muziek/" class="track-nav__all">{{ T.navAll }}</NuxtLink>
   </nav>
 </template>
 

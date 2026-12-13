@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { track as T } from '~/texts.generated'
+
 const route = useRoute()
 const slug = String(route.params.slug)
 
@@ -62,17 +64,17 @@ const listenLinks = computed(() => {
     {
       icon: 'spotify',
       href: `https://open.spotify.com/track/${t.spotify}`,
-      label: `Luister op Spotify: ${t.title}`,
+      label: T.listenSpotify({ title: t.title }),
     },
     {
       icon: 'apple',
       href: t.appleMusic,
-      label: `Luister op Apple Music: ${t.title}`,
+      label: T.listenAppleMusic({ title: t.title }),
     },
     {
       icon: 'youtube',
       href: `https://youtu.be/${t.youtube}`,
-      label: `Bekijk op YouTube: ${t.title}`,
+      label: T.listenYoutube({ title: t.title }),
     },
   ] as const
 })
@@ -85,8 +87,8 @@ const listenLinks = computed(() => {
     <div class="section">
       <div class="column">
         <HeadingBlock
-          :accent="`Waar gaat ${track.title} over`"
-          heading="Het verhaal achter het lied"
+          :accent="T.storyAccent({ title: track.title })"
+          :heading="T.storyHeading"
         />
         <div class="text">
           <template v-for="(paragraph, i) in story" :key="i">
@@ -103,7 +105,7 @@ const listenLinks = computed(() => {
           <p class="pill__title">
             {{ track.title }}
             <!-- A collaboration: the second artist under the title (design/drager-van-het-licht-pagina-regel/README.md), only with a coArtist -->
-            <span v-if="track.coArtist" class="pill__credit">Samen met {{ track.coArtist }}.</span>
+            <span v-if="track.coArtist" class="pill__credit">{{ T.coArtist({ coArtist: track.coArtist }) }}</span>
           </p>
           <ExternalLink
             v-for="link in listenLinks"
@@ -116,7 +118,7 @@ const listenLinks = computed(() => {
           </ExternalLink>
         </div>
         <a v-if="withSheetMusic" class="sheet-link" href="#sheet-music" @click="formulier?.load()">
-          <span class="sheet-link__text">Bladmuziek van dit nummer</span
+          <span class="sheet-link__text">{{ T.sheetLink }}</span
           ><span class="sheet-link__arrow" aria-hidden="true">↓</span>
         </a>
       </div>
@@ -126,13 +128,13 @@ const listenLinks = computed(() => {
       <div class="column">
         <HeadingBlock
           :accent="track.title"
-          :heading="track.specialTitle ?? 'Wat dit nummer zo bijzonder maakt'"
+          :heading="track.specialTitle ?? T.specialHeading"
         />
         <div class="special">
           <NuxtImg
             class="special__cover"
             :src="track.cover.src"
-            :alt="`Hoes van ${track.title}`"
+            :alt="T.coverAlt({ title: track.title })"
             width="120"
             height="120"
             densities="x1 x2"
@@ -151,7 +153,7 @@ const listenLinks = computed(() => {
 
     <div :class="['section', !withSheetMusic && 'section--end']">
       <div class="column">
-        <HeadingBlock :accent="track.title" heading="Liedtekst" />
+        <HeadingBlock :accent="track.title" :heading="T.lyricsHeading" />
         <div class="text">
           <p v-for="(verse, i) in strofen" :key="i" class="verses">
             <template v-for="(line, j) in lyricLines(verse)" :key="j">

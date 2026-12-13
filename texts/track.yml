@@ -1,0 +1,32 @@
+# The page of one track (app/pages/over-de-muziek/[slug].vue) and the links to the other tracks under it (component TrackNav.vue). The story,
+# the special, the lyrics and the titles of a track are content (content/tracks/*.md); the buttons and headings around them are here.
+# {title} is the title of the track.
+
+# Listen bar: the name of the link to Spotify for screen readers (the link shows an icon)
+listenSpotify: 'Luister op Spotify: {title}'
+# Listen bar: the name of the link to Apple Music
+listenAppleMusic: 'Luister op Apple Music: {title}'
+# Listen bar: the name of the link to YouTube
+listenYoutube: 'Bekijk op YouTube: {title}'
+# Listen bar: the second artist under the title of a collaboration ({coArtist} is the name; the card line of the track has the same words, see app/utils/artists.ts)
+coArtist: Samen met {coArtist}.
+# Listen bar: the link that jumps to the sheet music form (only for a track with sheet music; the form's own heading is in sheet-music.yml)
+sheetLink: Bladmuziek van dit nummer
+# Story: the line of handwriting above the heading
+storyAccent: Waar gaat {title} over
+# Story: the heading
+storyHeading: Het verhaal achter het lied
+# Special: the heading when the track has no heading of its own (specialTitle in the content of the track)
+specialHeading: Wat dit nummer zo bijzonder maakt
+# Special: the description of the cover for screen readers
+coverAlt: Hoes van {title}
+# Lyrics: the heading
+lyricsHeading: Liedtekst
+# Links under the lyrics: the name of the group for screen readers
+navLabel: Meer nummers
+# Links under the lyrics: the small line above the link to the previous track
+navPrevious: Vorig nummer
+# Links under the lyrics: the small line above the link to the next track
+navNext: Volgend nummer
+# Links under the lyrics: the link to all tracks
+navAll: Alle nummers
