@@ -72,7 +72,6 @@ describe('textProblems', () => {
       'starts or ends with a space': 'Eindspatie ',
       'must start with': 'Zie [hier](www.voorbeeld.example)',
       'is not closed': 'Een **vette tekst',
-      'cannot also have': 'Dank {name} voor [dit](/x/)',
     }
     for (const [needle, text] of Object.entries(wrong)) assert.ok(textProblems(text).some((p) => p.includes(needle)), `${needle}: ${text}`)
   })
@@ -110,6 +109,13 @@ describe('generateModule', () => {
     assert.match(code, /privacy: \["Lees de ", \{ link: "privacyverklaring", href: "\/privacy\/" \}, "\."\] as const,/)
     assert.match(code, /thanks: \(\{ name, when \}: \{ name: string; when: string \}\) => "Dank je wel, " \+ name \+ "\. Tot " \+ when \+ "\.",/)
     assert.match(code, /export const cookie = \{/)
+  })
+
+  test('a placeholder inside a link gives a function that returns parts', () => {
+    const { topics: t } = readCatalogue({ 'a.yml': 'mailMe: Mail me op [{mail}](mailto:{mail}).\n' })
+    assert.deepEqual(textProblems('Mail me op [{mail}](mailto:{mail}).'), [])
+    const js = generateModule(t).replace(/export type[^\n]*\n/, '').replace(/ as (const|readonly RichPart\[\])/g, '').replace(/: \{ [^}]*\}\) =>/g, ') =>').replace('export const', 'const') + '\nreturn a'
+    assert.deepEqual(new Function(js)().mailMe({ mail: 'x@y.example' }), ['Mail me op ', { link: 'x@y.example', href: 'mailto:x@y.example' }, '.'])
   })
 
   test('the made function gives the text with the values filled in', () => {

@@ -2,7 +2,7 @@
 import { channels } from '~/data/channels'
 
 // The heading and the line of the strip 'Nieuwsbrief' (design/teksten-nieuwsbrief.md, section 1). They are here and not in
-// newsletter-texts.ts: the footer is on every page and must not pull in code of the form (the texts of the
+// newsletter.yml: the footer is on every page and must not pull in code of the form (the texts of the
 // form only load along when the form comes into view).
 // The strip is not shown on the thank-you page after signing up (page meta hideNewsletterStrip, app/pages/nieuwsbrief-aangemeld.vue)
 const route = useRoute()

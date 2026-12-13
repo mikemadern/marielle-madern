@@ -2,6 +2,7 @@
 // the content of the files as text, so that tests can feed them wrong data (tests/texts.test.mjs). The command is scripts/texts.mjs.
 //
 // A text is a plain line, or has marks: {name} (a value the code gives), **bold** and [text](address). Nothing else (no HTML).
+// A {name} may also be inside a link, for example [{mail}](mailto:{mail}).
 import { parseDocument } from 'yaml'
 import { euroProblems } from './euro-check.mjs'
 
@@ -68,8 +69,6 @@ export function partsOf(text) {
   return parts
 }
 
-const hasMarks = (text) => partsOf(text).some((p) => typeof p !== 'string')
-
 // The problems of one text: an array of messages (empty when it is right)
 export function textProblems(text) {
   const problems = []
@@ -87,7 +86,6 @@ export function textProblems(text) {
   for (const m of text.matchAll(MARK)) if (m[3] !== undefined && !HREF.test(m[3])) problems.push(`the link "${m[3]}" must start with /, mailto: or https://`)
   const rest = text.replace(MARK, '')
   if (rest.includes('**') || /\]\(/.test(rest) || /\[[^\]]*$/.test(rest)) problems.push('a ** or [text](address) is not closed')
-  if (hasMarks(text) && placeholdersOf(text).length) problems.push('a text with {placeholders} cannot also have **bold** or a link (not supported yet)')
   for (const p of euroProblems(text)) problems.push(p)
   return problems
 }
@@ -116,21 +114,26 @@ export function checkCatalogue(topics, wordsSource) {
 
 const quote = (s) => JSON.stringify(s)
 
-// The value of one text as code
+// A piece of text as code: a string, or a sum of strings and the names of the placeholders
+const pieceCode = (piece) =>
+  piece
+    .split(PLACEHOLDER)
+    .map((p, i) => (i % 2 ? p : quote(p)))
+    .filter((p) => p !== '""')
+    .join(' + ') || '""'
+
+// The value of one text as code: a string, a function (with {placeholders}), parts (with marks), or a function that gives parts
 function valueCode(text) {
   const names = placeholdersOf(text)
-  if (names.length) {
-    const body = text
-      .split(PLACEHOLDER)
-      .map((piece, i) => (i % 2 ? piece : quote(piece)))
-      .filter((p) => p !== '""')
-      .join(' + ')
-    const params = names.map((n) => `${n}: string`).join('; ')
-    return `({ ${names.join(', ')} }: { ${params} }) => ${body}`
-  }
   const parts = partsOf(text)
-  if (parts.every((p) => typeof p === 'string')) return quote(text)
-  return `[${parts.map((p) => (typeof p === 'string' ? quote(p) : 'bold' in p ? `{ bold: ${quote(p.bold)} }` : `{ link: ${quote(p.link)}, href: ${quote(p.href)} }`)).join(', ')}] as const`
+  const plain = parts.every((p) => typeof p === 'string')
+  if (!names.length && plain) return quote(text)
+  const params = names.length ? `({ ${names.join(', ')} }: { ${names.map((n) => `${n}: string`).join('; ')} }) => ` : ''
+  if (plain) return `${params}${pieceCode(text)}`
+  const list = parts
+    .map((p) => (typeof p === 'string' ? pieceCode(p) : 'bold' in p ? `{ bold: ${pieceCode(p.bold)} }` : `{ link: ${pieceCode(p.link)}, href: ${pieceCode(p.href)} }`))
+    .join(', ')
+  return names.length ? `${params}[${list}] as readonly RichPart[]` : `[${list}] as const`
 }
 
 // The module with all texts (app/texts.generated.ts)
