@@ -1,6 +1,6 @@
 import { channels } from './app/data/channels'
 import { NEW_TAB_REL, NEW_TAB_TARGET, NEW_TAB_TEXT } from './app/utils/external-link'
-import { seo } from './app/texts-generated/seo'
+import { seo as seoTexts } from './app/texts-generated/seo'
 import { site as siteTexts } from './app/texts-generated/site'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -41,7 +41,7 @@ export default defineNuxtConfig({
   site: {
     url: 'https://mariellemadern.nl',
     name: 'Mariëlle Madern',
-    description: seo.siteDescription,
+    description: seoTexts.siteDescription,
     // With a region, so that og:locale (nl_NL) is set as well
     defaultLocale: 'nl-NL',
     // The current URLs end in a slash and that stays so (decision 2026-11-05)

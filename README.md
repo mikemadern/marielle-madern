@@ -65,6 +65,21 @@ The texts that belong to the design (not the markdown in `content/`) are moving 
 - The check stops the build for: an empty text, a long dash (em dash), `TE BEVESTIGEN`, HTML, `|`, `@` (give an address as a placeholder), a loose brace, a double space, a space before a punctuation mark, a euro sign followed by a normal space, a link that does not start with `/`, `mailto:` or `https://`, an unclosed `**` or link, and a key that the code uses but the YAML does not have. It reports (no stop): a key that nothing uses, and a word of `texts/words.yml` ('must' and 'forbidden') written in another form.
 - Components show a text with `{{ T.key }}`; a text with a link or bold is shown with `<RichText :value="T.key" />`.
 
+### Changing a text
+
+1. Find it: `texts/OVERVIEW.md` (made by `pnpm texts`) lists every text per file with the comment that says where it is shown and which code uses it. Or search the Dutch words in `texts/`.
+2. Change that one line in the file in `texts/` (keep the key; keep `{name}` and links as they are). Run `pnpm texts`: it stops with the file and the key if something is wrong. A mail text is checked as a whole by `worker/mails-checksum.test.mjs`: run `pnpm test:worker`, and when a mail changed on purpose copy the new hashes from the failure into the same pull request.
+3. Open a pull request as usual. A text is not changed anywhere else: the pages, the mails and the share images read these files.
+
+### What is not in `texts/`, and why
+
+- **`content/`** (pages, tracks, `home.yml`, releases): the words of Mariëlle and the Tekstschrijver for a page or a track. They are content with their own checks (`pnpm check`), not design texts. The buttons and headings around them are in `texts/`.
+- **The contact details** (name, street, postal code, city, the e-mail address): in `content/pages/contact.md` and the footer, on purpose, so that one check can compare them (`scripts/contact-details-check.mjs`). The address that the forms give to a text as `{mail}` is the constant in `app/contact-mail.ts`.
+- **The layout of the mails, the sender and the signature**: `worker/texts.mjs`. A text file holds sentences, the code holds HTML and the making safe of what a visitor typed.
+- **Error codes of the API** (`invalid`, `rate_limited`, ...) and the messages of thrown errors (`statusMessage` of a 404): not shown to a visitor; the error page has its own text (`site.yml`).
+- **Messages of the build checks, tests and scripts**: English, for developers.
+- **The images** (`pnpm og`): the title on a share image is the title in `content/`; only the description (alt text) is a text (`texts/share-images.yml`).
+
 ## Viewing locally as on Cloudflare
 
 ```bash
