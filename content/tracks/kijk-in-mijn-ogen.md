@@ -39,12 +39,12 @@ lyrics: |
   *Durf maar te landen*
   *Weg met het masker*
 
-  Want ik kan het hebben
-  Je ware gezicht
-  Je schaduwkanten
-  Alles wat is
-  Geef je maar over
-  Kijk in m’n ogen
+  *Want ik kan het hebben*
+  *Je ware gezicht*
+  *Je schaduwkanten*
+  *Alles wat is*
+  *Geef je maar over*
+  *Kijk in m’n ogen*
 
   Mijn hart het is onrustig
   Op zoek naar veiligheid
@@ -64,12 +64,12 @@ lyrics: |
   *Durf maar te landen*
   *Weg met het masker*
 
-  Want ik kan het hebben
-  Je ware gezicht
-  Je schaduwkanten
-  Alles wat is
-  Geef je maar over
-  Kijk in m’n ogen
+  *Want ik kan het hebben*
+  *Je ware gezicht*
+  *Je schaduwkanten*
+  *Alles wat is*
+  *Geef je maar over*
+  *Kijk in m’n ogen*
 
   Laat me omarmen
   Wat jij verbergen wilt
@@ -84,12 +84,12 @@ lyrics: |
   *Durf maar te landen*
   *Weg met het masker*
 
-  Want ik kan het hebben
-  Je ware gezicht
-  Je schaduwkanten
-  Alles wat is
-  Geef je maar over
-  Kijk in m’n ogen
+  *Want ik kan het hebben*
+  *Je ware gezicht*
+  *Je schaduwkanten*
+  *Alles wat is*
+  *Geef je maar over*
+  *Kijk in m’n ogen*
 
   Kijk in m’n ogen
 
