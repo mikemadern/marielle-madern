@@ -24,7 +24,7 @@ useSeoMeta({
 })
 // The share image of the home page: nobody shares this page, and no new image is needed
 const { data: home } = await useAsyncData('home', () => queryCollection('home').first())
-useShareImage('home', `Mariëlle Madern: ${home.value?.shareImageLine}`)
+useHomeShareImage(home.value?.shareImageLine)
 
 // The titles of the tracks, only for the sheet music page: the title is looked up by the name of the track and only shown if it exists
 const { data: trackTitles } =

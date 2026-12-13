@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { track as T } from '~/texts.generated'
+import { seo as S, track as T } from '~/texts.generated'
 
 const route = useRoute()
 const slug = String(route.params.slug)
@@ -13,7 +13,7 @@ if (!track.value) {
 }
 
 useSeoMeta({
-  title: `${track.value.title}: liedtekst - Mariëlle Madern`,
+  title: S.trackTitle({ title: track.value.title }),
   description: track.value.description,
 })
 useTrackShareImage(slug, track.value.title)
@@ -28,8 +28,8 @@ useSchemaOrg([
   defineMusicRecording(trackSchema(site, track.value, release.value)),
   defineBreadcrumb({
     itemListElement: [
-      { name: 'Home', item: `${site}/` },
-      { name: 'Over de muziek', item: `${site}/over-de-muziek/` },
+      { name: S.breadcrumbHome, item: `${site}/` },
+      { name: S.breadcrumbMusic, item: `${site}/over-de-muziek/` },
       { name: track.value.title, item: `${site}${track.value.path}/` },
     ],
   }),

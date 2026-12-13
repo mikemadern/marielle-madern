@@ -1,0 +1,14 @@
+# The words that search engines and link previews read, that are not in the content of a page: the title of a track page, the names in the
+# structured data (schema.org: breadcrumb and list of tracks) and the default description of the site. The titles and descriptions of the other pages are
+# content (seoTitle and description in content/). {title} is the title of the track.
+
+# Title of a track page in the browser tab and in search results
+trackTitle: '{title}: liedtekst - Mariëlle Madern'
+# Structured data: the first step of the breadcrumb of a track page
+breadcrumbHome: Home
+# Structured data: the second step of the breadcrumb of a track page
+breadcrumbMusic: Over de muziek
+# Structured data: the name of the list of tracks (home page and the page 'Over de muziek')
+tracksList: Nummers van Mariëlle Madern
+# The description of the site when a page has none of its own (nuxt.config.ts, site.description)
+siteDescription: Nederlandstalige christelijke aanbiddingsmuziek van Mariëlle Madern, door oprechte en authentieke aanbidding.

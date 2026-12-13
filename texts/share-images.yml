@@ -1,0 +1,16 @@
+# The description (alt text) of the share image of a page: the picture that shows when a link is shared (og:image and twitter:image; composable
+# useShareImage.ts). The description says what is written on the image, so it has the same words as the image itself, which is made by
+# `pnpm og` (scripts/og) from the titles in content/. {line} is the line of the home page (content/home.yml, shareImageLine), {title} the title of the page or track.
+
+# Home page (also used for the thank-you pages, which have no image of their own)
+home: 'Mariëlle Madern: {line}'
+# The page 'Over de muziek'
+music: Over de muziek van Mariëlle Madern
+# A track that shows its cover on the image (the owner has allowed it in scripts/share-images-allowed.json)
+trackWithCover: Hoes van {title}, nummer van Mariëlle Madern
+# A track with the logo on the image
+track: '{title}, nummer van Mariëlle Madern'
+# A page that shows the cover of the EP on the image ('Bestel de EP', if the owner has allowed it)
+pageWithEpCover: '{title}: U ziet mij van Mariëlle Madern, met de hoes van de EP'
+# Any other page of content/pages
+page: 'Mariëlle Madern: {title}'
