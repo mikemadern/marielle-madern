@@ -5,7 +5,7 @@ release: single
 order: 4
 released: 2026-06-18
 duration: "2:49"
-cardLine: "Single uit juni 2026."
+cardLine: "Over vastzitten in je denken en lichter leven."
 cover:
   src: /covers/het-wordt-lichter.webp
   alt: "Een hand met een vlinder op een blad, op een groene achtergrond, met de titel Het wordt lichter."

@@ -62,6 +62,7 @@ describe('the content of the site', () => {
   test('the order agreed with the owner: by the release day on Spotify, the newest first', () => {
     const order = listByRelease(home.videoList, tracks).map((x) => x.path.split('/').pop())
     assert.deepEqual(order, [
+      'drager-van-het-licht',
       'kijk-in-mijn-ogen',
       'het-wordt-lichter',
       'kijk-eens-waar-je-nu-staat',
