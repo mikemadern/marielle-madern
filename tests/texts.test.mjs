@@ -2,7 +2,7 @@
 // Run: pnpm test:app
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { checkCatalogue, findUsage, generateModule, overviewMarkdown, partsOf, placeholdersOf, readCatalogue, textProblems, topicName } from '../scripts/texts-lib.mjs'
+import { checkCatalogue, findUsage, generateFiles, generateModule, overviewMarkdown, partsOf, placeholdersOf, readCatalogue, textProblems, topicName } from '../scripts/texts-lib.mjs'
 
 const yaml = `# About the file.
 
@@ -127,6 +127,19 @@ describe('generateModule', () => {
   test('quotes and backslashes in a text are escaped', () => {
     const { topics: t } = readCatalogue({ 'a.yml': 'q: "Zij zei \\"hoi\\" en \\\\ ging"' })
     assert.match(generateModule(t), /q: "Zij zei \\"hoi\\" en \\\\ ging",/)
+  })
+})
+
+describe('generateFiles', () => {
+  const { topics } = readCatalogue({ 'cookie.yml': 'one: Een\n', 'sheet-music.yml': 'two: Twee\n' })
+  const files = generateFiles(topics)
+
+  test('one module per topic, and one file that gives them on, so that a page only loads the topics it uses', () => {
+    assert.deepEqual(Object.keys(files).sort(), ['texts-generated/cookie.ts', 'texts-generated/sheet-music.ts', 'texts.generated.ts'])
+    assert.match(files['texts.generated.ts'], /export \{ cookie \} from '\.\/texts-generated\/cookie'/)
+    assert.match(files['texts.generated.ts'], /export \{ sheetMusic \} from '\.\/texts-generated\/sheet-music'/)
+    assert.match(files['texts-generated/cookie.ts'], /export const cookie = \{\n {2}one: "Een",\n\} as const/)
+    assert.ok(!files['texts-generated/cookie.ts'].includes('two:'))
   })
 })
 

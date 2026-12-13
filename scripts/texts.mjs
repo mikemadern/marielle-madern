@@ -1,9 +1,9 @@
-// The catalogue of the texts (texts/*.yml): checks it and makes app/texts.generated.ts and texts/OVERVIEW.md. Part of `pnpm generate`,
+// The catalogue of the texts (texts/*.yml): checks it and makes app/texts.generated.ts, app/texts-generated/ and texts/OVERVIEW.md. Part of `pnpm generate`,
 // `pnpm dev` and `postinstall` (`pnpm texts`). `--check` only checks. A wrong text stops the build with the file and the key.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkCatalogue, findUsage, generateModule, overviewMarkdown, readCatalogue } from './texts-lib.mjs'
+import { checkCatalogue, findUsage, generateFiles, overviewMarkdown, readCatalogue } from './texts-lib.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dir = join(root, 'texts')
@@ -24,8 +24,9 @@ const code = {}
 function walk(map) {
   for (const item of readdirSync(map, { withFileTypes: true })) {
     const path = join(map, item.name)
-    if (item.isDirectory()) walk(path)
-    else if (/\.(vue|ts|mjs)$/.test(item.name) && item.name !== 'texts.generated.ts') code[relative(root, path)] = readFileSync(path, 'utf-8')
+    if (item.isDirectory()) {
+      if (item.name !== 'texts-generated') walk(path)
+    } else if (/\.(vue|ts|mjs)$/.test(item.name) && item.name !== 'texts.generated.ts') code[relative(root, path)] = readFileSync(path, 'utf-8')
   }
 }
 walk(join(root, 'app'))
@@ -41,7 +42,11 @@ if (errors.length) {
   process.exit(1)
 }
 if (!checkOnly) {
-  writeFileSync(join(root, 'app', 'texts.generated.ts'), generateModule(topics))
+  rmSync(join(root, 'app', 'texts-generated'), { recursive: true, force: true })
+  for (const [path, content] of Object.entries(generateFiles(topics))) {
+    mkdirSync(dirname(join(root, 'app', path)), { recursive: true })
+    writeFileSync(join(root, 'app', path), content)
+  }
   writeFileSync(join(dir, 'OVERVIEW.md'), overviewMarkdown(topics, used))
 }
 console.log(`Texts: all in order (${topics.reduce((n, t) => n + t.entries.length, 0)} texts in ${topics.length} file(s)).`)
