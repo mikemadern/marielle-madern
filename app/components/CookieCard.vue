@@ -301,7 +301,8 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-.cookie__text a {
+/* The link comes from RichText (a child component), which has no scoped attribute of this component: :deep reaches it */
+.cookie__text :deep(a) {
   color: var(--link);
   text-underline-offset: 0.15em;
 }
