@@ -1,0 +1,20 @@
+# The names that screen readers read for buttons and links that show an icon or a picture, and the note on a link to another website. Words that
+# are not seen on the screen (visually hidden or aria-label). The words of the buttons themselves ('Speel af', 'Lees het verhaal', 'Luister op
+# Spotify') are content, in content/home.yml.
+
+# The note behind every link to another website (components ExternalLink.vue, the links in the pages: nuxt.config.ts, and scripts/external-links-check.mjs use it): 'Facebook (opent in een nieuw tabblad)'
+newTab: opent in een nieuw tabblad
+# The button on the background video of the home page while the video plays
+heroPause: Pauzeer achtergrondvideo
+# The same button while the video is paused or does not start by itself
+heroPlay: Speel achtergrondvideo af
+# The video player: the title of the frame when the video plays ({title} is the title of the track)
+videoTitle: 'Video: {title}'
+# The video player: the name of the play button on the picture
+videoPlay: 'Speel video af: {title}'
+# A card with a track: the name of the picture button that starts the track in the player ({button} is the word of the button from content/home.yml, 'Speel af')
+cardPlay: '{button}: {title}'
+# A card with a track: the name of the link to the story ({button} is the word of the link, 'Lees het verhaal')
+cardStory: '{button} van {title}'
+# The listen buttons under the large player: the name of a button ({button} is its text, for example 'Luister op Spotify')
+listenLink: '{button}: {title}'

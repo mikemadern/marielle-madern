@@ -3,6 +3,8 @@
 // What matters on a phone (iOS Safari first): a video that was asked to play is not a video that plays. After play() the video is `paused: false`
 // at once, but with a slow or stalled file or a refused autoplay nothing moves. So the state of the button follows what really happens (the event
 // `playing`), and a tap on a video that is not really playing starts it again instead of pausing it.
+import { labels as T } from '../texts-generated/labels.ts'
+
 export const VIDEO_SRC = '/video/hero.mp4'
 
 export interface HeroState {
@@ -46,8 +48,7 @@ export const shouldRetryStart = (s: {
 }): boolean => !s.playing && !s.userPaused && !s.hidden && !s.retried
 
 // The label of the button follows what really happens
-export const heroLabel = (playing: boolean): string =>
-  playing ? 'Pauzeer achtergrondvideo' : 'Speel achtergrondvideo af'
+export const heroLabel = (playing: boolean): string => (playing ? T.heroPause : T.heroPlay)
 
 // Autoplay that the browser refused (NotAllowedError) is tried again at the first touch or key press of the visitor: that is a user action. These are the events that
 // count as one; a touch on the button itself is left to the button.

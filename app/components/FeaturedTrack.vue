@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TrackItem } from '~/components/TrackCards.vue'
+import { labels as T } from '~/texts.generated'
 
 // The track in the large player, with the short line, the button to the story and the listen links.
 // YouTube only loads after a click (see VideoPlayer).
@@ -22,19 +23,19 @@ const listenLinks = computed(() => {
       icoon: 'spotify',
       text: props.listenSpotify,
       href: `https://open.spotify.com/track/${spotify}`,
-      naam: `${props.listenSpotify}: ${title}`,
+      naam: T.listenLink({ button: props.listenSpotify, title }),
     },
     {
       icoon: 'apple',
       text: props.listenAppleMusic,
       href: appleMusic,
-      naam: `${props.listenAppleMusic}: ${title}`,
+      naam: T.listenLink({ button: props.listenAppleMusic, title }),
     },
     {
       icoon: 'youtube',
       text: props.listenYoutube,
       href: `https://www.youtube.com/watch?v=${youtube}`,
-      naam: `${props.listenYoutube}: ${title}`,
+      naam: T.listenLink({ button: props.listenYoutube, title }),
     },
   ] as const
 })

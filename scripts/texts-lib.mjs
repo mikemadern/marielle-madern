@@ -159,7 +159,7 @@ export function generateFiles(topics) {
     'texts.generated.ts': [`// ${GENERATED}`, '', RICH_PART, '', ...topics.map((t) => `export { ${t.name} } from './texts-generated/${t.file.replace(/\.yml$/, '')}'`), ''].join('\n'),
   }
   for (const t of topics)
-    files[`texts-generated/${t.file.replace(/\.yml$/, '')}.ts`] = [`// ${GENERATED}`, '', "import type { RichPart } from '~/texts.generated'", '', ...topicLines(t)].join('\n')
+    files[`texts-generated/${t.file.replace(/\.yml$/, '')}.ts`] = [`// ${GENERATED}`, '', "import type { RichPart } from '../texts.generated.ts'", '', ...topicLines(t)].join('\n')
   return files
 }
 
@@ -175,7 +175,7 @@ export function findUsage(topics, files) {
   const missing = []
   for (const t of topics) used[t.name] = {}
   for (const [path, source] of Object.entries(files)) {
-    for (const imp of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"](?:~|\.\.?)\/(?:[\w./-]*\/)?texts\.generated(?:\.mjs)?['"]/g))
+    for (const imp of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"](?:(?:~|\.\.?)\/(?:[\w./-]*\/)?texts\.generated(?:\.mjs)?|(?:\.\.?\/)(?:[\w./-]*\/)?texts-generated\/[\w-]+(?:\.ts)?)['"]/g))
       for (const item of imp[1].split(',')) {
         const m = item.trim().match(/^([A-Za-z]\w*)(?:\s+as\s+([A-Za-z]\w*))?$/)
         if (!m) continue
