@@ -1,5 +1,7 @@
 import { channels } from './app/data/channels'
 import { NEW_TAB_REL, NEW_TAB_TARGET, NEW_TAB_TEXT } from './app/utils/external-link'
+import { seo } from './app/texts-generated/seo'
+import { site as siteTexts } from './app/texts-generated/site'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -39,8 +41,7 @@ export default defineNuxtConfig({
   site: {
     url: 'https://mariellemadern.nl',
     name: 'Mariëlle Madern',
-    description:
-      'Nederlandstalige christelijke aanbiddingsmuziek van Mariëlle Madern, door oprechte en authentieke aanbidding.',
+    description: seo.siteDescription,
     // With a region, so that og:locale (nl_NL) is set as well
     defaultLocale: 'nl-NL',
     // The current URLs end in a slash and that stays so (decision 2026-11-05)
@@ -180,10 +181,10 @@ export default defineNuxtConfig({
       'prerender:generate'(route) {
         if (route.route !== '/404.html' || typeof route.contents !== 'string') return
         route.contents = route.contents
-          .replace('<head>', '<head><title>Pagina niet gevonden - Mariëlle Madern</title>')
+          .replace('<head>', `<head><title>${siteTexts.errorPageTitle({ title: siteTexts.errorNotFoundTitle })}</title>`)
           .replace(
             '<div id="__nuxt"></div>',
-            '<div id="__nuxt"><main id="main-content" style="max-inline-size:37.5rem;margin-inline:auto;padding:2rem 1.25rem 0"><h1>Pagina niet gevonden</h1><p>Deze pagina bestaat niet (meer). Misschien is het adres veranderd of is er een typfout gemaakt.</p><p><a href="/">Naar de homepage</a></p></main></div>',
+            `<div id="__nuxt"><main id="main-content" style="max-inline-size:37.5rem;margin-inline:auto;padding:2rem 1.25rem 0"><h1>${siteTexts.errorNotFoundTitle}</h1><p>${siteTexts.errorNotFoundText}</p><p><a href="/">${siteTexts.errorHome}</a></p></main></div>`,
           )
       },
     },

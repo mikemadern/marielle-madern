@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TrackItem } from '~/components/TrackCards.vue'
+import { seo as S } from '~/texts.generated'
 
 const { data: home } = await useAsyncData('home', () => queryCollection('home').first())
 const { data: tracks } = await useAsyncData('home-tracks', () =>
@@ -77,7 +78,7 @@ useHead({ title: home.value.seoTitle })
 useSeoMeta({ description: home.value.description })
 
 // The share image of the home page: the logo and the line from content/home.yml (scripts/og)
-useShareImage('home', `Mariëlle Madern: ${home.value.shareImageLine}`)
+useHomeShareImage(home.value.shareImageLine)
 
 // Schema.org: the featured track and the list with the nine tracks, as they are on the page
 const site = useSiteConfig().url
@@ -94,7 +95,7 @@ useSchemaOrg([
   defineMusicRecording(trackSchema(site, featuredTrack, release.value)),
   defineItemList({
     '@id': `${site}/#nummers`,
-    name: 'Nummers van Mariëlle Madern',
+    name: S.tracksList,
     itemListElement: items.value.map((n, i) => ({
       '@type': 'ListItem',
       position: i + 1,

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { seo as S } from '~/texts.generated'
+
 const { data: pagina } = await useAsyncData('page-over-de-muziek', () =>
   queryCollection('pages').path('/over-de-muziek').first(),
 )
@@ -31,7 +33,7 @@ useSeoMeta({
   title: pagina.value.seoTitle ?? pagina.value.title,
   description: pagina.value.description,
 })
-useShareImage('over-de-muziek', 'Over de muziek van Mariëlle Madern')
+useMusicShareImage()
 
 // Schema.org: the page is an overview and the list of tracks is in it, in the same order as the covers
 // (first the EP in the order of the CD, then the singles, the newest first)
@@ -43,7 +45,7 @@ useSchemaOrg([
   }),
   defineItemList({
     '@id': `${site}/over-de-muziek/#nummers`,
-    name: 'Nummers van Mariëlle Madern',
+    name: S.tracksList,
     itemListElement: [...epTracks.value, ...singles.value].map((n, i) => ({
       '@type': 'ListItem',
       position: i + 1,
