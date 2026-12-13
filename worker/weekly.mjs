@@ -8,6 +8,11 @@
 //   every request falls in exactly one mail, also one that comes in right after the run on Sunday evening, and the requests of a week
 //   in which the mail failed come in the next mail.
 // - Only requests with status `sent` count (the mail with the sheet music was accepted by Resend), only kind `sheet_music`.
+// - A request counts in the window in which it became `sent`, not in the one in which it came in: `last_attempt_at` is the moment of the
+//   last attempt, and for a `sent` request that is the attempt that worked (nothing tries again after that). A request whose first try
+//   failed for a moment stays `pending` and is tried again for up to 24 hours (worker/maintenance.mjs); if it only works on the next
+//   day it must not fall before the window and be lost, so the time of `sent` decides. A request that never works becomes `failed` and
+//   never counts. No schema change: the column exists. (`created_at` is the fallback for a row without that moment.)
 // - The marker is a row in the table `messages` (kind `weekly_report`, id `weekly-<date of the Sunday>`, status `sent`, `skipped` for
 //   a week without requests or `failed`), so no schema change. The Idempotency-Key of Resend is the same id: two runs at the same time
 //   cannot give two mails. After a temporary error the next run tries again until Monday 06:00; after that the week is skipped.
@@ -126,7 +131,8 @@ export async function weeklyReport(env, deps, now = new Date()) {
     }
     const { results } = await env.MESSAGES.prepare(
       `SELECT subject, count(*) AS n FROM messages
-       WHERE kind = 'sheet_music' AND status_primary = 'sent' AND created_at > ?1 AND created_at <= ?2
+       WHERE kind = 'sheet_music' AND status_primary = 'sent'
+         AND COALESCE(last_attempt_at, created_at) > ?1 AND COALESCE(last_attempt_at, created_at) <= ?2
        GROUP BY subject`,
     )
       .bind(since.toISOString(), now.toISOString())
