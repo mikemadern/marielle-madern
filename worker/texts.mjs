@@ -39,8 +39,42 @@ const SIGNATURE = 'Mariëlle Madern'
 const LOGO_URL = 'https://mariellemadern.nl/mail/logo-mariellemadern.png'
 const LOGO = `<img src="${LOGO_URL}" width="200" alt="${html(SIGNATURE)}" style="display:block;width:200px;max-width:100%;height:auto;border:0;">`
 
+// A paragraph is a text, or a list of parts for a paragraph with links: a text, or { link: 'the words', href: 'the address' }. Only fixed
+// text and fixed addresses of ours go into a link, never something a visitor typed. An address only becomes a link in the HTML when it is
+// https:// or mailto: with nothing in it that could break out of the attribute; anything else stays plain, made-safe text. The plain text
+// shows the words and the address: 'Facebook <https://...>', and for a mail address only the address.
+const SAFE_HREF = /^(?:https:\/\/|mailto:)[^\s"'<>&]+$/
+const partHtml = (part) =>
+  typeof part === 'string'
+    ? html(part)
+    : SAFE_HREF.test(part.href)
+      ? `<a href="${html(part.href)}">${html(part.link)}</a>`
+      : html(part.link)
+const partText = (part) =>
+  typeof part === 'string'
+    ? part
+    : part.href.startsWith('mailto:')
+      ? part.link
+      : `${part.link} <${part.href}>`
+export const paragraphHtml = (a) => `<p>${Array.isArray(a) ? a.map(partHtml).join('') : html(a)}</p>`
+export const paragraphText = (a) => (Array.isArray(a) ? a.map(partText).join('') : a)
+
 // The paragraphs as HTML: each text made safe, one paragraph per line (no empty lines in the mail)
-const paragraphsHtml = (texts) => texts.map((a) => `<p>${html(a)}</p>`).join('\n')
+const paragraphsHtml = (texts) => texts.map(paragraphHtml).join('\n')
+
+// The invitation to share a recording, in the mail with the sheet music (design/teksten-bladmuziekmail-delen.md, variant A, decision of the
+// owner 2026-12-12). The addresses of Facebook and Instagram are those of the footer of the site (app/data/channels.ts); a test compares them.
+export const FACEBOOK_URL = 'https://www.facebook.com/marielle.overeem'
+export const INSTAGRAM_URL = 'https://www.instagram.com/mariellemadern/'
+export const SHARE_PARAGRAPH = [
+  'Als je dit nummer hebt gespeeld of gezongen, zou ik het graag horen en zien. Een opname, een foto of een video van de uitvoering mag je mailen naar ',
+  { link: ADDRESS_MARIELLE, href: `mailto:${ADDRESS_MARIELLE}` },
+  ', of delen op ',
+  { link: 'Facebook', href: FACEBOOK_URL },
+  ' of ',
+  { link: 'Instagram', href: INSTAGRAM_URL },
+  '. Laat het me weten als ik het mag delen.',
+]
 
 // `content` is HTML that is already safe; `title` is plain text (the title of the mail, made safe here)
 function layout(title, content) {
@@ -103,13 +137,14 @@ export function mailVisitor({ name, title, newsletter }) {
     safeName(name) ? `Hoi ${safeName(name)},` : 'Hoi,',
     `Fijn dat je de bladmuziek van ${title} wilt hebben. Je vindt hem in de bijlage.`,
     'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
+    SHARE_PARAGRAPH,
     ...(extra ? [extra] : []),
     'Veel liefs,',
   ]
   const subject = `De bladmuziek van ${title}`
   return {
     subject,
-    text: [...paragraphs, SIGNATURE].join('\n\n'),
+    text: [...paragraphs.map(paragraphText), SIGNATURE].join('\n\n'),
     html: layout(subject, `${paragraphsHtml(paragraphs)}\n${LOGO}`),
   }
 }
