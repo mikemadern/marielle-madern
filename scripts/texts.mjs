@@ -21,7 +21,7 @@ const { topics, errors } = readCatalogue(files)
 const checked = checkCatalogue(topics, files['words.yml'])
 errors.push(...checked.errors)
 
-// The code that uses the texts (app/ and worker/)
+// The code that uses the texts (app/, worker/ and the config)
 const code = {}
 function walk(map) {
   for (const item of readdirSync(map, { withFileTypes: true })) {
@@ -33,6 +33,7 @@ function walk(map) {
 }
 walk(join(root, 'app'))
 walk(join(root, 'worker'))
+code['nuxt.config.ts'] = readFileSync(join(root, 'nuxt.config.ts'), 'utf-8')
 const { used, missing } = findUsage(topics, code)
 for (const m of missing) errors.push(`${m.path}: uses ${m.topic}.${m.key}, which is not in texts/`)
 
