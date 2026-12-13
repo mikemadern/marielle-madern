@@ -17,3 +17,14 @@ export function coArtistProblem(name: unknown): string | undefined {
   if (/TE BEVESTIGEN/.test(name)) return "coArtist still has 'TE BEVESTIGEN'"
   return undefined
 }
+
+// The card line of a collaboration is 'Samen met {coArtist}.' (decision of the owner, 2026-12-12), and no other track starts its card line
+// with those words. Returns the problem, or undefined when it is right.
+export function cardLineProblem(cardLine: unknown, coArtist?: string): string | undefined {
+  if (typeof cardLine !== 'string') return undefined
+  if (coArtist) {
+    const want = `Samen met ${coArtist}.`
+    return cardLine === want ? undefined : `cardLine of a track with a coArtist must be "${want}", it is "${cardLine}"`
+  }
+  return cardLine.startsWith('Samen met ') ? 'cardLine starts with "Samen met " but the track has no coArtist' : undefined
+}

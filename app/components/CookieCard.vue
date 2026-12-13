@@ -6,7 +6,7 @@
 // - 'instellingen': after a click on 'Cookie-instellingen' in the footer: one switch 'Google Analytics', takes effect at once
 // The card is not a dialog and blocks nothing. Google Analytics only loads after the plugin (analytics.client.ts) got 'ja'.
 // This chunk is only fetched when the card is needed (CookieManager).
-import { COOKIE_TEXTS as T } from '~/cookie-texts'
+import { cookie as T } from '~/texts.generated'
 
 type Mode = 'vraag' | 'bevestiging' | 'instellingen'
 
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
     <template v-if="mode === 'vraag'">
       <p :id="`${id}-heading`" class="cookie__heading">{{ T.heading }}</p>
       <p class="cookie__text">
-        {{ T.explanation }} {{ T.linkFor }} <NuxtLink to="/privacy/">{{ T.linkText }}</NuxtLink>.
+        {{ T.explanation }} <RichText :value="T.privacy" />
       </p>
       <div class="cookie__buttons">
         <button type="button" class="cookie__button" @click="choose('ja', $event)">
@@ -301,7 +301,8 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-.cookie__text a {
+/* The link comes from RichText (a child component), which has no scoped attribute of this component: :deep reaches it */
+.cookie__text :deep(a) {
   color: var(--link);
   text-underline-offset: 0.15em;
 }

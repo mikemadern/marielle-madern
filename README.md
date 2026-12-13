@@ -45,6 +45,8 @@ public/               files that are rolled out unchanged
   afbeeldingen/       made by pnpm images (not in git)
 worker/               the small Worker for /api/* (sheet music by e-mail, contact form, newsletter sign-up), with tests (pnpm test:worker)
 scripts/sheet-music-list.mjs  makes worker/sheet-music.json: the tracks with `sheetMusic: true`
+texts/                the texts of the site in YAML, one file per subject (now `cookie.yml`; the others follow), with a comment for every text and `words.yml` for the Tekstschrijver (see 'Texts')
+scripts/texts.mjs     checks the YAML and makes `app/texts.generated.ts` and `texts/OVERVIEW.md` (not in git; `pnpm texts`, also in `postinstall`, `pnpm dev` and `pnpm generate`)
 scripts/images.mjs    makes the WebP sizes of app/bronafbeeldingen, and AVIF (384, 768, 1280 wide) for the stills in `videos/`; the cards and the player show them in a `<picture>` (AVIF first, WebP as the fallback; `app/utils/avif.ts`, checked in the built pages by `scripts/check-output.mjs`)
 scripts/og/           makes (pnpm og) and checks (pnpm og:check) the share images (og:image, 1200 x 630) in public/afbeeldingen/og; which covers may be on them is in scripts/share-images-allowed.json
 scripts/external-links-check.mjs  the check of links to other websites (new tab, rel, note for screen readers), used by check-output.mjs
@@ -53,6 +55,15 @@ scripts/euro-check.mjs    the euro sign is always followed by a non-breaking spa
 content.config.ts     the fields of tracks and pages
 wrangler.jsonc        Cloudflare settings
 ```
+
+## Texts
+
+The texts that belong to the design (not the markdown in `content/`) are moving to `texts/*.yml`: one file per subject, a key and the text, with a comment above every text that says where it is shown. Changing a word is one line in one file; nothing else needs to change.
+
+- A text is plain, or has `{name}` (a value the code gives), `**bold**` and `[text](address)` (a link: `/` inside the site, `mailto:`, or `https://`, which opens in a new tab). Nothing else (no HTML).
+- `pnpm texts` (also run by `postinstall`, `pnpm dev` and `pnpm generate`) checks the files and makes `app/texts.generated.ts` (the module the components import, for example `import { cookie as T } from '~/texts.generated'` and `T.heading`) and `texts/OVERVIEW.md` (all texts per file with their comment and where they are used, for reading). Both are generated and not in git.
+- The check stops the build for: an empty text, a long dash (em dash), `TE BEVESTIGEN`, HTML, `|`, `@` (give an address as a placeholder), a loose brace, a double space, a space before a punctuation mark, a euro sign followed by a normal space, a link that does not start with `/`, `mailto:` or `https://`, an unclosed `**` or link, and a key that the code uses but the YAML does not have. It reports (no stop): a key that nothing uses, and a word of `texts/words.yml` ('must' and 'forbidden') written in another form.
+- Components show a text with `{{ T.key }}`; a text with a link or bold is shown with `<RichText :value="T.key" />`.
 
 ## Viewing locally as on Cloudflare
 

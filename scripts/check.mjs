@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { APPLE_MUSIC_LINK } from '../app/utils/apple-music.ts'
 import { authorLineProblem } from '../app/utils/author-line.ts'
-import { coArtistProblem } from '../app/utils/artists.ts'
+import { cardLineProblem, coArtistProblem } from '../app/utils/artists.ts'
 import { lyricsProblem } from '../app/utils/lyrics.ts'
 import { releaseTime } from '../app/utils/release-order.ts'
 import { euroProblems } from './euro-check.mjs'
@@ -122,6 +122,10 @@ for (const path of filesIn('tracks', '.md')) {
     )
   if (d.coArtist !== undefined) {
     const problem = coArtistProblem(d.coArtist)
+    if (problem) fout(path, problem)
+  }
+  {
+    const problem = cardLineProblem(d.cardLine, d.coArtist)
     if (problem) fout(path, problem)
   }
   if (!d.cover?.src || !d.cover?.alt) fout(path, 'cover needs src and alt')
