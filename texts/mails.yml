@@ -1,0 +1,73 @@
+# The mails of the Worker (worker/texts.mjs): the mail with the sheet music, the mails of the contact form and the weekly mail to Mariëlle.
+# Only the sentences are here. The layout (HTML), making visitor input safe, the sender and the signature stay in worker/texts.mjs. A mail
+# is checked as a whole by worker/mails-checksum.test.mjs: change a text on purpose, and that test shows which mail changed.
+# {mail} is the e-mail address of Mariëlle: the code gives it (it stays in content, not in a text).
+
+# All mails to a visitor: the greeting when the name is not known or not safe to use
+greeting: Hoi,
+# Mail with the sheet music: the greeting with the name of the visitor (only a plain name passes the check)
+greetingName: Hoi {name},
+# All mails to a visitor: the closing line above the logo
+closing: Veel liefs,
+
+# Mail with the sheet music: the subject
+visitorSubject: De bladmuziek van {title}
+# Mail with the sheet music: the first line
+visitorThanks: Fijn dat je de bladmuziek van {title} wilt hebben. Je vindt hem in de bijlage.
+# Mail with the sheet music: the hope for the song
+visitorHope: Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.
+# Mail with the sheet music: the invitation to share a recording (variant A of design/teksten-bladmuziekmail-delen.md, decision of the owner 2026-12-12); the addresses of Facebook and Instagram are those of the footer of the site (app/data/channels.ts), a test compares them
+visitorShare: Als je dit nummer hebt gespeeld of gezongen, zou ik het graag horen en zien. Een opname, een foto of een video van de uitvoering mag je mailen naar [{mail}](mailto:{mail}), of delen op [Facebook](https://www.facebook.com/marielle.overeem) of [Instagram](https://www.instagram.com/mariellemadern/). Laat het me weten als ik het mag delen.
+# Mail with the sheet music, only when the box for the newsletter was ticked: after the hope, before the closing (the same line as on the thank-you page, contact.yml confirmationNewsletter; decision of the owner 2026-11-26)
+visitorNewsletter: Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.
+
+# Confirmation of the contact form: the subject
+confirmationSubject: Je bericht aan Mariëlle Madern is binnengekomen
+# Confirmation of the contact form: the first line (only fixed text, nothing of what the visitor typed)
+confirmationThanks: Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.
+# Confirmation of the contact form: for someone whose address was used by another person
+confirmationNotYou: Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.
+
+# Message of the contact form to Mariëlle: the title of the mail
+contactTitle: Contactformulier
+# Message of the contact form to Mariëlle: the subject, with the subject of the visitor (below) and the name (at most 60 characters)
+contactSubject: 'Contactformulier: {subject} ({name})'
+# Message of the contact form: the subject of a general question
+contactQuestion: Algemene vraag
+# Message of the contact form: the subject of a booking
+contactBooking: Boeking
+# Message of the contact form: the line when the box for the newsletter was ticked (a mail without the box does not have it)
+contactNewsletter: 'Nieuwsbrief aangevinkt: ja'
+# Message of the contact form: the name of the line with the subject (a colon and the value follow)
+labelSubject: Onderwerp
+# Message of the contact form: the name of the line with the name of the visitor
+labelName: Naam
+# Message of the contact form: the name of the line with the e-mail address of the visitor
+labelEmail: E-mailadres
+# Message of the contact form: the name of the message (a colon follows, and the message below it)
+labelMessage: Bericht
+# Message of the contact form, a booking: the name of the line with the date and time
+bookingDateTime: Datum en tijd
+# Message of the contact form, a booking: the name of the line with the place
+bookingPlace: Plaats
+# Message of the contact form, a booking: the name of the line with the occasion
+bookingOccasion: Soort gelegenheid
+# Message of the contact form, a booking: the name of the line with the expected audience
+bookingAudience: Verwacht aantal bezoekers
+# Message of the contact form, a booking: the name of the line with the playing times
+bookingPlayTimes: Speeltijden en duur
+# Message of the contact form, a booking: the name of the line with the budget
+bookingBudget: Budget
+
+# Weekly mail to Mariëlle: the subject when sheet music was requested once
+weeklySubjectOne: 'Bladmuziek deze week: één keer aangevraagd'
+# Weekly mail to Mariëlle: the subject when it was requested several times ({total} is the number)
+weeklySubjectMany: 'Bladmuziek deze week: {total} keer aangevraagd'
+# Weekly mail to Mariëlle: the first line for one request ({list} is the track with its number)
+weeklyOne: 'Deze week is er één keer bladmuziek aangevraagd: {list}.'
+# Weekly mail to Mariëlle: the first line for several requests ({list}: the tracks with their numbers, the most requested first)
+weeklyMany: 'Deze week is er {total} keer bladmuziek aangevraagd: {list}.'
+# Weekly mail to Mariëlle: the period ({sinceLabel} is for example 'zondag 6 december, 20:00')
+weeklySince: Het gaat om de aanvragen sinds {sinceLabel}.
+# Weekly mail to Mariëlle: the sentence that there is nothing personal in it
+weeklyNoNames: In deze mail staan geen namen of e-mailadressen van aanvragers.

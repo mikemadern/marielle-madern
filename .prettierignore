@@ -1,6 +1,7 @@
 .nuxt
 app/texts.generated.ts
 app/texts-generated/
+worker/texts.generated.mjs
 texts/OVERVIEW.md
 .output
 .data

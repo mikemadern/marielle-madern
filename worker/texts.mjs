@@ -1,5 +1,7 @@
-// The texts of the two mails (design/teksten-bladmuziek.md, Tekstschrijver). Only fixed text and the
-// filled-in title and name; everything a visitor types is made safe for HTML here.
+// The mails of the Worker: the layout, the making safe of what a visitor types, the sender and the signature. The sentences are in
+// texts/mails.yml (design/teksten-bladmuziek.md and others, Tekstschrijver); worker/texts.generated.mjs is made from it (pnpm texts).
+// worker/mails-checksum.test.mjs checks every mail as a whole.
+import { mails as M } from './texts.generated.mjs'
 
 export const SENDER = 'Mariëlle Madern <hallo@mariellemadern.nl>'
 export const ADDRESS_MARIELLE = 'hallo@mariellemadern.nl'
@@ -7,8 +9,7 @@ export const ADDRESS_MARIELLE = 'hallo@mariellemadern.nl'
 // Extra paragraph in the mail with the sheet music to the visitor who ticked the box for the newsletter: after 'Ik hoop dat
 // het nummer je iets brengt...' and before 'Veel liefs,'. Without the box it is not there. Fixed text of the Tekstschrijver
 // (design/teksten-nieuwsbrief.md, section 2; decision of the owner 2026-11-26), without data of the visitor.
-export const NEWSLETTER_PARAGRAPH =
-  'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.'
+export const NEWSLETTER_PARAGRAPH = M.visitorNewsletter
 
 const html = (text) =>
   String(text).replace(
@@ -63,18 +64,9 @@ export const paragraphText = (a) => (Array.isArray(a) ? a.map(partText).join('')
 const paragraphsHtml = (texts) => texts.map(paragraphHtml).join('\n')
 
 // The invitation to share a recording, in the mail with the sheet music (design/teksten-bladmuziekmail-delen.md, variant A, decision of the
-// owner 2026-12-12). The addresses of Facebook and Instagram are those of the footer of the site (app/data/channels.ts); a test compares them.
-export const FACEBOOK_URL = 'https://www.facebook.com/marielle.overeem'
-export const INSTAGRAM_URL = 'https://www.instagram.com/mariellemadern/'
-export const SHARE_PARAGRAPH = [
-  'Als je dit nummer hebt gespeeld of gezongen, zou ik het graag horen en zien. Een opname, een foto of een video van de uitvoering mag je mailen naar ',
-  { link: ADDRESS_MARIELLE, href: `mailto:${ADDRESS_MARIELLE}` },
-  ', of delen op ',
-  { link: 'Facebook', href: FACEBOOK_URL },
-  ' of ',
-  { link: 'Instagram', href: INSTAGRAM_URL },
-  '. Laat het me weten als ik het mag delen.',
-]
+// owner 2026-12-12): a list of parts with the links of Mariëlle's address, Facebook and Instagram (the addresses of Facebook and Instagram are
+// those of the footer of the site, app/data/channels.ts; a test compares them).
+export const SHARE_PARAGRAPH = M.visitorShare({ mail: ADDRESS_MARIELLE })
 
 // `content` is HTML that is already safe; `title` is plain text (the title of the mail, made safe here)
 function layout(title, content) {
@@ -134,14 +126,14 @@ export function safeName(name, max = 40) {
 export function mailVisitor({ name, title, newsletter }) {
   const extra = newsletter && NEWSLETTER_PARAGRAPH ? NEWSLETTER_PARAGRAPH : null
   const paragraphs = [
-    safeName(name) ? `Hoi ${safeName(name)},` : 'Hoi,',
-    `Fijn dat je de bladmuziek van ${title} wilt hebben. Je vindt hem in de bijlage.`,
-    'Ik hoop dat het nummer je iets brengt, wanneer je het speelt of zingt.',
+    safeName(name) ? M.greetingName({ name: safeName(name) }) : M.greeting,
+    M.visitorThanks({ title }),
+    M.visitorHope,
     SHARE_PARAGRAPH,
     ...(extra ? [extra] : []),
-    'Veel liefs,',
+    M.closing,
   ]
-  const subject = `De bladmuziek van ${title}`
+  const subject = M.visitorSubject({ title })
   return {
     subject,
     text: [...paragraphs.map(paragraphText), SIGNATURE].join('\n\n'),
@@ -156,15 +148,11 @@ export function mailVisitor({ name, title, newsletter }) {
 export function mailWeeklyCount({ total, list, sinceLabel }) {
   const once = total === 1
   const paragraphs = [
-    once
-      ? `Deze week is er één keer bladmuziek aangevraagd: ${list}.`
-      : `Deze week is er ${total} keer bladmuziek aangevraagd: ${list}.`,
-    `Het gaat om de aanvragen sinds ${sinceLabel}.`,
-    'In deze mail staan geen namen of e-mailadressen van aanvragers.',
+    once ? M.weeklyOne({ list }) : M.weeklyMany({ total: String(total), list }),
+    M.weeklySince({ sinceLabel }),
+    M.weeklyNoNames,
   ]
-  const subject = once
-    ? 'Bladmuziek deze week: één keer aangevraagd'
-    : `Bladmuziek deze week: ${total} keer aangevraagd`
+  const subject = once ? M.weeklySubjectOne : M.weeklySubjectMany({ total: String(total) })
   return {
     subject,
     text: paragraphs.join('\n\n'),
@@ -176,18 +164,18 @@ export function mailWeeklyCount({ total, list, sinceLabel }) {
 // The texts of the Tekstschrijver (design/teksten-contactformulier.md, 2026-11-24). The keys of the subject and
 // the fields are fixed; the labels come from the design.
 export const SUBJECTS = {
-  question: 'Algemene vraag',
-  booking: 'Boeking',
+  question: M.contactQuestion,
+  booking: M.contactBooking,
 }
 
 // The fields that only belong to a booking (all six optional, plain text fields)
 export const BOOKING_FIELDS = {
-  dateTime: 'Datum en tijd',
-  place: 'Plaats',
-  occasion: 'Soort gelegenheid',
-  audience: 'Verwacht aantal bezoekers',
-  playTimes: 'Speeltijden en duur',
-  budget: 'Budget',
+  dateTime: M.bookingDateTime,
+  place: M.bookingPlace,
+  occasion: M.bookingOccasion,
+  audience: M.bookingAudience,
+  playTimes: M.bookingPlayTimes,
+  budget: M.bookingBudget,
 }
 
 // A piece of the visitor for a subject line: without line breaks and control characters, cut off
@@ -198,7 +186,7 @@ const short = (text, max) => [...line(text)].slice(0, max).join('')
 // the name (one line, at most 60 characters): 'Contactformulier: Boeking (Naam)'.
 // With the box for the newsletter ticked one extra line (final text of the Tekstschrijver, design/teksten-contact-nieuwsbrief.md): without it the
 // mail is exactly as before. The same line is for a mail with the sheet music to Mariëlle, if there is one later (on main there is none).
-export const NEWSLETTER_LINE_MARIELLE = 'Nieuwsbrief aangevinkt: ja'
+export const NEWSLETTER_LINE_MARIELLE = M.contactNewsletter
 
 export function mailContactMarielle({ name, email, subject, message, booking, newsletter }) {
   const b = booking ?? {}
@@ -209,22 +197,22 @@ export function mailContactMarielle({ name, email, subject, message, booking, ne
         )
       : []
   const lines = [
-    `Onderwerp: ${SUBJECTS[subject]}`,
-    `Naam: ${line(name)}`,
-    `E-mailadres: ${email}`,
+    `${M.labelSubject}: ${SUBJECTS[subject]}`,
+    `${M.labelName}: ${line(name)}`,
+    `${M.labelEmail}: ${email}`,
     ...(newsletter ? [NEWSLETTER_LINE_MARIELLE] : []),
     ...(fields.length ? ['', ...fields] : []),
     '',
-    'Bericht:',
+    `${M.labelMessage}:`,
     message,
   ]
   return {
-    subject: `Contactformulier: ${SUBJECTS[subject]} (${short(name, 60)})`,
+    subject: M.contactSubject({ subject: SUBJECTS[subject], name: short(name, 60) }),
     text: lines.join('\n'),
     // Same layout as the other mails, without the logo: this mail is a message to Mariëlle, it has no closing. The title is
     // fixed text: the subject contains what the visitor typed.
     html: layout(
-      'Contactformulier',
+      M.contactTitle,
       lines.map((r) => (r === '' ? '<br>' : `<p>${html(r).replace(/\n/g, '<br>')}</p>`)).join('\n'),
     ),
   }
@@ -236,12 +224,12 @@ export function mailContactMarielle({ name, email, subject, message, booking, ne
 // helps someone whose address was used (decision of the Manager). No promise about a response time.
 export function mailContactConfirmation() {
   const paragraphs = [
-    'Hoi,',
-    'Dank je voor je bericht. Het is bij mij aangekomen, en ik reageer zo snel ik kan.',
-    'Heb jij dit bericht niet verstuurd? Dan hoef je niets te doen.',
-    'Veel liefs,',
+    M.greeting,
+    M.confirmationThanks,
+    M.confirmationNotYou,
+    M.closing,
   ]
-  const subject = 'Je bericht aan Mariëlle Madern is binnengekomen'
+  const subject = M.confirmationSubject
   return {
     subject,
     text: [...paragraphs, SIGNATURE].join('\n\n'),
