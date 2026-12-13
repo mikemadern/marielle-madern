@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, test } from 'node:test'
-import { SCHEMA } from './storage.mjs'
+import { SCHEMA, mark } from './storage.mjs'
 import { addDays, amsterdamToUtc, dueSunday, requestList, sinceLabel, weeklyReport } from './weekly.mjs'
 
 const LIST = {
@@ -219,6 +219,66 @@ describe('the weekly mail', () => {
     assert.match(mails[1].body.text, /: Spiegel 1, Wat een liefde 1\./)
     assert.match(mails[1].body.text, /sinds zondag 6 december, 20:00/)
     assert.equal(mails[1].headers['idempotency-key'], 'weekly-2026-12-13')
+  })
+
+  // A request that fails for a moment stays pending, is tried again later (worker/maintenance.mjs) and only then becomes sent: the
+  // moment of that last attempt decides in which mail it counts (mark() sets last_attempt_at like the real flow does)
+  describe('a request that is sent later than it came in', () => {
+    const NEXT = new Date(WINTER.getTime() + 7 * 86_400_000 + 5 * 60_000) // Sunday 13 December 20:05
+    const sunday = (d) => minutes(d, 5)
+
+    test('failed for a moment, sent within 24 hours: counted in the mail of the week in which it was sent, once, and not lost', async () => {
+      const d1 = makeD1()
+      addRow(d1, { subject: 'spiegel', created_at: minutes(WINTER, -2 * 24 * 60).toISOString() }) // another request, sent before the first run
+      const late = addRow(d1, { subject: 'hart-van-glas', status_primary: 'pending', attempts: 1, created_at: minutes(WINTER, -60).toISOString() })
+      assert.equal(await weeklyReport(env(d1), deps(), sunday(WINTER)), 'sent')
+      assert.match(mails[0].body.text, /één keer bladmuziek aangevraagd: Spiegel 1\./) // still pending: not in this mail
+      await mark(env(d1), late.id, 'primary', 'ok', minutes(WINTER, 6 * 60)) // maintenance sends it on Monday 01:00
+      assert.equal(await weeklyReport(env(d1), deps(), NEXT), 'sent')
+      assert.match(mails[1].body.text, /één keer bladmuziek aangevraagd: Hart van glas 1\./)
+      const third = new Date(NEXT.getTime() + 7 * 86_400_000)
+      assert.equal(await weeklyReport(env(d1), deps(), third), 'skipped') // not counted again
+      assert.equal(mails.length, 2)
+    })
+
+    test('came in one week, sent in the next: counted in the next mail only (across the week boundary)', async () => {
+      const d1 = makeD1()
+      const late = addRow(d1, { subject: 'wat-een-liefde', status_primary: 'pending', attempts: 1, created_at: minutes(WINTER, -3 * 24 * 60).toISOString() })
+      await mark(env(d1), late.id, 'primary', 'ok', minutes(WINTER, 24 * 60)) // sent on Monday 20:00, after the run of Sunday
+      assert.equal(await weeklyReport(env(d1), deps(), sunday(WINTER)), 'skipped') // no mail, so no loss: the marker only closes the window
+      assert.equal(mails.length, 0)
+      assert.equal(await weeklyReport(env(d1), deps(), NEXT), 'sent')
+      assert.match(mails[0].body.text, /één keer bladmuziek aangevraagd: Wat een liefde 1\./)
+    })
+
+    test('a request that fails for good never counts, also not when it came in in the window', async () => {
+      const d1 = makeD1()
+      const bad = addRow(d1, { subject: 'spiegel', status_primary: 'pending', attempts: 1, created_at: minutes(WINTER, -60).toISOString() })
+      addRow(d1, { subject: 'hart-van-glas', created_at: minutes(WINTER, -120).toISOString(), last_attempt_at: minutes(WINTER, -120).toISOString() })
+      await mark(env(d1), bad.id, 'primary', 'permanent', minutes(WINTER, 2 * 60)) // permanent error after the run
+      await weeklyReport(env(d1), deps(), sunday(WINTER))
+      assert.equal(await weeklyReport(env(d1), deps(), NEXT), 'skipped')
+      assert.deepEqual(mails.map((m) => /: (.*)\./.exec(m.body.text)?.[1]), ['Hart van glas 1'])
+    })
+
+    test('a double run in the same evening: one mail; a request sent between the two runs counts in the next week, once', async () => {
+      const d1 = makeD1()
+      addRow(d1, { subject: 'spiegel', created_at: minutes(WINTER, -300).toISOString(), last_attempt_at: minutes(WINTER, -300).toISOString() })
+      const late = addRow(d1, { subject: 'hart-van-glas', status_primary: 'pending', attempts: 1, created_at: minutes(WINTER, -60).toISOString() })
+      assert.equal(await weeklyReport(env(d1), deps(), sunday(WINTER)), 'sent')
+      await mark(env(d1), late.id, 'primary', 'ok', minutes(WINTER, 8)) // sent after the run
+      assert.equal(await weeklyReport(env(d1), deps(), minutes(WINTER, 10)), 'done')
+      assert.equal(mails.length, 1)
+      assert.equal(await weeklyReport(env(d1), deps(), NEXT), 'sent')
+      assert.match(mails[1].body.text, /één keer bladmuziek aangevraagd: Hart van glas 1\./)
+    })
+
+    test('a row without the moment of the last attempt falls back to the day it came in', async () => {
+      const d1 = makeD1()
+      addRow(d1, { subject: 'spiegel', created_at: minutes(WINTER, -60).toISOString(), last_attempt_at: null })
+      await weeklyReport(env(d1), deps(), sunday(WINTER))
+      assert.match(mails[0].body.text, /Spiegel 1\./)
+    })
   })
 
   test('across the change of the year the line has the year of the week before', async () => {
