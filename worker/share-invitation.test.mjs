@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import {
-  FACEBOOK_URL,
-  INSTAGRAM_URL,
   SHARE_PARAGRAPH,
   mailVisitor,
   paragraphHtml,
   paragraphText,
 } from './texts.mjs'
+
+// The addresses in the invitation (texts/mails.yml, visitorShare): the mail address, Facebook and Instagram
+const [, FACEBOOK_URL, INSTAGRAM_URL] = SHARE_PARAGRAPH.filter((p) => typeof p !== 'string').map((p) => p.href)
 
 describe('the addresses in the invitation', () => {
   test('they are the addresses of the footer of the site (app/data/channels.ts)', () => {

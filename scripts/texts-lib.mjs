@@ -122,17 +122,19 @@ const pieceCode = (piece) =>
     .filter((p) => p !== '""')
     .join(' + ') || '""'
 
-// The value of one text as code: a string, a function (with {placeholders}), parts (with marks), or a function that gives parts
-function valueCode(text) {
+// The value of one text as code: a string, a function (with {placeholders}), parts (with marks), or a function that gives parts.
+// `typed` is true for the TypeScript of the app, false for the plain JavaScript of the Worker.
+function valueCode(text, typed = true) {
   const names = placeholdersOf(text)
   const parts = partsOf(text)
   const plain = parts.every((p) => typeof p === 'string')
   if (!names.length && plain) return quote(text)
-  const params = names.length ? `({ ${names.join(', ')} }: { ${names.map((n) => `${n}: string`).join('; ')} }) => ` : ''
+  const params = names.length ? `({ ${names.join(', ')} }${typed ? `: { ${names.map((n) => `${n}: string`).join('; ')} }` : ''}) => ` : ''
   if (plain) return `${params}${pieceCode(text)}`
   const list = parts
     .map((p) => (typeof p === 'string' ? pieceCode(p) : 'bold' in p ? `{ bold: ${pieceCode(p.bold)} }` : `{ link: ${pieceCode(p.link)}, href: ${pieceCode(p.href)} }`))
     .join(', ')
+  if (!typed) return `${params}[${list}]`
   return names.length ? `${params}[${list}] as readonly RichPart[]` : `[${list}] as const`
 }
 
@@ -140,13 +142,13 @@ const GENERATED = 'Made by scripts/texts.mjs from texts/*.yml. Do not edit by ha
 const RICH_PART = 'export type RichPart = string | { readonly bold: string } | { readonly link: string; readonly href: string }'
 
 // The lines of one topic: `export const cookie = { ... } as const`
-function topicLines(t) {
-  return [`export const ${t.name} = {`, ...t.entries.map((e) => `  ${e.key}: ${valueCode(e.text)},`), '} as const', '']
+function topicLines(t, typed = true) {
+  return [`export const ${t.name} = {`, ...t.entries.map((e) => `  ${e.key}: ${valueCode(e.text, typed)},`), typed ? '} as const' : '}', '']
 }
 
 // The module with all texts in one file (used by the tests)
 export function generateModule(topics) {
-  return [`// ${GENERATED}`, '', RICH_PART, '', ...topics.flatMap(topicLines)].join('\n')
+  return [`// ${GENERATED}`, '', RICH_PART, '', ...topics.flatMap((t) => topicLines(t))].join('\n')
 }
 
 // The files that are written: { path (below app/): content }. `texts.generated.ts` is what the components import; it only gives the
@@ -161,6 +163,11 @@ export function generateFiles(topics) {
   return files
 }
 
+// The module for the Worker (worker/texts.generated.mjs): plain JavaScript, only the given topics (the mails). The Worker does not use Nuxt.
+export function generateWorkerFile(topics) {
+  return [`// ${GENERATED}`, '', ...topics.flatMap((t) => topicLines(t, false))].join('\n')
+}
+
 // Where the texts are used: files is { path: source }. A topic is imported as `import { cookie as T } from '~/texts.generated'`
 // (or without `as`); a use is `T.key`. Returns { used: { topic: { key: [paths] } }, missing: [{ path, topic, key }] }
 export function findUsage(topics, files) {
@@ -168,7 +175,7 @@ export function findUsage(topics, files) {
   const missing = []
   for (const t of topics) used[t.name] = {}
   for (const [path, source] of Object.entries(files)) {
-    for (const imp of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"](?:~|\.\.?)\/(?:[\w./-]*\/)?texts\.generated['"]/g))
+    for (const imp of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"](?:~|\.\.?)\/(?:[\w./-]*\/)?texts\.generated(?:\.mjs)?['"]/g))
       for (const item of imp[1].split(',')) {
         const m = item.trim().match(/^([A-Za-z]\w*)(?:\s+as\s+([A-Za-z]\w*))?$/)
         if (!m) continue

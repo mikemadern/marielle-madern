@@ -116,6 +116,9 @@ describe('the sign-up for the newsletter at the contact form', () => {
     assert.equal(THANKS['sheet-music'].newsletterLine, undefined)
     assert.equal(THANKS.newsletter.newsletterLine, undefined)
     assert.equal(contactTexts().confirmationNewsletter, THANKS.contact.newsletterLine)
+    // and the paragraph in the mail with the sheet music for a visitor who ticked the box (texts/mails.yml)
+    const { topics } = readCatalogue({ 'mails.yml': readFileSync(new URL('../texts/mails.yml', import.meta.url), 'utf-8') })
+    assert.equal(topics[0].entries.find((e) => e.key === 'visitorNewsletter').text, THANKS.contact.newsletterLine)
   })
 
   test('the texts of the box: no em dash, no word that promises more than the box does, and the line under the button no longer says alleen', () => {

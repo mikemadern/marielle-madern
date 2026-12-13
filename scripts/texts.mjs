@@ -3,10 +3,12 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkCatalogue, findUsage, generateFiles, overviewMarkdown, readCatalogue } from './texts-lib.mjs'
+import { checkCatalogue, findUsage, generateFiles, generateWorkerFile, overviewMarkdown, readCatalogue } from './texts-lib.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dir = join(root, 'texts')
+// The topics that only the Worker uses (the mails): they get worker/texts.generated.mjs and no module in app/
+const WORKER_TOPICS = ['mails']
 const checkOnly = process.argv.includes('--check')
 
 const files = Object.fromEntries(
@@ -19,17 +21,18 @@ const { topics, errors } = readCatalogue(files)
 const checked = checkCatalogue(topics, files['words.yml'])
 errors.push(...checked.errors)
 
-// The code that uses the texts (app/ now; the Worker joins when the mails move)
+// The code that uses the texts (app/ and worker/)
 const code = {}
 function walk(map) {
   for (const item of readdirSync(map, { withFileTypes: true })) {
     const path = join(map, item.name)
     if (item.isDirectory()) {
       if (item.name !== 'texts-generated') walk(path)
-    } else if (/\.(vue|ts|mjs)$/.test(item.name) && item.name !== 'texts.generated.ts') code[relative(root, path)] = readFileSync(path, 'utf-8')
+    } else if (/\.(vue|ts|mjs)$/.test(item.name) && item.name !== 'texts.generated.ts' && item.name !== 'texts.generated.mjs' && !item.name.endsWith('.test.mjs')) code[relative(root, path)] = readFileSync(path, 'utf-8')
   }
 }
 walk(join(root, 'app'))
+walk(join(root, 'worker'))
 const { used, missing } = findUsage(topics, code)
 for (const m of missing) errors.push(`${m.path}: uses ${m.topic}.${m.key}, which is not in texts/`)
 
@@ -43,7 +46,8 @@ if (errors.length) {
 }
 if (!checkOnly) {
   rmSync(join(root, 'app', 'texts-generated'), { recursive: true, force: true })
-  for (const [path, content] of Object.entries(generateFiles(topics))) {
+  writeFileSync(join(root, 'worker', 'texts.generated.mjs'), generateWorkerFile(topics.filter((t) => WORKER_TOPICS.includes(t.name))))
+  for (const [path, content] of Object.entries(generateFiles(topics.filter((t) => !WORKER_TOPICS.includes(t.name))))) {
     mkdirSync(dirname(join(root, 'app', path)), { recursive: true })
     writeFileSync(join(root, 'app', path), content)
   }

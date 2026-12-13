@@ -9,6 +9,7 @@ dist
 # The texts module and the overview that scripts/texts.mjs makes from texts/*.yml (pnpm texts)
 app/texts.generated.ts
 app/texts-generated/
+worker/texts.generated.mjs
 texts/OVERVIEW.md
 
 # Node dependencies
