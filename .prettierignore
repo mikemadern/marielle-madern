@@ -1,4 +1,7 @@
 .nuxt
+app/texts.generated.ts
+app/texts-generated/
+texts/OVERVIEW.md
 .output
 .data
 node_modules

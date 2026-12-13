@@ -6,6 +6,11 @@
 .cache
 dist
 
+# The texts module and the overview that scripts/texts.mjs makes from texts/*.yml (pnpm texts)
+app/texts.generated.ts
+app/texts-generated/
+texts/OVERVIEW.md
+
 # Node dependencies
 node_modules
 
