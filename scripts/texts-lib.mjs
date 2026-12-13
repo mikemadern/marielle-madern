@@ -136,20 +136,29 @@ function valueCode(text) {
   return names.length ? `${params}[${list}] as readonly RichPart[]` : `[${list}] as const`
 }
 
-// The module with all texts (app/texts.generated.ts)
+const GENERATED = 'Made by scripts/texts.mjs from texts/*.yml. Do not edit by hand (change the YAML; pnpm texts makes this file again).'
+const RICH_PART = 'export type RichPart = string | { readonly bold: string } | { readonly link: string; readonly href: string }'
+
+// The lines of one topic: `export const cookie = { ... } as const`
+function topicLines(t) {
+  return [`export const ${t.name} = {`, ...t.entries.map((e) => `  ${e.key}: ${valueCode(e.text)},`), '} as const', '']
+}
+
+// The module with all texts in one file (used by the tests)
 export function generateModule(topics) {
-  const lines = [
-    '// Made by scripts/texts.mjs from texts/*.yml. Do not edit by hand (change the YAML; pnpm texts makes this file again).',
-    '',
-    'export type RichPart = string | { readonly bold: string } | { readonly link: string; readonly href: string }',
-    '',
-  ]
-  for (const t of topics) {
-    lines.push(`export const ${t.name} = {`)
-    for (const e of t.entries) lines.push(`  ${e.key}: ${valueCode(e.text)},`)
-    lines.push('} as const', '')
+  return [`// ${GENERATED}`, '', RICH_PART, '', ...topics.flatMap(topicLines)].join('\n')
+}
+
+// The files that are written: { path (below app/): content }. `texts.generated.ts` is what the components import; it only gives the
+// topics on from one module per topic (`texts-generated/<topic>.ts`), so that a page only loads the topics it uses: the cookie
+// texts must not travel with the texts of a form, and a form must not be loaded because a page needs one link text.
+export function generateFiles(topics) {
+  const files = {
+    'texts.generated.ts': [`// ${GENERATED}`, '', RICH_PART, '', ...topics.map((t) => `export { ${t.name} } from './texts-generated/${t.file.replace(/\.yml$/, '')}'`), ''].join('\n'),
   }
-  return lines.join('\n')
+  for (const t of topics)
+    files[`texts-generated/${t.file.replace(/\.yml$/, '')}.ts`] = [`// ${GENERATED}`, '', "import type { RichPart } from '~/texts.generated'", '', ...topicLines(t)].join('\n')
+  return files
 }
 
 // Where the texts are used: files is { path: source }. A topic is imported as `import { cookie as T } from '~/texts.generated'`
