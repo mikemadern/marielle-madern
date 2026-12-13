@@ -1,0 +1,52 @@
+# The parts of the site that are on every page: the link to skip to the content, the header and its menu, the footer, and the error page
+# (components SiteHeader.vue and SiteFooter.vue, app.vue, error.vue). The heading and the line of the newsletter strip in the footer are here
+# too; the texts of the form itself are in newsletter.yml.
+
+# Link at the very top that skips to the content (first stop for the keyboard, also on the error page)
+skipLink: Ga naar de inhoud
+# Header: the name of the logo link for screen readers
+homeLink: Mariëlle Madern, naar de homepage
+# Header: the name of the menu button on a phone (screen readers; the button shows an icon)
+menuButton: Menu
+# Header: the name of the menu for screen readers
+mainMenu: Hoofdmenu
+# Header and footer: the link to the page about Mariëlle
+navAbout: Over mij
+# Header and footer: the link to the page with the music
+navMusic: Over de muziek
+# Header, footer (twice): the link to the contact page
+navContact: Contact
+# Footer, the strip at the top: the heading above the sign-up form
+newsletterHeading: Nieuwsbrief
+# Footer, the strip at the top: the line under the heading
+newsletterLine: Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.
+# Footer: the heading above the quick links
+quickHeading: Snel naar
+# Footer: the heading above the list of tracks
+musicHeading: De muziek die ik maak
+# Footer: the heading above the e-mail address
+contactHeading: Neem contact op
+# Footer: the heading above the links to Facebook, Instagram and the others
+followHeading: Volg mij
+# Footer, the bottom line: the copyright line ({year} is the year, from the day of the build and then the current year)
+copyright: Copyright {year} Mariëlle Madern - alle rechten voorbehouden
+# Footer, the bottom line: the name of the group of links for screen readers
+legalMenu: Privacy en contact
+# Footer, the bottom line: the link to the privacy statement
+privacy: Privacy
+# Footer, the bottom line: the button that opens the cookie settings (the same words as cookie.yml footerButton; the footer must not load the cookie texts, so they are here too and a test compares them)
+cookieSettings: Cookie-instellingen
+# Error page: the heading when the page does not exist
+errorNotFoundTitle: Pagina niet gevonden
+# Error page: the heading for any other error
+errorOtherTitle: Er is iets misgegaan
+# Error page: the title in the browser tab ({title} is one of the two headings above)
+errorPageTitle: '{title} - Mariëlle Madern'
+# Error page: the explanation when the page does not exist
+errorNotFoundText: Deze pagina bestaat niet (meer). Misschien is het adres veranderd of is er een typfout gemaakt.
+# Error page: the explanation for any other error
+errorOtherText: Probeer het later nog eens.
+# Error page: the button to the home page
+errorHome: Naar de homepage
+# Error page: the link to the music page
+errorMusic: Of lees het verhaal achter de muziek

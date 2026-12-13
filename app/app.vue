@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { site as T } from '~/texts.generated'
+
 // Every page supplies the full title, as in documenten/inhoud/seo.md. No template.
 useHead({ titleTemplate: '%s' })
 
@@ -8,7 +10,7 @@ useAdobeFont()
 
 <template>
   <div class="page">
-    <a class="skip-link" href="#main-content">Ga naar de inhoud</a>
+    <a class="skip-link" href="#main-content">{{ T.skipLink }}</a>
     <CookieManager />
     <SiteHeader />
     <main id="main-content" tabindex="-1">
