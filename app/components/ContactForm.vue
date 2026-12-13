@@ -7,7 +7,7 @@
 // (`useTurnstile`, action `contact`), sending with the states (`useFormSubmission`), `FormField`
 // and `FormMessage`.
 import { BOOKING_FIELDS } from '~/booking-fields'
-import { MAIL } from '~/sheet-music-texts'
+import { MAIL } from '~/contact-mail'
 import { contact as T } from '~/texts.generated'
 import { THANKS_PATHS } from '~/thanks-paths'
 

@@ -1,0 +1,41 @@
+# The sheet music form at the bottom of a track page (component SheetMusicForm.vue), from design/teksten-bladmuziek.md (Tekstschrijver;
+# 'Bezig met versturen' from the Designer). {mail} is the e-mail address of Mariëlle: the code gives it (it stays in content, not in a text).
+
+# Heading of the form
+heading: Bladmuziek van dit nummer
+# The line under the heading: what happens after filling in the form
+line: Vul je naam en e-mailadres in, dan stuur ik de bladmuziek van dit nummer naar je toe. Dat is gratis.
+# Field: the label of the name
+name: Naam
+# Field: the label of the e-mail address
+email: E-mailadres
+# Box for the newsletter: the label
+newsletter: Ik wil de nieuwsbrief ontvangen.
+# Box for the newsletter: the name for screen readers
+newsletterAria: Ik wil de nieuwsbrief ontvangen (optioneel)
+# Box for the newsletter: the line under the label (TO BE CONFIRMED by Mariëlle: how often the newsletter appears and what is in it; only the first sentence of the Tekstschrijver is here)
+newsletterExplanation: Met de nieuwsbrief hou ik je op de hoogte van nieuwe muziek en activiteiten.
+# Without JavaScript, or when the script does not load: the form is off and this line shows the address (proposal of the Developer, not yet approved by the Tekstschrijver)
+withoutScript: Het formulier heeft JavaScript nodig. Zonder JavaScript kun je mailen naar {mail} en het nummer noemen waar je de bladmuziek voor wilt.
+# Button: send
+button: Stuur mij de bladmuziek
+# Button: the name while the request is being sent
+buttonBusy: Bezig met versturen
+# Under the button: what the address is used for, and the link to the privacy statement
+explanation: Ik vraag je e-mailadres alleen om de bladmuziek naar je te sturen. Je adres gebruik ik voor niets anders. Lees hoe ik met je gegevens omga in de [privacyverklaring](/privacy/).
+# Error under the name field: nothing filled in
+nameEmpty: Vul je naam in.
+# Error under the e-mail field: nothing filled in
+emailEmpty: Vul je e-mailadres in.
+# Error under the e-mail field: the address does not look right
+emailInvalid: Dit e-mailadres lijkt niet te kloppen. Controleer het, dan probeer je het nog eens.
+# Error: too many tries in a short time
+tooOften: 'Even geduld: probeer het over een minuutje nog eens.'
+# Error: busy or switched off for everyone (503), with the address as a link
+busy: Het versturen lukt nu even niet. Probeer het later nog eens, of mail me op [{mail}](mailto:{mail}).
+# Error: something else went wrong, with the address as a link
+error: Er ging iets mis bij het versturen. Probeer het nog eens, of mail [{mail}](mailto:{mail}) en vermeld het nummer waar je de bladmuziek voor wilt.
+# Thank-you message: the heading
+confirmationHeading: Dank je wel.
+# Thank-you message: the request was sent
+bevestiging: De bladmuziek is naar je e-mailadres verstuurd. Kijk ook in je spam of ongewenste mail als hij niet in je postvak staat.
