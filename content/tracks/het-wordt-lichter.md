@@ -14,9 +14,9 @@ youtube: FriX3aj-rdg
 spotify: 7002aUZfOWt0ObYHtwRn4X
 appleMusic: https://music.apple.com/nl/album/het-wordt-lichter/6779930149?i=6779930150
 story: |
-  In dit lied klinkt piekeren: "continu denken", "wikken en wegen", en vastzitten "hier in m’n hoofd". Het refrein zoekt een andere richting: het wordt lichter, ruimer, mooier en beter als het licht wordt omarmd, niet langer wordt vastgehouden, de liefde wordt toegelaten en er durf is om te leven. Het lied eindigt met "Samen met jou wil ik leven".
+  Regelmatig loop ik zo vast in mijn denken, in ideeën, in verlangens, en is daar iedere keer een reden om iets niet te doen. Die redenen worden onderwater aangemoedigd door angst. Wat als dit? En wat als dat? Als je dit herkent is dit lied ook een aanmoediging voor jou! Omarm het Licht, laat een beetje los, laat de Liefde toe en durf te Leven.
 special: |
-  Het refrein bestaat uit vier paren: wat er verandert (lichter, ruimer, mooier, beter) en wat daarvoor nodig is (het licht omarmen, niet langer vasthouden, de liefde toelaten, durven leven). De titel is de eerste regel van dat refrein. In de tweede strofe kijkt het lied naar iemand die speelt, en daarna klinkt "Zo wil ik leven"; in dit lied klinkt dat als een keerpunt tussen piekeren en leven. Het slot keert naar die ander terug: "Samen met jou wil ik leven".
+  Ik ben een enorme denker en in al die gedachten schuilen ook angsten die me gevangen kunnen houden in waar ik zit. In tegenstelling tot mijn kinderen, die allerlei nieuwe dingen proberen, bang of niet, houd ik het vaak toch bij denken, wellicht een beetje dromen maar meer niet. Wat is het heerlijk om al die gedachten en afwegingen eens te laten voor wat ze zijn en gewoon te kiezen en te gaan. Steeds vaker zet ik kleine of grotere angsten opzij en durf ik het leven lichter, ruimer en mooier te leven.
 lyrics: |
   Er zijn meerdere kanten
   En meerdere wegen
