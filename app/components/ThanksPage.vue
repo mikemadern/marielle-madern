@@ -5,9 +5,9 @@
 // history.state (see app/thanks-texts.ts) and is only read in the browser: at an in-app transition when the page is made, and after a
 // reload or a direct load once the page has been hydrated (then the text switches to the variant of the request).
 // The page is not indexed (noindex in the meta tag and in public/_headers) and is not linked anywhere.
+import { THANKS } from '~/thanks-content'
 import {
   readThanksState,
-  THANKS,
   THANKS_LINKS,
   type ThanksForm,
   type ThanksState,
@@ -60,7 +60,7 @@ const trackTitle = computed(() =>
 )
 const confirmation = computed(() =>
   trackTitle.value && texts.confirmationWithTrack
-    ? texts.confirmationWithTrack.replace('{title}', trackTitle.value)
+    ? texts.confirmationWithTrack({ title: trackTitle.value })
     : texts.confirmation,
 )
 </script>

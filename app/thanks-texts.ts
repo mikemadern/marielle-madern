@@ -1,12 +1,12 @@
-// The texts of the thank-you pages after a form (design/teksten-bedanktpagina.md, Tekstschrijver, 2026-11-30). All fixed text is here,
-// so that a change can be made in one place. The values are Dutch (visible texts); the keys are English.
-// Every page has the same keys. `{title}` in `confirmationWithTrack` is replaced by the title of the track.
+// The types, the addresses of the buttons and the state of the thank-you pages after a form (design/teksten-bedanktpagina.md). The texts are in
+// texts/thanks.yml (app/thanks-content.ts gives them per form). Every page has the same keys; `confirmationWithTrack` is a function that
+// takes the title of the track.
 export interface ThanksTexts {
   title: string
   description: string
   heading: string
   confirmation: string
-  confirmationWithTrack?: string
+  confirmationWithTrack?: (values: { title: string }) => string
   whatNow: string
   nextStep: string
   delayed: string
@@ -18,53 +18,6 @@ export interface ThanksTexts {
 }
 
 export type ThanksForm = 'sheet-music' | 'contact' | 'newsletter'
-
-export const THANKS: Record<ThanksForm, ThanksTexts> = {
-  'sheet-music': {
-    title: 'Bladmuziek aangevraagd - Mariëlle Madern',
-    description:
-      'De bladmuziek is naar je e-mailadres verstuurd. Kijk ook in je spam of ongewenste mail.',
-    heading: 'Dank je wel.',
-    confirmation: 'De bladmuziek is naar je e-mailadres verstuurd.',
-    confirmationWithTrack: 'Je mail met de bladmuziek van ‘{title}’ is verstuurd.',
-    whatNow: 'Kijk ook in je spam of ongewenste mail als hij niet in je postvak staat.',
-    nextStep: 'Terug naar de nummers',
-    delayed: 'Je aanvraag is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.',
-    directHeading: 'Niets aangevraagd.',
-    directText: 'Kies een nummer om de bladmuziek aan te vragen.',
-    directButton: 'Terug naar de nummers',
-  },
-  contact: {
-    title: 'Bericht verzonden - Mariëlle Madern',
-    description:
-      'Je bericht is aangekomen bij Mariëlle. Er komt een bevestiging naar je e-mailadres.',
-    heading: 'Dank je wel.',
-    confirmation: 'Je bericht is aangekomen.',
-    whatNow:
-      'Je krijgt een bevestiging per e-mail. Ik reageer zo snel ik kan. Kijk ook in je spam of ongewenste mail als je de bevestiging niet ziet.',
-    nextStep: 'Terug naar de startpagina',
-    delayed: 'Je bericht is binnen. De mail komt iets later aan. Je hoeft niets opnieuw te doen.',
-    newsletterLine:
-      'Je bent ook aangemeld voor de nieuwsbrief. Via de link onderaan elke nieuwsbrief kun je je weer afmelden.',
-    directHeading: 'Nog geen bericht.',
-    directText: 'Stuur een bericht via het contactformulier.',
-    directButton: 'Terug naar de startpagina',
-  },
-  newsletter: {
-    title: 'Nieuwsbrief - Mariëlle Madern',
-    description:
-      'Je bent aangemeld voor de nieuwsbrief van Mariëlle Madern. Je kunt je altijd afmelden.',
-    heading: 'Dank je wel.',
-    confirmation: 'Je bent aangemeld voor de nieuwsbrief.',
-    whatNow:
-      'Er komt geen bevestigingsmail. Afmelden kan altijd via de link onderaan elke nieuwsbrief.',
-    nextStep: 'Naar Over de muziek',
-    delayed: 'Je aanmelding is binnen. In elke nieuwsbrief staat een link om je af te melden.',
-    directHeading: 'Niet aangemeld.',
-    directText: 'Je kunt je aanmelden voor de nieuwsbrief via de strook onderaan de startpagina.',
-    directButton: 'Terug naar de startpagina',
-  },
-}
 
 // Where the buttons go: the next step after a request, and the way back from a direct visit
 export const THANKS_LINKS: Record<ThanksForm, { next: string; direct: string }> = {
