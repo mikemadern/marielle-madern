@@ -3,8 +3,15 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { readFileSync } from 'node:fs'
+import { readCatalogue } from '../scripts/texts-lib.mjs'
 import { readThanksState, THANKS, THANKS_LINKS } from '../app/thanks-texts.ts'
 import { THANKS_PATHS } from '../app/thanks-paths.ts'
+
+// The texts of the contact form (texts/contact.yml) as { key: text }
+const contactTexts = () => {
+  const { topics } = readCatalogue({ 'contact.yml': readFileSync(new URL('../texts/contact.yml', import.meta.url), 'utf-8') })
+  return Object.fromEntries(topics[0].entries.map((e) => [e.key, e.text]))
+}
 
 describe('readThanksState', () => {
   test('a valid state for the same form is read', () => {
@@ -108,16 +115,15 @@ describe('the sign-up for the newsletter at the contact form', () => {
     assert.ok(THANKS.contact.newsletterLine.startsWith('Je bent ook aangemeld voor de nieuwsbrief.'))
     assert.equal(THANKS['sheet-music'].newsletterLine, undefined)
     assert.equal(THANKS.newsletter.newsletterLine, undefined)
-    const source = readFileSync(new URL('../app/contact-texts.ts', import.meta.url), 'utf-8')
-    const inline = source.match(/confirmationNewsletter:\s*'([^']+)'/)[1]
-    assert.equal(inline, THANKS.contact.newsletterLine)
+    assert.equal(contactTexts().confirmationNewsletter, THANKS.contact.newsletterLine)
   })
 
   test('the texts of the box: no em dash, no word that promises more than the box does, and the line under the button no longer says alleen', () => {
-    const source = readFileSync(new URL('../app/contact-texts.ts', import.meta.url), 'utf-8')
-    assert.match(source, /newsletter: 'Ik wil ook de nieuwsbrief ontvangen\.'/)
-    assert.match(source, /newsletterExplanation: 'Je kunt je altijd weer afmelden\.'/)
-    const explanation = source.match(/explanationFor:\s*'([^']+)'/)[1]
+    const source = readFileSync(new URL('../texts/contact.yml', import.meta.url), 'utf-8')
+    const texts = contactTexts()
+    assert.equal(texts.newsletter, 'Ik wil ook de nieuwsbrief ontvangen.')
+    assert.equal(texts.newsletterExplanation, 'Je kunt je altijd weer afmelden.')
+    const explanation = texts.explanation
     assert.ok(!/\balleen\b/.test(explanation))
     assert.ok(
       explanation.includes('Vink je het vakje voor de nieuwsbrief aan, dan gebruik ik je naam en je e-mailadres ook daarvoor.'),

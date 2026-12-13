@@ -6,11 +6,10 @@
 // The same building blocks as the sheet music form: Turnstile only loads when the form is used
 // (`useTurnstile`, action `contact`), sending with the states (`useFormSubmission`), `FormField`
 // and `FormMessage`.
-import { BOOKING_FIELDS, MAIL, TEXTS } from '~/contact-texts'
+import { BOOKING_FIELDS } from '~/booking-fields'
+import { MAIL } from '~/sheet-music-texts'
+import { contact as T } from '~/texts.generated'
 import { THANKS_PATHS } from '~/thanks-paths'
-
-const T = TEXTS
-const F = TEXTS.errors
 
 type FormError = 'nameEmpty' | 'emailEmpty' | 'emailInvalid' | 'messageEmpty'
 
@@ -157,10 +156,10 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       @focusin="load"
     >
       <!-- Only text in noscript (no elements): otherwise hydration does not match what the browser sees -->
-      <noscript class="card__line">{{ T.withoutScript }}</noscript>
+      <noscript class="card__line">{{ T.withoutScript({ mail: MAIL }) }}</noscript>
       <!-- If the script does not load, there is a form that does nothing: after a few seconds the same
            explanation then appears (CSS only, so no hydration difference). If the page has loaded, this line disappears. -->
-      <p v-if="!ready" class="card__line without-script">{{ T.withoutScript }}</p>
+      <p v-if="!ready" class="card__line without-script">{{ T.withoutScript({ mail: MAIL }) }}</p>
 
       <fieldset class="consent">
         <legend class="consent__heading">{{ T.subject }}</legend>
@@ -226,7 +225,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         id="contact-name"
         error-id="contact-name-error"
         :label="T.name"
-        :error="nameError ? F[nameError] : null"
+        :error="nameError ? T.nameEmpty : null"
       >
         <input
           id="contact-name"
@@ -249,7 +248,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         id="contact-email"
         error-id="contact-email-error"
         :label="T.email"
-        :error="emailError ? F[emailError] : null"
+        :error="emailError === 'emailEmpty' ? T.emailEmpty : emailError === 'emailInvalid' ? T.emailInvalid : null"
       >
         <input
           id="contact-email"
@@ -275,7 +274,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
         id="contact-message"
         error-id="contact-message-error"
         :label="T.message"
-        :error="messageError ? F[messageError] : null"
+        :error="messageError ? T.messageEmpty : null"
       >
         <textarea
           id="contact-message"
@@ -329,15 +328,9 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 
       <div role="alert" class="holder">
         <FormMessage v-if="melding" kind="error">
-          <p v-if="melding === 'teVaak'">{{ F.tooOften }}</p>
-          <p v-else-if="melding === 'druk'">
-            {{ F.busy }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
-            >{{ F.busyAfter }}
-          </p>
-          <p v-else>
-            {{ F.error }}<a :href="`mailto:${MAIL}`">{{ MAIL }}</a
-            >{{ F.errorAfter }}
-          </p>
+          <p v-if="melding === 'teVaak'">{{ T.tooOften }}</p>
+          <p v-else-if="melding === 'druk'"><RichText :value="T.busy({ mail: MAIL })" /></p>
+          <p v-else><RichText :value="T.error({ mail: MAIL })" /></p>
         </FormMessage>
       </div>
 
@@ -354,8 +347,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
       </button>
 
       <p :id="explanationId" class="card__explanation">
-        {{ T.explanationFor }}<NuxtLink to="/privacy/">{{ T.explanationLink }}</NuxtLink
-        >{{ T.explanationAfter }}
+        <RichText :value="T.explanation" />
       </p>
     </form>
   </section>
@@ -388,7 +380,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
   line-height: 1.5;
 }
 
-.card__explanation a {
+.card__explanation :deep(a) {
   color: var(--link);
   text-underline-offset: 0.15em;
 }
