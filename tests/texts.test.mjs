@@ -2,7 +2,7 @@
 // Run: pnpm test:app
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { checkCatalogue, findUsage, generateFiles, generateModule, overviewMarkdown, partsOf, placeholdersOf, readCatalogue, textProblems, topicName } from '../scripts/texts-lib.mjs'
+import { checkCatalogue, findUsage, generateFiles, generateModule, generateWorkerFile, overviewMarkdown, partsOf, placeholdersOf, readCatalogue, textProblems, topicName } from '../scripts/texts-lib.mjs'
 
 const yaml = `# About the file.
 
@@ -140,6 +140,19 @@ describe('generateFiles', () => {
     assert.match(files['texts.generated.ts'], /export \{ sheetMusic \} from '\.\/texts-generated\/sheet-music'/)
     assert.match(files['texts-generated/cookie.ts'], /export const cookie = \{\n {2}one: "Een",\n\} as const/)
     assert.ok(!files['texts-generated/cookie.ts'].includes('two:'))
+  })
+})
+
+describe('generateWorkerFile', () => {
+  const { topics } = readCatalogue({ 'mails.yml': 'hi: Hoi {name},\nbye: Veel liefs,\nmailMe: Mail me op [{mail}](mailto:{mail}).\n' })
+  const code = generateWorkerFile(topics)
+
+  test('plain JavaScript (no types) with the same placeholders, for the Worker', () => {
+    assert.ok(!code.includes(': string') && !code.includes(' as const') && !code.includes('import type'))
+    const mails = new Function(code.replace('export const', 'const') + '\nreturn mails')()
+    assert.equal(mails.hi({ name: 'Anna' }), 'Hoi Anna,')
+    assert.equal(mails.bye, 'Veel liefs,')
+    assert.deepEqual(mails.mailMe({ mail: 'x@y.example' }), ['Mail me op ', { link: 'x@y.example', href: 'mailto:x@y.example' }, '.'])
   })
 })
 
