@@ -19,3 +19,6 @@ overrides:
   # GHSA-px8p-9vwx-vf98 (medium), via @shuding/opentype.js (satori, nuxt-og-image), which asks for fflate ^0.7.3. 0.7.5 is
   # the safe version within the same series (0.8.3 would fall outside what opentype.js asks for).
   'fflate@>=0.7.0 <0.7.5': ^0.7.5
+  # GHSA-37g9-w4hg-h9qr (high), via @nuxt/content > socket.io-client > engine.io-client, which asks for ws ~8.21. 8.23.1 is the safe
+  # version in the same major series (it is already in the tree, via @nuxt/devtools). Only the live preview of @nuxt/content uses it.
+  'ws@>=8.0.0 <8.23.0': ^8.23.1
