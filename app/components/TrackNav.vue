@@ -34,7 +34,9 @@ defineProps<{
 <style scoped>
 /* Links under the lyrics (advice of the Designer, PR #62): a line of 1 px light gold with 56 px of space above it,
    24 px between the line and the links, 24 px between the columns and 8 px between the rows. Previous track on the left, Next
-   track on the right, 'Alle nummers' centered below it; on the phone (up to 767 px) everything below each other. */
+   track on the right, 'Alle nummers' centered below it. Also on the phone, with 16 px between the columns (decision of the owner,
+   2026-12-14; design/tracknav-naast-elkaar/README.md); only on a screen narrower than 320 px (or a very large text size) everything
+   goes below each other. */
 .track-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -73,6 +75,8 @@ defineProps<{
   color: var(--color-green);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+  /* A long title breaks into two lines of about the same length */
+  text-wrap: balance;
 }
 
 .track-nav__all {
@@ -85,6 +89,12 @@ defineProps<{
 }
 
 @media (max-width: 47.9375rem) {
+  .track-nav {
+    column-gap: 1rem;
+  }
+}
+
+@media (max-width: 19.9375rem) {
   .track-nav {
     grid-template-columns: 1fr;
   }
