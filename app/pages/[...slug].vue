@@ -16,10 +16,15 @@ useSeoMeta({
   description: pagina.value.description,
 })
 // Every page has its own share image (scripts/og), with the title of the page
-// Schema.org: Over mij is an AboutPage about Mariëlle, Contact a ContactPage
+// Schema.org: Over mij is an AboutPage and a ProfilePage about Mariëlle (the page of the artist herself: mainEntity is the
+// Person of the site, with nothing added to it), Contact a ContactPage
 if (path === '/over-mij')
   useSchemaOrg([
-    defineWebPage({ '@type': 'AboutPage', about: { '@id': `${useSiteConfig().url}/#identity` } }),
+    defineWebPage({
+      '@type': ['ProfilePage', 'AboutPage'],
+      about: { '@id': `${useSiteConfig().url}/#identity` },
+      mainEntity: { '@id': `${useSiteConfig().url}/#identity` },
+    }),
   ])
 if (path === '/contact') {
   useSchemaOrg([
