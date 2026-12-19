@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The thank-you page after a form (design/bedanktpagina.md): the header bar with the heading, a confirmation card with a check mark,
-// one next step, and a slot `offer` for later (offers or extra content; it takes no space as long as it is empty). The page is made
+// The thank-you page after a form (design/bedanktpagina.md): the header bar with the heading and, after a request, the content as on
+// the other pages (a line of handwriting with a heading below it, the text), one next step, and a slot `offer` for later (offers or extra content; it takes no space as long as it is empty). The page is made
 // in advance and the same for everybody: the HTML is the neutral text of a direct visit. What a visitor requested comes from
 // history.state (see app/thanks-texts.ts) and is only read in the browser: at an in-app transition when the page is made, and after a
 // reload or a direct load once the page has been hydrated (then the text switches to the variant of the request).
@@ -58,10 +58,11 @@ onMounted(async () => {
 const trackTitle = computed(() =>
   state.value?.track ? (trackTitles.value?.[state.value.track] ?? null) : null,
 )
-const confirmation = computed(() =>
+// The line with the title of the track (only the sheet music form, only when the title is known)
+const trackLine = computed(() =>
   trackTitle.value && texts.confirmationWithTrack
     ? texts.confirmationWithTrack({ title: trackTitle.value })
-    : texts.confirmation,
+    : null,
 )
 </script>
 
@@ -70,30 +71,14 @@ const confirmation = computed(() =>
     <PageBanner :title="state ? texts.heading : texts.directHeading" color="sage" />
     <div class="thanks__content column">
       <template v-if="state">
-        <div class="thanks__card">
-          <svg class="thanks__check" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="10.8" fill="none" stroke="currentColor" stroke-width="2.4" />
-            <path
-              d="M7 12.4l3.6 3.6 6.4-7"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <div>
-            <template v-if="state.delayed">
-              <p class="thanks__confirmation">{{ texts.delayed }}</p>
-            </template>
-            <template v-else>
-              <p class="thanks__confirmation">{{ confirmation }}</p>
-              <p>{{ texts.whatNow }}</p>
-            </template>
-            <!-- Only if Brevo has accepted the sign-up of the box at the contact form: never a claim that is not true yet -->
-            <p v-if="state.newsletter && texts.newsletterLine">{{ texts.newsletterLine }}</p>
-          </div>
-        </div>
+        <HeadingBlock :accent="texts.accent" :heading="texts.confirmation" />
+        <p v-if="state.delayed">{{ texts.delayed }}</p>
+        <template v-else>
+          <p v-if="trackLine">{{ trackLine }}</p>
+          <p>{{ texts.whatNow }}</p>
+        </template>
+        <!-- Only if Brevo has accepted the sign-up of the box at the contact form: never a claim that is not true yet -->
+        <p v-if="state.newsletter && texts.newsletterLine">{{ texts.newsletterLine }}</p>
         <p class="thanks__next">
           <NuxtLink class="button" :to="links.next">{{ texts.nextStep }}</NuxtLink>
         </p>
@@ -113,42 +98,13 @@ const confirmation = computed(() =>
 </template>
 
 <style scoped>
-/* 64 px above the content instead of the usual 110 or 150 px of a section, so that the confirmation and the button are in the first
-   view on a phone */
+/* 64 px above the content instead of the usual 110 or 150 px of a section, so that the heading, the text and the button are in the
+   first view on a phone */
 .thanks__content {
   padding-block: 4rem 6.25rem;
 }
 
-/* The cream card: 25 px corners, inner space 28 x 32 px (on a phone 20 x 20 px), the check mark on the left next to the text */
-.thanks__card {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-  padding: 1.75rem 2rem;
-  border-radius: var(--radius-card);
-  background: var(--color-cream);
-}
-
-.thanks__card p {
-  margin: 0;
-}
-
-.thanks__card p + p {
-  margin-block-start: 0.5rem;
-}
-
-.thanks__confirmation {
-  font-weight: var(--weight-bold);
-}
-
-.thanks__check {
-  flex: none;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  color: var(--color-green);
-}
-
-/* 32 px under the card (and under a direct-visit text) */
+/* 32 px above the button */
 .thanks__next {
   margin-block: 2rem 0;
 }
@@ -168,15 +124,6 @@ const confirmation = computed(() =>
   /* The space under the content is the same unit as under every other page on a phone (--section-space-mobile, 72 px) */
   .thanks__content {
     padding-block-end: var(--section-space-mobile);
-  }
-
-  .thanks__card {
-    padding: 1.25rem;
-  }
-
-  .thanks__check {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
   }
 }
 </style>

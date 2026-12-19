@@ -94,6 +94,7 @@ describe('the texts and the addresses', () => {
         'title',
         'description',
         'heading',
+        'accent',
         'confirmation',
         'whatNow',
         'nextStep',
@@ -105,6 +106,9 @@ describe('the texts and the addresses', () => {
         assert.ok(t[key] && t[key].length > 3, `${form}.${key}`)
       // the heading in the header bar of a direct visit fits on one line on every width (at most 18 characters, design)
       assert.ok(t.directHeading.length <= 18, `${form}: ${t.directHeading}`)
+      // the headings (in the header bar and above the text) end without a full stop, like on every other page
+      for (const key of ['heading', 'directHeading', 'confirmation'])
+        assert.ok(!/[.!?]$/.test(t[key]), `${form}.${key}: ${t[key]}`)
       assert.match(THANKS_LINKS[form].next, /^\//)
       assert.ok(!/—/.test(JSON.stringify(t)), `${form}: no em dash`)
     }
