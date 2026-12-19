@@ -4,8 +4,12 @@
 export interface ThanksTexts {
   title: string
   description: string
+  // The heading in the header bar after a request
   heading: string
+  // After a request: the line of handwriting and the heading below it (HeadingBlock), then the text
+  accent: string
   confirmation: string
+  // The first line of the text when the title of the track is known (only the sheet music form)
   confirmationWithTrack?: (values: { title: string }) => string
   whatNow: string
   nextStep: string
@@ -13,7 +17,7 @@ export interface ThanksTexts {
   directHeading: string
   directText: string
   directButton: string
-  // A line under the confirmation when the visitor was also signed up for the newsletter (only the contact form)
+  // A line under the text when the visitor was also signed up for the newsletter (only the contact form)
   newsletterLine?: string
 }
 
