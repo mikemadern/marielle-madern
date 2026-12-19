@@ -460,6 +460,13 @@ function checkJsonLd(route, html, fout) {
   }
   if (route === '/contact/' && !from('ContactPage').length) fout('no ContactPage')
   if (route === '/over-mij/' && !from('AboutPage').length) fout('no AboutPage')
+  // [profile-page] Over mij is the profile of Mariëlle: a ProfilePage with the Person of the site as mainEntity, on that page only
+  const profiles = from('ProfilePage')
+  if (route === '/over-mij/') {
+    if (profiles.length !== 1) fout('Over mij must be a ProfilePage')
+    else if (profiles[0].mainEntity?.['@id'] !== `${SITE}/#identity`)
+      fout('ProfilePage.mainEntity does not point to the Person of the site')
+  } else if (profiles.length) fout('ProfilePage only belongs on /over-mij/')
   // [home-json-ld] The home page shows the featured track and the list of tracks; the JSON-LD follows that
   if (route === '/') {
     const list = from('ItemList')[0]
