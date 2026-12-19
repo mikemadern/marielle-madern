@@ -12,6 +12,7 @@ cover:
   alt: "Kijk eens waar je nu staat"
 videoStill: /videos/kijk-eens-waar-je-nu-staat.webp
 youtube: 40oNF7e4R9k
+videoPublished: "2026-03-18T00:00:04+01:00"
 spotify: 4EtEELmpDdfWWvHADL113f
 appleMusic: https://music.apple.com/nl/album/kijk-eens-waar-je-nu-staat/1885510745?i=1885510746
 story: |

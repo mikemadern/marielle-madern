@@ -12,6 +12,7 @@ cover:
   alt: "U geeft leven"
 videoStill: /videos/u-geeft-leven.webp
 youtube: JZLCdLt9znk
+videoPublished: "2024-01-18T00:00:11+01:00"
 spotify: 1r1J0jzmxrMqJUQu5YAALj
 appleMusic: https://music.apple.com/nl/album/u-geeft-leven/1724481607?i=1724481608
 story: |

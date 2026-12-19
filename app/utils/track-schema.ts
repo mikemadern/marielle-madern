@@ -1,5 +1,6 @@
 import { byArtist } from './artists'
 import { isoDuration } from './iso-duration'
+import { trackVideo } from './track-video'
 
 // One place for the schema.org data of a track, for the track page and for the featured track
 // on the home page. Only data from the content: no release date, no original track and no lyrics,
@@ -11,6 +12,9 @@ interface TrackForSchema {
   cover: { src: string }
   spotify: string
   youtube: string
+  videoStill: string
+  videoPublished: string
+  cardLine: string
   appleMusic: string
   coArtist?: string
 }
@@ -36,6 +40,8 @@ export function trackSchema(
       `https://www.youtube.com/watch?v=${nummer.youtube}`,
       nummer.appleMusic,
     ],
+    // The YouTube video that is on the page (VideoPlayer): on the track page and, for the featured track, on the home page
+    video: trackVideo(site, nummer, isoDuration(nummer.duration)),
     ...(release?.tracks.includes(slug)
       ? { inAlbum: { '@type': 'MusicAlbum', name: release.title, url: `${site}/bestel-de-ep/` } }
       : {}),

@@ -12,6 +12,7 @@ const { data: tracks } = await useAsyncData('home-tracks', () =>
       'cover',
       'videoStill',
       'youtube',
+      'videoPublished',
       'spotify',
       'appleMusic',
       'coArtist',

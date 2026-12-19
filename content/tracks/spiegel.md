@@ -12,6 +12,7 @@ cover:
   alt: "Spiegel"
 videoStill: /videos/spiegel.webp
 youtube: TRaYcCHmfXM
+videoPublished: "2024-09-05T14:55:03+02:00"
 spotify: 1ickrqlqX7IzRfItt2HnnJ
 appleMusic: https://music.apple.com/nl/album/spiegel/1757757650?i=1757757651
 original:

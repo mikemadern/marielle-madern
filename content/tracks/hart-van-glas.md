@@ -11,6 +11,7 @@ cover:
   alt: "Hart van glas"
 videoStill: /videos/hart-van-glas.webp
 youtube: vmzR9MXRnWU
+videoPublished: "2025-09-12T00:01:11+02:00"
 spotify: 1tammyvuVAz4xVzUixsyBu
 appleMusic: https://music.apple.com/nl/album/hart-van-glas/1831848845?i=1831848846
 story: |

@@ -12,6 +12,7 @@ cover:
   alt: "Noem mijn naam"
 videoStill: /videos/noem-mijn-naam.webp
 youtube: ciAU3-o9luY
+videoPublished: "2023-11-18T00:00:07+01:00"
 spotify: 02r50GviyEbvWVFiHmVocn
 appleMusic: https://music.apple.com/nl/album/noem-mijn-naam/1715675438?i=1715675439
 story: |
