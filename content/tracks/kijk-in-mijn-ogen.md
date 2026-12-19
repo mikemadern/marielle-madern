@@ -11,6 +11,7 @@ cover:
   alt: "Close-up van een oog met een wit kader, met de titel Kijk in m’n ogen."
 videoStill: /videos/kijk-in-mijn-ogen.webp
 youtube: icOviyIirT4
+videoPublished: "2026-11-18T00:00:27+01:00"
 spotify: 1Ul4Xtpv6Mb72GB0B7heuq
 appleMusic: https://music.apple.com/nl/album/kijk-in-mn-ogen/6832287146?i=6832287147
 story: |

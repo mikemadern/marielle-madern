@@ -11,6 +11,7 @@ cover:
   alt: "Een hand met een vlinder op een blad, op een groene achtergrond, met de titel Het wordt lichter."
 videoStill: /videos/het-wordt-lichter.webp
 youtube: FriX3aj-rdg
+videoPublished: "2026-06-18T00:00:10+02:00"
 spotify: 7002aUZfOWt0ObYHtwRn4X
 appleMusic: https://music.apple.com/nl/album/het-wordt-lichter/6779930149?i=6779930150
 story: |

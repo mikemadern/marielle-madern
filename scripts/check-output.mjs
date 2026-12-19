@@ -9,6 +9,7 @@ import { euroProblems, visibleText } from './euro-check.mjs'
 import { headerProblems, NOINDEX_PAGES } from './headers-check.mjs'
 import { parse } from 'yaml'
 import { listByRelease } from '../app/utils/release-order.ts'
+import { videoThumbnail } from '../app/utils/track-video.ts'
 import { externalLinkProblems } from './external-links-check.mjs'
 import { jsonLdProblems, privacyProblems, telLinkProblems, visibleProblems } from './contact-details-check.mjs'
 
@@ -361,8 +362,23 @@ function checkJsonLd(route, html, fout) {
   if (new Set(ids).size !== ids.length) fout("JSON-LD has duplicate @ids")
   if (from('WebSite').length !== 1) fout('JSON-LD must have exactly one WebSite')
   if (from('WebPage').length !== 1) fout('JSON-LD must have exactly one WebPage')
-  if (from('VideoObject').length)
-    fout('VideoObject does not belong in it (uploadDate is not confirmed yet)')
+  // [video-json-ld] A VideoObject only where the VideoPlayer is: on a track page and, for the featured track, on the home page.
+  // Also inside other nodes (MusicRecording.video), so search the whole tree
+  const videos = []
+  const walk = (o) => {
+    if (Array.isArray(o)) return o.forEach(walk)
+    if (!o || typeof o !== 'object') return
+    if ([].concat(o['@type']).includes('VideoObject')) videos.push(o)
+    Object.values(o).forEach(walk)
+  }
+  walk(nodes)
+  const withVideo = route === '/' || /^\/over-de-muziek\/[^/]+\/$/.test(route)
+  if (!withVideo && videos.length)
+    fout(
+      'VideoObject only belongs on a track page and on the home page (where the video player is)',
+    )
+  if (withVideo && videos.length !== 1)
+    fout(`JSON-LD must have exactly one VideoObject, it has ${videos.length}`)
   const people = from('Person')
   if (people.length !== 1 || people[0].name !== 'Mariëlle Madern')
     fout('JSON-LD must have one Person "Mariëlle Madern"')
@@ -417,6 +433,11 @@ function checkJsonLd(route, html, fout) {
       fout('the listen bar of the track page has no link to Apple Music')
     const [b] = from('BreadcrumbList')
     if (b?.itemListElement?.length !== 3) fout('track page has no breadcrumb of 3 steps')
+    // [video-json-ld] The video of the track: the data Google asks for, the same as the content and the player on the page
+    const v = n.video
+    if (v?.['@type'] !== 'VideoObject')
+      fout('MusicRecording.video is not the VideoObject of the track')
+    else videoProblems(v, file, `${SITE}${route}#video`, n.duration, html, fout)
     if ('lyrics' in n || 'datePublished' in n || 'recordingOf' in n)
       fout('lyrics, datePublished and recordingOf do not belong in it (not confirmed yet)')
   }
@@ -456,12 +477,46 @@ function checkJsonLd(route, html, fout) {
       fout(
         `the order of the ItemList is not the order of release (expected ${expectedUrls.map((u) => u.split('/').at(-2)).join(', ')}, got ${urls.map((u) => String(u).split('/').at(-2)).join(', ')})`,
       )
-    if (
-      home.featured &&
-      !from('MusicRecording').some((n) => n.url === `${SITE}/over-de-muziek/${home.featured}/`)
+    const featured = from('MusicRecording').find(
+      (n) => n.url === `${SITE}/over-de-muziek/${home.featured}/`,
     )
+    if (home.featured && !featured)
       fout(`the featured track ${home.featured} is missing as a MusicRecording`)
+    // [video-json-ld] The video in the player on the home page is the video of the featured track
+    else if (featured?.video?.['@type'] !== 'VideoObject')
+      fout('the featured track has no VideoObject (MusicRecording.video)')
+    else
+      videoProblems(
+        featured.video,
+        kopblok(`content/tracks/${home.featured}.md`),
+        `${SITE}/over-de-muziek/${home.featured}/#video`,
+        featured.duration,
+        html,
+        fout,
+      )
   }
+}
+
+// [video-json-ld] A VideoObject for Google (name, thumbnailUrl, uploadDate, embedUrl; description and duration are recommended),
+// built from the track file. The video must really be on the page: the player with the still of this video
+function videoProblems(v, file, id, duration, html, fout) {
+  const thumbnail = videoThumbnail(file.videoStill ?? '')
+  const expected = {
+    '@id': id,
+    name: file.title,
+    description: file.cardLine,
+    thumbnailUrl: `${SITE}${thumbnail}`,
+    uploadDate: file.videoPublished,
+    duration,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${file.youtube}`,
+  }
+  for (const [key, value] of Object.entries(expected))
+    if (!value || v[key] !== value)
+      fout(`VideoObject.${key} is ${JSON.stringify(v[key])}, expected ${JSON.stringify(value)}`)
+  if (!existsSync(join(output, thumbnail)))
+    fout(`VideoObject.thumbnailUrl ${thumbnail} is not in the build`)
+  if (!html.includes(thumbnail.replace(/\.webp$/, '.avif')) || !/class="player__button"/.test(html))
+    fout('the page has a VideoObject, but not the video player with the still of that video')
 }
 
 // Speed: the stylesheet of Adobe Fonts does not block the first view

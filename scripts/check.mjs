@@ -10,6 +10,7 @@ import { authorLineProblem } from '../app/utils/author-line.ts'
 import { cardLineProblem, coArtistProblem } from '../app/utils/artists.ts'
 import { lyricsProblem } from '../app/utils/lyrics.ts'
 import { releaseTime } from '../app/utils/release-order.ts'
+import { VIDEO_PUBLISHED } from '../app/utils/track-video.ts'
 import { euroProblems } from './euro-check.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -134,6 +135,18 @@ for (const path of filesIn('tracks', '.md')) {
   else source(path, d.videoStill, 'videoStill')
   if (!/^[\w-]{11}$/.test(String(d.youtube ?? '')))
     fout(path, 'youtube must be the video ID of 11 characters')
+  // The moment the video came out on YouTube: the data for search engines (VideoObject.uploadDate). Between quotes, otherwise
+  // the YAML reader of Nuxt Content may turn it into a date without the time zone
+  if (!VIDEO_PUBLISHED.test(String(d.videoPublished ?? '')))
+    fout(
+      path,
+      'videoPublished is required: the moment the video came out on YouTube, as "2025-06-18T00:00:50+02:00" (between quotes, with the time zone)',
+    )
+  else if (!/^videoPublished: (["'])[^"'\n]+\1\s*$/m.test(readFileSync(join(root, path), 'utf-8')))
+    fout(path, 'videoPublished must be between quotes, for example "2025-06-18T00:00:50+02:00"')
+  else if (Number.isNaN(Date.parse(d.videoPublished)))
+    fout(path, 'videoPublished is not a real date and time')
+  else if (Date.parse(d.videoPublished) > Date.now()) fout(path, 'videoPublished is in the future')
   if (!/^[A-Za-z0-9]{22}$/.test(String(d.spotify ?? '')))
     fout(path, 'spotify must be the track ID of 22 characters')
   if (d.original && (!d.original.title || !d.original.artist))

@@ -12,6 +12,7 @@ cover:
   alt: "Voor nu en voor altijd"
 videoStill: /videos/voor-nu-en-voor-altijd.webp
 youtube: gDpk-k2xrr4
+videoPublished: "2025-06-18T00:00:50+02:00"
 spotify: 4LaroXueyhdTocknATCcw8
 appleMusic: https://music.apple.com/nl/album/voor-nu-en-voor-altijd-feat-ralph-van-manen/1819990802?i=1819990954
 original:

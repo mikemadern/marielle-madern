@@ -1,4 +1,5 @@
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
+import { VIDEO_PUBLISHED } from './app/utils/track-video'
 
 // See documenten/inhoud/contentmodel.md. The fields title and description are present by default in
 // a page collection. Nuxt Content does not check these fields strictly itself: so use
@@ -75,6 +76,14 @@ export default defineContentConfig({
         cover: image,
         videoStill: z.string(),
         youtube: z.string().regex(/^[\w-]{11}$/, 'Alleen de video-ID van 11 tekens'),
+        // The moment the video came out on YouTube, with the time zone (Dutch time), between quotes. The data for search engines
+        // (VideoObject.uploadDate) uses it; it can differ from `released` (Spiegel: the video came weeks after the track)
+        videoPublished: z
+          .string()
+          .regex(
+            VIDEO_PUBLISHED,
+            'Gebruik jjjj-mm-ddTuu:mm:ss+01:00, bijvoorbeeld "2025-06-18T00:00:50+02:00"',
+          ),
         spotify: z.string().regex(/^[A-Za-z0-9]{22}$/, 'Alleen de track-ID van 22 tekens'),
         // The full Apple Music link to this track, with ?i= (it opens the track, not only the album). The form is checked by scripts/check.mjs
         appleMusic: z.string().url(),

@@ -12,6 +12,7 @@ cover:
   alt: "U ziet mij"
 videoStill: /videos/u-ziet-mij.webp
 youtube: zDpXLgibPV4
+videoPublished: "2024-09-18T09:01:13+02:00"
 spotify: 1imocz6HnFDweCR7Woyuy0
 appleMusic: https://music.apple.com/nl/album/u-ziet-mij/1766740325?i=1766740327
 original:

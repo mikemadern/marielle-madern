@@ -12,6 +12,7 @@ cover:
   alt: "Wat een liefde"
 videoStill: /videos/wat-een-liefde.webp
 youtube: SYC2s9-Ilno
+videoPublished: "2024-04-18T00:00:15+02:00"
 spotify: 3U6ZLQxLa3o2KJXRlRpP3Q
 appleMusic: https://music.apple.com/nl/album/wat-een-liefde/1739115655?i=1739115656
 original:

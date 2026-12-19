@@ -13,6 +13,7 @@ cover:
   alt: "Een brandende lantaarn in het donker, met een hand erboven, met de titel Drager van het Licht."
 videoStill: /videos/drager-van-het-licht.webp
 youtube: ejHclmz835I
+videoPublished: "2026-12-07T12:00:04+01:00"
 spotify: 2outlRELWFBhlpoDOAFcrS
 appleMusic: https://music.apple.com/nl/album/drager-van-het-licht/6843518171?i=6843518172
 story: |
