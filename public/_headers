@@ -34,15 +34,6 @@
 /favicon.webp
   Cache-Control: public, max-age=86400
 
-# The test address of the new site, new.mariellemadern.nl, stays out of search engines too (the pages point to mariellemadern.nl
-# with canonical, but a header is surer). This one host name only: the real domain and www never get noindex; the output check
-# (scripts/headers-check.mjs) fails when noindex is at any other rule. Remove this rule when the test address is dropped. A
-# Disallow in robots.txt would hide the noindex from crawlers and is therefore not used. The value is 'noindex, nofollow'
-# (decision of the owner, 2026-12-01). There is no address on workers.dev any more (wrangler.jsonc). The Cloudflare zone has a Transform Rule with the same value for
-# new.mariellemadern.nl and for the previews on preview.mariellemadern.nl, which this file does not cover.
-https://new.mariellemadern.nl/*
-  X-Robots-Tag: noindex, nofollow
-
 # The thank-you pages after a form (app/components/ThanksPage.vue) are not indexed: this header and the robots meta tag in the
 # page. Exactly these three addresses, nothing else; the output check (scripts/check-output.mjs, scripts/headers-check.mjs) fails
 # when another page has noindex. A Disallow in robots.txt would hide the noindex from crawlers and is therefore not used.

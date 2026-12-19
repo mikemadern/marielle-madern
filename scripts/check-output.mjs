@@ -164,7 +164,7 @@ for (const path of list) {
 
 // The checks that belong to the go-live on the real domain, on every page: Cloudflare must not rewrite an e-mail address
 // or add scripts (that can be 'Email Address Obfuscation' or Web Analytics), the page is indexable (no noindex,
-// that only belongs on the test address new. and the thank-you pages), and the home page carries the verification of Search Console.
+// that only belongs on the thank-you pages), and the home page carries the verification of Search Console.
 function checkGoLivePage(route, html, tags, fout) {
   for (const brand of CLOUDFLARE_INTERVENTION)
     if (html.includes(brand))
@@ -174,13 +174,13 @@ function checkGoLivePage(route, html, tags, fout) {
   if (NOINDEX_PAGES.includes(route)) {
     if (!/noindex/i.test(robots)) fout(`the thank-you page must have noindex in the meta tag robots (robots: ${robots})`)
   } else if (/noindex/i.test(robots))
-    fout(`the page has noindex (robots: ${robots}); that belongs only on the test address and the thank-you pages`)
+    fout(`the page has noindex (robots: ${robots}); that belongs only on the thank-you pages`)
   if (route === '/' && !/^[\w-]{30,60}$/.test(meta(tags, 'google-site-verification') ?? ''))
     fout('the home page lacks the Google Search Console verification (google-site-verification)')
 }
 
-// The file public/_headers: 'noindex' belongs only to the rule for new.mariellemadern.nl (test address of the new site) and to the
-// thank-you pages, never to a rule that also matches the real domain (like '/*').
+// The file public/_headers: 'noindex' belongs only to the thank-you pages, never to a rule that also matches the real domain
+// (like '/*').
 function checkHeaders(fout) {
   for (const problem of headerProblems(readFileSync(join(output, '_headers'), 'utf-8'))) fout(problem)
 }
@@ -669,8 +669,8 @@ function checkAnalytics(fout) {
   const ANALYTICS_ID = 'G-BGT61CLPN3'
   const htmlFiles = [...pages(output), join(output, '404.html')]
   const htmlPerFile = htmlFiles.map((f) => [relative(output, f), readFileSync(f, 'utf-8')])
-  // The host names where measuring is allowed are exactly the real domain and www: never the test address new.mariellemadern.nl,
-  // workers.dev or a preview (the banner works there, but nothing is measured)
+  // The host names where measuring is allowed are exactly the real domain and www: never another address such as workers.dev
+  // or a preview (the banner works there, but nothing is measured)
   const HOSTS = 'mariellemadern.nl,www.mariellemadern.nl'
   for (const [naam, html] of htmlPerFile) {
     const hosts = html.match(/analyticsHosts:"([^"]*)"/)?.[1]

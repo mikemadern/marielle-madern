@@ -67,7 +67,7 @@ test('hostAllowed: exact, lower case, not part of a name, never workers.dev', ()
   assert.ok(!hostAllowed('preview-pr-1-mariellemadern.account.workers.dev', list))
   assert.ok(
     !hostAllowed('new.mariellemadern.nl', list),
-    'nothing is measured on the test address new.',
+    'nothing is measured on another subdomain, such as the former test address new.',
   )
   assert.ok(!hostAllowed('mariellemadern.account.workers.dev', list))
   assert.ok(!hostAllowed('evilmariellemadern.nl', list))
