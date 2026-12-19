@@ -275,14 +275,10 @@ describe('misbruik', () => {
     }
     assert.equal(calls.length, 0, 'no Turnstile, no Resend')
   })
-  test('the test address new.mariellemadern.nl (as in wrangler.jsonc): the Origin, the host name of Turnstile and the form work there', async () => {
-    const config = JSON.parse(
-      readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
-        .split('\n')
-        .filter((line) => !/^\s*\/\//.test(line))
-        .join('\n'),
-    )
-    const vars = { ALLOWED_HOSTS: config.vars.ALLOWED_HOSTS }
+  test('a temporary test address through ALLOWED_HOSTS: the Origin, the host name of Turnstile and the form work there; the former test address new. is refused', async () => {
+    // Since the go-live (2026-12-19) wrangler.jsonc sets no ALLOWED_HOSTS; a test address is added there on purpose, as here
+    const TEST = 'test.mariellemadern.nl'
+    const vars = { ALLOWED_HOSTS: TEST }
     const post = (host, origin = `https://${host}`) =>
       new Request(`https://${host}/api/sheet-music`, {
         method: 'POST',
@@ -291,35 +287,30 @@ describe('misbruik', () => {
       })
     const turnstile = (hostname) =>
       makeFetch({ turnstile: { success: true, hostname, action: ACTION } })
-    // on new.: a request with Origin new. and a token for new. goes through (200)
-    let res = await run(
-      post('new.mariellemadern.nl'),
-      { ...makeEnvironment(), ...vars },
-      turnstile('new.mariellemadern.nl'),
-    )
+    // on the test address: a request with its own Origin and a token for that address goes through (200)
+    let res = await run(post(TEST), { ...makeEnvironment(), ...vars }, turnstile(TEST))
     assert.equal(res.status, 200)
-    // a token that was issued for the real domain does not work on new. (the host name must be that of the request)
-    res = await run(
-      post('new.mariellemadern.nl'),
-      { ...makeEnvironment(), ...vars },
-      turnstile('mariellemadern.nl'),
-    )
+    // a token that was issued for the real domain does not work there (the host name must be that of the request)
+    res = await run(post(TEST), { ...makeEnvironment(), ...vars }, turnstile('mariellemadern.nl'))
     assert.equal(res.status, 400)
-    // a page on the real domain cannot post to new. (the Origin must be the host name of the request)
+    // a page on the real domain cannot post to the test address (the Origin must be the host name of the request)
     res = await run(
-      post('new.mariellemadern.nl', 'https://mariellemadern.nl'),
+      post(TEST, 'https://mariellemadern.nl'),
       { ...makeEnvironment(), ...vars },
-      turnstile('new.mariellemadern.nl'),
+      turnstile(TEST),
     )
     assert.equal(res.status, 403)
-    // without the variable new. is not allowed (403): the address is not in the code, only in wrangler.jsonc
+    // without the variable the test address is not allowed (403): it is not in the code
+    res = await run(post(TEST), makeEnvironment(), turnstile(TEST))
+    assert.equal(res.status, 403)
+    // the former test address new. is refused as well (403)
     res = await run(
       post('new.mariellemadern.nl'),
       makeEnvironment(),
       turnstile('new.mariellemadern.nl'),
     )
     assert.equal(res.status, 403)
-    // the real domain keeps working without the variable
+    // the real domain works without the variable
     res = await run(post('mariellemadern.nl'), makeEnvironment(), turnstile('mariellemadern.nl'))
     assert.equal(res.status, 200)
   })
@@ -398,7 +389,7 @@ describe('misbruik', () => {
     )
     assert.equal(good.status, 200)
   })
-  test('wrangler.jsonc: the variable ALLOWED_HOSTS is there (not in the dashboard) and is exactly the test address; no address on workers.dev', () => {
+  test('wrangler.jsonc: no ALLOWED_HOSTS since the go-live (only the real domain and www); no address on workers.dev', () => {
     // wrangler.jsonc has comment lines; remove them and read the rest as JSON
     const text = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8')
     const config = JSON.parse(
@@ -407,23 +398,21 @@ describe('misbruik', () => {
         .filter((line) => !/^\s*\/\//.test(line))
         .join('\n'),
     )
-    assert.equal(config.vars?.ALLOWED_HOSTS, 'new.mariellemadern.nl')
+    // Since the go-live (2026-12-19) there is no extra host name: the test address new.mariellemadern.nl is gone
+    assert.equal(config.vars?.ALLOWED_HOSTS, undefined)
     // No address on workers.dev: neither the Worker itself nor the previews on workers.dev (decision of the owner, 2026-12-01)
     assert.equal(config.workers_dev, false)
     assert.equal(config.preview_urls, false)
-    const env = { ALLOWED_HOSTS: config.vars.ALLOWED_HOSTS }
+    const env = { ...config.vars }
     assert.equal(hostAllowed(env, 'mariellemadern.mmadern.workers.dev'), false)
     assert.equal(hostAllowed(env, 'www.mariellemadern.nl'), true)
     assert.equal(hostAllowed(env, 'mariellemadern.nl'), true)
-    assert.equal(hostAllowed(env, 'new.mariellemadern.nl'), true)
+    assert.equal(hostAllowed(env, 'new.mariellemadern.nl'), false)
     assert.equal(hostAllowed(env, 'newx.mariellemadern.nl'), false)
     assert.equal(hostAllowed(env, 'new.mariellemadern.nl.aanvaller.example'), false)
     assert.equal(hostAllowed(env, 'preview-pr-35-mariellemadern.mmadern.workers.dev'), false)
-    // No wildcard and no secrets in the file
-    assert.ok(!String(config.vars.ALLOWED_HOSTS).includes('*'))
     // Only plain variables, no secrets (the contact form and the sign-up form are on: exactly 'on')
     assert.deepEqual(Object.keys(config.vars), [
-      'ALLOWED_HOSTS',
       'CONTACT_ENABLED',
       'BREVO_LIST_ID',
       'NEWSLETTER_ENABLED',

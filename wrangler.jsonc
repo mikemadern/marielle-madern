@@ -10,9 +10,10 @@
   "name": "mariellemadern",
   "main": "worker/index.mjs",
   "compatibility_date": "2025-07-15",
-  // No addresses on workers.dev (decision of the owner, 2026-12-01): the site only runs on addresses on mariellemadern.nl, the
-  // test address new.mariellemadern.nl (a Custom Domain on this Worker) and the previews on <branch>.preview.mariellemadern.nl
-  // (the Custom Domain preview.mariellemadern.nl, only for previews). Those Custom Domains are set up in Cloudflare (dashboard
+  // No addresses on workers.dev (decision of the owner, 2026-12-01): the site only runs on mariellemadern.nl and
+  // www.mariellemadern.nl (Custom Domains on this Worker since the go-live, 2026-12-19; www goes to the bare name with a 301
+  // through a Redirect Rule of the zone) and the previews on <branch>.preview.mariellemadern.nl (the Custom Domain
+  // preview.mariellemadern.nl, only for previews). Those Custom Domains are set up in Cloudflare (dashboard
   // or API), not in this file. `workers_dev` is the address of the Worker itself and `preview_urls` the preview addresses on
   // workers.dev: two separate settings, both off. A preview needs at least one host, and that is the Custom Domain.
   "workers_dev": false,
@@ -45,10 +46,11 @@
       "database_id": "74756d1e-94a8-4909-9165-14e6190d95d4"
     }
   ],
-  // Host names where the Worker may process forms, next to mariellemadern.nl and www.mariellemadern.nl (those are in the
-  // code constant ALLOWED_HOSTS in worker/shared.mjs). new.mariellemadern.nl is the test address of the new site before the
-  // go-live (a Custom Domain on this Worker); remove it when that address is dropped. Exact host names: no wildcard and no
-  // suffix, so the preview addresses (<branch>.preview.mariellemadern.nl) stay 403. This is a plain, non-secret variable. The
+  // ALLOWED_HOSTS (not set): extra host names where the Worker may process forms, next to mariellemadern.nl and
+  // www.mariellemadern.nl (those are in the code constant ALLOWED_HOSTS in worker/shared.mjs). Since the go-live (2026-12-19)
+  // there are none: the test address new.mariellemadern.nl is gone. For a temporary test address add
+  // "ALLOWED_HOSTS": "<host name>" below (in a PR, and remove it again afterwards). Exact host names: no wildcard and no
+  // suffix, so the preview addresses (<branch>.preview.mariellemadern.nl) stay 403. It is a plain, non-secret variable. The
   // secrets (RESEND_API_KEY, TURNSTILE_SECRET) are not in this file but only in the Cloudflare dashboard. See README.md,
   // "No address on workers.dev".
   // CONTACT_ENABLED: 'on' turns the contact form (POST /api/contact) on; any other value, or removing the line, gives
@@ -60,7 +62,6 @@
   // any other value, or removing the line, gives 503 (the form then shows the message with hallo@mariellemadern.nl).
   // Here in the file, not in the dashboard: a deploy overwrites variables from the dashboard.
   "vars": {
-    "ALLOWED_HOSTS": "new.mariellemadern.nl",
     "CONTACT_ENABLED": "on",
     "BREVO_LIST_ID": "4",
     "NEWSLETTER_ENABLED": "on"
