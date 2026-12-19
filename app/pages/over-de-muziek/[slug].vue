@@ -100,6 +100,10 @@ const listenLinks = computed(() => {
     </div>
 
     <div class="section section--pill">
+      <!-- The video of the track above the listen bar, a bit wider than the text column. YouTube only loads after a click (VideoPlayer) -->
+      <div class="track-video">
+        <VideoPlayer :id="track.youtube" :title="track.title" :image="track.videoStill" />
+      </div>
       <div class="column">
         <div class="pill">
           <p class="pill__title">
@@ -179,9 +183,16 @@ const listenLinks = computed(() => {
 </template>
 
 <style scoped>
-/* The cream bar with the track and the links to Spotify, YouTube and Apple Music, 50 px under the story */
+/* The video and under it the cream bar with the track and the links to Spotify, YouTube and Apple Music, 50 px under the story */
 .section--pill {
   padding-block-start: 4.375rem;
+}
+
+/* The video: 832 px, wider than the text column of 600 px (the same width as the EP block on the home page); on a phone as wide
+   as the column. 24 px above the listen bar */
+.track-video {
+  inline-size: min(100% - 2.5rem, 52rem);
+  margin: 0 auto 1.5rem;
 }
 
 .pill {
