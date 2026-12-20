@@ -354,7 +354,7 @@ const pairs = BOOKING_FIELDS.map((_, i) => BOOKING_FIELDS.slice(i * 2, i * 2 + 2
 </template>
 
 <style scoped>
-/* The cream card: 600 px wide (the text column), inner space 40 px, on mobile 24 / 20 */
+/* The cream card: 832 px wide (the page gives it that width: a bit wider than the text column), inner space 40 px, on mobile 24 / 20 */
 .card {
   display: flex;
   flex-direction: column;

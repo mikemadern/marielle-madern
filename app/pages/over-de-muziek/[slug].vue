@@ -173,9 +173,10 @@ const listenLinks = computed(() => {
 
     <!-- After the lyrics, above the footer (design/bladmuziek-formulier.md) -->
     <div v-if="withSheetMusic" class="section section--end">
+      <!-- The form itself places its heading in the text column and the card a bit wider (SheetMusicForm) -->
+      <LazySheetMusicForm ref="formulier" :track="slug" :title="track.title" />
+      <!-- The track links stay as the last before the footer: for a track with a form they are below it -->
       <div class="column">
-        <LazySheetMusicForm ref="formulier" :track="slug" :title="track.title" />
-        <!-- The track links stay as the last before the footer: for a track with a form they are below it -->
         <TrackNav :previous="previous" :next="next" />
       </div>
     </div>
