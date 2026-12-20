@@ -69,17 +69,30 @@ usePageShareImage(path, pagina.value.title)
         <p v-if="pagina.button">
           <a class="button" :href="pagina.button.link">{{ pagina.button.text }}</a>
         </p>
-        <!-- The contact form is under the introduction (design/contactformulier.md) -->
-        <LazyContactForm v-if="path === '/contact'" class="form" />
-        <!-- The details under the form card, in the same column (design/contactgegevens.md) -->
-        <ContactDetails v-if="path === '/contact' && pagina.details" :details="pagina.details" />
       </div>
+      <template v-if="path === '/contact'">
+        <!-- The contact form is under the introduction (design/contactformulier.md), a bit wider than the text column -->
+        <div class="form-width">
+          <LazyContactForm class="form" />
+        </div>
+        <!-- The details under the form card, back in the text column (design/contactgegevens.md) -->
+        <div v-if="pagina.details" class="column">
+          <ContactDetails :details="pagina.details" />
+        </div>
+      </template>
       <EpTracks v-if="pagina.path === '/bestel-de-ep'" />
     </div>
   </article>
 </template>
 
 <style scoped>
+/* The form: 832 px, a bit wider than the text column of 600 px (the same width as the EP block on the home page); on a
+   phone as wide as the column */
+.form-width {
+  inline-size: min(100% - 2.5rem, 52rem);
+  margin-inline: auto;
+}
+
 /* 32 px under the introduction */
 .form {
   display: block;

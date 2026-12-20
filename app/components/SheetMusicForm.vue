@@ -115,7 +115,10 @@ const { busy, done, melding, send } = useFormSubmission({
 
 <template>
   <section id="sheet-music" class="sheet-music" aria-labelledby="sheet-music-heading">
-    <HeadingBlock :heading="T.heading" heading-id="sheet-music-heading" />
+    <!-- The heading in the text column, the card under it a bit wider (the parent gives no column) -->
+    <div class="column">
+      <HeadingBlock :heading="T.heading" heading-id="sheet-music-heading" />
+    </div>
 
     <div v-if="done" class="card">
       <FormMessage ref="bevestiging" kind="good" role="status" tabindex="-1">
@@ -267,8 +270,11 @@ const { busy, done, melding, send } = useFormSubmission({
   scroll-margin-block-start: 2rem;
 }
 
-/* The cream card: 600 px wide (the text column), inner space 40 px, on mobile 24 / 20 */
+/* The cream card (and the confirmation): 832 px wide, a bit wider than the text column of 600 px (the same width as the
+   contact form); on a phone as wide as the column. Inner space 40 px, on mobile 24 / 20 */
 .card {
+  inline-size: min(100% - 2.5rem, 52rem);
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
